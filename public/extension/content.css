@@ -1,0 +1,8 @@
+/* UniCoach content script styles - minimal, isolated via Shadow DOM */
+#unicoach-overlay-host {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  z-index: 2147483647 !important;
+  pointer-events: none !important;
+}
