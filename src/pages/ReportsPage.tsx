@@ -1,8 +1,31 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchReports, generateDailyReport } from "@/lib/api";
-import { Sparkles, Calendar, Zap, Wrench } from "lucide-react";
+import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
+
+interface TipSectionProps {
+  items: string[];
+  label: string;
+  icon: React.ReactNode;
+  colorClass: string;
+}
+
+function TipSection({ items, label, icon, colorClass }: TipSectionProps) {
+  if (!items?.length) return null;
+  return (
+    <div className="mt-4 space-y-2">
+      <p className={`flex items-center gap-2 text-xs font-semibold uppercase tracking-wider ${colorClass}`}>
+        {icon} {label}
+      </p>
+      <ul className="space-y-1">
+        {items.map((item, i) => (
+          <li key={i} className="text-sm text-muted-foreground">• {item}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 export default function ReportsPage() {
   const { data: reports = [], isLoading } = useQuery({
@@ -25,7 +48,7 @@ export default function ReportsPage() {
       <div className="flex items-end justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Daily Reports</h2>
-          <p className="text-muted-foreground">AI-generated productivity insights</p>
+          <p className="text-muted-foreground">AI-generated life coaching insights</p>
         </div>
         <Button onClick={() => mutation.mutate()} disabled={mutation.isPending} className="gap-2">
           <Sparkles className="h-4 w-4" />
@@ -45,48 +68,50 @@ export default function ReportsPage() {
         </div>
       ) : (
         <div className="space-y-4">
-          {reports.map((report) => (
-            <div key={report.id} className="rounded-xl border border-border/50 bg-card overflow-hidden">
-              <div className="flex items-center gap-3 border-b border-border/50 px-6 py-4">
-                <Calendar className="h-4 w-4 text-primary" />
-                <span className="font-semibold">{report.report_date}</span>
-                <span className="ml-auto text-sm text-muted-foreground">
-                  {report.session_count} sessions
-                </span>
-              </div>
-              <div className="px-6 py-5">
-                <div className="prose prose-invert prose-sm max-w-none">
-                  <p className="whitespace-pre-wrap text-sm text-secondary-foreground">{report.summary}</p>
+          {reports.map((report) => {
+            const raw = report.raw_report as any;
+            return (
+              <div key={report.id} className="rounded-xl border border-border/50 bg-card overflow-hidden">
+                <div className="flex items-center gap-3 border-b border-border/50 px-6 py-4">
+                  <Calendar className="h-4 w-4 text-primary" />
+                  <span className="font-semibold">{report.report_date}</span>
+                  <span className="ml-auto text-sm text-muted-foreground">
+                    {report.session_count} sessions
+                  </span>
                 </div>
-
-                {(report.suggested_automations as string[])?.length > 0 && (
-                  <div className="mt-5 space-y-2">
-                    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-accent">
-                      <Zap className="h-3 w-3" /> Automations
-                    </p>
-                    <ul className="space-y-1">
-                      {(report.suggested_automations as string[]).map((a, i) => (
-                        <li key={i} className="text-sm text-muted-foreground">• {a}</li>
-                      ))}
-                    </ul>
+                <div className="px-6 py-5">
+                  <div className="prose prose-invert prose-sm max-w-none">
+                    <p className="whitespace-pre-wrap text-sm text-secondary-foreground">{report.summary}</p>
                   </div>
-                )}
 
-                {(report.suggested_tools as string[])?.length > 0 && (
-                  <div className="mt-4 space-y-2">
-                    <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary">
-                      <Wrench className="h-3 w-3" /> Tools
-                    </p>
-                    <ul className="space-y-1">
-                      {(report.suggested_tools as string[]).map((t, i) => (
-                        <li key={i} className="text-sm text-muted-foreground">• {t}</li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
+                  <TipSection
+                    items={report.suggested_automations as string[]}
+                    label="Automations"
+                    icon={<Zap className="h-3 w-3" />}
+                    colorClass="text-accent"
+                  />
+                  <TipSection
+                    items={report.suggested_tools as string[]}
+                    label="Tools & Services"
+                    icon={<Wrench className="h-3 w-3" />}
+                    colorClass="text-primary"
+                  />
+                  <TipSection
+                    items={raw?.moneySavingTips}
+                    label="Money-Saving Tips"
+                    icon={<DollarSign className="h-3 w-3" />}
+                    colorClass="text-success"
+                  />
+                  <TipSection
+                    items={raw?.problemSolvingTips}
+                    label="Better Problem-Solving"
+                    icon={<Lightbulb className="h-3 w-3" />}
+                    colorClass="text-warning"
+                  />
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
