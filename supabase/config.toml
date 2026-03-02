@@ -1,0 +1,10 @@
+project_id = "nxksvhovnjgfuszekjdc"
+
+[functions.plan-steps]
+verify_jwt = false
+
+[functions.log-session]
+verify_jwt = false
+
+[functions.daily-report]
+verify_jwt = false

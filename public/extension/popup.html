@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>UniCoach</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 380px;
+      min-height: 480px;
+      background: #0f1219;
+      color: #e5e7eb;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+    }
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 20px;
+      border-bottom: 1px solid #1e2533;
+      background: linear-gradient(135deg, rgba(45,212,191,0.05), transparent);
+    }
+    .logo {
+      width: 32px;
+      height: 32px;
+      background: rgba(45,212,191,0.15);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #2dd4bf;
+      font-size: 16px;
+    }
+    .header-text h1 { font-size: 16px; font-weight: 700; }
+    .header-text p { font-size: 11px; color: #6b7280; }
+
+    .section { padding: 16px 20px; }
+    .section-title { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+
+    .goal-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: #1a1f2e;
+      border: 1px solid #2a3144;
+      border-radius: 10px;
+      color: #e5e7eb;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+      font-family: inherit;
+    }
+    .goal-input:focus { border-color: #2dd4bf; }
+    .goal-input::placeholder { color: #4b5563; }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s;
+      margin-top: 10px;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+      color: #0f1219;
+    }
+    .btn-primary:hover { filter: brightness(1.1); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: #1a1f2e;
+      color: #9ca3af;
+      border: 1px solid #2a3144;
+      margin-top: 8px;
+    }
+    .btn-secondary:hover { background: #232a3a; }
+
+    .status {
+      padding: 12px 16px;
+      background: #1a1f2e;
+      border-radius: 10px;
+      margin-top: 10px;
+      border-left: 3px solid #2dd4bf;
+    }
+    .status-step { font-size: 11px; color: #2dd4bf; font-weight: 600; text-transform: uppercase; }
+    .status-text { font-size: 13px; margin-top: 4px; line-height: 1.4; }
+
+    .report-preview {
+      padding: 12px 16px;
+      background: #1a1f2e;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.5;
+      max-height: 200px;
+      overflow-y: auto;
+      margin-top: 10px;
+      color: #9ca3af;
+    }
+
+    .error { color: #f87171; font-size: 12px; margin-top: 8px; }
+    .loading { text-align: center; padding: 20px; color: #6b7280; }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #2a3144; border-top-color: #2dd4bf; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .divider { height: 1px; background: #1e2533; margin: 0; }
+
+    .footer {
+      padding: 12px 20px;
+      text-align: center;
+      font-size: 11px;
+      color: #4b5563;
+    }
+    .footer a { color: #2dd4bf; text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">U</div>
+    <div class="header-text">
+      <h1>UniCoach</h1>
+      <p>AI Web Coach</p>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-title">What are you trying to do?</div>
+    <textarea id="goalInput" class="goal-input" rows="3" placeholder="e.g. Find my claim history, Change email settings..."></textarea>
+    <button id="guideBtn" class="btn btn-primary">🧭 Guide Me</button>
+    <div id="status" style="display:none"></div>
+    <div id="error" class="error" style="display:none"></div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="section">
+    <div class="section-title">Daily Report</div>
+    <button id="reportBtn" class="btn btn-secondary">📊 Generate Today's Report</button>
+    <div id="reportPreview" class="report-preview" style="display:none"></div>
+  </div>
+
+  <div class="footer">
+    <a href="#" id="dashboardLink">Open Dashboard</a> · v1.0.0
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
