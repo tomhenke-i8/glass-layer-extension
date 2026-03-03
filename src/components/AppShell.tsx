@@ -1,5 +1,6 @@
 import { Link, useLocation } from "react-router-dom";
 import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download } from "lucide-react";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -34,18 +35,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             {navItems.map(({ to, icon: Icon, label }) => {
               const active = location.pathname === to;
               return (
-                <Link
-                  key={to}
-                  to={to}
-                  className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all whitespace-nowrap ${
-                    active
-                      ? "bg-primary/10 text-primary"
-                      : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  <span className="hidden lg:inline">{label}</span>
-                </Link>
+                <Tooltip key={to}>
+                  <TooltipTrigger asChild>
+                    <Link
+                      to={to}
+                      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                        active
+                          ? "bg-primary/10 text-primary"
+                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" />
+                      <span className="hidden lg:inline">{label}</span>
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom" className="lg:hidden">
+                    {label}
+                  </TooltipContent>
+                </Tooltip>
               );
             })}
           </nav>
