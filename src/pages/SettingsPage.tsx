@@ -26,7 +26,7 @@ export default function SettingsPage() {
         <h1 className="text-2xl font-bold text-foreground">
           <span className="text-primary">Settings</span>
         </h1>
-        <p className="text-sm text-muted-foreground mt-1">Customize your UniCoach experience</p>
+        <p className="text-sm text-muted-foreground mt-1">Customize your Glass AI experience</p>
       </div>
 
       {/* AI Style */}
@@ -207,7 +207,7 @@ export default function SettingsPage() {
           <h3 className="text-sm font-semibold text-foreground">Chrome Extension</h3>
         </div>
         <p className="text-xs text-muted-foreground mb-3">
-          Install UniCoach as a Chrome extension for in-page coaching, highlights, and smart suggestions.
+          Install Glass AI as a Chrome extension for in-page coaching, highlights, and smart suggestions.
         </p>
         <Link
           to="/download"

@@ -1,4 +1,4 @@
-// UniCoach Popup Script — Glassmorphic Design
+// Glass AI Popup Script — Glassmorphic Design
 document.addEventListener("DOMContentLoaded", () => {
   const goalInput = document.getElementById("goalInput");
   const guideBtn = document.getElementById("guideBtn");
@@ -138,7 +138,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
 
       reportPreview.style.display = "block";
-      reportPreview.textContent = result.summary || "No data to report yet. Use UniCoach on a few pages first!";
+      reportPreview.textContent = result.summary || "No data to report yet. Use Glass AI on a few pages first!";
     } catch (err) {
       showError(err.message);
     } finally {

@@ -1,4 +1,4 @@
-import type { SessionLog } from "@/types/unicoach";
+import type { SessionLog } from "@/types/glassai";
 import { ExternalLink, CheckCircle, XCircle, Clock } from "lucide-react";
 
 const statusIcons = {

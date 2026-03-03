@@ -63,7 +63,7 @@ const DownloadExtension = () => {
       }
 
       const content = await zip.generateAsync({ type: "blob" });
-      saveAs(content, "unicoach-extension.zip");
+      saveAs(content, "glass-ai-extension.zip");
       setDownloaded(true);
     } catch (err) {
       console.error("Download failed:", err);
@@ -73,7 +73,7 @@ const DownloadExtension = () => {
   };
 
   const steps = [
-    { icon: Download, title: "Download the extension", description: "Click the button above to download unicoach-extension.zip" },
+    { icon: Download, title: "Download the extension", description: "Click the button above to download glass-ai-extension.zip" },
     { icon: FolderOpen, title: "Unzip the folder", description: "Extract the zip to a folder on your computer" },
     { icon: Chrome, title: "Open Chrome Extensions", description: "Go to chrome://extensions in your browser" },
     { icon: Puzzle, title: "Enable Developer Mode", description: "Toggle 'Developer mode' in the top-right corner" },
@@ -86,7 +86,7 @@ const DownloadExtension = () => {
         <div className="container mx-auto px-6 h-16 flex items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-2xl">🧭</span>
-            <span className="font-bold text-lg text-foreground">UniCoach</span>
+            <span className="font-bold text-lg text-foreground">Glass AI</span>
           </Link>
         </div>
       </nav>
@@ -99,7 +99,7 @@ const DownloadExtension = () => {
           >
             <div className="text-5xl mb-4">🧭</div>
             <h1 className="text-3xl font-bold text-foreground mb-3">
-              Install <span className="text-primary">UniCoach</span> Extension
+              Install <span className="text-primary">Glass AI</span> Extension
             </h1>
             <p className="text-muted-foreground">
               Developer preview — load directly into Chrome

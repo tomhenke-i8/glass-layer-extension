@@ -1,4 +1,4 @@
-import type { DailyReport } from "@/types/unicoach";
+import type { DailyReport } from "@/types/glassai";
 import { Lightbulb, Wrench, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 

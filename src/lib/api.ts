@@ -1,5 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
-import type { SessionLog, DailyReport } from "@/types/unicoach";
+import type { SessionLog, DailyReport } from "@/types/glassai";
 
 const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
 
