@@ -1,6 +1,8 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download } from "lucide-react";
+import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download, LogOut } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { useAuth } from "@/contexts/AuthContext";
+import { Button } from "@/components/ui/button";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -16,6 +18,7 @@ const navItems = [
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const { user, signOut } = useAuth();
 
   return (
     <div className="min-h-screen bg-background">
@@ -55,6 +58,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </Tooltip>
               );
             })}
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={signOut}
+                  className="gap-2 text-muted-foreground hover:text-destructive"
+                >
+                  <LogOut className="h-4 w-4" />
+                  <span className="hidden lg:inline">Sign Out</span>
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="bottom" className="lg:hidden">
+                Sign Out
+              </TooltipContent>
+            </Tooltip>
           </nav>
         </div>
       </header>

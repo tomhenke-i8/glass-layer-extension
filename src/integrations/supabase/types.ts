@@ -27,6 +27,7 @@ export type Database = {
           title: string | null
           total_steps: number | null
           url: string
+          user_id: string | null
         }
         Insert: {
           completed_steps?: number | null
@@ -40,6 +41,7 @@ export type Database = {
           title?: string | null
           total_steps?: number | null
           url: string
+          user_id?: string | null
         }
         Update: {
           completed_steps?: number | null
@@ -53,6 +55,7 @@ export type Database = {
           title?: string | null
           total_steps?: number | null
           url?: string
+          user_id?: string | null
         }
         Relationships: []
       }
@@ -66,6 +69,7 @@ export type Database = {
           suggested_automations: Json | null
           suggested_tools: Json | null
           summary: string | null
+          user_id: string | null
         }
         Insert: {
           created_at?: string
@@ -76,6 +80,7 @@ export type Database = {
           suggested_automations?: Json | null
           suggested_tools?: Json | null
           summary?: string | null
+          user_id?: string | null
         }
         Update: {
           created_at?: string
@@ -86,6 +91,34 @@ export type Database = {
           suggested_automations?: Json | null
           suggested_tools?: Json | null
           summary?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          avatar_url: string | null
+          created_at: string
+          display_name: string | null
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          avatar_url?: string | null
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
