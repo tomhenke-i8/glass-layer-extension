@@ -45,7 +45,7 @@ const SecondBrain = () => (
           Your <span className="text-primary">Second Brain</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Glass Companion passively captures 70-90% of your digital activity and stores it as a queryable,
+          Glass AI passively captures 70-90% of your digital activity and stores it as a queryable,
           searchable repository — your personal memory layer for the web.
         </p>
       </motion.div>

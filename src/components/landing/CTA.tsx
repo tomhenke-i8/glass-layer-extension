@@ -31,7 +31,7 @@ const CTA = () => {
               onClick={() => navigate('/download')}
               className="group px-10 py-4 rounded-lg bg-primary text-primary-foreground font-semibold text-lg hover:scale-105 transition-transform inline-flex items-center gap-2"
             >
-              Install Glass Companion
+              Install Glass AI
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
             </button>
             <button

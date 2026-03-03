@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Glass Companion",
+  "name": "Glass AI",
   "version": "0.2.0",
   "description": "Your Universal Task Engine for the web — from intent to done.",
   "permissions": ["activeTab", "storage", "scripting", "contextMenus"],
