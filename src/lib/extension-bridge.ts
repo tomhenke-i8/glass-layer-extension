@@ -59,6 +59,11 @@ export async function sendToContentScript<T = any>(
   });
 }
 
+// Open the floating chat panel on the active tab
+export async function openChatPanel(options?: { selectedText?: string; prefill?: string }) {
+  return sendToContentScript("OPEN_CHAT_PANEL", options);
+}
+
 // Get DOM context from the active tab
 export async function getDOMContext() {
   return sendToContentScript("GET_DOM_CONTEXT");
