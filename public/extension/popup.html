@@ -10,111 +10,178 @@
       min-height: 480px;
       background: #0f1219;
       color: #e5e7eb;
-      font-family: 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
     }
+
+    /* ===== Glassmorphic Design ===== */
     .header {
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 16px 20px;
-      border-bottom: 1px solid #1e2533;
-      background: linear-gradient(135deg, rgba(45,212,191,0.05), transparent);
+      gap: 12px;
+      padding: 18px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(99,102,241,0.04));
+      backdrop-filter: blur(12px);
     }
     .logo {
-      width: 32px;
-      height: 32px;
-      background: rgba(45,212,191,0.15);
-      border-radius: 8px;
+      width: 36px;
+      height: 36px;
+      background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: 700;
-      color: #2dd4bf;
-      font-size: 16px;
+      font-weight: 800;
+      color: #0f1219;
+      font-size: 18px;
+      box-shadow: 0 4px 16px rgba(45,212,191,0.25);
     }
-    .header-text h1 { font-size: 16px; font-weight: 700; }
-    .header-text p { font-size: 11px; color: #6b7280; }
+    .header-text h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
+    .header-text p { font-size: 11px; color: #6b7280; margin-top: 2px; }
 
     .section { padding: 16px 20px; }
-    .section-title { font-size: 11px; font-weight: 600; color: #6b7280; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 10px; }
+    .section-title {
+      font-size: 10px;
+      font-weight: 700;
+      color: rgba(45,212,191,0.7);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 10px;
+    }
 
     .goal-input {
       width: 100%;
       padding: 12px 14px;
-      background: #1a1f2e;
-      border: 1px solid #2a3144;
-      border-radius: 10px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
       color: #e5e7eb;
       font-size: 14px;
       outline: none;
-      transition: border-color 0.2s;
+      transition: border-color 0.2s, box-shadow 0.2s;
       resize: none;
       font-family: inherit;
+      backdrop-filter: blur(8px);
     }
-    .goal-input:focus { border-color: #2dd4bf; }
+    .goal-input:focus {
+      border-color: rgba(45,212,191,0.5);
+      box-shadow: 0 0 0 3px rgba(45,212,191,0.1);
+    }
     .goal-input::placeholder { color: #4b5563; }
 
     .btn {
       width: 100%;
       padding: 12px;
-      border-radius: 10px;
+      border-radius: 12px;
       font-size: 14px;
       font-weight: 600;
       cursor: pointer;
       border: none;
       transition: all 0.2s;
       margin-top: 10px;
+      font-family: inherit;
     }
     .btn-primary {
       background: linear-gradient(135deg, #2dd4bf, #14b8a6);
       color: #0f1219;
+      box-shadow: 0 4px 16px rgba(45,212,191,0.2);
     }
-    .btn-primary:hover { filter: brightness(1.1); }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(45,212,191,0.3); }
+    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
     .btn-secondary {
-      background: #1a1f2e;
+      background: rgba(255,255,255,0.04);
       color: #9ca3af;
-      border: 1px solid #2a3144;
-      margin-top: 8px;
+      border: 1px solid rgba(255,255,255,0.08);
     }
-    .btn-secondary:hover { background: #232a3a; }
+    .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.12); }
+
+    /* Context toggle */
+    .context-toggle {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: rgba(45,212,191,0.06);
+      border: 1px solid rgba(45,212,191,0.12);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .context-toggle:hover { background: rgba(45,212,191,0.1); }
+    .context-toggle input { accent-color: #2dd4bf; width: 14px; height: 14px; }
+    .context-toggle label { font-size: 12px; color: #9ca3af; cursor: pointer; flex: 1; }
+    .context-toggle .badge {
+      font-size: 10px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: rgba(45,212,191,0.15);
+      color: #2dd4bf;
+      font-weight: 600;
+    }
 
     .status {
       padding: 12px 16px;
-      background: #1a1f2e;
-      border-radius: 10px;
+      background: rgba(45,212,191,0.06);
+      border-radius: 12px;
       margin-top: 10px;
       border-left: 3px solid #2dd4bf;
+      backdrop-filter: blur(8px);
     }
-    .status-step { font-size: 11px; color: #2dd4bf; font-weight: 600; text-transform: uppercase; }
-    .status-text { font-size: 13px; margin-top: 4px; line-height: 1.4; }
+    .status-step { font-size: 10px; color: #2dd4bf; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
+    .status-text { font-size: 13px; margin-top: 4px; line-height: 1.5; }
 
     .report-preview {
       padding: 12px 16px;
-      background: #1a1f2e;
-      border-radius: 10px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.6;
       max-height: 200px;
       overflow-y: auto;
       margin-top: 10px;
       color: #9ca3af;
     }
 
-    .error { color: #f87171; font-size: 12px; margin-top: 8px; }
+    .error {
+      color: #f87171;
+      font-size: 12px;
+      margin-top: 8px;
+      padding: 8px 12px;
+      background: rgba(248,113,113,0.08);
+      border-radius: 8px;
+    }
     .loading { text-align: center; padding: 20px; color: #6b7280; }
-    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid #2a3144; border-top-color: #2dd4bf; border-radius: 50%; animation: spin 0.8s linear infinite; }
+    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.06); border-top-color: #2dd4bf; border-radius: 50%; animation: spin 0.8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
 
-    .divider { height: 1px; background: #1e2533; margin: 0; }
+    .divider { height: 1px; background: rgba(255,255,255,0.04); margin: 0; }
 
     .footer {
-      padding: 12px 20px;
+      padding: 14px 20px;
       text-align: center;
       font-size: 11px;
       color: #4b5563;
+      border-top: 1px solid rgba(255,255,255,0.04);
     }
-    .footer a { color: #2dd4bf; text-decoration: none; }
+    .footer a { color: #2dd4bf; text-decoration: none; font-weight: 500; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* Quick actions */
+    .quick-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .quick-action {
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      color: #9ca3af;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .quick-action:hover { background: rgba(45,212,191,0.08); border-color: rgba(45,212,191,0.2); color: #e5e7eb; }
   </style>
 </head>
 <body>
@@ -122,14 +189,29 @@
     <div class="logo">U</div>
     <div class="header-text">
       <h1>UniCoach</h1>
-      <p>AI Web Coach</p>
+      <p>Universal Task Engine</p>
     </div>
   </div>
 
   <div class="section">
     <div class="section-title">What are you trying to do?</div>
-    <textarea id="goalInput" class="goal-input" rows="3" placeholder="e.g. Find my claim history, Change email settings..."></textarea>
+    <textarea id="goalInput" class="goal-input" rows="3" placeholder="e.g. Find my claim history, Cancel a subscription, Change my password..."></textarea>
+    
+    <div class="context-toggle">
+      <input type="checkbox" id="useContext" checked />
+      <label for="useContext">Use page context</label>
+      <span class="badge" id="contextBadge">Active</span>
+    </div>
+
     <button id="guideBtn" class="btn btn-primary">🧭 Guide Me</button>
+
+    <div class="quick-actions">
+      <button class="quick-action" data-goal="Find my account settings">⚙️ Settings</button>
+      <button class="quick-action" data-goal="Cancel subscription">🚫 Cancel</button>
+      <button class="quick-action" data-goal="Change my password">🔑 Password</button>
+      <button class="quick-action" data-goal="Download my data">📥 Data</button>
+    </div>
+
     <div id="status" style="display:none"></div>
     <div id="error" class="error" style="display:none"></div>
   </div>
@@ -143,7 +225,7 @@
   </div>
 
   <div class="footer">
-    <a href="#" id="dashboardLink">Open Dashboard</a> · v1.0.0
+    <a href="#" id="dashboardLink">Open Command Center</a> · v0.2.0
   </div>
 
   <script src="popup.js"></script>

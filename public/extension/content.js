@@ -27,6 +27,19 @@
   const PANEL_H = 500;
   const MIN_PILL_SIZE = 56;
   const SNAP_THRESHOLD = 40;
+  let hostIsLight = false;
+
+  // Detect host page theme
+  function detectHostTheme() {
+    const bg = window.getComputedStyle(document.body).backgroundColor;
+    if (!bg || bg === 'transparent') return;
+    const match = bg.match(/\d+/g);
+    if (match && match.length >= 3) {
+      const [r, g, b] = match.map(Number);
+      const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+      hostIsLight = luminance > 0.6;
+    }
+  }
 
   // ===== Shadow DOM Setup =====
   function ensureShadowHost() {
@@ -627,6 +640,7 @@
 
   // ===== Chat Panel =====
   function createChatPanel(options = {}) {
+    detectHostTheme();
     const root = ensureShadowHost();
     if (chatPanel) {
       chatPanel.style.display = "flex";
@@ -820,21 +834,29 @@
       typing.remove();
       mode.textContent = "Ready";
 
-      if (response?.error) {
-        appendMessage(panel, "assistant", "Sorry, something went wrong: " + response.error);
+      if (chrome.runtime.lastError) {
+        appendMessage(panel, "assistant", "Sorry, I couldn't connect. Please try again.");
         return;
       }
 
-      const reply = response?.plan?.response || response?.plan?.steps?.[0]?.description || response?.message || "I'm processing your request…";
+      if (response?.error) {
+        appendMessage(panel, "assistant", "⚠️ " + response.error);
+        return;
+      }
+
+      // Extract reply from chat mode response
+      const reply = response?.response || response?.plan?.response || response?.plan?.steps?.[0]?.description || response?.message || "I'm processing your request…";
       chatMessages.push({ role: "assistant", content: reply });
       appendMessage(panel, "assistant", reply);
 
       // If response contains guidance steps, offer to start guidance
-      if (response?.plan?.steps?.length > 1) {
+      const guidanceSteps = response?.plan?.steps || response?.steps;
+      if (guidanceSteps?.length > 1) {
+        const messages = panel.querySelector(".uc-messages");
         const guideBtn = document.createElement("div");
-        guideBtn.innerHTML = `<button class="uc-tooltip-btn uc-tooltip-btn-next" style="margin-top:8px;">🧭 Start Guided Navigation (${response.plan.steps.length} steps)</button>`;
+        guideBtn.innerHTML = `<button class="uc-tooltip-btn uc-tooltip-btn-next" style="margin-top:8px;">🧭 Start Guided Navigation (${guidanceSteps.length} steps)</button>`;
         guideBtn.querySelector("button").addEventListener("click", () => {
-          steps = response.plan.steps;
+          steps = guidanceSteps;
           currentStepIndex = 0;
           showStep(0);
         });
