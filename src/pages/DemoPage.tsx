@@ -170,8 +170,8 @@ const slides: DemoSlide[] = [
   {
     tag: "Live Example",
     tagColor: "bg-primary/20 text-primary",
-    title: "See It in Action",
-    subtitle: "Watch UniCoach guide you through cancelling a streaming subscription — across 3 pages, fully automated.",
+    title: "The Universal Task Engine",
+    subtitle: "Watch a user ask UniCoach to file a tax extension — then get guided step-by-step through IRS.gov, from chat to completion.",
     icon: Monitor,
     fullWidth: <LiveWalkthrough />,
   },
