@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/coach", icon: Compass, label: "Coach" },
+  { to: "/coach", icon: Compass, label: "Companion" },
   { to: "/sessions", icon: Activity, label: "Sessions" },
   { to: "/reports", icon: FileText, label: "Reports" },
   { to: "/achievements", icon: Trophy, label: "Achievements" },
@@ -30,7 +30,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <span className="text-lg font-bold text-primary">G</span>
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight">Glass Companion</h1>
+              <h1 className="text-lg font-bold tracking-tight">Glass AI</h1>
               <p className="text-xs text-muted-foreground">Visual AI Web Companion</p>
             </div>
           </Link>

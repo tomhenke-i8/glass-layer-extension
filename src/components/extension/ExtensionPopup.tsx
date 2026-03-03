@@ -120,7 +120,7 @@ const ExtensionPopup = () => {
         </div>
         <div className="flex gap-1">
           {[
-            { key: "coach" as Tab, icon: Sparkles, label: "Coach" },
+            { key: "coach" as Tab, icon: Sparkles, label: "Companion" },
             { key: "report" as Tab, icon: BarChart3, label: "Report" },
             { key: "settings" as Tab, icon: Settings, label: "Settings" },
           ].map((tab) => (

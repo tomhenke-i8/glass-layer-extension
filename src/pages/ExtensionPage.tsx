@@ -6,7 +6,7 @@ export default function ExtensionPage() {
     <div className="space-y-8 animate-slide-up">
       <div>
         <h2 className="text-2xl font-bold tracking-tight">Chrome Extension</h2>
-        <p className="text-muted-foreground">Install Glass Companion to get AI-powered guidance on any website</p>
+        <p className="text-muted-foreground">Install Glass AI to get AI-powered guidance on any website</p>
       </div>
 
       {/* Installation steps */}
@@ -35,7 +35,7 @@ export default function ExtensionPage() {
             </li>
             <li className="flex gap-3">
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">5</span>
-              <span>Click the Glass Companion icon or press <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-xs">Ctrl+Shift+U</kbd></span>
+              <span>Click the Glass AI icon or press <kbd className="rounded border border-border bg-secondary px-1.5 py-0.5 font-mono text-xs">Ctrl+Shift+U</kbd></span>
             </li>
           </ol>
         </div>
@@ -49,7 +49,7 @@ export default function ExtensionPage() {
             <div>
               <p className="text-sm font-medium">API Endpoint</p>
               <p className="mt-1 text-xs text-muted-foreground">
-                The extension connects to your Glass Companion backend automatically. The API URL is preconfigured.
+                The extension connects to your Glass AI backend automatically. The API URL is preconfigured.
               </p>
               <code className="mt-2 block rounded-lg bg-secondary/50 p-3 font-mono text-xs text-primary">
                 {import.meta.env.VITE_SUPABASE_URL}/functions/v1/
@@ -85,7 +85,7 @@ export default function ExtensionPage() {
           <div className="rounded-lg border border-border/50 bg-card p-4">
             <p className="text-sm font-semibold text-accent">2. Follow the Guide</p>
             <p className="mt-1 text-xs text-muted-foreground">
-              Glass Companion highlights elements and shows step-by-step instructions directly on the page.
+              Glass AI highlights elements and shows step-by-step instructions directly on the page.
             </p>
           </div>
           <div className="rounded-lg border border-border/50 bg-card p-4">
