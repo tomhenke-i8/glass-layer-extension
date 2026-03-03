@@ -374,6 +374,7 @@ export default function LiveWalkthrough() {
   const [phase, setPhase] = useState<Phase>("chat");
   const [currentStep, setCurrentStep] = useState(0);
   const [clicking, setClicking] = useState(false);
+  const [showCoach, setShowCoach] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [userTyped, setUserTyped] = useState("");
   const [aiTyping, setAiTyping] = useState("");
@@ -386,6 +387,7 @@ export default function LiveWalkthrough() {
     setPhase("chat");
     setCurrentStep(0);
     setClicking(false);
+    setShowCoach(false);
     setChatMessages([]);
     setUserTyped("");
     setAiTyping("");
@@ -437,10 +439,18 @@ export default function LiveWalkthrough() {
     return () => clearTimeout(t);
   }, [phase]);
 
-  // Phase: running — step auto-advance
+  // Show coach overlay after a delay when page loads (so page renders first)
   useEffect(() => {
     if (phase !== "running") return;
-    if (clicking) return;
+    setShowCoach(false);
+    const t = setTimeout(() => setShowCoach(true), 1000);
+    return () => clearTimeout(t);
+  }, [phase, currentStep]);
+
+  // Phase: running — step auto-advance (waits for coach to appear first)
+  useEffect(() => {
+    if (phase !== "running") return;
+    if (clicking || !showCoach) return;
 
     const clickTimer = setTimeout(() => {
       setClicking(true);
@@ -453,10 +463,10 @@ export default function LiveWalkthrough() {
         }
       }, 1400);
       return () => clearTimeout(advanceTimer);
-    }, 2800);
+    }, 2400);
 
     return () => clearTimeout(clickTimer);
-  }, [phase, currentStep, clicking]);
+  }, [phase, currentStep, clicking, showCoach]);
 
   const activeStep = simSteps[currentStep];
   const activePage = pages[activeStep?.pageIndex ?? 0];
@@ -616,11 +626,11 @@ export default function LiveWalkthrough() {
                 <MockElement
                   key={el.id}
                   el={el}
-                  isHighlighted={phase === "running" && el.id === activeStep?.targetId}
+                  isHighlighted={phase === "running" && showCoach && el.id === activeStep?.targetId}
                 />
               ))}
 
-              {phase === "running" && targetEl && !clicking && (
+              {phase === "running" && showCoach && targetEl && !clicking && (
                 <PulseRing el={targetEl} />
               )}
 
@@ -639,7 +649,7 @@ export default function LiveWalkthrough() {
                 />
               )}
 
-              {phase === "running" && !clicking && (
+              {phase === "running" && showCoach && !clicking && (
                 <CoachOverlay
                   step={activeStep}
                   stepIndex={currentStep}
