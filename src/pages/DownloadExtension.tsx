@@ -1,0 +1,179 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import { Download, Chrome, FolderOpen, Puzzle, CheckCircle, ArrowLeft } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
+
+const EXTENSION_FILES = [
+  "manifest.json",
+  "background.js",
+  "content.js",
+  "content.css",
+  "popup.html",
+  "popup.js",
+];
+
+const DownloadExtension = () => {
+  const [downloading, setDownloading] = useState(false);
+  const [downloaded, setDownloaded] = useState(false);
+
+  const handleDownload = async () => {
+    setDownloading(true);
+    try {
+      const zip = new JSZip();
+
+      for (const file of EXTENSION_FILES) {
+        const res = await fetch(`/extension/${file}`);
+        const text = await res.text();
+        zip.file(file, text);
+      }
+
+      // Generate icons using canvas
+      const sizes = [16, 48, 128];
+      const iconsFolder = zip.folder("icons");
+      
+      for (const size of sizes) {
+        const canvas = document.createElement("canvas");
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext("2d");
+        
+        if (ctx) {
+          const gradient = ctx.createLinearGradient(0, 0, size, size);
+          gradient.addColorStop(0, "#38bdf8");
+          gradient.addColorStop(1, "#3b82f6");
+          ctx.fillStyle = gradient;
+          ctx.beginPath();
+          ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+          ctx.fill();
+          
+          ctx.font = `${size * 0.5}px serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🧭", size / 2, size / 2);
+          
+          const blob = await new Promise<Blob | null>((resolve) =>
+            canvas.toBlob(resolve, "image/png")
+          );
+          if (blob) {
+            iconsFolder?.file(`icon${size}.png`, blob);
+          }
+        }
+      }
+
+      const content = await zip.generateAsync({ type: "blob" });
+      saveAs(content, "unicoach-extension.zip");
+      setDownloaded(true);
+    } catch (err) {
+      console.error("Download failed:", err);
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const steps = [
+    { icon: Download, title: "Download the extension", description: "Click the button above to download unicoach-extension.zip" },
+    { icon: FolderOpen, title: "Unzip the folder", description: "Extract the zip to a folder on your computer" },
+    { icon: Chrome, title: "Open Chrome Extensions", description: "Go to chrome://extensions in your browser" },
+    { icon: Puzzle, title: "Enable Developer Mode", description: "Toggle 'Developer mode' in the top-right corner" },
+    { icon: CheckCircle, title: "Load the extension", description: 'Click "Load unpacked" and select the unzipped folder' },
+  ];
+
+  return (
+    <div className="min-h-screen bg-background">
+      <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 backdrop-blur-xl bg-background/80">
+        <div className="container mx-auto px-6 h-16 flex items-center">
+          <Link to="/" className="flex items-center gap-2">
+            <span className="text-2xl">🧭</span>
+            <span className="font-bold text-lg text-foreground">UniCoach</span>
+          </Link>
+        </div>
+      </nav>
+      <main className="pt-24 pb-20 px-6">
+        <div className="max-w-2xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-center mb-12"
+          >
+            <div className="text-5xl mb-4">🧭</div>
+            <h1 className="text-3xl font-bold text-foreground mb-3">
+              Install <span className="text-primary">UniCoach</span> Extension
+            </h1>
+            <p className="text-muted-foreground">
+              Developer preview — load directly into Chrome
+            </p>
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+            className="flex justify-center mb-14"
+          >
+            <Button
+              size="lg"
+              onClick={handleDownload}
+              disabled={downloading}
+              className="px-8 py-6 text-base font-semibold"
+            >
+              {downloading ? (
+                "Packaging..."
+              ) : downloaded ? (
+                <>
+                  <CheckCircle className="w-5 h-5 mr-2" />
+                  Downloaded — Download Again
+                </>
+              ) : (
+                <>
+                  <Download className="w-5 h-5 mr-2" />
+                  Download Extension (.zip)
+                </>
+              )}
+            </Button>
+          </motion.div>
+
+          <div className="space-y-4">
+            <h2 className="text-lg font-semibold text-foreground text-center mb-6">
+              Installation Steps
+            </h2>
+            {steps.map((step, i) => (
+              <motion.div
+                key={i}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 + i * 0.08 }}
+                className="flex items-start gap-4 rounded-xl border border-border bg-card p-4"
+              >
+                <div className="flex-shrink-0 w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                  <step.icon className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-sm font-semibold text-foreground">
+                    {i + 1}. {step.title}
+                  </div>
+                  <div className="text-sm text-muted-foreground mt-0.5">
+                    {step.description}
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="mt-10 text-center">
+            <Button variant="ghost" size="sm" asChild>
+              <Link to="/">
+                <ArrowLeft className="w-4 h-4 mr-1.5" />
+                Back to Home
+              </Link>
+            </Button>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
+
+export default DownloadExtension;

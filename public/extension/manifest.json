@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "UniCoach – AI Web Coach",
-  "version": "1.0.0",
-  "description": "AI-powered visual web coaching & daily productivity reports",
+  "name": "UniCoach",
+  "version": "0.1.0",
+  "description": "Your AI-powered life coach for the web — save time, save money, solve problems smarter.",
   "permissions": ["activeTab", "storage", "scripting"],
   "action": {
     "default_popup": "popup.html",
@@ -13,25 +13,16 @@
     }
   },
   "background": {
-    "service_worker": "background.js",
-    "type": "module"
+    "service_worker": "background.js"
   },
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
       "js": ["content.js"],
-      "css": ["content.css"]
+      "css": ["content.css"],
+      "run_at": "document_idle"
     }
   ],
-  "commands": {
-    "_execute_action": {
-      "suggested_key": {
-        "default": "Ctrl+Shift+U",
-        "mac": "Command+Shift+U"
-      },
-      "description": "Open UniCoach"
-    }
-  },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",
