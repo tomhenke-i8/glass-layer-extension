@@ -16,6 +16,10 @@
   let dragOffset = { x: 0, y: 0 };
   let panelPos = { x: -1, y: -1 }; // -1 = use default
   let unreadCount = 0;
+  let fontSize = 14; // base font size in px
+  const FONT_MIN = 11;
+  const FONT_MAX = 22;
+  const FONT_STEP = 1;
 
   // ===== Constants =====
   const ACCENT = "#3B82F6";
@@ -160,6 +164,34 @@
         pointer-events: auto;
       }
       .uc-header-btn:hover { background: rgba(255, 255, 255, 0.12); color: #e5e7eb; }
+
+      /* Font size control */
+      .uc-font-ctrl {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        margin-right: 2px;
+      }
+      .uc-font-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: none;
+        background: rgba(255, 255, 255, 0.06);
+        color: #9ca3af;
+        font-size: 12px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+        pointer-events: auto;
+        font-family: inherit;
+        line-height: 1;
+      }
+      .uc-font-btn:hover { background: rgba(255, 255, 255, 0.12); color: #e5e7eb; }
+      .uc-font-label { font-size: 10px; color: #6b7280; min-width: 14px; text-align: center; }
 
       /* ===== Messages ===== */
       .uc-messages {
@@ -726,6 +758,10 @@
           <div class="uc-title">Glass AI</div>
           <div class="uc-mode">Ready</div>
         </div>
+        <div class="uc-font-ctrl">
+          <button class="uc-font-btn uc-btn-font-down" title="Decrease font size">A−</button>
+          <button class="uc-font-btn uc-btn-font-up" title="Increase font size">A+</button>
+        </div>
         <button class="uc-header-btn uc-btn-minimize" title="Minimize">─</button>
         <button class="uc-header-btn uc-btn-close" title="Close">✕</button>
       </div>
@@ -866,7 +902,23 @@
     const sendBtn = panel.querySelector(".uc-send");
     const closeBtn = panel.querySelector(".uc-btn-close");
     const minBtn = panel.querySelector(".uc-btn-minimize");
+    const fontDownBtn = panel.querySelector(".uc-btn-font-down");
+    const fontUpBtn = panel.querySelector(".uc-btn-font-up");
 
+    // Font size controls
+    function applyFontSize() {
+      panel.style.fontSize = fontSize + "px";
+    }
+    applyFontSize();
+
+    fontDownBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (fontSize > FONT_MIN) { fontSize -= FONT_STEP; applyFontSize(); }
+    });
+    fontUpBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (fontSize < FONT_MAX) { fontSize += FONT_STEP; applyFontSize(); }
+    });
     // Auto-expand textarea
     input.addEventListener("input", () => {
       input.style.height = "auto";
