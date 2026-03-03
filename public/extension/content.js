@@ -337,20 +337,22 @@
         border: 2px solid rgba(15, 18, 25, 0.9);
       }
 
-      /* ===== Resize Handle ===== */
-      .uc-resize {
+      /* ===== Resize Handles (all edges + corners) ===== */
+      .uc-resize-handle {
         position: absolute;
-        bottom: 0;
-        right: 0;
-        width: 16px;
-        height: 16px;
-        cursor: nwse-resize;
         pointer-events: auto;
-        opacity: 0.3;
-        transition: opacity 0.2s;
+        z-index: 10;
       }
-      .uc-resize:hover { opacity: 0.6; }
-      .uc-resize::after {
+      .uc-resize-n { top: -3px; left: 8px; right: 8px; height: 6px; cursor: n-resize; }
+      .uc-resize-s { bottom: -3px; left: 8px; right: 8px; height: 6px; cursor: s-resize; }
+      .uc-resize-e { right: -3px; top: 8px; bottom: 8px; width: 6px; cursor: e-resize; }
+      .uc-resize-w { left: -3px; top: 8px; bottom: 8px; width: 6px; cursor: w-resize; }
+      .uc-resize-ne { top: -3px; right: -3px; width: 12px; height: 12px; cursor: ne-resize; }
+      .uc-resize-nw { top: -3px; left: -3px; width: 12px; height: 12px; cursor: nw-resize; }
+      .uc-resize-se { bottom: -3px; right: -3px; width: 12px; height: 12px; cursor: se-resize; }
+      .uc-resize-sw { bottom: -3px; left: -3px; width: 12px; height: 12px; cursor: sw-resize; }
+      /* Visual indicator for SE corner */
+      .uc-resize-se::after {
         content: '';
         position: absolute;
         bottom: 4px;
@@ -359,7 +361,63 @@
         height: 8px;
         border-right: 2px solid #6b7280;
         border-bottom: 2px solid #6b7280;
+        opacity: 0.3;
+        transition: opacity 0.2s;
       }
+      .uc-resize-se:hover::after { opacity: 0.6; }
+
+      /* ===== Minimized Bar ===== */
+      .uc-minimized-bar {
+        position: fixed;
+        height: 40px;
+        min-width: 280px;
+        max-width: 90vw;
+        border-radius: 12px;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 0 12px;
+        pointer-events: auto;
+        z-index: 2147483647;
+        background: rgba(15, 18, 25, 0.9);
+        backdrop-filter: blur(24px) saturate(1.4);
+        -webkit-backdrop-filter: blur(24px) saturate(1.4);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        color: #e5e7eb;
+        font-size: 13px;
+        cursor: grab;
+        user-select: none;
+        animation: uc-slide-in 0.25s ease-out;
+      }
+      .uc-minimized-bar:active { cursor: grabbing; }
+      .uc-minimized-bar .uc-bar-logo {
+        width: 24px; height: 24px; border-radius: 6px;
+        background: linear-gradient(135deg, ${ACCENT}, #6366f1);
+        display: flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 11px; color: #fff; flex-shrink: 0;
+      }
+      .uc-minimized-bar .uc-bar-title {
+        font-size: 12px; font-weight: 600; color: #f3f4f6; white-space: nowrap;
+      }
+      .uc-minimized-bar .uc-bar-input {
+        flex: 1; min-width: 100px;
+        background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.08);
+        border-radius: 8px; padding: 5px 10px; color: #e5e7eb;
+        font-size: 12px; font-family: inherit; outline: none;
+      }
+      .uc-minimized-bar .uc-bar-input:focus { border-color: rgba(${ACCENT_RGB}, 0.5); }
+      .uc-minimized-bar .uc-bar-input::placeholder { color: #6b7280; }
+      .uc-minimized-bar .uc-bar-btn {
+        width: 26px; height: 26px; border-radius: 6px; border: none;
+        background: rgba(255,255,255,0.06); color: #9ca3af;
+        font-size: 12px; cursor: pointer; display: flex;
+        align-items: center; justify-content: center; transition: all 0.15s;
+        flex-shrink: 0; pointer-events: auto;
+      }
+      .uc-minimized-bar .uc-bar-btn:hover { background: rgba(255,255,255,0.12); color: #e5e7eb; }
 
       /* ===== Visual Guidance Elements ===== */
 
@@ -681,7 +739,14 @@
         <textarea class="uc-input" placeholder="Ask anything or describe your task…" rows="1"></textarea>
         <button class="uc-send" title="Send">▶</button>
       </div>
-      <div class="uc-resize"></div>
+      <div class="uc-resize-handle uc-resize-n" data-dir="n"></div>
+      <div class="uc-resize-handle uc-resize-s" data-dir="s"></div>
+      <div class="uc-resize-handle uc-resize-e" data-dir="e"></div>
+      <div class="uc-resize-handle uc-resize-w" data-dir="w"></div>
+      <div class="uc-resize-handle uc-resize-ne" data-dir="ne"></div>
+      <div class="uc-resize-handle uc-resize-nw" data-dir="nw"></div>
+      <div class="uc-resize-handle uc-resize-se" data-dir="se"></div>
+      <div class="uc-resize-handle uc-resize-sw" data-dir="sw"></div>
     `;
 
     root.appendChild(panel);
@@ -744,27 +809,55 @@
     });
   }
 
-  // ===== Resize Logic =====
+  // ===== Multi-directional Resize Logic =====
   function setupResize(panel) {
-    const handle = panel.querySelector(".uc-resize");
+    const handles = panel.querySelectorAll(".uc-resize-handle");
     let resizing = false;
+    let resizeDir = "";
+    let startX = 0, startY = 0, startW = 0, startH = 0, startL = 0, startT = 0;
 
-    handle.addEventListener("mousedown", (e) => {
-      resizing = true;
-      e.preventDefault();
-      e.stopPropagation();
+    handles.forEach(handle => {
+      handle.addEventListener("mousedown", (e) => {
+        resizing = true;
+        resizeDir = handle.dataset.dir;
+        startX = e.clientX;
+        startY = e.clientY;
+        const rect = panel.getBoundingClientRect();
+        startW = rect.width;
+        startH = rect.height;
+        startL = rect.left;
+        startT = rect.top;
+        panel.style.transition = "none";
+        e.preventDefault();
+        e.stopPropagation();
+      });
     });
 
     document.addEventListener("mousemove", (e) => {
       if (!resizing) return;
-      const rect = panel.getBoundingClientRect();
-      const w = Math.max(320, e.clientX - rect.left);
-      const h = Math.max(360, e.clientY - rect.top);
-      panel.style.width = w + "px";
-      panel.style.height = h + "px";
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      let newW = startW, newH = startH, newL = startL, newT = startT;
+
+      if (resizeDir.includes("e")) newW = Math.max(320, startW + dx);
+      if (resizeDir.includes("w")) { newW = Math.max(320, startW - dx); newL = startL + dx; if (newW <= 320) newL = startL + startW - 320; }
+      if (resizeDir.includes("s")) newH = Math.max(360, startH + dy);
+      if (resizeDir.includes("n")) { newH = Math.max(360, startH - dy); newT = startT + dy; if (newH <= 360) newT = startT + startH - 360; }
+
+      panel.style.width = newW + "px";
+      panel.style.height = newH + "px";
+      panel.style.left = newL + "px";
+      panel.style.top = newT + "px";
+      panelPos.x = newL;
+      panelPos.y = newT;
     });
 
-    document.addEventListener("mouseup", () => { resizing = false; });
+    document.addEventListener("mouseup", () => {
+      if (resizing) {
+        resizing = false;
+        panel.style.transition = "";
+      }
+    });
   }
 
   // ===== Chat Events =====
@@ -880,54 +973,104 @@
     }
   }
 
-  // ===== Minimize / Restore =====
+  // ===== Minimize to Bar / Restore =====
+  let minimizedBar = null;
+
   function minimizeToFab(panel) {
     isMinimized = true;
     panel.style.display = "none";
 
     const root = ensureShadowHost();
-    const pill = document.createElement("div");
-    pill.className = "uc-pill";
-    pill.innerHTML = "U";
-    pill.style.bottom = "24px";
-    pill.style.right = "24px";
-    pill.setAttribute("data-role", "pill");
+    const rect = panel.getBoundingClientRect();
 
-    pill.addEventListener("click", () => restoreFromPill());
+    const bar = document.createElement("div");
+    bar.className = "uc-minimized-bar";
+    bar.style.left = rect.left + "px";
+    bar.style.bottom = "24px";
+    bar.style.width = Math.max(280, rect.width) + "px";
+    bar.style.top = "auto";
+    bar.setAttribute("data-role", "minimized-bar");
 
-    // Drag support for pill
-    let pillDragging = false;
-    let pdx = 0, pdy = 0;
-    pill.addEventListener("mousedown", (e) => {
-      pillDragging = true;
-      pdx = e.clientX - pill.getBoundingClientRect().left;
-      pdy = e.clientY - pill.getBoundingClientRect().top;
+    bar.innerHTML = `
+      <div class="uc-bar-logo">G</div>
+      <span class="uc-bar-title">Glass AI</span>
+      <input class="uc-bar-input" placeholder="Ask anything..." />
+      <button class="uc-bar-btn uc-bar-expand" title="Expand">⬆</button>
+      <button class="uc-bar-btn uc-bar-close-btn" title="Close">✕</button>
+    `;
+
+    // Wire bar events
+    const barInput = bar.querySelector(".uc-bar-input");
+    const expandBtn = bar.querySelector(".uc-bar-expand");
+    const closeBarBtn = bar.querySelector(".uc-bar-close-btn");
+
+    barInput.addEventListener("mousedown", (e) => e.stopPropagation());
+    barInput.addEventListener("click", (e) => e.stopPropagation());
+    barInput.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Enter") {
+        const text = barInput.value.trim();
+        if (text) {
+          barInput.value = "";
+          restoreFromBar();
+          // Send the message after restoring
+          if (chatPanel) {
+            const input = chatPanel.querySelector(".uc-input");
+            if (input) { input.value = text; sendMessage(chatPanel); }
+          }
+        }
+      }
+    });
+
+    expandBtn.addEventListener("click", (e) => { e.stopPropagation(); restoreFromBar(); });
+    closeBarBtn.addEventListener("click", (e) => { e.stopPropagation(); bar.remove(); minimizedBar = null; });
+
+    // Drag support for bar
+    let barDragging = false;
+    let bdx = 0, bdy = 0;
+    bar.addEventListener("mousedown", (e) => {
+      if (e.target.tagName === "INPUT" || e.target.tagName === "BUTTON") return;
+      barDragging = true;
+      bdx = e.clientX - bar.getBoundingClientRect().left;
+      bdy = e.clientY - bar.getBoundingClientRect().top;
+      bar.style.transition = "none";
       e.preventDefault();
     });
     document.addEventListener("mousemove", (e) => {
-      if (!pillDragging) return;
-      pill.style.left = (e.clientX - pdx) + "px";
-      pill.style.top = (e.clientY - pdy) + "px";
-      pill.style.right = "auto";
-      pill.style.bottom = "auto";
+      if (!barDragging) return;
+      bar.style.left = (e.clientX - bdx) + "px";
+      bar.style.top = (e.clientY - bdy) + "px";
+      bar.style.bottom = "auto";
     });
-    document.addEventListener("mouseup", () => { pillDragging = false; });
+    document.addEventListener("mouseup", () => {
+      if (barDragging) { barDragging = false; bar.style.transition = ""; }
+    });
 
-    root.appendChild(pill);
+    root.appendChild(bar);
+    minimizedBar = bar;
+    setTimeout(() => barInput.focus(), 100);
   }
 
-  function restoreFromPill() {
+  function restoreFromBar() {
     isMinimized = false;
     unreadCount = 0;
-    const pill = shadowRoot.querySelector("[data-role='pill']");
+    if (minimizedBar) { minimizedBar.remove(); minimizedBar = null; }
+    const oldBar = shadowRoot?.querySelector("[data-role='minimized-bar']");
+    if (oldBar) oldBar.remove();
+    // Also remove legacy pills
+    const pill = shadowRoot?.querySelector("[data-role='pill']");
     if (pill) pill.remove();
     if (chatPanel) chatPanel.style.display = "flex";
   }
 
+  // Keep legacy restoreFromPill as alias
+  function restoreFromPill() { restoreFromBar(); }
+
   function updatePillBadge() {
-    const pill = shadowRoot?.querySelector("[data-role='pill']");
-    if (!pill) return;
-    let badge = pill.querySelector(".uc-badge");
+    // Update badge on minimized bar
+    const bar = shadowRoot?.querySelector("[data-role='minimized-bar']");
+    if (!bar) return;
+    let badge = bar.querySelector(".uc-badge");
     if (unreadCount <= 0) {
       if (badge) badge.remove();
       return;
@@ -935,7 +1078,8 @@
     if (!badge) {
       badge = document.createElement("span");
       badge.className = "uc-badge";
-      pill.appendChild(badge);
+      badge.style.cssText = "position:absolute;top:-6px;right:-6px;";
+      bar.appendChild(badge);
     }
     badge.textContent = unreadCount > 9 ? "9+" : unreadCount;
   }
