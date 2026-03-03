@@ -30,7 +30,7 @@ chrome.runtime.onInstalled.addListener(() => {
 });
 
 // ===== Context Menu Click Handler =====
-chrome.contextMenus.onClicked.addListener((info, tab) => {
+chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
 
   const payload = {
@@ -40,7 +40,6 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     pageUrl: info.pageUrl || "",
   };
 
-  // If selection context, pre-fill chat with selected text
   if (info.menuItemId === "glassai-selection") {
     payload.prefill = `Tell me about: "${info.selectionText}"`;
   } else if (info.menuItemId === "glassai-guide") {
@@ -48,7 +47,20 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
     payload.autoGuide = true;
   }
 
-  chrome.tabs.sendMessage(tab.id, payload);
+  try {
+    await chrome.tabs.sendMessage(tab.id, payload);
+  } catch (e) {
+    // Content script not injected on this tab (e.g. chrome:// pages) — inject it first
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["content.js"],
+      });
+      await chrome.tabs.sendMessage(tab.id, payload);
+    } catch (injectErr) {
+      console.warn("Cannot inject content script on this page:", injectErr.message);
+    }
+  }
 });
 
 // ===== Message Listener =====
@@ -82,9 +94,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "OPEN_PANEL") {
-    chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+    chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
       if (tabs[0]?.id) {
-        chrome.tabs.sendMessage(tabs[0].id, { type: "OPEN_CHAT_PANEL" });
+        try {
+          await chrome.tabs.sendMessage(tabs[0].id, { type: "OPEN_CHAT_PANEL" });
+        } catch (e) {
+          console.warn("Content script not available on this tab:", e.message);
+        }
       }
     });
     return false;
