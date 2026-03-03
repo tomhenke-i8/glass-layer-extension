@@ -463,7 +463,7 @@ export default function LiveWalkthrough() {
         }
       }, 1400);
       return () => clearTimeout(advanceTimer);
-    }, 2400);
+    }, 3600);
 
     return () => clearTimeout(clickTimer);
   }, [phase, currentStep, clicking, showCoach]);
