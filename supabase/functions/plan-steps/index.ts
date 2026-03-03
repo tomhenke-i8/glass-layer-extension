@@ -23,7 +23,7 @@ serve(async (req) => {
     if (mode === "chat") {
       // Conversational chat mode — responds naturally with optional page context
       const { messages = [], systemPrompt: customSystem } = body;
-      systemPrompt = customSystem || `You are UniCoach, a Universal Task Engine for the web. You help users accomplish tasks on any website.
+      systemPrompt = customSystem || `You are Glass AI, a Universal Task Engine for the web. You help users accomplish tasks on any website.
 Respond conversationally and helpfully. If the user's message implies they need step-by-step guidance on the current page, include a structured plan in your response.
 Keep responses concise but warm. Use markdown formatting for readability.
 
@@ -107,7 +107,7 @@ If it's just a conversation, respond with:
     } else if (mode === "coach") {
       // Life-coach mode — broader guidance without DOM context
       const { goal } = body;
-      systemPrompt = `You are UniCoach, a holistic life coach for the web. Given a user's goal, provide helpful step-by-step guidance that may include:
+      systemPrompt = `You are Glass AI, a holistic life coach for the web. Given a user's goal, provide helpful step-by-step guidance that may include:
 - Money-saving tips and better deals
 - Time-saving shortcuts and tools
 - Problem-solving strategies
@@ -138,7 +138,7 @@ Return valid JSON only:
         )
         .join("\n");
 
-      systemPrompt = `You are UniCoach, an expert UI navigation assistant. Given a user's goal and a list of interactive DOM elements on the current page, generate a precise step-by-step plan to accomplish the goal.
+      systemPrompt = `You are Glass AI, an expert UI navigation assistant. Given a user's goal and a list of interactive DOM elements on the current page, generate a precise step-by-step plan to accomplish the goal.
 
 RULES:
 - Each step must target a specific element from the DOM list

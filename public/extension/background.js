@@ -1,4 +1,4 @@
-// UniCoach Background Service Worker
+// Glass AI Background Service Worker
 // Handles context menus, message routing, and API calls
 
 const API_BASE = "%%SUPABASE_URL%%/functions/v1";
@@ -6,25 +6,25 @@ const API_KEY = "%%SUPABASE_ANON_KEY%%";
 
 // ===== Context Menu Setup =====
 chrome.runtime.onInstalled.addListener(() => {
-  console.log("UniCoach installed");
-  chrome.storage.local.set({ unicoach_enabled: true });
+  console.log("Glass AI installed");
+  chrome.storage.local.set({ glassai_enabled: true });
 
   // Create right-click context menu
   chrome.contextMenus.create({
-    id: "unicoach-ask",
-    title: "Ask UniCoach AI",
+    id: "glassai-ask",
+    title: "Ask Glass AI",
     contexts: ["all"],
   });
 
   chrome.contextMenus.create({
-    id: "unicoach-guide",
+    id: "glassai-guide",
     title: "Guide me on this page",
     contexts: ["page", "frame"],
   });
 
   chrome.contextMenus.create({
-    id: "unicoach-selection",
-    title: "Ask UniCoach about '%s'",
+    id: "glassai-selection",
+    title: "Ask Glass AI about '%s'",
     contexts: ["selection"],
   });
 });
@@ -41,9 +41,9 @@ chrome.contextMenus.onClicked.addListener((info, tab) => {
   };
 
   // If selection context, pre-fill chat with selected text
-  if (info.menuItemId === "unicoach-selection") {
+  if (info.menuItemId === "glassai-selection") {
     payload.prefill = `Tell me about: "${info.selectionText}"`;
-  } else if (info.menuItemId === "unicoach-guide") {
+  } else if (info.menuItemId === "glassai-guide") {
     payload.prefill = "";
     payload.autoGuide = true;
   }
@@ -101,7 +101,7 @@ async function handleChatMessage({ messages, pageContext }) {
 
   // If page context is available, include it in the system prompt
   if (pageContext) {
-    payload.systemPrompt = `You are UniCoach, a Universal Task Engine that helps users accomplish tasks on any website. You are currently on: ${pageContext.url} (${pageContext.title}). Available interactive elements on this page: ${JSON.stringify(pageContext.elements?.slice(0, 30))}. If the user asks for guidance on this page, provide step-by-step instructions referencing specific elements. For general questions, respond conversationally and helpfully.`;
+    payload.systemPrompt = `You are Glass AI, a Universal Task Engine that helps users accomplish tasks on any website. You are currently on: ${pageContext.url} (${pageContext.title}). Available interactive elements on this page: ${JSON.stringify(pageContext.elements?.slice(0, 30))}. If the user asks for guidance on this page, provide step-by-step instructions referencing specific elements. For general questions, respond conversationally and helpfully.`;
   }
 
   const resp = await fetch(`${API_BASE}/plan-steps`, {

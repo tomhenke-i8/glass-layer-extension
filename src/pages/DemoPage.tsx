@@ -48,10 +48,10 @@ const MockBrowser = ({ children }: { children: React.ReactNode }) => (
 
 const slides: DemoSlide[] = [
   {
-    tag: "What is UniCoach?",
+    tag: "What is Glass AI?",
     tagColor: "bg-primary/20 text-primary",
     title: "Your AI Web Coach",
-    subtitle: "UniCoach watches what you're trying to do on any website and guides you step-by-step — like having an expert looking over your shoulder.",
+    subtitle: "Glass AI watches what you're trying to do on any website and guides you step-by-step — like having an expert looking over your shoulder.",
     icon: Compass,
     bullets: [
       "Works as a Chrome extension on any website",
@@ -67,7 +67,7 @@ const slides: DemoSlide[] = [
           <div className="relative mt-4 p-3 rounded-lg border-2 border-primary bg-primary/5">
             <div className="flex items-center gap-2 mb-2">
               <Compass className="w-4 h-4 text-primary" />
-              <span className="text-xs font-semibold text-primary">UniCoach</span>
+              <span className="text-xs font-semibold text-primary">Glass AI</span>
             </div>
             <p className="text-xs text-muted-foreground">Click "Account Settings" in the top-right menu</p>
             <div className="mt-2 flex gap-2">
@@ -83,7 +83,7 @@ const slides: DemoSlide[] = [
     tag: "How It Works",
     tagColor: "bg-accent/20 text-accent",
     title: "Tell It What You Want",
-    subtitle: "Just describe your goal in plain English. UniCoach's AI analyzes the page and creates a personalized action plan.",
+    subtitle: "Just describe your goal in plain English. Glass AI's AI analyzes the page and creates a personalized action plan.",
     icon: Brain,
     bullets: [
       '"Change my profile picture on LinkedIn"',
@@ -171,7 +171,7 @@ const slides: DemoSlide[] = [
     tag: "Live Example",
     tagColor: "bg-primary/20 text-primary",
     title: "The Universal Task Engine",
-    subtitle: "Pick a real-world scenario and watch UniCoach guide a user step-by-step — from vague intent to task completion, on any website.",
+    subtitle: "Pick a real-world scenario and watch Glass AI guide a user step-by-step — from vague intent to task completion, on any website.",
     icon: Monitor,
     fullWidth: <LiveWalkthrough />,
   },
@@ -179,7 +179,7 @@ const slides: DemoSlide[] = [
     tag: "Beyond Productivity",
     tagColor: "bg-accent/20 text-accent",
     title: "Save Money, Time & Stress",
-    subtitle: "UniCoach isn't just about productivity. It spots opportunities to save money, solve problems smarter, and make better decisions.",
+    subtitle: "Glass AI isn't just about productivity. It spots opportunities to save money, solve problems smarter, and make better decisions.",
     icon: DollarSign,
     bullets: [
       "Find hidden cancellation pages and save on subscriptions",
@@ -211,7 +211,7 @@ const slides: DemoSlide[] = [
     tag: "Privacy First",
     tagColor: "bg-primary/20 text-primary",
     title: "You Control Your Data",
-    subtitle: "Choose how much data UniCoach can see. Three privacy tiers let you balance helpfulness with privacy.",
+    subtitle: "Choose how much data Glass AI can see. Three privacy tiers let you balance helpfulness with privacy.",
     icon: Shield,
     bullets: [
       "Strict — only page structure, no text content",
@@ -294,7 +294,7 @@ const slides: DemoSlide[] = [
   {
     tag: "Get Started",
     tagColor: "bg-primary/20 text-primary",
-    title: "Ready to Try UniCoach?",
+    title: "Ready to Try Glass AI?",
     subtitle: "Install the Chrome extension or explore the dashboard to see your coaching sessions, reports, and achievements.",
     icon: Download,
     bullets: [
@@ -310,7 +310,7 @@ const slides: DemoSlide[] = [
             <Globe className="w-8 h-8 text-primary" />
           </div>
           <div>
-            <p className="text-sm font-semibold text-foreground">UniCoach Extension</p>
+            <p className="text-sm font-semibold text-foreground">Glass AI Extension</p>
             <p className="text-xs text-muted-foreground mt-1">Ready to install</p>
           </div>
           <div className="flex flex-col gap-2">
@@ -345,9 +345,9 @@ export default function DemoPage() {
         <div className="container flex h-14 items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-              <span className="text-base font-bold text-primary">U</span>
+              <span className="text-base font-bold text-primary">G</span>
             </div>
-            <span className="font-bold text-foreground">UniCoach</span>
+            <span className="font-bold text-foreground">Glass AI</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-accent/20 text-accent font-medium">Demo</span>
           </Link>
           <div className="flex items-center gap-3">

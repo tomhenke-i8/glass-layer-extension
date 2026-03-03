@@ -84,7 +84,7 @@ const ExtensionPopup = () => {
     } else {
       setTimeout(() => {
         setReport(
-          "## 📊 Today's Summary\n\n- **Sessions:** 8 completed\n- **Success Rate:** 87%\n- **Time Coached:** 34 min\n\n## 💰 Money-Saving Finds\n\n- You shopped on 3 sites without checking for coupons — **Honey** or **Capital One Shopping** could've saved ~$18\n- Your Netflix + Hulu + Disney+ = $42/mo. **Trim** can find bundles saving $15/mo\n\n## ⏱️ Time Shortcuts\n\n- You compared prices across 6 tabs — **Google Shopping** does this in one search\n- **1Password** would save ~12 min/day on login forms\n\n## 🧠 Smarter Solutions\n\n- You searched 7 pages for product reviews — **Perplexity AI** synthesizes reviews instantly\n- For your tax question, **TurboTax Live** has free expert chat\n\n## 💡 UniCoach Tips\n\nTry voice input for hands-free coaching! Say \"find me a better deal\" on any product page."
+          "## 📊 Today's Summary\n\n- **Sessions:** 8 completed\n- **Success Rate:** 87%\n- **Time Coached:** 34 min\n\n## 💰 Money-Saving Finds\n\n- You shopped on 3 sites without checking for coupons — **Honey** or **Capital One Shopping** could've saved ~$18\n- Your Netflix + Hulu + Disney+ = $42/mo. **Trim** can find bundles saving $15/mo\n\n## ⏱️ Time Shortcuts\n\n- You compared prices across 6 tabs — **Google Shopping** does this in one search\n- **1Password** would save ~12 min/day on login forms\n\n## 🧠 Smarter Solutions\n\n- You searched 7 pages for product reviews — **Perplexity AI** synthesizes reviews instantly\n- For your tax question, **TurboTax Live** has free expert chat\n\n## 💡 Glass AI Tips\n\nTry voice input for hands-free coaching! Say \"find me a better deal\" on any product page."
         );
         setReportLoading(false);
       }, 1500);
@@ -116,7 +116,7 @@ const ExtensionPopup = () => {
           <div className="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
             <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
           </div>
-          <span className="font-bold text-sm text-foreground">UniCoach</span>
+          <span className="font-bold text-sm text-foreground">Glass AI</span>
         </div>
         <div className="flex gap-1">
           {[
@@ -291,7 +291,7 @@ const ExtensionPopup = () => {
 
               <div className="pt-4 border-t border-border">
                 <div className="text-[10px] text-muted-foreground space-y-1">
-                  <p>UniCoach v1.0.0</p>
+                  <p>Glass AI v1.0.0</p>
                   <p>All data processed locally. AI calls use anonymized data only.</p>
                 </div>
               </div>

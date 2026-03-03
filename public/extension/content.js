@@ -1,4 +1,4 @@
-// UniCoach Content Script — Glass Layer Engine
+// Glass AI Content Script — Glass Layer Engine
 // Shadow DOM isolated overlay with chat panel, visual guidance, and context menu support
 
 (function () {
@@ -45,7 +45,7 @@
   function ensureShadowHost() {
     if (shadowHost) return shadowRoot;
     shadowHost = document.createElement("div");
-    shadowHost.id = "unicoach-shadow-host";
+    shadowHost.id = "glassai-shadow-host";
     shadowHost.style.cssText = "position:fixed;top:0;left:0;width:0;height:0;z-index:2147483647;pointer-events:none;";
     document.documentElement.appendChild(shadowHost);
     shadowRoot = shadowHost.attachShadow({ mode: "closed" });
@@ -663,9 +663,9 @@
 
     panel.innerHTML = `
       <div class="uc-header">
-        <div class="uc-logo">U</div>
+        <div class="uc-logo">G</div>
         <div style="flex:1">
-          <div class="uc-title">UniCoach</div>
+          <div class="uc-title">Glass AI</div>
           <div class="uc-mode">Ready</div>
         </div>
         <button class="uc-header-btn uc-btn-minimize" title="Minimize">─</button>
@@ -673,7 +673,7 @@
       </div>
       <div class="uc-messages">
         <div class="uc-msg uc-msg-assistant">
-          Hey! I'm UniCoach — your Universal Task Engine. Ask me anything or tell me what you're trying to do on this page. 🚀
+          Hey! I'm Glass AI — your Universal Task Engine. Ask me anything or tell me what you're trying to do on this page. 🚀
         </div>
         ${options.selectedText ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>` : ''}
       </div>
@@ -1207,7 +1207,7 @@
       payload: {
         url: window.location.href,
         title: document.title,
-        goal: window.__unicoach_goal || "",
+        goal: window.__glassai_goal || "",
         steps: steps,
         completedSteps: Math.min(currentStepIndex, steps.length),
         totalSteps: steps.length,
@@ -1251,7 +1251,7 @@
     if (message.type === "START_GUIDANCE") {
       steps = message.steps || [];
       currentStepIndex = 0;
-      window.__unicoach_goal = message.goal || "";
+      window.__glassai_goal = message.goal || "";
       showStep(0);
       sendResponse({ ok: true });
       return true;

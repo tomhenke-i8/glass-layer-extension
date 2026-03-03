@@ -239,7 +239,7 @@ const CoachOverlay = ({
       <div className="w-5 h-5 rounded-full bg-primary flex items-center justify-center">
         <Sparkles className="w-3 h-3 text-primary-foreground" />
       </div>
-      <span className="font-semibold text-xs text-foreground">UniCoach</span>
+      <span className="font-semibold text-xs text-foreground">Glass AI</span>
       <div className="ml-auto flex items-center gap-1">
         <ShieldCheck className="w-3 h-3 text-success" />
         <span className="text-[8px] text-success">Verified</span>
@@ -440,7 +440,7 @@ export default function LiveWalkthrough() {
             <div className="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
               <Sparkles className="w-3.5 h-3.5 text-primary-foreground" />
             </div>
-            <span className="font-semibold text-sm text-foreground">UniCoach — Task Navigator</span>
+            <span className="font-semibold text-sm text-foreground">Glass AI — Task Navigator</span>
             <span className="ml-auto text-[10px] text-muted-foreground">Connected</span>
             <span className="w-2 h-2 rounded-full bg-success" />
           </div>
@@ -450,7 +450,7 @@ export default function LiveWalkthrough() {
             {chatMessages.length === 0 && phase === "chat" && (
               <div className="flex flex-col items-center justify-center h-48 text-center">
                 <FileText className="w-10 h-10 text-muted-foreground/30 mb-3" />
-                <p className="text-sm text-muted-foreground">Tell UniCoach what you need to accomplish</p>
+                <p className="text-sm text-muted-foreground">Tell Glass AI what you need to accomplish</p>
                 <p className="text-xs text-muted-foreground/60 mt-1">{scenario.shortDesc}</p>
               </div>
             )}

@@ -24,11 +24,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="container flex h-16 items-center justify-between">
           <Link to="/" className="flex items-center gap-3">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-              <span className="text-lg font-bold text-primary">U</span>
+              <span className="text-lg font-bold text-primary">G</span>
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight">UniCoach</h1>
-              <p className="text-xs text-muted-foreground">AI Web Coach</p>
+              <h1 className="text-lg font-bold tracking-tight">Glass AI</h1>
+              <p className="text-xs text-muted-foreground">Visual AI Web Coach</p>
             </div>
           </Link>
           <nav className="flex items-center gap-1 overflow-x-auto">
