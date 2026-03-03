@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
+import LiveWalkthrough from "@/components/demo/LiveWalkthrough";
 import {
   ChevronLeft,
   ChevronRight,
@@ -15,6 +16,7 @@ import {
   Lightbulb,
   Trophy,
   ArrowRight,
+  Monitor,
 } from "lucide-react";
 
 interface DemoSlide {
@@ -23,8 +25,9 @@ interface DemoSlide {
   title: string;
   subtitle: string;
   icon: React.ElementType;
-  bullets: string[];
-  visual: React.ReactNode;
+  bullets?: string[];
+  visual?: React.ReactNode;
+  fullWidth?: React.ReactNode;
 }
 
 const MockBrowser = ({ children }: { children: React.ReactNode }) => (
@@ -163,6 +166,14 @@ const slides: DemoSlide[] = [
         </div>
       </MockBrowser>
     ),
+  },
+  {
+    tag: "Live Example",
+    tagColor: "bg-primary/20 text-primary",
+    title: "See It in Action",
+    subtitle: "Watch UniCoach guide you through cancelling a streaming subscription — across 3 pages, fully automated.",
+    icon: Monitor,
+    fullWidth: <LiveWalkthrough />,
   },
   {
     tag: "Beyond Productivity",
@@ -368,42 +379,60 @@ export default function DemoPage() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -20 }}
             transition={{ duration: 0.3 }}
-            className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center max-w-6xl mx-auto"
+            className={slide.fullWidth ? "max-w-6xl mx-auto" : "grid lg:grid-cols-2 gap-10 lg:gap-16 items-center max-w-6xl mx-auto"}
           >
-            {/* Left — text */}
-            <div className="space-y-6">
-              <div>
-                <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${slide.tagColor}`}>
-                  <Icon className="w-3.5 h-3.5" />
-                  {slide.tag}
-                </span>
+            {slide.fullWidth ? (
+              <div className="space-y-6">
+                <div className="text-center space-y-3">
+                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${slide.tagColor}`}>
+                    <Icon className="w-3.5 h-3.5" />
+                    {slide.tag}
+                  </span>
+                  <h2 className="text-3xl md:text-4xl font-bold text-foreground">{slide.title}</h2>
+                  <p className="text-base text-muted-foreground max-w-2xl mx-auto">{slide.subtitle}</p>
+                </div>
+                {slide.fullWidth}
               </div>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-                {slide.title}
-              </h2>
-              <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
-                {slide.subtitle}
-              </p>
-              <ul className="space-y-3">
-                {slide.bullets.map((b, i) => (
-                  <motion.li
-                    key={b}
-                    initial={{ opacity: 0, x: -10 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.15 + i * 0.08 }}
-                    className="flex items-start gap-3 text-sm text-foreground"
-                  >
-                    <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
-                    {b}
-                  </motion.li>
-                ))}
-              </ul>
-            </div>
+            ) : (
+              <>
+                {/* Left — text */}
+                <div className="space-y-6">
+                  <div>
+                    <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium ${slide.tagColor}`}>
+                      <Icon className="w-3.5 h-3.5" />
+                      {slide.tag}
+                    </span>
+                  </div>
+                  <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
+                    {slide.title}
+                  </h2>
+                  <p className="text-base md:text-lg text-muted-foreground leading-relaxed">
+                    {slide.subtitle}
+                  </p>
+                  {slide.bullets && (
+                    <ul className="space-y-3">
+                      {slide.bullets.map((b, i) => (
+                        <motion.li
+                          key={b}
+                          initial={{ opacity: 0, x: -10 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.15 + i * 0.08 }}
+                          className="flex items-start gap-3 text-sm text-foreground"
+                        >
+                          <div className="mt-1 w-1.5 h-1.5 rounded-full bg-primary shrink-0" />
+                          {b}
+                        </motion.li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
 
-            {/* Right — visual */}
-            <div className="flex justify-center">
-              {slide.visual}
-            </div>
+                {/* Right — visual */}
+                <div className="flex justify-center">
+                  {slide.visual}
+                </div>
+              </>
+            )}
           </motion.div>
         </AnimatePresence>
       </div>
