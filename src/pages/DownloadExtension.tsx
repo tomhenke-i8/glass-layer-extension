@@ -23,9 +23,20 @@ const DownloadExtension = () => {
     try {
       const zip = new JSZip();
 
+      // Replacement values for extension placeholders
+      const replacements: Record<string, string> = {
+        "%%SUPABASE_URL%%": import.meta.env.VITE_SUPABASE_URL || "",
+        "%%SUPABASE_ANON_KEY%%": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "",
+        "%%DASHBOARD_URL%%": window.location.origin,
+      };
+
       for (const file of EXTENSION_FILES) {
         const res = await fetch(`/extension/${file}`);
-        const text = await res.text();
+        let text = await res.text();
+        // Replace all placeholders
+        for (const [placeholder, value] of Object.entries(replacements)) {
+          text = text.split(placeholder).join(value);
+        }
         zip.file(file, text);
       }
 
