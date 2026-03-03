@@ -18,6 +18,7 @@ import SettingsPage from "@/pages/SettingsPage";
 import AchievementsPage from "@/pages/AchievementsPage";
 import SharingPage from "@/pages/SharingPage";
 import CoachingPanel from "@/components/CoachingPanel";
+import ChatPage from "@/pages/ChatPage";
 import DemoPage from "@/pages/DemoPage";
 import NotFound from "./pages/NotFound";
 
@@ -41,6 +42,7 @@ const App = () => (
             {/* Protected pages */}
             <Route path="/dashboard" element={<ProtectedRoute><AppShell><Dashboard /></AppShell></ProtectedRoute>} />
             <Route path="/coach" element={<ProtectedRoute><AppShell><CoachingPanel /></AppShell></ProtectedRoute>} />
+            <Route path="/chat" element={<ProtectedRoute><ChatPage /></ProtectedRoute>} />
             <Route path="/sessions" element={<ProtectedRoute><AppShell><SessionsPage /></AppShell></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><AppShell><ReportsPage /></AppShell></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><AppShell><SettingsPage /></AppShell></ProtectedRoute>} />
