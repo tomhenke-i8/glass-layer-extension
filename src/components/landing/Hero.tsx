@@ -58,10 +58,10 @@ const Hero = () => {
             <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
           </button>
           <button
-            onClick={() => navigate('/download')}
+            onClick={() => navigate('/demo')}
             className="px-8 py-4 rounded-lg border border-border text-foreground font-medium text-lg hover:bg-card transition-colors"
           >
-            Download Extension
+            See How It Works
           </button>
         </motion.div>
 

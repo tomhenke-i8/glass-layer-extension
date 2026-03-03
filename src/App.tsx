@@ -14,6 +14,7 @@ import SettingsPage from "@/pages/SettingsPage";
 import AchievementsPage from "@/pages/AchievementsPage";
 import SharingPage from "@/pages/SharingPage";
 import CoachingPanel from "@/components/CoachingPanel";
+import DemoPage from "@/pages/DemoPage";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -28,6 +29,7 @@ const App = () => (
           {/* Public pages — no AppShell */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/download" element={<DownloadExtension />} />
+          <Route path="/demo" element={<DemoPage />} />
 
           {/* App pages — wrapped in AppShell */}
           <Route path="/dashboard" element={<AppShell><Dashboard /></AppShell>} />
