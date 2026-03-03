@@ -4,174 +4,192 @@
   <meta charset="UTF-8">
   <title>Glass AI</title>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      width: 380px;
-      min-height: 480px;
-      background: #0f1219;
+      width: 460px;
+      height: 600px;
+      background: #0d1117;
       color: #e5e7eb;
-      font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      font-family: 'Space Grotesk', system-ui, sans-serif;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
 
-    /* ===== Glassmorphic Design ===== */
-    .header {
+    /* ===== Title Bar ===== */
+    .titlebar {
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 18px 20px;
+      justify-content: space-between;
+      padding: 10px 14px;
       border-bottom: 1px solid rgba(255,255,255,0.06);
-      background: linear-gradient(135deg, rgba(45,212,191,0.08), rgba(99,102,241,0.04));
-      backdrop-filter: blur(12px);
+      background: rgba(255,255,255,0.02);
+      flex-shrink: 0;
     }
-    .logo {
-      width: 36px;
-      height: 36px;
-      background: linear-gradient(135deg, #2dd4bf, #14b8a6);
-      border-radius: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      color: #0f1219;
-      font-size: 18px;
-      box-shadow: 0 4px 16px rgba(45,212,191,0.25);
-    }
-    .header-text h1 { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; }
-    .header-text p { font-size: 11px; color: #6b7280; margin-top: 2px; }
-
-    .section { padding: 16px 20px; }
-    .section-title {
-      font-size: 10px;
-      font-weight: 700;
-      color: rgba(45,212,191,0.7);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      margin-bottom: 10px;
-    }
-
-    .goal-input {
-      width: 100%;
-      padding: 12px 14px;
-      background: rgba(255,255,255,0.04);
-      border: 1px solid rgba(255,255,255,0.08);
-      border-radius: 12px;
-      color: #e5e7eb;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s, box-shadow 0.2s;
-      resize: none;
-      font-family: inherit;
-      backdrop-filter: blur(8px);
-    }
-    .goal-input:focus {
-      border-color: rgba(45,212,191,0.5);
-      box-shadow: 0 0 0 3px rgba(45,212,191,0.1);
-    }
-    .goal-input::placeholder { color: #4b5563; }
-
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      border: none;
-      transition: all 0.2s;
-      margin-top: 10px;
-      font-family: inherit;
-    }
-    .btn-primary {
-      background: linear-gradient(135deg, #2dd4bf, #14b8a6);
-      color: #0f1219;
-      box-shadow: 0 4px 16px rgba(45,212,191,0.2);
-    }
-    .btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(45,212,191,0.3); }
-    .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
-    .btn-secondary {
-      background: rgba(255,255,255,0.04);
-      color: #9ca3af;
-      border: 1px solid rgba(255,255,255,0.08);
-    }
-    .btn-secondary:hover { background: rgba(255,255,255,0.08); border-color: rgba(255,255,255,0.12); }
-
-    /* Context toggle */
-    .context-toggle {
+    .titlebar-left {
       display: flex;
       align-items: center;
       gap: 8px;
-      margin-top: 10px;
-      padding: 8px 12px;
-      background: rgba(45,212,191,0.06);
-      border: 1px solid rgba(45,212,191,0.12);
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s;
     }
-    .context-toggle:hover { background: rgba(45,212,191,0.1); }
-    .context-toggle input { accent-color: #2dd4bf; width: 14px; height: 14px; }
-    .context-toggle label { font-size: 12px; color: #9ca3af; cursor: pointer; flex: 1; }
-    .context-toggle .badge {
-      font-size: 10px;
-      padding: 2px 8px;
-      border-radius: 6px;
+    .titlebar-logo {
+      width: 28px; height: 28px;
+      background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; color: #0d1117; font-size: 14px;
+      box-shadow: 0 2px 10px rgba(45,212,191,0.25);
+    }
+    .titlebar-name { font-size: 13px; font-weight: 700; }
+    .titlebar-sub { font-size: 10px; color: #6b7280; }
+
+    /* ===== Tab Bar ===== */
+    .tab-bar {
+      display: flex;
+      align-items: center;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      flex-shrink: 0;
+    }
+    .tab-btn {
+      display: flex; align-items: center; gap: 5px;
+      padding: 9px 16px;
+      font-size: 11px; font-weight: 600;
+      color: #6b7280;
+      background: none; border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+    .tab-btn:hover { color: #e5e7eb; }
+    .tab-btn.active { color: #2dd4bf; border-bottom-color: #2dd4bf; }
+    .tab-btn .badge {
+      font-size: 9px; padding: 1px 6px;
+      border-radius: 10px;
       background: rgba(45,212,191,0.15);
       color: #2dd4bf;
-      font-weight: 600;
     }
-
-    .status {
-      padding: 12px 16px;
-      background: rgba(45,212,191,0.06);
-      border-radius: 12px;
-      margin-top: 10px;
-      border-left: 3px solid #2dd4bf;
-      backdrop-filter: blur(8px);
+    .tab-spacer { flex: 1; }
+    .tab-icon-btn {
+      padding: 7px;
+      background: none; border: none;
+      color: #6b7280; cursor: pointer;
+      border-radius: 6px;
+      transition: all 0.15s;
     }
-    .status-step { font-size: 10px; color: #2dd4bf; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-    .status-text { font-size: 13px; margin-top: 4px; line-height: 1.5; }
+    .tab-icon-btn:hover { color: #e5e7eb; background: rgba(255,255,255,0.05); }
+    .tab-icon-btn svg { width: 14px; height: 14px; }
 
-    .report-preview {
-      padding: 12px 16px;
-      background: rgba(255,255,255,0.03);
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 12px;
-      font-size: 12px;
-      line-height: 1.6;
-      max-height: 200px;
+    /* ===== Panels ===== */
+    .panel { display: none; flex-direction: column; flex: 1; min-height: 0; }
+    .panel.active { display: flex; }
+
+    /* ===== Chat Panel ===== */
+    .chat-messages {
+      flex: 1;
       overflow-y: auto;
-      margin-top: 10px;
-      color: #9ca3af;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+    .chat-empty {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      flex: 1; gap: 10px; text-align: center;
+      padding: 40px 20px;
+    }
+    .chat-empty-icon {
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      background: rgba(45,212,191,0.1);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .chat-empty h3 { font-size: 14px; font-weight: 600; }
+    .chat-empty p { font-size: 11px; color: #6b7280; max-width: 260px; }
 
-    .error {
-      color: #f87171;
-      font-size: 12px;
-      margin-top: 8px;
+    .chat-msg {
+      max-width: 85%;
       padding: 8px 12px;
-      background: rgba(248,113,113,0.08);
-      border-radius: 8px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      animation: fadeIn 0.2s ease;
     }
-    .loading { text-align: center; padding: 20px; color: #6b7280; }
-    .spinner { display: inline-block; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.06); border-top-color: #2dd4bf; border-radius: 50%; animation: spin 0.8s linear infinite; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-
-    .divider { height: 1px; background: rgba(255,255,255,0.04); margin: 0; }
-
-    .footer {
-      padding: 14px 20px;
-      text-align: center;
-      font-size: 11px;
-      color: #4b5563;
-      border-top: 1px solid rgba(255,255,255,0.04);
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+    .chat-msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+      color: #0d1117;
     }
-    .footer a { color: #2dd4bf; text-decoration: none; font-weight: 500; }
-    .footer a:hover { text-decoration: underline; }
+    .chat-msg.assistant {
+      align-self: flex-start;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      color: #e5e7eb;
+    }
+    .chat-typing {
+      align-self: flex-start;
+      padding: 8px 14px;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+    }
+    .typing-dots { display: flex; gap: 4px; }
+    .typing-dots span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #2dd4bf;
+      animation: blink 1.4s infinite both;
+    }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes blink { 0%, 80%, 100% { opacity: 0.3; } 40% { opacity: 1; } }
 
-    /* Quick actions */
-    .quick-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-    .quick-action {
-      padding: 6px 12px;
+    /* Chat input */
+    .chat-input-bar {
+      padding: 10px 14px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; gap: 8px;
+      flex-shrink: 0;
+    }
+    .chat-input {
+      flex: 1;
+      padding: 9px 12px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: #e5e7eb;
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .chat-input:focus { border-color: rgba(45,212,191,0.4); }
+    .chat-input::placeholder { color: #4b5563; }
+    .chat-send {
+      padding: 9px 14px;
+      background: linear-gradient(135deg, #2dd4bf, #14b8a6);
+      color: #0d1117;
+      border: none; border-radius: 10px;
+      font-size: 13px; font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.15s;
+      font-family: inherit;
+    }
+    .chat-send:hover { filter: brightness(1.1); }
+    .chat-send:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    /* Quick actions in chat */
+    .quick-chips {
+      display: flex; flex-wrap: wrap; gap: 6px;
+      padding: 0 16px 12px;
+      flex-shrink: 0;
+    }
+    .quick-chip {
+      padding: 5px 10px;
       border-radius: 8px;
       background: rgba(255,255,255,0.04);
       border: 1px solid rgba(255,255,255,0.06);
@@ -181,51 +199,215 @@
       transition: all 0.15s;
       font-family: inherit;
     }
-    .quick-action:hover { background: rgba(45,212,191,0.08); border-color: rgba(45,212,191,0.2); color: #e5e7eb; }
+    .quick-chip:hover { background: rgba(45,212,191,0.08); border-color: rgba(45,212,191,0.2); color: #e5e7eb; }
+
+    /* ===== Guidance Panel ===== */
+    .guidance-content { flex: 1; overflow-y: auto; padding: 16px; }
+    .guidance-empty {
+      text-align: center; padding: 40px 20px;
+      color: #6b7280; font-size: 12px;
+    }
+    .progress-bar-wrap {
+      margin-bottom: 16px;
+    }
+    .progress-label {
+      display: flex; justify-content: space-between;
+      font-size: 11px; color: #6b7280; margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 5px; background: rgba(255,255,255,0.06);
+      border-radius: 10px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, #2dd4bf, #14b8a6);
+      border-radius: 10px; transition: width 0.4s ease;
+    }
+    .step-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 12px; border-radius: 10px;
+      margin-bottom: 6px; transition: all 0.15s;
+    }
+    .step-item.active { background: rgba(45,212,191,0.08); border: 1px solid rgba(45,212,191,0.2); }
+    .step-item.done { opacity: 0.6; }
+    .step-item.pending { opacity: 0.5; }
+    .step-dot {
+      width: 18px; height: 18px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.15);
+      flex-shrink: 0; margin-top: 1px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 10px;
+    }
+    .step-item.active .step-dot { border-color: #2dd4bf; animation: pulse 2s infinite; }
+    .step-item.done .step-dot { border-color: #2dd4bf; background: #2dd4bf; color: #0d1117; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(45,212,191,0.3); } 50% { box-shadow: 0 0 0 6px rgba(45,212,191,0); } }
+    .step-text { font-size: 12px; line-height: 1.5; }
+    .step-item.active .step-text { color: #e5e7eb; font-weight: 500; }
+    .step-item.done .step-text { text-decoration: line-through; }
+
+    .guidance-actions {
+      display: flex; gap: 6px;
+      padding: 10px 16px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      flex-shrink: 0;
+    }
+    .guidance-actions button {
+      padding: 6px 12px;
+      border-radius: 8px; border: none;
+      font-size: 11px; font-weight: 500;
+      cursor: pointer; font-family: inherit;
+      transition: all 0.15s;
+    }
+    .btn-end {
+      background: rgba(248,113,113,0.1);
+      color: #f87171;
+      margin-left: auto;
+    }
+    .btn-end:hover { background: rgba(248,113,113,0.2); }
+    .btn-skip { background: rgba(255,255,255,0.05); color: #9ca3af; }
+    .btn-skip:hover { background: rgba(255,255,255,0.1); color: #e5e7eb; }
+
+    /* ===== App Links Panel ===== */
+    .links-content { flex: 1; overflow-y: auto; padding: 16px; }
+    .link-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+      background: rgba(255,255,255,0.02);
+      cursor: pointer;
+      transition: all 0.15s;
+      margin-bottom: 8px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .link-card:hover { background: rgba(45,212,191,0.06); border-color: rgba(45,212,191,0.15); }
+    .link-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 16px; flex-shrink: 0;
+    }
+    .link-icon.teal { background: rgba(45,212,191,0.1); }
+    .link-icon.amber { background: rgba(245,158,11,0.1); }
+    .link-icon.purple { background: rgba(168,85,247,0.1); }
+    .link-icon.blue { background: rgba(59,130,246,0.1); }
+    .link-info h4 { font-size: 13px; font-weight: 600; }
+    .link-info p { font-size: 11px; color: #6b7280; margin-top: 2px; }
+    .link-arrow { margin-left: auto; color: #4b5563; font-size: 14px; }
+
+    /* Context toggle */
+    .context-row {
+      display: flex; align-items: center; gap: 8px;
+      padding: 8px 16px; flex-shrink: 0;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+    .context-row input { accent-color: #2dd4bf; width: 13px; height: 13px; }
+    .context-row label { font-size: 11px; color: #6b7280; cursor: pointer; flex: 1; }
+    .context-badge {
+      font-size: 9px; padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(45,212,191,0.12);
+      color: #2dd4bf; font-weight: 600;
+    }
   </style>
 </head>
 <body>
-  <div class="header">
-    <div class="logo">G</div>
-    <div class="header-text">
-      <h1>Glass AI</h1>
-      <p>Universal Task Engine</p>
+
+  <!-- Title Bar -->
+  <div class="titlebar">
+    <div class="titlebar-left">
+      <div class="titlebar-logo">G</div>
+      <div>
+        <div class="titlebar-name">Glass AI</div>
+        <div class="titlebar-sub">Visual AI Companion</div>
+      </div>
     </div>
   </div>
 
-  <div class="section">
-    <div class="section-title">What are you trying to do?</div>
-    <textarea id="goalInput" class="goal-input" rows="3" placeholder="e.g. Find my claim history, Cancel a subscription, Change my password..."></textarea>
-    
-    <div class="context-toggle">
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab-btn active" data-tab="chat">💬 Chat</button>
+    <button class="tab-btn" data-tab="guidance">✨ Guidance <span class="badge" id="stepBadge" style="display:none">0</span></button>
+    <button class="tab-btn" data-tab="links">📊 App</button>
+    <div class="tab-spacer"></div>
+    <button class="tab-icon-btn" id="settingsBtn" title="Settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    </button>
+  </div>
+
+  <!-- Chat Panel -->
+  <div class="panel active" id="panel-chat">
+    <div class="chat-messages" id="chatMessages">
+      <div class="chat-empty">
+        <div class="chat-empty-icon">✨</div>
+        <h3>Glass AI Companion</h3>
+        <p>Ask me anything or describe a task you need help with on any webpage.</p>
+      </div>
+    </div>
+    <div class="quick-chips" id="quickChips">
+      <button class="quick-chip" data-goal="Find my account settings">⚙️ Settings</button>
+      <button class="quick-chip" data-goal="Cancel subscription">🚫 Cancel</button>
+      <button class="quick-chip" data-goal="Change my password">🔑 Password</button>
+      <button class="quick-chip" data-goal="Download my data">📥 Data</button>
+    </div>
+    <div class="context-row">
       <input type="checkbox" id="useContext" checked />
       <label for="useContext">Use page context</label>
-      <span class="badge" id="contextBadge">Active</span>
+      <span class="context-badge" id="contextBadge">Active</span>
     </div>
-
-    <button id="guideBtn" class="btn btn-primary">🧭 Guide Me</button>
-
-    <div class="quick-actions">
-      <button class="quick-action" data-goal="Find my account settings">⚙️ Settings</button>
-      <button class="quick-action" data-goal="Cancel subscription">🚫 Cancel</button>
-      <button class="quick-action" data-goal="Change my password">🔑 Password</button>
-      <button class="quick-action" data-goal="Download my data">📥 Data</button>
+    <div class="chat-input-bar">
+      <input class="chat-input" id="chatInput" placeholder="Ask anything..." />
+      <button class="chat-send" id="sendBtn">Send</button>
     </div>
-
-    <div id="status" style="display:none"></div>
-    <div id="error" class="error" style="display:none"></div>
   </div>
 
-  <div class="divider"></div>
-
-  <div class="section">
-    <div class="section-title">Daily Report</div>
-    <button id="reportBtn" class="btn btn-secondary">📊 Generate Today's Report</button>
-    <div id="reportPreview" class="report-preview" style="display:none"></div>
+  <!-- Guidance Panel -->
+  <div class="panel" id="panel-guidance">
+    <div class="guidance-content" id="guidanceContent">
+      <div class="guidance-empty">No active guidance session.<br/>Ask a question in Chat to start one.</div>
+    </div>
+    <div class="guidance-actions" id="guidanceActions" style="display:none">
+      <button class="btn-skip" id="skipBtn">Skip Step</button>
+      <button class="btn-end" id="endBtn">End Session</button>
+    </div>
   </div>
 
-  <div class="footer">
-    <a href="#" id="dashboardLink">Open Command Center</a> · v0.2.0
+  <!-- App Links Panel -->
+  <div class="panel" id="panel-links">
+    <div class="links-content">
+      <a class="link-card" id="link-dashboard">
+        <div class="link-icon teal">📊</div>
+        <div class="link-info">
+          <h4>Dashboard</h4>
+          <p>View stats, sessions, and insights</p>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+      <a class="link-card" id="link-sessions">
+        <div class="link-icon amber">📝</div>
+        <div class="link-info">
+          <h4>Session History</h4>
+          <p>Browse your past coaching sessions</p>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+      <a class="link-card" id="link-reports">
+        <div class="link-icon purple">📈</div>
+        <div class="link-info">
+          <h4>Reports & Analytics</h4>
+          <p>AI-generated productivity reports</p>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+      <a class="link-card" id="link-settings">
+        <div class="link-icon blue">⚙️</div>
+        <div class="link-info">
+          <h4>Settings</h4>
+          <p>Configure your Glass AI preferences</p>
+        </div>
+        <span class="link-arrow">→</span>
+      </a>
+    </div>
   </div>
 
   <script src="popup.js"></script>
