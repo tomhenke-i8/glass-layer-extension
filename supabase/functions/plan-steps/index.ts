@@ -20,7 +20,91 @@ serve(async (req) => {
     let systemPrompt: string;
     let userPrompt: string;
 
-    if (mode === "coach") {
+    if (mode === "chat") {
+      // Conversational chat mode — responds naturally with optional page context
+      const { messages = [], systemPrompt: customSystem } = body;
+      systemPrompt = customSystem || `You are UniCoach, a Universal Task Engine for the web. You help users accomplish tasks on any website.
+Respond conversationally and helpfully. If the user's message implies they need step-by-step guidance on the current page, include a structured plan in your response.
+Keep responses concise but warm. Use markdown formatting for readability.
+
+If you can provide a step-by-step plan, include it in this JSON structure within your response:
+{ "response": "your conversational reply", "plan": { "steps": [{"description": "...", "targetText": "...", "targetRole": "..."}] } }
+
+If it's just a conversation, respond with:
+{ "response": "your conversational reply" }`;
+      // Build messages array for chat
+      const chatMessages = messages.map((m: any) => ({
+        role: m.role === "user" ? "user" : "assistant",
+        content: m.content,
+      }));
+      userPrompt = chatMessages.length > 0 ? chatMessages[chatMessages.length - 1].content : body.goal || "";
+      
+      // For chat mode, we pass the full conversation history
+      const response = await fetch(
+        "https://ai.gateway.lovable.dev/v1/chat/completions",
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${LOVABLE_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            model: "google/gemini-3-flash-preview",
+            messages: [
+              { role: "system", content: systemPrompt },
+              ...chatMessages,
+            ],
+            temperature: 0.5,
+          }),
+        }
+      );
+
+      if (!response.ok) {
+        const status = response.status;
+        if (status === 429) {
+          return new Response(
+            JSON.stringify({ error: "Rate limit exceeded. Please try again in a moment." }),
+            { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        if (status === 402) {
+          return new Response(
+            JSON.stringify({ error: "AI credits exhausted. Please add credits to continue." }),
+            { status: 402, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+          );
+        }
+        const errorText = await response.text();
+        console.error("AI gateway error:", status, errorText);
+        throw new Error(`AI gateway error: ${status}`);
+      }
+
+      const aiResponse = await response.json();
+      const content = aiResponse.choices?.[0]?.message?.content || "";
+
+      // Try to parse as JSON, otherwise return as plain response
+      let parsed;
+      try {
+        const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
+        const jsonStr = jsonMatch ? jsonMatch[1] : content;
+        parsed = JSON.parse(jsonStr.trim());
+      } catch {
+        try {
+          const rawJson = content.match(/\{[\s\S]*\}/);
+          parsed = rawJson ? JSON.parse(rawJson[0]) : { response: content };
+        } catch {
+          parsed = { response: content };
+        }
+      }
+
+      // Ensure response field exists
+      if (!parsed.response && typeof content === "string") {
+        parsed.response = content;
+      }
+
+      return new Response(JSON.stringify(parsed), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    } else if (mode === "coach") {
       // Life-coach mode — broader guidance without DOM context
       const { goal } = body;
       systemPrompt = `You are UniCoach, a holistic life coach for the web. Given a user's goal, provide helpful step-by-step guidance that may include:

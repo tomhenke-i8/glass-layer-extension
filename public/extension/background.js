@@ -93,9 +93,16 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
 // ===== Chat Message Handler =====
 async function handleChatMessage({ messages, pageContext }) {
-  const systemPrompt = pageContext
-    ? `You are UniCoach, a Universal Task Engine that helps users accomplish tasks on any website. You are currently on: ${pageContext.url} (${pageContext.title}). Available elements on this page: ${JSON.stringify(pageContext.elements?.slice(0, 30))}. If the user asks for guidance on this page, respond with a structured plan. For general questions, respond conversationally.`
-    : `You are UniCoach, a Universal Task Engine. You help users with any question or task. Be concise, helpful, and actionable.`;
+  const payload = {
+    mode: "chat",
+    messages: messages || [],
+    goal: messages?.[messages.length - 1]?.content || "",
+  };
+
+  // If page context is available, include it in the system prompt
+  if (pageContext) {
+    payload.systemPrompt = `You are UniCoach, a Universal Task Engine that helps users accomplish tasks on any website. You are currently on: ${pageContext.url} (${pageContext.title}). Available interactive elements on this page: ${JSON.stringify(pageContext.elements?.slice(0, 30))}. If the user asks for guidance on this page, provide step-by-step instructions referencing specific elements. For general questions, respond conversationally and helpfully.`;
+  }
 
   const resp = await fetch(`${API_BASE}/plan-steps`, {
     method: "POST",
@@ -103,16 +110,41 @@ async function handleChatMessage({ messages, pageContext }) {
       "Content-Type": "application/json",
       "Authorization": `Bearer ${API_KEY}`,
     },
-    body: JSON.stringify({
-      goal: messages[messages.length - 1]?.content || "",
-      mode: "chat",
-      messages,
-      systemPrompt,
-    }),
+    body: JSON.stringify(payload),
   });
 
-  if (!resp.ok) throw new Error(`API error: ${resp.status}`);
-  return resp.json();
+  if (!resp.ok) {
+    const status = resp.status;
+    if (status === 429) return { error: "Rate limit exceeded. Please try again in a moment." };
+    if (status === 402) return { error: "AI credits exhausted. Please add credits to continue." };
+    throw new Error(`API error: ${status}`);
+  }
+  
+  const data = await resp.json();
+  
+  // Persist to database
+  try {
+    await fetch(`${API_BASE}/log-session`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${API_KEY}`,
+      },
+      body: JSON.stringify({
+        url: pageContext?.url || "chat",
+        title: pageContext?.title || "Chat session",
+        goal: messages?.[messages.length - 1]?.content || "",
+        steps: messages,
+        completedSteps: messages.length,
+        totalSteps: messages.length,
+        result: "chat",
+      }),
+    });
+  } catch (e) {
+    console.warn("Failed to persist chat session:", e);
+  }
+  
+  return data;
 }
 
 // ===== Plan Steps =====

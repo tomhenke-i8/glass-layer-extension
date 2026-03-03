@@ -1,4 +1,4 @@
-// UniCoach Popup Script
+// UniCoach Popup Script — Glassmorphic Design
 document.addEventListener("DOMContentLoaded", () => {
   const goalInput = document.getElementById("goalInput");
   const guideBtn = document.getElementById("guideBtn");
@@ -7,12 +7,28 @@ document.addEventListener("DOMContentLoaded", () => {
   const reportBtn = document.getElementById("reportBtn");
   const reportPreview = document.getElementById("reportPreview");
   const dashboardLink = document.getElementById("dashboardLink");
+  const useContextCheckbox = document.getElementById("useContext");
+  const contextBadge = document.getElementById("contextBadge");
 
-  // Set dashboard link - UPDATE THIS to your deployed URL
+  // Set dashboard link
   dashboardLink.href = "%%DASHBOARD_URL%%";
   dashboardLink.addEventListener("click", (e) => {
     e.preventDefault();
     chrome.tabs.create({ url: dashboardLink.href });
+  });
+
+  // Context toggle
+  useContextCheckbox.addEventListener("change", () => {
+    contextBadge.textContent = useContextCheckbox.checked ? "Active" : "Off";
+    contextBadge.style.opacity = useContextCheckbox.checked ? "1" : "0.5";
+  });
+
+  // Quick actions
+  document.querySelectorAll(".quick-action").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      goalInput.value = btn.dataset.goal;
+      goalInput.focus();
+    });
   });
 
   // Guide Me button
@@ -28,21 +44,31 @@ document.addEventListener("DOMContentLoaded", () => {
     hideError();
 
     try {
-      // Get current tab
-      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      const useContext = useContextCheckbox.checked;
+      let domData = null;
 
-      // Extract DOM from content script
-      const domData = await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_DOM" });
+      if (useContext) {
+        // Get current tab and extract DOM
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        try {
+          domData = await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_DOM" });
+        } catch (e) {
+          console.warn("Could not extract DOM, proceeding without context:", e);
+        }
+      }
 
       // Call backend via background script
       guideBtn.textContent = "🤖 Planning steps...";
       const result = await chrome.runtime.sendMessage({
         type: "PLAN_STEPS",
         payload: {
-          url: domData.url,
-          title: domData.title,
           goal: goal,
-          elements: domData.elements,
+          domData: domData ? {
+            url: domData.url,
+            title: domData.title,
+            elements: domData.elements,
+            goal: goal,
+          } : null,
         },
       });
 
@@ -51,19 +77,40 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      if (!result.canAchieve) {
-        showError(result.message || "Cannot achieve this goal on the current page.");
+      // Determine steps from response
+      const steps = result.plan?.steps || result.steps || [];
+      const canAchieve = result.canAchieve !== false && result.plan?.feasible !== false;
+
+      if (!canAchieve || steps.length === 0) {
+        showError(result.message || result.plan?.notes || "Cannot achieve this goal on the current page.");
         return;
       }
 
       // Show status
-      showStatus(result.steps);
+      showStatus(steps);
 
       // Send steps to content script for overlay
-      await chrome.tabs.sendMessage(tab.id, {
-        type: "START_GUIDANCE",
-        steps: result.steps,
-        goal: goal,
+      if (useContext) {
+        const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+        await chrome.tabs.sendMessage(tab.id, {
+          type: "START_GUIDANCE",
+          steps: steps,
+          goal: goal,
+        });
+      }
+
+      // Log session
+      chrome.runtime.sendMessage({
+        type: "LOG_SESSION",
+        payload: {
+          url: domData?.url || "popup",
+          title: domData?.title || "Popup guidance",
+          goal: goal,
+          steps: steps,
+          completedSteps: 0,
+          totalSteps: steps.length,
+          result: "started",
+        },
       });
 
     } catch (err) {
@@ -102,10 +149,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function showStatus(steps) {
     statusDiv.style.display = "block";
+    const firstStep = steps[0];
+    const desc = firstStep?.description || firstStep?.instruction || "Starting...";
     statusDiv.innerHTML = `
       <div class="status">
         <div class="status-step">Step 1 of ${steps.length}</div>
-        <div class="status-text">${steps[0]?.description || "Starting..."}</div>
+        <div class="status-text">${desc}</div>
       </div>
     `;
   }
