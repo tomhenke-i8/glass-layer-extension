@@ -40,7 +40,7 @@ const Hero = () => {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.3 }}
         >
-          Tell Glass AI what you need to accomplish on the web. It finds where to start,
+          Tell Glass Companion what you need to accomplish on the web. It finds where to start,
           then guides you step-by-step with visual cues — on <em>any</em> website, without interruption.
         </motion.p>
 

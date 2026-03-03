@@ -3,7 +3,7 @@ import { Trophy, Star, Flame, Zap, Target, Clock, Shield, Users } from "lucide-r
 const badges = [
   { icon: Trophy, name: "Task Master", desc: "Complete 10 sessions", earned: true, progress: 100 },
   { icon: Zap, name: "Speed Runner", desc: "Finish under 1 min", earned: true, progress: 100 },
-  { icon: Flame, name: "5-Day Streak", desc: "Use Glass AI 5 days in a row", earned: true, progress: 100 },
+  { icon: Flame, name: "5-Day Streak", desc: "Use Glass Companion 5 days in a row", earned: true, progress: 100 },
   { icon: Target, name: "Precision", desc: "100% success rate in a day", earned: true, progress: 100 },
   { icon: Star, name: "Explorer", desc: "Guide on 10 different sites", earned: false, progress: 70 },
   { icon: Clock, name: "Marathon", desc: "50 total sessions", earned: false, progress: 48 },

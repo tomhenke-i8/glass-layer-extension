@@ -86,7 +86,7 @@ const DownloadExtension = () => {
         <div className="container mx-auto px-6 h-16 flex items-center">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-2xl">🧭</span>
-            <span className="font-bold text-lg text-foreground">Glass AI</span>
+            <span className="font-bold text-lg text-foreground">Glass Companion</span>
           </Link>
         </div>
       </nav>
@@ -99,7 +99,7 @@ const DownloadExtension = () => {
           >
             <div className="text-5xl mb-4">🧭</div>
             <h1 className="text-3xl font-bold text-foreground mb-3">
-              Install <span className="text-primary">Glass AI</span> Extension
+              Install <span className="text-primary">Glass Companion</span> Extension
             </h1>
             <p className="text-muted-foreground">
               Developer preview — load directly into Chrome

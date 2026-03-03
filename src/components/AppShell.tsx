@@ -30,8 +30,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <span className="text-lg font-bold text-primary">G</span>
             </div>
             <div>
-              <h1 className="text-lg font-bold tracking-tight">Glass AI</h1>
-              <p className="text-xs text-muted-foreground">Visual AI Web Coach</p>
+              <h1 className="text-lg font-bold tracking-tight">Glass Companion</h1>
+              <p className="text-xs text-muted-foreground">Visual AI Web Companion</p>
             </div>
           </Link>
           <nav className="flex items-center gap-1 overflow-x-auto">
