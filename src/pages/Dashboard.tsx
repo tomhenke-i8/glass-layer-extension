@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchSessions, fetchReports, generateDailyReport } from "@/lib/api";
 import { Activity, FileText, Zap, TrendingUp, Sparkles, Search } from "lucide-react";
@@ -11,11 +10,13 @@ import { supabase } from "@/integrations/supabase/client";
 import StatsCard from "@/components/StatsCard";
 import RecentSessions from "@/components/RecentSessions";
 import QuickActions from "@/components/QuickActions";
+import FloatingChatPanel from "@/components/FloatingChatPanel";
 
 export default function Dashboard() {
   const { user } = useAuth();
   const [searchQuery, setSearchQuery] = useState("");
-  const navigate = useNavigate();
+  const [chatOpen, setChatOpen] = useState(false);
+  const [chatInitialQuery, setChatInitialQuery] = useState("");
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -81,7 +82,9 @@ export default function Dashboard() {
         onSubmit={(e) => {
           e.preventDefault();
           if (searchQuery.trim()) {
-            navigate("/coach", { state: { query: searchQuery.trim() } });
+            setChatInitialQuery(searchQuery.trim());
+            setChatOpen(true);
+            setSearchQuery("");
           }
         }}
         className="relative"
@@ -94,6 +97,12 @@ export default function Dashboard() {
           className="h-14 rounded-xl border-border bg-card pl-12 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
         />
       </form>
+
+      <FloatingChatPanel
+        isOpen={chatOpen}
+        onClose={() => setChatOpen(false)}
+        initialQuery={chatInitialQuery}
+      />
 
       {/* Stats grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
