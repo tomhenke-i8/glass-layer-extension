@@ -13,6 +13,7 @@ const Navbar = () => (
       <div className="hidden md:flex items-center gap-8">
         <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Features</a>
         <a href="#usecases" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use Cases</a>
+        <Link to="/demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Demo</Link>
         <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
       </div>
       <Link
