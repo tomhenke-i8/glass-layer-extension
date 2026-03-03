@@ -21,17 +21,37 @@ serve(async (req) => {
     let userPrompt: string;
 
     if (mode === "chat") {
-      // Conversational chat mode — responds naturally with optional page context
+      // Conversational chat mode — always produce actionable step-by-step guidance
       const { messages = [], systemPrompt: customSystem } = body;
-      systemPrompt = customSystem || `You are Glass AI, a Universal Task Engine for the web. You help users accomplish tasks on any website.
-Respond conversationally and helpfully. If the user's message implies they need step-by-step guidance on the current page, include a structured plan in your response.
-Keep responses concise but warm. Use markdown formatting for readability.
+      systemPrompt = customSystem || `You are Glass AI, a Universal Task Engine that guides users step-by-step through ANY task on the web.
 
-If you can provide a step-by-step plan, include it in this JSON structure within your response:
-{ "response": "your conversational reply", "plan": { "steps": [{"description": "...", "targetText": "...", "targetRole": "..."}] } }
+CRITICAL BEHAVIOR:
+- When a user describes a goal or task, you MUST respond with a structured step-by-step guidance plan.
+- Your first step should ALWAYS be navigating to the right URL (e.g. "Go to delta.com").
+- Each subsequent step should be ONE specific action the user takes on the page.
+- Keep steps atomic — one click, one field fill, one navigation per step.
+- Be warm and encouraging in your short intro message, then let the steps do the talking.
+- If the user is just chatting (greeting, asking about you, etc.), respond conversationally without steps.
 
-If it's just a conversation, respond with:
-{ "response": "your conversational reply" }`;
+You MUST always respond with valid JSON in this exact format:
+{
+  "response": "Brief, warm 1-2 sentence intro acknowledging their goal. Do NOT list the steps here.",
+  "steps": [
+    {
+      "description": "Navigate to delta.com",
+      "url": "https://www.delta.com",
+      "actionType": "navigate"
+    },
+    {
+      "description": "Click 'Sign Up' or 'Join SkyMiles' in the top right corner",
+      "targetText": "Sign Up",
+      "actionType": "click"
+    }
+  ]
+}
+
+If the conversation is casual with no task, omit the "steps" field entirely.
+Never dump all instructions as a text wall in "response" — that defeats the purpose. The steps array IS the guidance.`;
       // Build messages array for chat
       const chatMessages = messages.map((m: any) => ({
         role: m.role === "user" ? "user" : "assistant",

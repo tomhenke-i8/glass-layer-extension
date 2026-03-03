@@ -694,6 +694,80 @@
         to { opacity: 1; transform: translateY(0) scale(1); }
       }
       .uc-complete-icon { font-size: 22px; }
+
+      /* ===== Step Cards ===== */
+      .uc-step-card {
+        display: flex;
+        gap: 10px;
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        animation: uc-msg-in 0.3s ease-out;
+        align-self: flex-start;
+        max-width: 95%;
+      }
+      .uc-step-card.uc-step-active {
+        background: rgba(${ACCENT_RGB}, 0.08);
+        border-color: rgba(${ACCENT_RGB}, 0.25);
+      }
+      .uc-step-card.uc-step-done {
+        opacity: 0.6;
+      }
+      .uc-step-card.uc-step-complete {
+        background: rgba(16, 185, 129, 0.1);
+        border-color: rgba(16, 185, 129, 0.25);
+      }
+      .uc-step-card-num {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: ${ACCENT};
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 800;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .uc-step-card-icon {
+        font-size: 22px;
+        flex-shrink: 0;
+        margin-top: 2px;
+      }
+      .uc-step-card-body {
+        flex: 1;
+        min-width: 0;
+      }
+      .uc-step-card-label {
+        font-size: 10px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: rgba(${ACCENT_RGB}, 0.8);
+        margin-bottom: 4px;
+      }
+      .uc-step-card-desc {
+        font-size: 13px;
+        line-height: 1.5;
+        color: #e5e7eb;
+      }
+      .uc-step-card-link {
+        display: inline-block;
+        margin-top: 6px;
+        font-size: 12px;
+        color: rgba(${ACCENT_RGB}, 0.9);
+        text-decoration: underline;
+        word-break: break-all;
+      }
+      .uc-step-card-actions {
+        display: flex;
+        gap: 6px;
+        margin-top: 10px;
+        flex-wrap: wrap;
+      }
     `;
   }
 
@@ -989,24 +1063,19 @@
         return;
       }
 
-      // Extract reply from chat mode response
-      const reply = response?.response || response?.plan?.response || response?.plan?.steps?.[0]?.description || response?.message || "I'm processing your request…";
+      // Extract reply
+      const reply = response?.response || response?.message || "I'm working on that for you…";
       chatMessages.push({ role: "assistant", content: reply });
       appendMessage(panel, "assistant", reply);
 
-      // If response contains guidance steps, offer to start guidance
-      const guidanceSteps = response?.plan?.steps || response?.steps;
-      if (guidanceSteps?.length > 1) {
-        const messages = panel.querySelector(".uc-messages");
-        const guideBtn = document.createElement("div");
-        guideBtn.innerHTML = `<button class="uc-tooltip-btn uc-tooltip-btn-next" style="margin-top:8px;">🧭 Start Guided Navigation (${guidanceSteps.length} steps)</button>`;
-        guideBtn.querySelector("button").addEventListener("click", () => {
-          steps = guidanceSteps;
-          currentStepIndex = 0;
-          showStep(0);
-        });
-        messages.appendChild(guideBtn);
-        messages.scrollTop = messages.scrollHeight;
+      // Auto-start guidance if steps are returned
+      const guidanceSteps = response?.steps || response?.plan?.steps;
+      if (guidanceSteps?.length > 0) {
+        steps = guidanceSteps;
+        currentStepIndex = 0;
+
+        // Show first step immediately in chat as a guidance card
+        showStepCard(panel, 0);
       }
     });
   }
@@ -1023,6 +1092,76 @@
       unreadCount++;
       updatePillBadge();
     }
+  }
+
+  // ===== Step Card (interactive one-at-a-time guidance in chat) =====
+  function showStepCard(panel, stepIdx) {
+    if (stepIdx >= steps.length) {
+      // All steps complete
+      const messages = panel.querySelector(".uc-messages");
+      const done = document.createElement("div");
+      done.className = "uc-step-card uc-step-complete";
+      done.innerHTML = `<div class="uc-step-card-icon">✅</div><div class="uc-step-card-body"><strong>All done!</strong> You've completed all ${steps.length} steps.</div>`;
+      messages.appendChild(done);
+      messages.scrollTop = messages.scrollHeight;
+      return;
+    }
+
+    const step = steps[stepIdx];
+    const messages = panel.querySelector(".uc-messages");
+
+    // Remove previous active step card's buttons
+    const prevActive = messages.querySelector(".uc-step-card.uc-step-active");
+    if (prevActive) {
+      prevActive.classList.remove("uc-step-active");
+      prevActive.classList.add("uc-step-done");
+      const actions = prevActive.querySelector(".uc-step-card-actions");
+      if (actions) actions.remove();
+      const icon = prevActive.querySelector(".uc-step-card-num");
+      if (icon) icon.innerHTML = "✓";
+    }
+
+    const card = document.createElement("div");
+    card.className = "uc-step-card uc-step-active";
+
+    const hasUrl = step.url && step.actionType === "navigate";
+    const desc = step.description || step.instruction || `Step ${stepIdx + 1}`;
+
+    card.innerHTML = `
+      <div class="uc-step-card-num">${stepIdx + 1}</div>
+      <div class="uc-step-card-body">
+        <div class="uc-step-card-label">Step ${stepIdx + 1} of ${steps.length}</div>
+        <div class="uc-step-card-desc">${desc}</div>
+        ${hasUrl ? `<a class="uc-step-card-link" href="${step.url}" target="_blank">${step.url}</a>` : ''}
+        <div class="uc-step-card-actions">
+          ${hasUrl ? `<button class="uc-tooltip-btn uc-tooltip-btn-next uc-step-go">🔗 Go There</button>` : ''}
+          <button class="uc-tooltip-btn uc-tooltip-btn-next uc-step-done-btn">✓ Done</button>
+          <button class="uc-tooltip-btn uc-tooltip-btn-skip uc-step-skip-btn">Skip</button>
+        </div>
+      </div>
+    `;
+
+    messages.appendChild(card);
+    messages.scrollTop = messages.scrollHeight;
+
+    // Wire buttons
+    const goBtn = card.querySelector(".uc-step-go");
+    const doneBtn = card.querySelector(".uc-step-done-btn");
+    const skipBtn = card.querySelector(".uc-step-skip-btn");
+
+    if (goBtn) {
+      goBtn.addEventListener("click", () => {
+        window.open(step.url, "_blank");
+      });
+    }
+    doneBtn.addEventListener("click", () => {
+      currentStepIndex = stepIdx + 1;
+      showStepCard(panel, currentStepIndex);
+    });
+    skipBtn.addEventListener("click", () => {
+      currentStepIndex = stepIdx + 1;
+      showStepCard(panel, currentStepIndex);
+    });
   }
 
   // ===== Minimize to Bar / Restore =====
