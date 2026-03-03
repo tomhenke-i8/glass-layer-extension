@@ -70,7 +70,7 @@ export default function AuthPage() {
             <span className="text-2xl font-bold text-primary">G</span>
           </div>
           <h1 className="mt-4 text-3xl font-bold tracking-tight">
-            <span className="text-gradient-primary">Glass AI</span>
+            <span className="text-gradient-primary">Glass Companion</span>
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {isForgot ? "Reset your password" : isSignUp ? "Create your account" : "Sign in to your account"}

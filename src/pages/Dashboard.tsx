@@ -60,7 +60,7 @@ export default function Dashboard() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h2 className="text-3xl font-bold tracking-tight">
-            Good {getGreeting()}, <span className="text-gradient-primary">{profile?.display_name || "Coach"}</span>
+            Good {getGreeting()}, <span className="text-gradient-primary">{profile?.display_name || "Companion"}</span>
           </h2>
           <p className="mt-1 text-muted-foreground">
             Your AI productivity dashboard — track, analyze, optimize.
