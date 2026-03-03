@@ -9,7 +9,6 @@ chrome.runtime.onInstalled.addListener(() => {
   console.log("Glass AI installed");
   chrome.storage.local.set({ glassai_enabled: true });
 
-  // Create right-click context menu
   chrome.contextMenus.create({
     id: "glassai-ask",
     title: "Ask Glass AI",
@@ -27,6 +26,24 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Ask Glass AI about '%s'",
     contexts: ["selection"],
   });
+});
+
+// ===== Extension Icon Click — open floating panel on page =====
+chrome.action.onClicked.addListener(async (tab) => {
+  if (!tab?.id) return;
+  try {
+    await chrome.tabs.sendMessage(tab.id, { type: "OPEN_CHAT_PANEL" });
+  } catch (e) {
+    try {
+      await chrome.scripting.executeScript({
+        target: { tabId: tab.id },
+        files: ["content.js"],
+      });
+      await chrome.tabs.sendMessage(tab.id, { type: "OPEN_CHAT_PANEL" });
+    } catch (injectErr) {
+      console.warn("Cannot inject on this page:", injectErr.message);
+    }
+  }
 });
 
 // ===== Context Menu Click Handler =====
