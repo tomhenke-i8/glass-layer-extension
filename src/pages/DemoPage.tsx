@@ -171,7 +171,7 @@ const slides: DemoSlide[] = [
     tag: "Live Example",
     tagColor: "bg-primary/20 text-primary",
     title: "The Universal Task Engine",
-    subtitle: "Watch a user ask UniCoach to file a tax extension — then get guided step-by-step through IRS.gov, from chat to completion.",
+    subtitle: "Pick a real-world scenario and watch UniCoach guide a user step-by-step — from vague intent to task completion, on any website.",
     icon: Monitor,
     fullWidth: <LiveWalkthrough />,
   },

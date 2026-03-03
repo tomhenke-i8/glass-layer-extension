@@ -1,36 +1,36 @@
 import { motion } from "framer-motion";
-import { Brain, Eye, Zap, BarChart3, Shield, Users } from "lucide-react";
+import { Brain, Eye, Zap, ShieldCheck, Cpu, Database } from "lucide-react";
 
 const features = [
   {
     icon: Brain,
-    title: "AI Guidance Engine",
-    description: "Natural language goals translated into step-by-step visual coaching using advanced LLMs.",
+    title: "Multi-Agent Watchdog AI",
+    description: "One agent guides. Three watchdogs independently verify every step before you see it — reducing hallucinations by ~85%.",
   },
   {
     icon: Eye,
     title: "Hybrid DOM + Vision",
-    description: "Intelligent page analysis combining DOM parsing and vision models for pixel-perfect accuracy.",
+    description: "Fast DOM parsing handles 80%+ of pages. Vision models handle Canvas-based apps and obfuscated UIs as a fallback.",
   },
   {
     icon: Zap,
-    title: "Real-Time Adaptation",
-    description: "Dynamically reassesses and adjusts guidance when pages change or users deviate from the plan.",
+    title: "Sense → Analyze → Act",
+    description: "A continuous processing loop that senses the page, analyzes your intent, and renders guidance — all in under 500ms.",
   },
   {
-    icon: BarChart3,
-    title: "Daily Insights Report",
-    description: "Personalized productivity analysis with automation suggestions and tool recommendations.",
+    icon: Cpu,
+    title: "Speculative Pre-Computation",
+    description: "Predicts your top 3-5 intents on page load and pre-generates guidance plans. Common tasks feel instant.",
   },
   {
-    icon: Shield,
-    title: "Privacy-First",
-    description: "Client-side PII redaction, local processing, and explicit consent for every data interaction.",
+    icon: ShieldCheck,
+    title: "Privacy by Design",
+    description: "HIPAA auto-masking, configurable privacy tiers, local-first processing. Your data never leaves your device unless you allow it.",
   },
   {
-    icon: Users,
-    title: "Share & Discover",
-    description: "Create shareable guides from your sessions and discover community-curated workflows.",
+    icon: Database,
+    title: "Second Brain Memory",
+    description: "Passively captures your digital activity into a queryable repository. Ask 'What was that site I visited last week?' and get answers.",
   },
 ];
 
@@ -45,10 +45,10 @@ const Features = () => {
           viewport={{ once: true }}
         >
           <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="text-primary">Intelligent</span> by Design
+            <span className="text-primary">Architecture</span> That Earns Trust
           </h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Every feature engineered for maximum utility from day one.
+            Every feature engineered for accuracy, speed, and privacy — not just productivity.
           </p>
         </motion.div>
 
