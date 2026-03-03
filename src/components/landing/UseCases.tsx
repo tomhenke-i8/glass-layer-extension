@@ -1,11 +1,37 @@
 import { motion } from "framer-motion";
-import { Linkedin, CreditCard, Mail, Settings } from "lucide-react";
+import { DollarSign, Pill, Plane, FileText, XCircle } from "lucide-react";
 
 const useCases = [
-  { icon: Linkedin, title: "Change profile picture on LinkedIn", site: "linkedin.com" },
-  { icon: CreditCard, title: "Find cancellation page on Netflix", site: "netflix.com" },
-  { icon: Mail, title: "Set up email filters in Gmail", site: "gmail.com" },
-  { icon: Settings, title: "Download bank statement", site: "chase.com" },
+  {
+    icon: DollarSign,
+    title: "Change 401(k) contributions",
+    site: "Benefits portals",
+    complexity: "High",
+  },
+  {
+    icon: Pill,
+    title: "Check medication coverage & copay",
+    site: "Health plan portals",
+    complexity: "Very High",
+  },
+  {
+    icon: Plane,
+    title: "Enroll in TSA PreCheck",
+    site: "Government sites",
+    complexity: "High",
+  },
+  {
+    icon: FileText,
+    title: "File an unemployment claim",
+    site: "State portals",
+    complexity: "Very High",
+  },
+  {
+    icon: XCircle,
+    title: "Cancel hidden subscriptions",
+    site: "SaaS & consumer apps",
+    complexity: "Medium-High",
+  },
 ];
 
 const UseCases = () => (
@@ -18,14 +44,14 @@ const UseCases = () => (
         viewport={{ once: true }}
       >
         <h2 className="text-4xl md:text-5xl font-bold mb-4">
-          Works <span className="text-primary">Everywhere</span>
+          The Tasks <span className="text-primary">Nobody Wants to Do</span>
         </h2>
-        <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-          Pre-configured quick actions ready to go on day one.
+        <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
+          Frustrating, multi-step tasks on confusing websites — solved with step-by-step guided navigation.
         </p>
       </motion.div>
 
-      <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4 max-w-4xl mx-auto">
+      <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-4 max-w-6xl mx-auto">
         {useCases.map((uc, i) => (
           <motion.div
             key={uc.title}
@@ -33,11 +59,22 @@ const UseCases = () => (
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
-            transition={{ delay: i * 0.1 }}
+            transition={{ delay: i * 0.08 }}
           >
             <uc.icon className="w-8 h-8 text-primary mb-3 group-hover:scale-110 transition-transform" />
             <h3 className="text-sm font-semibold text-foreground mb-1">{uc.title}</h3>
             <p className="text-xs text-muted-foreground">{uc.site}</p>
+            <div className="mt-2">
+              <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                uc.complexity === "Very High"
+                  ? "bg-destructive/10 text-destructive"
+                  : uc.complexity === "High"
+                  ? "bg-accent/10 text-accent"
+                  : "bg-primary/10 text-primary"
+              }`}>
+                {uc.complexity} complexity
+              </span>
+            </div>
           </motion.div>
         ))}
       </div>

@@ -1,11 +1,24 @@
 import { useState } from "react";
-import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download } from "lucide-react";
+import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, EyeOff, Lock, Database, Server } from "lucide-react";
 import { Link } from "react-router-dom";
 
+type PrivacyTier = "local" | "encrypted" | "enterprise";
+type AiStyle = "concise" | "verbose";
+
 export default function SettingsPage() {
-  const [aiStyle, setAiStyle] = useState<"concise" | "verbose">("concise");
-  const [privacyLevel, setPrivacyLevel] = useState<"strict" | "balanced" | "relaxed">("balanced");
+  const [aiStyle, setAiStyle] = useState<AiStyle>("concise");
+  const [privacyTier, setPrivacyTier] = useState<PrivacyTier>("encrypted");
   const [reportTime, setReportTime] = useState("18:00");
+  const [hipaaMode, setHipaaMode] = useState(false);
+  const [autoMasking, setAutoMasking] = useState(true);
+  const [secondBrain, setSecondBrain] = useState(true);
+  const [retentionDays, setRetentionDays] = useState(30);
+
+  const privacyTiers: { key: PrivacyTier; label: string; icon: React.ElementType; desc: string }[] = [
+    { key: "local", label: "Local Only", icon: Lock, desc: "All processing stays on your device. No data sent to cloud. Maximum privacy." },
+    { key: "encrypted", label: "Encrypted Cloud", icon: Server, desc: "Encrypted data synced to cloud for cross-device access. PII auto-redacted before transmission." },
+    { key: "enterprise", label: "Enterprise / HIPAA", icon: Shield, desc: "Full compliance mode. SOC 2 + HIPAA. Audit trails, role-based access, DLP policies." },
+  ];
 
   return (
     <div className="space-y-6 max-w-2xl">
@@ -39,32 +52,120 @@ export default function SettingsPage() {
         </div>
       </div>
 
-      {/* Privacy */}
+      {/* Privacy Tiers */}
       <div className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-4">
           <Shield className="w-4 h-4 text-primary" />
-          <h3 className="text-sm font-semibold text-foreground">Privacy Level</h3>
+          <h3 className="text-sm font-semibold text-foreground">Privacy Tier</h3>
         </div>
-        <div className="flex gap-3">
-          {(["strict", "balanced", "relaxed"] as const).map((level) => (
+        <div className="space-y-3">
+          {privacyTiers.map((tier) => {
+            const Icon = tier.icon;
+            return (
+              <button
+                key={tier.key}
+                onClick={() => setPrivacyTier(tier.key)}
+                className={`w-full text-left p-4 rounded-lg border transition-all ${
+                  privacyTier === tier.key
+                    ? "border-primary bg-primary/5"
+                    : "border-border bg-secondary/20 hover:border-border/80"
+                }`}
+              >
+                <div className="flex items-center gap-3">
+                  <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
+                    privacyTier === tier.key ? "bg-primary/20" : "bg-muted"
+                  }`}>
+                    <Icon className={`w-4 h-4 ${privacyTier === tier.key ? "text-primary" : "text-muted-foreground"}`} />
+                  </div>
+                  <div className="flex-1">
+                    <p className={`text-sm font-medium ${privacyTier === tier.key ? "text-primary" : "text-foreground"}`}>
+                      {tier.label}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground mt-0.5 leading-relaxed">{tier.desc}</p>
+                  </div>
+                  <div className={`w-4 h-4 rounded-full border-2 shrink-0 ${
+                    privacyTier === tier.key ? "border-primary bg-primary" : "border-muted-foreground/40"
+                  }`}>
+                    {privacyTier === tier.key && (
+                      <div className="w-full h-full flex items-center justify-center text-primary-foreground text-[8px]">✓</div>
+                    )}
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Data Protection Controls */}
+      <div className="rounded-xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2 mb-4">
+          <Eye className="w-4 h-4 text-primary" />
+          <h3 className="text-sm font-semibold text-foreground">Data Protection</h3>
+        </div>
+        <div className="space-y-4">
+          {/* Auto-masking toggle */}
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-foreground">PII Auto-Masking</p>
+              <p className="text-[10px] text-muted-foreground">Automatically detect and redact SSNs, emails, phone numbers, credit cards</p>
+            </div>
             <button
-              key={level}
-              onClick={() => setPrivacyLevel(level)}
-              className={`flex-1 py-3 rounded-lg text-sm font-medium capitalize transition-all ${
-                privacyLevel === level
-                  ? "bg-primary/10 text-primary border border-primary/30"
-                  : "bg-secondary/40 text-muted-foreground hover:text-foreground"
-              }`}
+              onClick={() => setAutoMasking(!autoMasking)}
+              className={`relative w-11 h-6 rounded-full transition-colors ${autoMasking ? "bg-primary" : "bg-muted"}`}
             >
-              {level}
+              <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${autoMasking ? "left-[22px]" : "left-0.5"}`} />
             </button>
-          ))}
+          </div>
+
+          {/* HIPAA mode toggle */}
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-foreground">HIPAA Compliance Mode</p>
+              <p className="text-[10px] text-muted-foreground">Auto-mask PHI (health data), enable audit logging, enforce encryption</p>
+            </div>
+            <button
+              onClick={() => setHipaaMode(!hipaaMode)}
+              className={`relative w-11 h-6 rounded-full transition-colors ${hipaaMode ? "bg-primary" : "bg-muted"}`}
+            >
+              <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${hipaaMode ? "left-[22px]" : "left-0.5"}`} />
+            </button>
+          </div>
+
+          {/* Second Brain toggle */}
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-sm text-foreground">Second Brain (Passive Capture)</p>
+              <p className="text-[10px] text-muted-foreground">Capture browsing activity for queryable memory and daily synthesis</p>
+            </div>
+            <button
+              onClick={() => setSecondBrain(!secondBrain)}
+              className={`relative w-11 h-6 rounded-full transition-colors ${secondBrain ? "bg-primary" : "bg-muted"}`}
+            >
+              <div className={`absolute top-0.5 w-5 h-5 rounded-full bg-card shadow transition-transform ${secondBrain ? "left-[22px]" : "left-0.5"}`} />
+            </button>
+          </div>
+
+          {/* Data retention */}
+          <div>
+            <div className="flex items-center justify-between mb-2">
+              <p className="text-sm text-foreground">Local Data Retention</p>
+              <span className="text-xs text-muted-foreground">{retentionDays} days</span>
+            </div>
+            <input
+              type="range"
+              min={7}
+              max={90}
+              value={retentionDays}
+              onChange={(e) => setRetentionDays(Number(e.target.value))}
+              className="w-full accent-primary"
+            />
+            <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
+              <span>7 days</span>
+              <span>90 days</span>
+            </div>
+          </div>
         </div>
-        <p className="text-[10px] text-muted-foreground mt-2">
-          {privacyLevel === "strict" && "No data leaves your device. Full anonymization."}
-          {privacyLevel === "balanced" && "Anonymized DOM context sent for AI processing. No PII stored."}
-          {privacyLevel === "relaxed" && "Full context sharing for best results. Opt-in analytics."}
-        </p>
       </div>
 
       {/* Report */}
@@ -117,7 +218,7 @@ export default function SettingsPage() {
         </Link>
       </div>
 
-      {/* Theme & Language placeholders */}
+      {/* Theme & Language */}
       <div className="grid grid-cols-2 gap-4">
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center gap-2 mb-2">
