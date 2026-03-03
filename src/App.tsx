@@ -3,8 +3,12 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/contexts/AuthContext";
+import ProtectedRoute from "@/components/ProtectedRoute";
 import AppShell from "@/components/AppShell";
 import LandingPage from "@/pages/LandingPage";
+import AuthPage from "@/pages/AuthPage";
+import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import Dashboard from "@/pages/Dashboard";
 import SessionsPage from "@/pages/SessionsPage";
 import ReportsPage from "@/pages/ReportsPage";
@@ -25,24 +29,28 @@ const App = () => (
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <Routes>
-          {/* Public pages — no AppShell */}
-          <Route path="/" element={<LandingPage />} />
-          <Route path="/download" element={<DownloadExtension />} />
-          <Route path="/demo" element={<DemoPage />} />
+        <AuthProvider>
+          <Routes>
+            {/* Public pages */}
+            <Route path="/" element={<LandingPage />} />
+            <Route path="/auth" element={<AuthPage />} />
+            <Route path="/reset-password" element={<ResetPasswordPage />} />
+            <Route path="/download" element={<DownloadExtension />} />
+            <Route path="/demo" element={<DemoPage />} />
 
-          {/* App pages — wrapped in AppShell */}
-          <Route path="/dashboard" element={<AppShell><Dashboard /></AppShell>} />
-          <Route path="/coach" element={<AppShell><CoachingPanel /></AppShell>} />
-          <Route path="/sessions" element={<AppShell><SessionsPage /></AppShell>} />
-          <Route path="/reports" element={<AppShell><ReportsPage /></AppShell>} />
-          <Route path="/settings" element={<AppShell><SettingsPage /></AppShell>} />
-          <Route path="/achievements" element={<AppShell><AchievementsPage /></AppShell>} />
-          <Route path="/sharing" element={<AppShell><SharingPage /></AppShell>} />
-          <Route path="/extension" element={<AppShell><ExtensionPage /></AppShell>} />
+            {/* Protected pages */}
+            <Route path="/dashboard" element={<ProtectedRoute><AppShell><Dashboard /></AppShell></ProtectedRoute>} />
+            <Route path="/coach" element={<ProtectedRoute><AppShell><CoachingPanel /></AppShell></ProtectedRoute>} />
+            <Route path="/sessions" element={<ProtectedRoute><AppShell><SessionsPage /></AppShell></ProtectedRoute>} />
+            <Route path="/reports" element={<ProtectedRoute><AppShell><ReportsPage /></AppShell></ProtectedRoute>} />
+            <Route path="/settings" element={<ProtectedRoute><AppShell><SettingsPage /></AppShell></ProtectedRoute>} />
+            <Route path="/achievements" element={<ProtectedRoute><AppShell><AchievementsPage /></AppShell></ProtectedRoute>} />
+            <Route path="/sharing" element={<ProtectedRoute><AppShell><SharingPage /></AppShell></ProtectedRoute>} />
+            <Route path="/extension" element={<ProtectedRoute><AppShell><ExtensionPage /></AppShell></ProtectedRoute>} />
 
-          <Route path="*" element={<NotFound />} />
-        </Routes>
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </AuthProvider>
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>
