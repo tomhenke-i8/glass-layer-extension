@@ -89,6 +89,18 @@ export async function endSession() {
   return sendToBackground("END_SESSION");
 }
 
+// Show visual highlights on the active tab via the extension content script
+export async function showHighlightsViaExtension(
+  targets: Array<{ text?: string; selector?: string; label: string; description?: string }>
+): Promise<{ ok: boolean }> {
+  return sendToContentScript("SHOW_HIGHLIGHTS", { targets });
+}
+
+// Clear highlights on the active tab
+export async function clearHighlightsViaExtension(): Promise<{ ok: boolean }> {
+  return sendToContentScript("CLEAR_HIGHLIGHTS");
+}
+
 // Get session history from storage
 export async function getSessionHistory(): Promise<any[]> {
   if (!isChromeExtension()) return getMockSessions();
