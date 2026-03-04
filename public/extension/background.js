@@ -196,7 +196,65 @@ async function planSteps(goal, domData) {
   });
   if (!resp.ok) throw new Error(`API error: ${resp.status}`);
   const data = await resp.json();
-  return { success: true, plan: data.plan || data };
+
+  // Light Watchdog: validate guidance before returning
+  const validated = await watchdogValidate(goal, data);
+  return { success: true, plan: validated.plan || validated };
+}
+
+// ===== Light Multi-Agent Watchdog =====
+// Single fast verification call to catch hallucinated guidance before display
+// Uses a cheap/fast model to validate the primary agent's output
+
+async function watchdogValidate(goal, plan) {
+  try {
+    const steps = plan?.plan?.steps || plan?.steps || [];
+    if (steps.length === 0) return plan; // nothing to validate
+
+    const stepsText = steps.map((s, i) =>
+      `${i + 1}. ${s.instruction || s.description || ""} → target: "${s.targetSelector || s.targetText || ""}"`
+    ).join("\n");
+
+    const resp = await fetch(`${API_BASE}/plan-steps`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${API_KEY}`,
+      },
+      body: JSON.stringify({
+        mode: "watchdog",
+        goal,
+        stepsToValidate: stepsText,
+      }),
+    });
+
+    if (!resp.ok) {
+      console.warn("[Watchdog] Validation failed, using unvalidated plan");
+      return plan;
+    }
+
+    const result = await resp.json();
+
+    // If watchdog flagged issues, annotate steps with warnings
+    if (result.issues && result.issues.length > 0) {
+      console.log(`[Watchdog] Found ${result.issues.length} issue(s):`, result.issues);
+      // Add confidence warnings to flagged steps
+      for (const issue of result.issues) {
+        const stepIdx = issue.stepNumber - 1;
+        if (steps[stepIdx]) {
+          steps[stepIdx]._watchdogWarning = issue.concern;
+          steps[stepIdx].confidence = Math.min(steps[stepIdx].confidence || 100, issue.confidence || 50);
+        }
+      }
+    } else {
+      console.log("[Watchdog] All steps validated ✓");
+    }
+
+    return plan;
+  } catch (e) {
+    console.warn("[Watchdog] Error during validation:", e);
+    return plan; // Fail open — show unvalidated guidance rather than nothing
+  }
 }
 
 // ===== Log Session =====

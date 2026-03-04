@@ -874,12 +874,30 @@
   // Stores them in chrome.storage.session with TTL for cross-page suggestion
 
   const CAPTURE_PATTERNS = [
+    // === Generic P0 Patterns ===
     { type: "otp",       ttl: 5 * 60 * 1000,  regex: /\b(\d{4,8})\b/g,                             contextWords: ["code", "otp", "verify", "verification", "confirm", "pin", "token", "2fa", "mfa", "one-time", "one time"] },
     { type: "reference", ttl: 60 * 60 * 1000,  regex: /\b([A-Z0-9]{2,4}[-–][A-Z0-9]{4,16})\b/gi,   contextWords: ["reference", "ref", "tracking", "order", "ticket", "case", "confirmation", "booking", "invoice", "receipt"] },
     { type: "reference", ttl: 60 * 60 * 1000,  regex: /\b([A-Z]{2,5}\d{5,15})\b/g,                  contextWords: ["reference", "ref", "tracking", "order", "ticket", "case", "id", "number"] },
     { type: "apikey",    ttl: 60 * 60 * 1000,  regex: /\b((?:sk|pk|api|key|token)[_-][A-Za-z0-9_-]{20,})\b/g, contextWords: ["key", "token", "secret", "api", "credential"] },
     { type: "temppass",  ttl: 10 * 60 * 1000,  regex: /\b([A-Za-z0-9!@#$%^&*]{6,30})\b/g,           contextWords: ["temporary password", "temp password", "one-time password", "reset password", "initial password"] },
     { type: "config",    ttl: 60 * 60 * 1000,  regex: /:\s*([A-Za-z0-9._:/-]{3,60})\b/g,            contextWords: ["port", "host", "region", "endpoint", "server", "database", "bucket", "domain"] },
+    // === Vertical-Specific Patterns ===
+    // Insurance: VIN numbers (17 chars, alphanumeric excluding I, O, Q)
+    { type: "vin",       ttl: 24 * 60 * 60 * 1000, regex: /\b([A-HJ-NPR-Z0-9]{17})\b/g,            contextWords: ["vin", "vehicle", "identification", "car", "auto", "insurance", "registration"] },
+    // Tax: EIN / Employer ID (XX-XXXXXXX)
+    { type: "ein",       ttl: 24 * 60 * 60 * 1000, regex: /\b(\d{2}-\d{7})\b/g,                     contextWords: ["ein", "employer", "tax id", "federal", "w-2", "w2", "1099", "employer identification"] },
+    // Academic: Course codes (DEPT 101 / DEPT-101)
+    { type: "course",    ttl: 24 * 60 * 60 * 1000, regex: /\b([A-Z]{2,5}[\s-]?\d{3,4}[A-Z]?)\b/g,   contextWords: ["course", "class", "section", "enroll", "register", "semester", "credit", "syllabus"] },
+    // Healthcare: MRN / Medical Record Numbers
+    { type: "mrn",       ttl: 2 * 60 * 60 * 1000,  regex: /\b(MRN[:\s#-]*[A-Z0-9]{4,12})\b/gi,     contextWords: ["medical record", "mrn", "patient id", "chart", "health record", "record number"] },
+    // E-commerce: Order IDs
+    { type: "order",     ttl: 24 * 60 * 60 * 1000, regex: /\b(\d{3,4}[-–]\d{5,10}[-–]\d{3,8})\b/g,  contextWords: ["order", "purchase", "receipt", "shipped", "delivery", "tracking"] },
+    // Finance: Routing numbers (9 digits)
+    { type: "routing",   ttl: 4 * 60 * 60 * 1000,  regex: /\b(\d{9})\b/g,                           contextWords: ["routing", "aba", "bank", "transit", "wire", "direct deposit"] },
+    // Government: Case/application numbers
+    { type: "caseid",    ttl: 24 * 60 * 60 * 1000, regex: /\b([A-Z]{1,3}\d{8,13})\b/g,              contextWords: ["case", "application", "petition", "filing", "docket", "receipt number", "uscis"] },
+    // Insurance: Policy numbers
+    { type: "policy",    ttl: 24 * 60 * 60 * 1000, regex: /\b([A-Z]{1,4}\d{6,12})\b/g,              contextWords: ["policy", "coverage", "insured", "premium", "claim", "insurance"] },
   ];
 
   // PII patterns that must NEVER be captured
@@ -1004,6 +1022,14 @@
       apikey: "API key",
       temppass: "Temporary password",
       config: "Configuration value",
+      vin: "VIN number",
+      ein: "Employer ID (EIN)",
+      course: "Course code",
+      mrn: "Medical record number",
+      order: "Order ID",
+      routing: "Routing number",
+      caseid: "Case/application number",
+      policy: "Policy number",
     };
     return typeLabels[type] || "Captured value";
   }
@@ -1109,22 +1135,43 @@
     if (captured.type === "otp") {
       return /code|otp|verif|token|pin|2fa|mfa|one.?time/i.test(fieldText);
     }
-    // Reference numbers → fields mentioning reference, tracking, order, ticket
     if (captured.type === "reference") {
       return /ref|track|order|ticket|case|confirm|booking|invoice/i.test(fieldText);
     }
-    // API keys → fields mentioning key, token, secret, api
     if (captured.type === "apikey") {
       return /key|token|secret|api|credential/i.test(fieldText);
     }
-    // Temp passwords → password fields
     if (captured.type === "temppass") {
       return input.type === "password" || /password|pass/i.test(fieldText);
     }
-    // Config values → looser matching based on label
     if (captured.type === "config") {
       const capLabel = captured.label.toLowerCase();
       return fieldText.includes(capLabel.split(" ")[0]);
+    }
+    // === Vertical-specific field matching ===
+    if (captured.type === "vin") {
+      return /vin|vehicle|identification/i.test(fieldText);
+    }
+    if (captured.type === "ein") {
+      return /ein|employer|tax.?id|federal/i.test(fieldText);
+    }
+    if (captured.type === "course") {
+      return /course|class|section|subject/i.test(fieldText);
+    }
+    if (captured.type === "mrn") {
+      return /mrn|medical.?record|patient.?id|chart/i.test(fieldText);
+    }
+    if (captured.type === "order") {
+      return /order|purchase|receipt/i.test(fieldText);
+    }
+    if (captured.type === "routing") {
+      return /routing|aba|transit|bank/i.test(fieldText);
+    }
+    if (captured.type === "caseid") {
+      return /case|application|petition|receipt.?number|filing/i.test(fieldText);
+    }
+    if (captured.type === "policy") {
+      return /policy|coverage|insurance/i.test(fieldText);
     }
     return false;
   }
@@ -1239,6 +1286,374 @@
 
   // Initial scan on page load
   runValueCaptureScan();
+
+  // ===== P2: Behavioral Memory — IndexedDB (30-day rolling) =====
+  // Persists structured data (names, emails, companies, form values) across sessions
+  // for Universal Form Intelligence
+
+  const BEHAVIORAL_DB_NAME = "glassai_behavioral";
+  const BEHAVIORAL_DB_VERSION = 1;
+  const BEHAVIORAL_STORE = "observations";
+  const BEHAVIORAL_TTL = 30 * 24 * 60 * 60 * 1000; // 30 days
+
+  function openBehavioralDB() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(BEHAVIORAL_DB_NAME, BEHAVIORAL_DB_VERSION);
+      req.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains(BEHAVIORAL_STORE)) {
+          const store = db.createObjectStore(BEHAVIORAL_STORE, { keyPath: "id", autoIncrement: true });
+          store.createIndex("type", "type", { unique: false });
+          store.createIndex("domain", "domain", { unique: false });
+          store.createIndex("expiresAt", "expiresAt", { unique: false });
+          store.createIndex("value", "value", { unique: false });
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+  }
+
+  // Structured data patterns for P2 behavioral extraction
+  const BEHAVIORAL_PATTERNS = [
+    { type: "email",    regex: /\b([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})\b/g,   contextWords: ["email", "contact", "mail", "address", "@"], pii: false },
+    { type: "phone",    regex: /\b(\+?1?[-.\s]?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4})\b/g,    contextWords: ["phone", "tel", "call", "mobile", "cell", "contact"], pii: false },
+    { type: "name",     regex: /(?:(?:Mr|Mrs|Ms|Dr|Prof)\.?\s+)?([A-Z][a-z]{1,15}\s[A-Z][a-z]{1,20})/g, contextWords: ["name", "contact", "representative", "agent", "advisor", "manager", "author", "by"], pii: false },
+    { type: "company",  regex: /(?:at|from|by|for|company|org|organization|employer)[\s:]+([A-Z][A-Za-z\s&.,]{2,40}(?:Inc|LLC|Corp|Ltd|Co|Group|Solutions|Technologies|Services)?)/gi, contextWords: ["company", "employer", "organization", "business", "firm", "client", "vendor"], pii: false },
+    { type: "address",  regex: /\b(\d{1,5}\s[A-Z][a-z]+(?:\s[A-Z][a-z]+)*\s(?:St|Ave|Blvd|Dr|Ln|Rd|Way|Ct|Pl|Cir)\.?(?:\s(?:Apt|Suite|Unit|#)\s?\w+)?)\b/g, contextWords: ["address", "location", "street", "mailing", "ship", "billing"], pii: false },
+  ];
+
+  async function scanAndStoreBehavioralData() {
+    try {
+      const db = await openBehavioralDB();
+      const captures = [];
+      const domain = window.location.hostname;
+
+      // Walk visible text
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+        acceptNode: (node) => {
+          if (node.parentElement?.closest?.("#glassai-shadow-host")) return NodeFilter.FILTER_REJECT;
+          const el = node.parentElement;
+          if (!el) return NodeFilter.FILTER_REJECT;
+          const style = window.getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden") return NodeFilter.FILTER_REJECT;
+          const tag = el.tagName;
+          if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") return NodeFilter.FILTER_REJECT;
+          return NodeFilter.FILTER_ACCEPT;
+        }
+      });
+
+      const textBlocks = [];
+      let node;
+      while (node = walker.nextNode()) {
+        const text = node.textContent.trim();
+        if (text.length > 3 && text.length < 2000) {
+          textBlocks.push(text);
+        }
+      }
+
+      for (const block of textBlocks) {
+        const blockLower = block.toLowerCase();
+        for (const pattern of BEHAVIORAL_PATTERNS) {
+          const hasContext = pattern.contextWords.some(cw => blockLower.includes(cw));
+          if (!hasContext) continue;
+
+          pattern.regex.lastIndex = 0;
+          let match;
+          while ((match = pattern.regex.exec(block)) !== null) {
+            const value = (match[1] || match[0]).trim();
+            if (value.length < 2 || value.length > 200) continue;
+            if (isPIIBlocked(value)) continue;
+            if (isHIPAABlocked(block)) continue;
+
+            captures.push({
+              type: pattern.type,
+              value,
+              label: extractLabel(block, value, pattern.type),
+              domain,
+              sourceUrl: window.location.href,
+              sourceTitle: document.title,
+              capturedAt: Date.now(),
+              expiresAt: Date.now() + BEHAVIORAL_TTL,
+            });
+          }
+        }
+      }
+
+      // Also capture filled form values on the page
+      const filledInputs = document.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='password']):not([type='checkbox']):not([type='radio']), textarea");
+      for (const input of filledInputs) {
+        if (input.closest("#glassai-shadow-host")) continue;
+        const val = input.value?.trim();
+        if (!val || val.length < 2 || val.length > 200) continue;
+        if (isPIIBlocked(val)) continue;
+        const label = getInputLabel(input) || input.getAttribute("placeholder") || input.getAttribute("name") || "";
+        if (!label) continue;
+
+        captures.push({
+          type: "formvalue",
+          value: val,
+          label: label,
+          fieldName: input.getAttribute("name") || "",
+          fieldType: input.getAttribute("type") || "text",
+          domain,
+          sourceUrl: window.location.href,
+          sourceTitle: document.title,
+          capturedAt: Date.now(),
+          expiresAt: Date.now() + BEHAVIORAL_TTL,
+        });
+      }
+
+      if (captures.length === 0) return;
+
+      // Deduplicate and store in IndexedDB
+      const tx = db.transaction(BEHAVIORAL_STORE, "readwrite");
+      const store = tx.objectStore(BEHAVIORAL_STORE);
+      const idx = store.index("value");
+
+      for (const cap of captures) {
+        // Check for duplicates by value
+        const existing = await new Promise((resolve) => {
+          const req = idx.getAll(cap.value);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve([]);
+        });
+        const isDup = existing.some(e => e.type === cap.type && e.domain === cap.domain);
+        if (!isDup) {
+          store.add(cap);
+        }
+      }
+
+      console.log(`[Glass AI] P2: Stored ${captures.length} behavioral observation(s) from ${domain}`);
+    } catch (e) {
+      console.warn("[Glass AI] P2 behavioral memory error:", e);
+    }
+  }
+
+  // Query behavioral memory for form suggestions (cross-domain)
+  async function getBehavioralSuggestions(fieldLabel, fieldType) {
+    try {
+      const db = await openBehavioralDB();
+      const tx = db.transaction(BEHAVIORAL_STORE, "readonly");
+      const store = tx.objectStore(BEHAVIORAL_STORE);
+      const all = await new Promise((resolve) => {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve([]);
+      });
+
+      const now = Date.now();
+      const valid = all.filter(o => o.expiresAt > now);
+      const labelLower = fieldLabel.toLowerCase();
+
+      // Score each observation against the field
+      const scored = valid.map(obs => {
+        let score = 0;
+        const obsLabel = (obs.label || "").toLowerCase();
+        // Direct label match
+        if (obsLabel && labelLower.includes(obsLabel)) score += 10;
+        if (obsLabel && obsLabel.includes(labelLower)) score += 8;
+        // Type-based matching
+        if (fieldType === "email" && obs.type === "email") score += 15;
+        if (fieldType === "tel" && obs.type === "phone") score += 15;
+        if (/name/i.test(labelLower) && obs.type === "name") score += 12;
+        if (/company|org/i.test(labelLower) && obs.type === "company") score += 12;
+        if (/address|street/i.test(labelLower) && obs.type === "address") score += 12;
+        if (/email/i.test(labelLower) && obs.type === "email") score += 12;
+        if (/phone|tel|mobile/i.test(labelLower) && obs.type === "phone") score += 12;
+        // Recency bonus
+        const ageHours = (now - obs.capturedAt) / (1000 * 60 * 60);
+        if (ageHours < 1) score += 5;
+        else if (ageHours < 24) score += 3;
+        else if (ageHours < 168) score += 1;
+        return { ...obs, score };
+      }).filter(o => o.score > 5).sort((a, b) => b.score - a.score);
+
+      return scored.slice(0, 5); // top 5 suggestions
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // Purge expired entries from IndexedDB
+  async function purgeExpiredBehavioralData() {
+    try {
+      const db = await openBehavioralDB();
+      const tx = db.transaction(BEHAVIORAL_STORE, "readwrite");
+      const store = tx.objectStore(BEHAVIORAL_STORE);
+      const idx = store.index("expiresAt");
+      const now = Date.now();
+
+      const range = IDBKeyRange.upperBound(now);
+      const req = idx.openCursor(range);
+      req.onsuccess = (e) => {
+        const cursor = e.target.result;
+        if (cursor) {
+          cursor.delete();
+          cursor.continue();
+        }
+      };
+    } catch (e) {
+      console.warn("[Glass AI] Purge error:", e);
+    }
+  }
+
+  // Run behavioral scan after page settles (delayed more than Tier 0)
+  setTimeout(() => {
+    scanAndStoreBehavioralData();
+    purgeExpiredBehavioralData();
+  }, 5000);
+
+  // ===== Proactive Preprocessing (ADR Decision 4) =====
+  // On page load, predict top user intents and pre-cache guidance plans
+
+  const PREPROCESS_CACHE_KEY = "glassai_preprocess";
+  const PREPROCESS_TTL = 24 * 60 * 60 * 1000; // 24 hours
+
+  // Domain → likely intents mapping
+  const DOMAIN_INTENT_MAP = {
+    "github.com":         ["create a new repository", "review pull requests", "manage settings"],
+    "mail.google.com":    ["compose an email", "search emails", "manage labels"],
+    "docs.google.com":    ["create a new document", "share with collaborators", "download as PDF"],
+    "linkedin.com":       ["update my profile", "send a connection request", "search for jobs"],
+    "salesforce.com":     ["create a new lead", "log an activity", "run a report"],
+    "hubspot.com":        ["add a contact", "create a deal", "send an email sequence"],
+    "amazon.com":         ["track my order", "manage returns", "update payment method"],
+    "turbotax.intuit.com":["enter W-2 information", "review deductions", "file my return"],
+  };
+
+  async function runProactivePreprocessing() {
+    try {
+      const domain = window.location.hostname;
+      const cacheKey = `${PREPROCESS_CACHE_KEY}_${domain}`;
+
+      // Check if we have cached plans for this domain
+      const cached = await chrome.storage.local.get(cacheKey);
+      if (cached[cacheKey]) {
+        const entry = cached[cacheKey];
+        if (Date.now() - entry.cachedAt < PREPROCESS_TTL) {
+          console.log(`[Glass AI] Proactive: Using cached plans for ${domain} (${entry.plans.length} intents)`);
+          return; // Cache still valid
+        }
+      }
+
+      // Find matching intents for this domain
+      let intents = [];
+      for (const [pattern, domainIntents] of Object.entries(DOMAIN_INTENT_MAP)) {
+        if (domain.includes(pattern)) {
+          intents = domainIntents;
+          break;
+        }
+      }
+
+      // If no predefined intents, generate from page structure
+      if (intents.length === 0) {
+        intents = inferIntentsFromPage();
+      }
+
+      if (intents.length === 0) return;
+
+      // Pre-generate plans for top intents (fire-and-forget, don't block UX)
+      const elements = extractPageElements().slice(0, 50);
+      const plans = [];
+
+      for (const intent of intents.slice(0, 3)) {
+        try {
+          const resp = await new Promise((resolve) => {
+            chrome.runtime.sendMessage({
+              type: "PLAN_STEPS",
+              goal: intent,
+              payload: {
+                goal: intent,
+                domData: {
+                  url: window.location.href,
+                  title: document.title,
+                  elements,
+                  viewport: { width: window.innerWidth, height: window.innerHeight },
+                },
+              },
+            }, resolve);
+          });
+
+          if (resp?.plan || resp?.success) {
+            plans.push({ intent, plan: resp.plan || resp, cachedAt: Date.now() });
+          }
+        } catch (e) {
+          // Silently skip failed intents
+        }
+      }
+
+      if (plans.length > 0) {
+        await chrome.storage.local.set({
+          [cacheKey]: { plans, cachedAt: Date.now(), domain }
+        });
+        console.log(`[Glass AI] Proactive: Cached ${plans.length} guidance plans for ${domain}`);
+      }
+    } catch (e) {
+      console.warn("[Glass AI] Proactive preprocessing error:", e);
+    }
+  }
+
+  function inferIntentsFromPage() {
+    const intents = [];
+    const headings = document.querySelectorAll("h1, h2");
+    const buttons = document.querySelectorAll("button, a[role='button'], [class*='btn']");
+    const forms = document.querySelectorAll("form");
+
+    // Infer from primary CTA buttons
+    for (const btn of buttons) {
+      const text = (btn.textContent || "").trim();
+      if (text.length > 2 && text.length < 40 && !text.match(/^(x|close|cancel|dismiss)$/i)) {
+        const intent = text.replace(/^\+\s*/, "").replace(/^>\s*/, "");
+        if (intent.length > 2) intents.push(intent);
+      }
+      if (intents.length >= 5) break;
+    }
+
+    // Infer from forms
+    if (forms.length > 0) {
+      intents.push("fill out the form on this page");
+    }
+
+    return intents.slice(0, 5);
+  }
+
+  // Retrieve cached plan if available (called when user asks a question)
+  async function getCachedPlan(query) {
+    try {
+      const domain = window.location.hostname;
+      const cacheKey = `${PREPROCESS_CACHE_KEY}_${domain}`;
+      const cached = await chrome.storage.local.get(cacheKey);
+      if (!cached[cacheKey]) return null;
+
+      const entry = cached[cacheKey];
+      if (Date.now() - entry.cachedAt > PREPROCESS_TTL) return null;
+
+      const queryLower = query.toLowerCase();
+      // Find best matching cached intent
+      for (const p of entry.plans) {
+        const intentLower = p.intent.toLowerCase();
+        if (queryLower.includes(intentLower) || intentLower.includes(queryLower)) {
+          console.log(`[Glass AI] Proactive: Cache HIT for "${query}" → "${p.intent}"`);
+          return p.plan;
+        }
+        // Fuzzy: check word overlap
+        const queryWords = queryLower.split(/\s+/);
+        const intentWords = intentLower.split(/\s+/);
+        const overlap = queryWords.filter(w => w.length > 3 && intentWords.includes(w)).length;
+        if (overlap >= 2) {
+          console.log(`[Glass AI] Proactive: Fuzzy cache HIT for "${query}" → "${p.intent}"`);
+          return p.plan;
+        }
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Run proactive preprocessing after page settles (8s delay to not compete with primary UX)
+  setTimeout(() => runProactivePreprocessing(), 8000);
 
   // ===== Chat Panel =====
   function createChatPanel(options = {}) {
@@ -1486,7 +1901,7 @@
     });
   }
 
-  function sendMessage(panel) {
+  async function sendMessage(panel) {
     const input = panel.querySelector(".uc-input");
     const text = input.value.trim();
     if (!text) return;
@@ -1507,6 +1922,27 @@
     // Update mode
     const mode = panel.querySelector(".uc-mode");
     mode.textContent = "Thinking…";
+
+    // ===== Proactive Cache Check =====
+    // Try to use pre-cached guidance plan for instant response
+    const cachedPlan = await getCachedPlan(text);
+    if (cachedPlan) {
+      typing.remove();
+      mode.textContent = "⚡ Instant";
+      const cachedSteps = cachedPlan.steps || cachedPlan.plan?.steps || [];
+      if (cachedSteps.length > 0) {
+        chatMessages.push({ role: "user", content: text });
+        appendMessage(panel, "assistant", `⚡ I already prepared guidance for this! Here's your plan:`);
+        chatMessages.push({ role: "assistant", content: "Pre-cached guidance loaded instantly." });
+        steps = cachedSteps;
+        currentStepIndex = 0;
+        window.__glassai_goal = text;
+        startStepExecution(panel, 0);
+        startReactiveContinuation(panel, text);
+        saveSessionState();
+        return;
+      }
+    }
 
     // Send to background
     const pageContext = {

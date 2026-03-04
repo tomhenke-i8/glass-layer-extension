@@ -134,6 +134,26 @@ Never dump all instructions as a text wall in "response" — that defeats the pu
       return new Response(JSON.stringify(parsed), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+    } else if (mode === "watchdog") {
+      // Light watchdog validation — fast single-pass verification of guidance steps
+      const { goal, stepsToValidate } = body;
+      systemPrompt = `You are a safety and accuracy validator for an AI navigation assistant. Given a user's goal and proposed guidance steps, verify:
+1. Do the steps logically achieve the goal?
+2. Are any steps pointing to likely non-existent UI elements (hallucinated)?
+3. Is the step ordering correct?
+4. Are there any safety concerns (e.g., steps that could cause data loss, financial transactions, or privacy violations)?
+
+Return valid JSON only:
+{
+  "valid": true/false,
+  "issues": [
+    { "stepNumber": 1, "concern": "brief description", "confidence": 50 }
+  ]
+}
+
+If everything looks correct, return {"valid": true, "issues": []}.
+Be fast and concise. Only flag genuine problems, not stylistic preferences.`;
+      userPrompt = `Goal: "${goal}"\n\nProposed Steps:\n${stepsToValidate}\n\nValidate as JSON.`;
     } else if (mode === "coach") {
       // Life-coach mode — broader guidance without DOM context
       const { goal } = body;
