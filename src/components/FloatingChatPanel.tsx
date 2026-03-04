@@ -332,46 +332,49 @@ export default function FloatingChatPanel({
 
     // Clear any existing highlights
     setHighlightTargets([]);
+    if (isChromeExtension()) {
+      clearHighlightsViaExtension().catch(() => {});
+    }
 
     // Small delay to simulate "analyzing page..."
     await new Promise((r) => setTimeout(r, 600));
 
+    let content = "";
+    let highlights: ChatMessage["highlights"] = [];
+
     try {
-      // Generate page-aware response with highlights
-      const { content, highlights } = generatePageAwareResponse(currentQuery);
+      const result = generatePageAwareResponse(currentQuery);
+      content = result.content;
+      highlights = result.highlights;
+    } catch (err) {
+      console.warn("Page analysis error:", err);
+      content = `I can help with "${currentQuery}". Try asking about the demo, features, or extension — I'll highlight what you need right on the page.`;
+    }
 
-      const assistantMsg: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content,
-        timestamp: new Date(),
-        highlights,
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
+    const assistantMsg: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content,
+      timestamp: new Date(),
+      highlights,
+    };
+    setMessages((prev) => [...prev, assistantMsg]);
+    setIsLoading(false);
 
-      // Auto-show highlights if there are any
-      if (highlights && highlights.length > 0) {
-        setTimeout(async () => {
-          if (isChromeExtension()) {
-            try {
-              await showHighlightsViaExtension(highlights);
-              return;
-            } catch { /* fall through */ }
-          }
-          const found = findPageElements(highlights);
+    // Auto-show highlights after message is rendered
+    if (highlights && highlights.length > 0) {
+      setTimeout(() => {
+        if (isChromeExtension()) {
+          showHighlightsViaExtension(highlights!).catch(() => {
+            // Extension unavailable — fall back to React overlay
+            const found = findPageElements(highlights!);
+            setHighlightTargets(found);
+          });
+        } else {
+          const found = findPageElements(highlights!);
           setHighlightTargets(found);
-        }, 300);
-      }
-    } catch {
-      const assistantMsg: ChatMessage = {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content: `I'd love to help with "${currentQuery}". Let me analyze the page for you.`,
-        timestamp: new Date(),
-      };
-      setMessages((prev) => [...prev, assistantMsg]);
-    } finally {
-      setIsLoading(false);
+        }
+      }, 300);
     }
   };
 
