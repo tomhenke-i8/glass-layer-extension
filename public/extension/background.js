@@ -9,6 +9,10 @@ let scribeBuffer = []; // buffered observations waiting to be flushed
 const SCRIBE_FLUSH_INTERVAL = 60000; // flush every 60s
 let scribeFlushTimer = null;
 
+// ===== Task Profiles Cache =====
+let profilesCache = null;
+let profilesCacheTime = 0;
+
 function startScribeFlushTimer() {
   if (scribeFlushTimer) return;
   scribeFlushTimer = setInterval(flushScribeBuffer, SCRIBE_FLUSH_INTERVAL);
@@ -203,6 +207,40 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     // Auto-flush if buffer is large
     if (scribeBuffer.length >= 50) flushScribeBuffer();
     sendResponse({ buffered: scribeBuffer.length });
+    return false;
+  }
+
+  // ===== Task Profile Fetching for Content Script =====
+  if (message.type === "GET_TASK_PROFILES") {
+    // Serve from cache if fresh
+    if (profilesCache && Date.now() - profilesCacheTime < 300000) {
+      sendResponse({ profiles: profilesCache });
+      return false;
+    }
+    // Fetch from API
+    fetch(`${API_BASE}/bridge-memory`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
+      body: JSON.stringify({ action: "get_task_profiles" }),
+    }).then(r => r.json()).then(data => {
+      profilesCache = data.profiles || [];
+      profilesCacheTime = Date.now();
+      sendResponse({ profiles: profilesCache });
+    }).catch(() => sendResponse({ profiles: profilesCache || [] }));
+    return true;
+  }
+
+  // ===== Profile Trigger Count Update =====
+  if (message.type === "PROFILE_TRIGGERED") {
+    // Fire-and-forget: increment trigger counts
+    for (const id of (message.profile_ids || [])) {
+      fetch(`${API_BASE}/bridge-memory`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
+        body: JSON.stringify({ action: "increment_trigger", profile_id: id }),
+      }).catch(() => {});
+    }
+    sendResponse({ ok: true });
     return false;
   }
 
