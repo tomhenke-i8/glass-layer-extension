@@ -82,9 +82,6 @@ const SecondBrain = () => (
             HIPAA auto-masking detects and redacts sensitive data before it's ever processed.
             You control exactly what's captured with configurable privacy tiers.
           </p>
-          <p className="text-[10px] text-muted-foreground/60 mt-2">
-            Estimated cost: ~$0.05-0.20/day for personal use (~$1.50-6.00/month)
-          </p>
         </div>
       </motion.div>
     </div>
