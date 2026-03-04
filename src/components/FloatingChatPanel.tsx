@@ -16,7 +16,7 @@ import {
   Eye,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import { startGuidance, endSession } from "@/lib/extension-bridge";
+import { startGuidance, endSession, isChromeExtension, showHighlightsViaExtension, clearHighlightsViaExtension } from "@/lib/extension-bridge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
@@ -297,9 +297,21 @@ export default function FloatingChatPanel({
     };
   }, [isResizing]);
 
-  // Show highlights for a message
-  const showHighlights = useCallback((msg: ChatMessage) => {
+  // Show highlights for a message — try extension first, fall back to React overlay
+  const showHighlights = useCallback(async (msg: ChatMessage) => {
     if (!msg.highlights || msg.highlights.length === 0) return;
+
+    // If running as extension, send to content script
+    if (isChromeExtension()) {
+      try {
+        await showHighlightsViaExtension(msg.highlights);
+        return;
+      } catch {
+        // Fall through to React highlights
+      }
+    }
+
+    // React fallback for web app pages
     const found = findPageElements(msg.highlights);
     setHighlightTargets(found);
   }, []);
@@ -339,7 +351,13 @@ export default function FloatingChatPanel({
 
       // Auto-show highlights if there are any
       if (highlights && highlights.length > 0) {
-        setTimeout(() => {
+        setTimeout(async () => {
+          if (isChromeExtension()) {
+            try {
+              await showHighlightsViaExtension(highlights);
+              return;
+            } catch { /* fall through */ }
+          }
           const found = findPageElements(highlights);
           setHighlightTargets(found);
         }, 300);

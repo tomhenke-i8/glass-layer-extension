@@ -1597,5 +1597,148 @@
       sendResponse({ ok: true });
       return true;
     }
+
+    // ===== Show Highlights (triggered from web app chat or extension popup) =====
+    if (message.type === "SHOW_HIGHLIGHTS") {
+      showHighlightTargets(message.targets || []);
+      sendResponse({ ok: true });
+      return true;
+    }
+
+    if (message.type === "CLEAR_HIGHLIGHTS") {
+      clearHighlightOverlays();
+      sendResponse({ ok: true });
+      return true;
+    }
   });
+
+  // ===== Highlight System (multi-element spotlight with rich tooltips) =====
+  let highlightOverlayEls = [];
+
+  function clearHighlightOverlays() {
+    highlightOverlayEls.forEach(el => el.remove());
+    highlightOverlayEls = [];
+  }
+
+  function findElementByTextOrSelector(query) {
+    // Try selector first
+    if (query.selector) {
+      try { const el = document.querySelector(query.selector); if (el) return el; } catch (e) {}
+    }
+    // Fall back to text search
+    if (query.text) {
+      const searchText = query.text.toLowerCase();
+      const candidates = document.querySelectorAll("a, button, h1, h2, h3, input, select, [role='button'], [role='link'], [role='tab']");
+      for (const el of candidates) {
+        const txt = (el.textContent || "").trim().toLowerCase();
+        if (txt === searchText || txt.includes(searchText)) {
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0) return el;
+        }
+      }
+    }
+    return null;
+  }
+
+  function showHighlightTargets(targets) {
+    clearHighlightOverlays();
+    clearGuidanceOverlays();
+    const root = ensureShadowHost();
+
+    const found = [];
+    for (const t of targets) {
+      const el = findElementByTextOrSelector(t);
+      if (el) {
+        const rect = el.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+          found.push({ ...t, element: el, rect });
+        }
+      }
+    }
+
+    if (found.length === 0) return;
+
+    // Build spotlight SVG with cutouts
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const pad = 8;
+    let maskPath = `M0,0 H${vw} V${vh} H0 Z `;
+    for (const { rect } of found) {
+      const x = rect.left - pad, y = rect.top - pad;
+      const w = rect.width + pad * 2, h = rect.height + pad * 2;
+      const r = 8;
+      maskPath += `M${x+r},${y} H${x+w-r} Q${x+w},${y} ${x+w},${y+r} V${y+h-r} Q${x+w},${y+h} ${x+w-r},${y+h} H${x+r} Q${x},${y+h} ${x},${y+h-r} V${y+r} Q${x},${y} ${x+r},${y} Z `;
+    }
+
+    const spotlightSvg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    spotlightSvg.setAttribute("class", "uc-spotlight");
+    spotlightSvg.setAttribute("width", "100%");
+    spotlightSvg.setAttribute("height", "100%");
+    spotlightSvg.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:auto;cursor:pointer;z-index:2147483644;";
+    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.55)" fill-rule="evenodd"/>`;
+    spotlightSvg.addEventListener("click", () => clearHighlightOverlays());
+    root.appendChild(spotlightSvg);
+    highlightOverlayEls.push(spotlightSvg);
+
+    // Render highlight rings + tooltips for each target
+    found.forEach(({ label, description, rect }, i) => {
+      // Highlight ring
+      const ring = document.createElement("div");
+      ring.className = "uc-highlight";
+      ring.style.cssText = `top:${rect.top - 8}px;left:${rect.left - 8}px;width:${rect.width + 16}px;height:${rect.height + 16}px;pointer-events:none;`;
+      root.appendChild(ring);
+      highlightOverlayEls.push(ring);
+
+      // Numbered badge
+      const badge = document.createElement("div");
+      badge.style.cssText = `position:fixed;top:${rect.top - 16}px;left:${rect.left - 16}px;width:28px;height:28px;border-radius:50%;background:${ACCENT};color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;z-index:2147483646;pointer-events:none;box-shadow:0 2px 8px rgba(${ACCENT_RGB},0.4);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;`;
+      badge.textContent = i + 1;
+      root.appendChild(badge);
+      highlightOverlayEls.push(badge);
+
+      // Rich tooltip
+      const spaceBelow = window.innerHeight - rect.bottom;
+      const useBelow = spaceBelow > 140;
+      const tooltip = document.createElement("div");
+      tooltip.className = `uc-guide-tooltip ${useBelow ? 'uc-tooltip-below' : 'uc-tooltip-above'}`;
+
+      const ty = useBelow ? rect.bottom + 16 : rect.top - 16;
+      const tx = Math.max(12, Math.min(rect.left + rect.width / 2, window.innerWidth - 200));
+
+      if (useBelow) {
+        tooltip.style.top = ty + "px";
+      } else {
+        tooltip.style.bottom = (window.innerHeight - ty) + "px";
+      }
+      tooltip.style.left = tx + "px";
+      tooltip.style.transform = "translateX(-50%)";
+      tooltip.style.pointerEvents = "none";
+      tooltip.style.zIndex = "2147483647";
+      tooltip.style.maxWidth = "320px";
+      tooltip.style.animation = "uc-tooltip-in 0.3s ease-out";
+
+      tooltip.innerHTML = `
+        <div class="uc-step-label"><span class="uc-step-dot">${i + 1}</span> ${label}</div>
+        ${description ? `<div style="font-size:12px;line-height:1.5;color:#d1d5db;margin-top:4px;">${description}</div>` : ''}
+      `;
+      root.appendChild(tooltip);
+      highlightOverlayEls.push(tooltip);
+    });
+
+    // Dismiss on Escape
+    const escHandler = (e) => {
+      if (e.key === "Escape") {
+        clearHighlightOverlays();
+        document.removeEventListener("keydown", escHandler);
+      }
+    };
+    document.addEventListener("keydown", escHandler);
+
+    // Reposition on scroll
+    const scrollHandler = () => {
+      clearHighlightOverlays();
+      window.removeEventListener("scroll", scrollHandler, true);
+    };
+    window.addEventListener("scroll", scrollHandler, true);
+  }
 })();
