@@ -14,6 +14,57 @@ export type Database = {
   }
   public: {
     Tables: {
+      behavioral_memory: {
+        Row: {
+          captured_at: string
+          created_at: string
+          domain: string | null
+          expires_at: string
+          field_name: string | null
+          field_type: string | null
+          id: string
+          label: string | null
+          source_title: string | null
+          source_url: string | null
+          synced_at: string
+          type: string
+          user_id: string
+          value: string
+        }
+        Insert: {
+          captured_at?: string
+          created_at?: string
+          domain?: string | null
+          expires_at: string
+          field_name?: string | null
+          field_type?: string | null
+          id?: string
+          label?: string | null
+          source_title?: string | null
+          source_url?: string | null
+          synced_at?: string
+          type: string
+          user_id: string
+          value: string
+        }
+        Update: {
+          captured_at?: string
+          created_at?: string
+          domain?: string | null
+          expires_at?: string
+          field_name?: string | null
+          field_type?: string | null
+          id?: string
+          label?: string | null
+          source_title?: string | null
+          source_url?: string | null
+          synced_at?: string
+          type?: string
+          user_id?: string
+          value?: string
+        }
+        Relationships: []
+      }
       coaching_sessions: {
         Row: {
           completed_steps: number | null

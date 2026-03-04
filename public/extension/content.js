@@ -1498,11 +1498,184 @@
     }
   }
 
+  // ===== P3: Cloud Sync — push/pull behavioral memory =====
+  const SYNC_INTERVAL = 10 * 60 * 1000; // 10 minutes
+  const LAST_SYNC_KEY = "glassai_last_sync";
+
+  async function syncBehavioralMemoryToCloud() {
+    try {
+      const { glassai_auth_token, glassai_sync_enabled } = await chrome.storage.local.get(["glassai_auth_token", "glassai_sync_enabled"]);
+      if (!glassai_sync_enabled || !glassai_auth_token) return;
+
+      const db = await openBehavioralDB();
+      const tx = db.transaction(BEHAVIORAL_STORE, "readonly");
+      const store = tx.objectStore(BEHAVIORAL_STORE);
+      const all = await new Promise((resolve) => {
+        const req = store.getAll();
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve([]);
+      });
+
+      const now = Date.now();
+      const valid = all.filter(o => o.expiresAt > now);
+      if (valid.length === 0) return;
+
+      // Push to cloud
+      const resp = await fetch(`${getApiBase()}/sync-memory`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${glassai_auth_token}`,
+        },
+        body: JSON.stringify({ action: "push", observations: valid }),
+      });
+
+      if (resp.ok) {
+        const result = await resp.json();
+        console.log(`[Glass AI] P3: Synced ${result.pushed} observations to cloud`);
+        await chrome.storage.local.set({ [LAST_SYNC_KEY]: new Date().toISOString() });
+      }
+    } catch (e) {
+      console.warn("[Glass AI] P3 cloud sync error:", e);
+    }
+  }
+
+  async function pullCloudMemory() {
+    try {
+      const { glassai_auth_token, glassai_sync_enabled } = await chrome.storage.local.get(["glassai_auth_token", "glassai_sync_enabled"]);
+      if (!glassai_sync_enabled || !glassai_auth_token) return;
+
+      const { [LAST_SYNC_KEY]: lastSync } = await chrome.storage.local.get(LAST_SYNC_KEY);
+
+      const resp = await fetch(`${getApiBase()}/sync-memory`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${glassai_auth_token}`,
+        },
+        body: JSON.stringify({ action: "pull", since: lastSync || null }),
+      });
+
+      if (!resp.ok) return;
+      const { observations } = await resp.json();
+      if (!observations || observations.length === 0) return;
+
+      const db = await openBehavioralDB();
+      const tx = db.transaction(BEHAVIORAL_STORE, "readwrite");
+      const store = tx.objectStore(BEHAVIORAL_STORE);
+      const idx = store.index("value");
+
+      let merged = 0;
+      for (const obs of observations) {
+        const existing = await new Promise((resolve) => {
+          const req = idx.getAll(obs.value);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => resolve([]);
+        });
+        const isDup = existing.some(e => e.type === obs.type && e.domain === obs.domain);
+        if (!isDup) {
+          store.add({
+            type: obs.type,
+            value: obs.value,
+            label: obs.label,
+            domain: obs.domain,
+            sourceUrl: obs.source_url,
+            sourceTitle: obs.source_title,
+            fieldName: obs.field_name,
+            fieldType: obs.field_type,
+            capturedAt: new Date(obs.captured_at).getTime(),
+            expiresAt: new Date(obs.expires_at).getTime(),
+          });
+          merged++;
+        }
+      }
+
+      if (merged > 0) {
+        console.log(`[Glass AI] P3: Merged ${merged} observations from cloud`);
+      }
+      await chrome.storage.local.set({ [LAST_SYNC_KEY]: new Date().toISOString() });
+    } catch (e) {
+      console.warn("[Glass AI] P3 pull error:", e);
+    }
+  }
+
+  function getApiBase() {
+    // Use the same API_BASE pattern as background.js — injected at download time
+    return "%%SUPABASE_URL%%/functions/v1";
+  }
+
+  // Message handler for memory management from dashboard
+  chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
+    if (message.type === "GET_BEHAVIORAL_MEMORY") {
+      (async () => {
+        try {
+          const db = await openBehavioralDB();
+          const tx = db.transaction(BEHAVIORAL_STORE, "readonly");
+          const store = tx.objectStore(BEHAVIORAL_STORE);
+          const all = await new Promise((resolve) => {
+            const req = store.getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve([]);
+          });
+          const now = Date.now();
+          sendResponse({ observations: all.filter(o => o.expiresAt > now) });
+        } catch (e) {
+          sendResponse({ observations: [], error: e.message });
+        }
+      })();
+      return true;
+    }
+
+    if (message.type === "CLEAR_BEHAVIORAL_MEMORY") {
+      (async () => {
+        try {
+          const db = await openBehavioralDB();
+          const tx = db.transaction(BEHAVIORAL_STORE, "readwrite");
+          tx.objectStore(BEHAVIORAL_STORE).clear();
+          sendResponse({ success: true });
+        } catch (e) {
+          sendResponse({ success: false, error: e.message });
+        }
+      })();
+      return true;
+    }
+
+    if (message.type === "DELETE_BEHAVIORAL_ENTRY") {
+      (async () => {
+        try {
+          const db = await openBehavioralDB();
+          const tx = db.transaction(BEHAVIORAL_STORE, "readwrite");
+          tx.objectStore(BEHAVIORAL_STORE).delete(message.id);
+          sendResponse({ success: true });
+        } catch (e) {
+          sendResponse({ success: false, error: e.message });
+        }
+      })();
+      return true;
+    }
+
+    if (message.type === "TRIGGER_CLOUD_SYNC") {
+      syncBehavioralMemoryToCloud().then(() => pullCloudMemory()).then(() => sendResponse({ success: true }));
+      return true;
+    }
+  });
+
   // Run behavioral scan after page settles (delayed more than Tier 0)
   setTimeout(() => {
     scanAndStoreBehavioralData();
     purgeExpiredBehavioralData();
   }, 5000);
+
+  // Cloud sync on a delay after behavioral scan
+  setTimeout(() => {
+    syncBehavioralMemoryToCloud();
+    pullCloudMemory();
+  }, 15000);
+
+  // Periodic sync
+  setInterval(() => {
+    syncBehavioralMemoryToCloud();
+  }, SYNC_INTERVAL);
 
   // ===== Proactive Preprocessing (ADR Decision 4) =====
   // On page load, predict top user intents and pre-cache guidance plans
