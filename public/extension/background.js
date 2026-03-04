@@ -1,14 +1,52 @@
 // Glass AI Background Service Worker
-// Handles context menus, message routing, and API calls
+// Handles context menus, message routing, API calls, and passive scribe mode
 
 const API_BASE = "%%SUPABASE_URL%%/functions/v1";
 const API_KEY = "%%SUPABASE_ANON_KEY%%";
+
+// ===== Scribe State =====
+let scribeBuffer = []; // buffered observations waiting to be flushed
+const SCRIBE_FLUSH_INTERVAL = 60000; // flush every 60s
+let scribeFlushTimer = null;
+
+function startScribeFlushTimer() {
+  if (scribeFlushTimer) return;
+  scribeFlushTimer = setInterval(flushScribeBuffer, SCRIBE_FLUSH_INTERVAL);
+}
+
+function stopScribeFlushTimer() {
+  if (scribeFlushTimer) { clearInterval(scribeFlushTimer); scribeFlushTimer = null; }
+}
+
+async function flushScribeBuffer() {
+  if (scribeBuffer.length === 0) return;
+  const batch = scribeBuffer.splice(0, 100);
+  try {
+    const resp = await fetch(`${API_BASE}/ingest-scribe`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${API_KEY}`,
+      },
+      body: JSON.stringify({ observations: batch }),
+    });
+    if (!resp.ok) {
+      console.warn("[Scribe] Flush failed, re-queuing:", resp.status);
+      scribeBuffer.unshift(...batch);
+    } else {
+      const result = await resp.json();
+      console.log(`[Scribe] Flushed ${result.ingested} observations`);
+    }
+  } catch (e) {
+    console.warn("[Scribe] Flush error, re-queuing:", e.message);
+    scribeBuffer.unshift(...batch);
+  }
+}
 
 // ===== Context Menu Setup =====
 chrome.runtime.onInstalled.addListener(() => {
   console.log("Glass AI installed");
   chrome.storage.local.set({ glassai_enabled: true });
-
   chrome.contextMenus.create({
     id: "glassai-ask",
     title: "Chat with Companion",
@@ -123,9 +161,52 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
+  // ===== Passive Scribe Toggle =====
+  if (message.type === "TOGGLE_SCRIBE") {
+    const enabled = message.enabled;
+    chrome.storage.local.set({ scribe_enabled: enabled });
+    if (enabled) {
+      startScribeFlushTimer();
+      // Notify all tabs to start observing
+      chrome.tabs.query({}, (tabs) => {
+        for (const tab of tabs) {
+          if (tab.id) {
+            try { chrome.tabs.sendMessage(tab.id, { type: "SCRIBE_MODE", enabled: true }); } catch (e) {}
+          }
+        }
+      });
+    } else {
+      flushScribeBuffer(); // flush remaining
+      stopScribeFlushTimer();
+      chrome.tabs.query({}, (tabs) => {
+        for (const tab of tabs) {
+          if (tab.id) {
+            try { chrome.tabs.sendMessage(tab.id, { type: "SCRIBE_MODE", enabled: false }); } catch (e) {}
+          }
+        }
+      });
+    }
+    sendResponse({ ok: true, scribe_enabled: enabled });
+    return false;
+  }
+
+  if (message.type === "GET_SCRIBE_STATUS") {
+    chrome.storage.local.get("scribe_enabled", (result) => {
+      sendResponse({ scribe_enabled: !!result.scribe_enabled, buffer_size: scribeBuffer.length });
+    });
+    return true;
+  }
+
+  // ===== Scribe Observation from Content Script =====
+  if (message.type === "SCRIBE_OBSERVATION") {
+    scribeBuffer.push(message.observation);
+    // Auto-flush if buffer is large
+    if (scribeBuffer.length >= 50) flushScribeBuffer();
+    sendResponse({ buffered: scribeBuffer.length });
+    return false;
+  }
+
   // ===== Cross-Extension Highlight Protocol =====
-  // External extensions (e.g., TeamMate Forge) can request Glass AI to highlight
-  // specific DOM elements on the active page via this message handler.
   if (message.type === "HIGHLIGHT_ELEMENT") {
     highlightFromExternal(message).then(sendResponse).catch(err => sendResponse({ error: err.message }));
     return true;
@@ -137,13 +218,17 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   // ===== Observer Deduplication =====
-  // External extensions notify Glass AI they exist; Glass AI claims primary role
   if (message.type === "COPILOT_HANDSHAKE") {
     chrome.storage.local.set({ copilotEnabled: true, glassai_is_primary_observer: true });
     console.log("[Glass AI] Handshake: External copilot detected, claiming primary observer");
     sendResponse({ primary: "glassai", acknowledged: true });
     return false;
   }
+});
+
+// ===== Restore scribe timer on startup =====
+chrome.storage.local.get("scribe_enabled", (result) => {
+  if (result.scribe_enabled) startScribeFlushTimer();
 });
 
 // ===== External Message Listener (from other extensions) =====

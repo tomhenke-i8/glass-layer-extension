@@ -3729,4 +3729,126 @@
     };
     window.addEventListener("scroll", scrollHandler, true);
   }
+
+  // ===== PASSIVE SCRIBE MODE =====
+  // When enabled, quietly observes page activity and sends structured
+  // observations to background.js for batched ingestion into shared_memory.
+
+  let scribeActive = false;
+  let scribeMutationObserver = null;
+  let scribeNavigationInterval = null;
+  let scribeLastUrl = window.location.href;
+  let scribePageSummary = null;
+  let scribeMutationCount = 0;
+  const SCRIBE_SUMMARY_INTERVAL = 30000; // summarize every 30s if changes detected
+
+  function detectProjectName() {
+    const url = window.location.href;
+    // Detect Lovable project pages
+    if (url.includes("lovable.dev") || url.includes("lovable.app")) {
+      const titleMatch = document.title.match(/^(.+?)(?:\s*[-|])/);
+      return titleMatch ? titleMatch[1].trim() : "Lovable Project";
+    }
+    // Generic: use domain
+    return window.location.hostname;
+  }
+
+  function capturePageSnapshot() {
+    return {
+      url: window.location.href,
+      title: document.title,
+      timestamp: new Date().toISOString(),
+      project_name: detectProjectName(),
+    };
+  }
+
+  function sendScribeObservation(eventType, description, extra = {}) {
+    if (!scribeActive) return;
+    const snap = capturePageSnapshot();
+    chrome.runtime.sendMessage({
+      type: "SCRIBE_OBSERVATION",
+      observation: {
+        project_name: snap.project_name,
+        event_type: eventType,
+        payload: {
+          url: snap.url,
+          title: snap.title,
+          description,
+          ...extra,
+        },
+        timestamp: snap.timestamp,
+      },
+    });
+  }
+
+  function startScribeMode() {
+    if (scribeActive) return;
+    scribeActive = true;
+    scribeLastUrl = window.location.href;
+    scribeMutationCount = 0;
+
+    // Record initial page visit
+    sendScribeObservation("navigation", `Opened: ${document.title}`, {
+      confidence: 1,
+    });
+
+    // Watch for DOM mutations (content changes, SPA navigation)
+    scribeMutationObserver = new MutationObserver((mutations) => {
+      scribeMutationCount += mutations.length;
+    });
+    scribeMutationObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: false,
+      characterData: false,
+    });
+
+    // Periodic summary + navigation detection
+    scribeNavigationInterval = setInterval(() => {
+      const currentUrl = window.location.href;
+
+      // Detect SPA navigation
+      if (currentUrl !== scribeLastUrl) {
+        sendScribeObservation("navigation", `Navigated to: ${document.title}`, {
+          from_url: scribeLastUrl,
+          confidence: 1,
+        });
+        scribeLastUrl = currentUrl;
+        scribeMutationCount = 0;
+      }
+
+      // If significant DOM activity, log a summary
+      if (scribeMutationCount > 20) {
+        sendScribeObservation("intent", `Active editing on ${document.title}`, {
+          mutation_count: scribeMutationCount,
+          confidence: 0.7,
+        });
+        scribeMutationCount = 0;
+      }
+    }, SCRIBE_SUMMARY_INTERVAL);
+
+    console.log("[Glass AI Scribe] Passive observation started");
+  }
+
+  function stopScribeMode() {
+    if (!scribeActive) return;
+    scribeActive = false;
+    if (scribeMutationObserver) { scribeMutationObserver.disconnect(); scribeMutationObserver = null; }
+    if (scribeNavigationInterval) { clearInterval(scribeNavigationInterval); scribeNavigationInterval = null; }
+    console.log("[Glass AI Scribe] Passive observation stopped");
+  }
+
+  // Listen for scribe toggle from background
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.type === "SCRIBE_MODE") {
+      if (msg.enabled) startScribeMode();
+      else stopScribeMode();
+      sendResponse({ ok: true });
+    }
+  });
+
+  // Auto-start if scribe was previously enabled
+  chrome.storage.local.get("scribe_enabled", (result) => {
+    if (result.scribe_enabled) startScribeMode();
+  });
 })();
