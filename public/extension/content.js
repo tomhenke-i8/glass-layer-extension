@@ -212,7 +212,7 @@
         padding: 10px 14px;
         border-radius: 14px;
         line-height: 1.5;
-        font-size: 13px;
+        font-size: inherit;
         animation: uc-msg-in 0.2s ease-out;
         word-wrap: break-word;
       }
@@ -279,7 +279,7 @@
         border-radius: 12px;
         padding: 10px 14px;
         color: #e5e7eb;
-        font-size: 13px;
+        font-size: inherit;
         font-family: inherit;
         resize: none;
         outline: none;
@@ -1068,6 +1068,12 @@
       chatMessages.push({ role: "assistant", content: reply });
       appendMessage(panel, "assistant", reply);
 
+      // Auto-detect page elements mentioned in the response and offer highlights
+      const highlightTargets = detectHighlightableElements(reply, text);
+      if (highlightTargets.length > 0) {
+        addShowOnPageButton(panel, highlightTargets);
+      }
+
       // Auto-start guidance if steps are returned
       const guidanceSteps = response?.steps || response?.plan?.steps;
       if (guidanceSteps?.length > 0) {
@@ -1549,6 +1555,129 @@
         result: result,
       },
     });
+  }
+
+  // ===== Auto-detect highlightable elements from AI response =====
+  function detectHighlightableElements(aiReply, userQuery) {
+    const targets = [];
+    const q = userQuery.toLowerCase();
+    const replyLower = aiReply.toLowerCase();
+
+    // Extract bold text from the reply (likely element references)
+    const boldMatches = aiReply.match(/\*\*"?([^*"]+)"?\*\*/g) || [];
+    const mentionedTexts = boldMatches.map(m => m.replace(/\*\*/g, '').replace(/"/g, '').trim());
+
+    // Also scan for common UI element references
+    const navLinks = document.querySelectorAll("nav a, nav button, header a, header button");
+    const allButtons = document.querySelectorAll("a, button, [role='button'], [role='link'], h1, h2, h3");
+
+    for (const text of mentionedTexts) {
+      if (text.length < 2 || text.length > 60) continue;
+      const searchText = text.toLowerCase();
+
+      // Search through page elements
+      for (const el of allButtons) {
+        const elText = (el.textContent || "").trim().toLowerCase();
+        if (elText === searchText || (elText.includes(searchText) && elText.length < searchText.length * 3)) {
+          // Skip if inside the Glass AI panel itself
+          if (el.closest && el.closest("#glassai-shadow-host")) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width > 0 && rect.height > 0 && rect.top < window.innerHeight && rect.bottom > 0) {
+            // Avoid duplicates
+            if (!targets.find(t => t.text === text)) {
+              targets.push({
+                text: text,
+                label: text,
+                description: getContextDescription(text, q),
+              });
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    // If no bold matches, try matching based on query keywords
+    if (targets.length === 0) {
+      const keywords = ["demo", "feature", "extension", "download", "dashboard", "use case", "chat", "sign"];
+      for (const kw of keywords) {
+        if (q.includes(kw) || replyLower.includes(kw)) {
+          for (const el of navLinks) {
+            const elText = (el.textContent || "").trim();
+            if (elText.toLowerCase().includes(kw) && elText.length < 30) {
+              if (!targets.find(t => t.text === elText)) {
+                targets.push({
+                  text: elText,
+                  label: elText,
+                  description: getContextDescription(elText, q),
+                });
+              }
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    return targets;
+  }
+
+  function getContextDescription(elementText, query) {
+    const t = elementText.toLowerCase();
+    if (t.includes("demo") || t.includes("see it") || t.includes("action")) {
+      return "Click here to see Glass AI in action with a live walkthrough demonstration.";
+    }
+    if (t.includes("feature")) {
+      return "Explore all of Glass AI's capabilities — visual coaching, Second Brain, and more.";
+    }
+    if (t.includes("extension") || t.includes("download") || t.includes("get")) {
+      return "Download the Glass AI browser extension to get AI guidance on any website.";
+    }
+    if (t.includes("dashboard")) {
+      return "Access your personal command center with session history and analytics.";
+    }
+    if (t.includes("use case")) {
+      return "Browse real-world examples of Glass AI helping with taxes, healthcare, finance, and more.";
+    }
+    if (t.includes("chat")) {
+      return "Open the Glass AI chat to ask questions and get help.";
+    }
+    return `Click this to navigate to ${elementText}.`;
+  }
+
+  function addShowOnPageButton(panel, targets) {
+    const messages = panel.querySelector(".uc-messages");
+    const btn = document.createElement("div");
+    btn.style.cssText = `
+      align-self: flex-start;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(${ACCENT_RGB}, 0.12);
+      border: 1px solid rgba(${ACCENT_RGB}, 0.25);
+      color: rgba(${ACCENT_RGB}, 0.95);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+      pointer-events: auto;
+      animation: uc-msg-in 0.2s ease-out;
+      font-family: inherit;
+      margin-top: -4px;
+    `;
+    btn.innerHTML = `👁 Show on page (${targets.length})`;
+    btn.addEventListener("mouseenter", () => { btn.style.background = `rgba(${ACCENT_RGB}, 0.2)`; });
+    btn.addEventListener("mouseleave", () => { btn.style.background = `rgba(${ACCENT_RGB}, 0.12)`; });
+    btn.addEventListener("click", () => {
+      showHighlightTargets(targets);
+    });
+    messages.appendChild(btn);
+    messages.scrollTop = messages.scrollHeight;
+
+    // Auto-show highlights after a brief delay
+    setTimeout(() => showHighlightTargets(targets), 500);
   }
 
   // ===== Reposition on scroll/resize =====
