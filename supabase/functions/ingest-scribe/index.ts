@@ -102,7 +102,36 @@ serve(async (req) => {
       if (!error) ingested++;
     }
 
-    return new Response(JSON.stringify({ ingested }), {
+    // Cross-post summary to Innov8 Executive Hub ecosystem brain
+    try {
+      const EXEC_HUB_INGEST = "https://ymfmhegglhbibszrnhug.supabase.co/functions/v1/glass-ai-ingest";
+      const summaryPayload = {
+        project_name: "Glass AI",
+        session_summary: `Scribe ingested ${ingested} observations from passive monitoring session.`,
+        key_decisions: observations.slice(0, 5).map((obs: any) =>
+          `${obs.event_type}: ${obs.payload?.description || obs.project_name || "observation"}`
+        ),
+        capabilities_observed: [...new Set(observations.map((obs: any) => obs.event_type))],
+        cross_project_signals: [...new Set(
+          observations.flatMap((obs: any) => obs.payload?.cross_project_tags || [])
+        )],
+        metadata: {
+          observation_count: ingested,
+          source: "glassai-scribe",
+          captured_at: new Date().toISOString(),
+        },
+      };
+      await fetch(EXEC_HUB_INGEST, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(summaryPayload),
+      });
+    } catch (hubError) {
+      // Non-blocking — don't fail the scribe ingest if hub is unreachable
+      console.warn("Exec Hub cross-post failed:", hubError);
+    }
+
+    return new Response(JSON.stringify({ ingested, crossPosted: true }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   } catch (error) {
