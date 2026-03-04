@@ -11,19 +11,19 @@ chrome.runtime.onInstalled.addListener(() => {
 
   chrome.contextMenus.create({
     id: "glassai-ask",
-    title: "Ask Glass AI",
+    title: "Chat with Companion",
     contexts: ["all"],
   });
 
   chrome.contextMenus.create({
     id: "glassai-guide",
-    title: "Guide me on this page",
+    title: "Start Walkthrough",
     contexts: ["page", "frame"],
   });
 
   chrome.contextMenus.create({
     id: "glassai-selection",
-    title: "Ask Glass AI about '%s'",
+    title: "Ask Companion about '%s'",
     contexts: ["selection"],
   });
 });
