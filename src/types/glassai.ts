@@ -29,7 +29,7 @@ export interface SessionLog {
   steps_json?: GuidanceStep[];
   completed_steps: number;
   total_steps: number;
-  result: 'completed' | 'partial' | 'failed' | 'cancelled' | 'in_progress';
+  result: 'completed' | 'partial' | 'failed' | 'cancelled' | 'in_progress' | 'chat';
   duration_seconds?: number;
   tags?: string[];
 }

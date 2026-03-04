@@ -52,7 +52,7 @@ export default function ExtensionPage() {
                 The extension connects to your Glass AI backend automatically. The API URL is preconfigured.
               </p>
               <code className="mt-2 block rounded-lg bg-secondary/50 p-3 font-mono text-xs text-primary">
-                {import.meta.env.VITE_SUPABASE_URL}/functions/v1/
+                Preconfigured automatically via extension download
               </code>
             </div>
             <div>

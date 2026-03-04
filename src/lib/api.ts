@@ -1,8 +1,6 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { SessionLog, DailyReport } from "@/types/glassai";
 
-const FUNCTIONS_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1`;
-
 export async function fetchSessions(limit = 50): Promise<SessionLog[]> {
   const { data, error } = await supabase
     .from("coaching_sessions")
@@ -34,19 +32,11 @@ export async function generateDailyReport(date: string = new Date().toISOString(
     .gte("created_at", `${today}T00:00:00`)
     .lte("created_at", `${today}T23:59:59`);
 
-  const resp = await fetch(`${FUNCTIONS_URL}/daily-report`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-    },
-    body: JSON.stringify({ date: today, sessions: sessions || [] }),
+  const { data, error } = await supabase.functions.invoke("daily-report", {
+    body: { date: today, sessions: sessions || [] },
   });
 
-  if (!resp.ok) {
-    const err = await resp.json();
-    throw new Error(err.error || "Failed to generate report");
-  }
+  if (error) throw new Error(error.message || "Failed to generate report");
 
-  return resp.json();
+  return data;
 }
