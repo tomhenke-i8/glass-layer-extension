@@ -13,17 +13,24 @@ import {
   MessageSquare,
   CheckCircle2,
   ArrowRight,
+  Eye,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { startGuidance, endSession } from "@/lib/extension-bridge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import ReactMarkdown from "react-markdown";
+import PageHighlights, {
+  findPageElements,
+  type HighlightTarget,
+} from "./PageHighlights";
 
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: Date;
+  highlights?: Array<{ text?: string; selector?: string; label: string }>;
 }
 
 interface Step {
@@ -39,6 +46,150 @@ interface FloatingChatPanelProps {
   initialQuery?: string;
 }
 
+// Smart page-aware response generator
+function generatePageAwareResponse(
+  query: string
+): { content: string; highlights: ChatMessage["highlights"] } {
+  const q = query.toLowerCase();
+
+  // Scan the current page for context
+  const pageTitle = document.title;
+  const navLinks = Array.from(
+    document.querySelectorAll("nav a, nav button, header a")
+  )
+    .map((el) => ({
+      text: el.textContent?.trim() || "",
+      href: (el as HTMLAnchorElement).href || "",
+    }))
+    .filter((l) => l.text.length > 0);
+
+  const buttons = Array.from(
+    document.querySelectorAll(
+      "button, a[class*='btn'], a[class*='button'], a[class*='primary']"
+    )
+  )
+    .map((el) => ({
+      text: el.textContent?.trim() || "",
+      href: (el as HTMLAnchorElement).href || "",
+    }))
+    .filter((l) => l.text.length > 0 && l.text.length < 50);
+
+  // Demo-related queries
+  if (q.includes("demo") || q.includes("see it") || q.includes("action") || q.includes("try") || q.includes("preview")) {
+    const highlights: ChatMessage["highlights"] = [];
+    let content = "I found what you're looking for! Here on this page:\n\n";
+
+    const demoLink = navLinks.find((l) =>
+      l.text.toLowerCase().includes("demo")
+    );
+    const seeItBtn = buttons.find(
+      (b) =>
+        b.text.toLowerCase().includes("see it") ||
+        b.text.toLowerCase().includes("action")
+    );
+
+    if (seeItBtn) {
+      highlights.push({ text: "See It In Action", label: "Click here for a visual preview of Glass AI" });
+      content += "**1.** The **\"See It In Action\"** button takes you to a visual demo.\n\n";
+    }
+    if (demoLink) {
+      highlights.push({ text: "Demo", label: "Navigate to the interactive demo page" });
+      content += `**${highlights.length}.** The **"Demo"** link in the navigation opens the full interactive demo.\n\n`;
+    }
+
+    if (highlights.length > 0) {
+      content += "👆 *I've highlighted these elements on the page for you.*";
+      return { content, highlights };
+    }
+  }
+
+  // Extension/download queries
+  if (q.includes("extension") || q.includes("download") || q.includes("install") || q.includes("get")) {
+    const highlights: ChatMessage["highlights"] = [];
+    let content = "";
+
+    const getExtBtn = buttons.find(
+      (b) =>
+        b.text.toLowerCase().includes("extension") ||
+        b.text.toLowerCase().includes("get")
+    );
+    const dlLink = navLinks.find((l) =>
+      l.text.toLowerCase().includes("download") ||
+      l.text.toLowerCase().includes("extension")
+    );
+
+    if (getExtBtn) {
+      highlights.push({ text: "Get Extension", label: "Download the Glass AI browser extension" });
+    } else if (dlLink) {
+      highlights.push({ text: dlLink.text, label: "Download the extension" });
+    }
+
+    if (highlights.length > 0) {
+      content = "Here's where to get the extension:\n\n**Click the highlighted button** to download Glass AI for your browser.\n\n👆 *I've highlighted it on the page for you.*";
+      return { content, highlights };
+    }
+  }
+
+  // Features queries
+  if (q.includes("feature") || q.includes("what can") || q.includes("how does") || q.includes("capabilities")) {
+    const highlights: ChatMessage["highlights"] = [];
+    const featLink = navLinks.find((l) =>
+      l.text.toLowerCase().includes("feature")
+    );
+    if (featLink) {
+      highlights.push({ text: "Features", label: "See all Glass AI features" });
+    }
+    return {
+      content: "Glass AI can guide you step-by-step through any web task with visual cues.\n\n" +
+        (highlights.length > 0 ? "**Check out the Features section** I've highlighted for the full breakdown.\n\n👆 *Highlighted on the page.*" : "Scroll down to the Features section to see everything Glass AI can do."),
+      highlights,
+    };
+  }
+
+  // Dashboard / login queries
+  if (q.includes("dashboard") || q.includes("log in") || q.includes("login") || q.includes("sign in") || q.includes("account")) {
+    const highlights: ChatMessage["highlights"] = [];
+    const dashLink = navLinks.find((l) =>
+      l.text.toLowerCase().includes("dashboard")
+    );
+    if (dashLink) {
+      highlights.push({ text: "Dashboard", label: "Go to your Glass AI dashboard" });
+    }
+    return {
+      content: "You can access your dashboard from the navigation bar.\n\n" +
+        (highlights.length > 0 ? "👆 *I've highlighted the link for you.*" : "Look for the **Dashboard** link in the top navigation."),
+      highlights,
+    };
+  }
+
+  // Use Cases queries  
+  if (q.includes("use case") || q.includes("examples") || q.includes("what for")) {
+    const highlights: ChatMessage["highlights"] = [];
+    const ucLink = navLinks.find((l) =>
+      l.text.toLowerCase().includes("use case")
+    );
+    if (ucLink) {
+      highlights.push({ text: "Use Cases", label: "Browse real-world use cases" });
+    }
+    return {
+      content: "Glass AI works for taxes, healthcare, finance, travel — any complex web task.\n\n" +
+        (highlights.length > 0 ? "**Check the Use Cases section** I've highlighted.\n\n👆 *Highlighted on the page.*" : "Scroll down to the Use Cases section for examples."),
+      highlights,
+    };
+  }
+
+  // Generic — scan the page and describe what's available
+  const availableLinks = navLinks
+    .slice(0, 6)
+    .map((l) => `**${l.text}**`)
+    .join(", ");
+
+  return {
+    content: `I can see this page has: ${availableLinks}.\n\nTry asking me something specific like:\n- "Where's the demo?"\n- "How do I get the extension?"\n- "Show me the features"\n\nI'll highlight the relevant elements right on the page! 🎯`,
+    highlights: [],
+  };
+}
+
 export default function FloatingChatPanel({
   isOpen,
   onClose,
@@ -50,6 +201,7 @@ export default function FloatingChatPanel({
   const [isLoading, setIsLoading] = useState(false);
   const [steps, setSteps] = useState<Step[]>([]);
   const [activeTab, setActiveTab] = useState<"chat" | "guidance">("chat");
+  const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
 
   // Panel position & size state
   const [position, setPosition] = useState({ x: 80, y: 80 });
@@ -145,6 +297,13 @@ export default function FloatingChatPanel({
     };
   }, [isResizing]);
 
+  // Show highlights for a message
+  const showHighlights = useCallback((msg: ChatMessage) => {
+    if (!msg.highlights || msg.highlights.length === 0) return;
+    const found = findPageElements(msg.highlights);
+    setHighlightTargets(found);
+  }, []);
+
   const handleSend = async () => {
     if (!query.trim() || isLoading) return;
 
@@ -159,33 +318,37 @@ export default function FloatingChatPanel({
     setQuery("");
     setIsLoading(true);
 
+    // Clear any existing highlights
+    setHighlightTargets([]);
+
+    // Small delay to simulate "analyzing page..."
+    await new Promise((r) => setTimeout(r, 600));
+
     try {
-      const result = await startGuidance(currentQuery);
-      if (result.success && result.session) {
-        setSteps(result.session.steps);
-        setActiveTab("guidance");
-        const assistantMsg: ChatMessage = {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: `I've created a ${result.session.steps.length}-step guidance plan for "${currentQuery}". Switch to the Guidance tab to follow along.`,
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, assistantMsg]);
-        toast.success("Guidance session started!");
-      } else {
-        const assistantMsg: ChatMessage = {
-          id: crypto.randomUUID(),
-          role: "assistant",
-          content: `I understand you want help with "${currentQuery}". In the full extension, I'll analyze the page and generate step-by-step visual guidance. For now, try installing the Glass AI extension to get live on-page coaching.`,
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, assistantMsg]);
+      // Generate page-aware response with highlights
+      const { content, highlights } = generatePageAwareResponse(currentQuery);
+
+      const assistantMsg: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content,
+        timestamp: new Date(),
+        highlights,
+      };
+      setMessages((prev) => [...prev, assistantMsg]);
+
+      // Auto-show highlights if there are any
+      if (highlights && highlights.length > 0) {
+        setTimeout(() => {
+          const found = findPageElements(highlights);
+          setHighlightTargets(found);
+        }, 300);
       }
     } catch {
       const assistantMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: "assistant",
-        content: `I'd love to help with "${currentQuery}". Connect the Glass AI extension for live page analysis and visual guidance overlays.`,
+        content: `I'd love to help with "${currentQuery}". Let me analyze the page for you.`,
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, assistantMsg]);
@@ -226,290 +389,320 @@ export default function FloatingChatPanel({
       };
 
   return (
-    <div
-      ref={panelRef}
-      className={cn(
-        "fixed z-50 flex flex-col rounded-xl border border-border bg-card shadow-2xl overflow-hidden",
-        isMaximized && "rounded-none",
-        isDragging && "cursor-grabbing select-none",
-        "transition-shadow duration-200"
-      )}
-      style={{
-        ...panelStyle,
-        boxShadow:
-          "0 0 40px hsl(var(--primary) / 0.1), 0 25px 50px -12px rgba(0,0,0,0.5)",
-      }}
-    >
-      {/* Title bar — draggable */}
-      <div
-        onMouseDown={handleDragStart}
-        className={cn(
-          "flex items-center justify-between px-3 py-2 border-b border-border bg-secondary/40 shrink-0",
-          !isMaximized && "cursor-grab",
-          isDragging && "cursor-grabbing"
-        )}
-      >
-        <div className="flex items-center gap-2">
-          <GripVertical className="w-3.5 h-3.5 text-muted-foreground" />
-          <Sparkles className="w-4 h-4 text-primary" />
-          <span className="text-sm font-semibold text-foreground">
-            Glass AI Companion
-          </span>
-        </div>
-        <div className="flex items-center gap-1">
-          <button
-            onClick={toggleMinimize}
-            className="p-1 rounded hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <Minus className="w-3.5 h-3.5" />
-          </button>
-          <button
-            onClick={toggleMaximize}
-            className="p-1 rounded hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
-          >
-            {isMaximized ? (
-              <Minimize2 className="w-3.5 h-3.5" />
-            ) : (
-              <Maximize2 className="w-3.5 h-3.5" />
-            )}
-          </button>
-          <button
-            onClick={onClose}
-            className="p-1 rounded hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      </div>
-
-      {!isMinimized && (
-        <>
-          {/* Tab bar */}
-          <div className="flex items-center border-b border-border shrink-0">
-            <button
-              onClick={() => setActiveTab("chat")}
-              className={cn(
-                "flex items-center gap-1.5 px-4 py-2 text-xs font-medium transition-colors border-b-2",
-                activeTab === "chat"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <MessageSquare className="w-3.5 h-3.5" />
-              Chat
-            </button>
-            <button
-              onClick={() => setActiveTab("guidance")}
-              className={cn(
-                "flex items-center gap-1.5 px-4 py-2 text-xs font-medium transition-colors border-b-2",
-                activeTab === "guidance"
-                  ? "border-primary text-primary"
-                  : "border-transparent text-muted-foreground hover:text-foreground"
-              )}
-            >
-              <Sparkles className="w-3.5 h-3.5" />
-              Guidance
-              {steps.length > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-primary/20 text-primary">
-                  {steps.length}
-                </span>
-              )}
-            </button>
-            <div className="ml-auto flex items-center gap-1 pr-2">
-              <button
-                onClick={() => {
-                  onClose();
-                  navigate("/dashboard");
-                }}
-                className="p-1.5 rounded hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
-                title="Dashboard"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5" />
-              </button>
-              <button
-                onClick={() => {
-                  onClose();
-                  navigate("/settings");
-                }}
-                className="p-1.5 rounded hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
-                title="Settings"
-              >
-                <Settings className="w-3.5 h-3.5" />
-              </button>
-            </div>
-          </div>
-
-          {/* Content */}
-          <div className="flex-1 overflow-y-auto min-h-0">
-            {activeTab === "chat" ? (
-              <div className="flex flex-col h-full">
-                {/* Messages */}
-                <div className="flex-1 overflow-y-auto p-4 space-y-3">
-                  {messages.length === 0 && (
-                    <div className="flex flex-col items-center justify-center h-full text-center py-12 gap-3">
-                      <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Sparkles className="w-6 h-6 text-primary" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-medium text-foreground">
-                          Glass AI Companion
-                        </p>
-                        <p className="text-xs text-muted-foreground mt-1 max-w-[280px]">
-                          Ask me anything or describe a task you need help with
-                          on any webpage.
-                        </p>
-                      </div>
-                    </div>
-                  )}
-                  {messages.map((msg) => (
-                    <div
-                      key={msg.id}
-                      className={cn(
-                        "flex",
-                        msg.role === "user" ? "justify-end" : "justify-start"
-                      )}
-                    >
-                      <div
-                        className={cn(
-                          "max-w-[85%] rounded-lg px-3 py-2 text-sm",
-                          msg.role === "user"
-                            ? "bg-primary text-primary-foreground"
-                            : "bg-secondary/60 text-foreground border border-border/50"
-                        )}
-                      >
-                        {msg.content}
-                      </div>
-                    </div>
-                  ))}
-                  {isLoading && (
-                    <div className="flex justify-start">
-                      <div className="bg-secondary/60 border border-border/50 rounded-lg px-3 py-2">
-                        <Loader2 className="w-4 h-4 animate-spin text-primary" />
-                      </div>
-                    </div>
-                  )}
-                  <div ref={messagesEndRef} />
-                </div>
-              </div>
-            ) : (
-              /* Guidance tab */
-              <div className="p-4 space-y-3">
-                {steps.length === 0 ? (
-                  <div className="text-center py-12">
-                    <p className="text-sm text-muted-foreground">
-                      No active guidance session. Ask a question in Chat to
-                      start one.
-                    </p>
-                  </div>
-                ) : (
-                  <>
-                    {/* Progress */}
-                    <div>
-                      <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
-                        <span>Progress</span>
-                        <span>{Math.round(progress)}%</span>
-                      </div>
-                      <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
-                        <div
-                          className="h-full rounded-full bg-primary transition-all duration-500"
-                          style={{ width: `${progress}%` }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Steps */}
-                    <div className="space-y-2">
-                      {steps.map((step, i) => (
-                        <div
-                          key={i}
-                          className={cn(
-                            "flex items-center gap-3 p-3 rounded-lg transition-all",
-                            step.status === "active"
-                              ? "bg-primary/10 border border-primary/30"
-                              : step.status === "done"
-                              ? "bg-primary/5"
-                              : "bg-secondary/30"
-                          )}
-                        >
-                          <div className="flex-shrink-0">
-                            {step.status === "done" ? (
-                              <CheckCircle2 className="w-4 h-4 text-primary" />
-                            ) : step.status === "active" ? (
-                              <div className="w-4 h-4 rounded-full border-2 border-primary animate-pulse" />
-                            ) : (
-                              <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30" />
-                            )}
-                          </div>
-                          <span
-                            className={cn(
-                              "text-sm",
-                              step.status === "active"
-                                ? "text-foreground font-medium"
-                                : step.status === "done"
-                                ? "text-muted-foreground line-through"
-                                : "text-muted-foreground"
-                            )}
-                          >
-                            {step.instruction}
-                          </span>
-                          {step.status === "active" && (
-                            <ArrowRight className="w-3.5 h-3.5 text-primary ml-auto" />
-                          )}
-                        </div>
-                      ))}
-                    </div>
-
-                    <button
-                      onClick={handleEndSession}
-                      className="px-3 py-1.5 rounded-lg bg-destructive/10 text-xs font-medium text-destructive hover:bg-destructive/20 transition-colors"
-                    >
-                      End Session
-                    </button>
-                  </>
-                )}
-              </div>
-            )}
-          </div>
-
-          {/* Input bar */}
-          <div className="border-t border-border p-3 shrink-0">
-            <div className="flex gap-2">
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                placeholder="Ask anything..."
-                className="flex-1 px-3 py-2 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
-                disabled={isLoading}
-              />
-              <button
-                onClick={handleSend}
-                disabled={isLoading || !query.trim()}
-                className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isLoading ? (
-                  <Loader2 className="w-4 h-4 animate-spin" />
-                ) : (
-                  <Send className="w-4 h-4" />
-                )}
-              </button>
-            </div>
-          </div>
-        </>
-      )}
-
-      {/* Resize handle — bottom-right corner */}
-      {!isMaximized && !isMinimized && (
-        <div
-          onMouseDown={handleResizeStart}
-          className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize"
-          style={{
-            background:
-              "linear-gradient(135deg, transparent 50%, hsl(var(--muted-foreground) / 0.3) 50%)",
-          }}
+    <>
+      {/* Visual highlights overlay */}
+      {highlightTargets.length > 0 && (
+        <PageHighlights
+          targets={highlightTargets}
+          onDismiss={() => setHighlightTargets([])}
         />
       )}
-    </div>
+
+      <div
+        ref={panelRef}
+        data-glass-panel="true"
+        className={cn(
+          "fixed z-[10002] flex flex-col rounded-xl border border-border bg-card shadow-2xl overflow-hidden",
+          isMaximized && "rounded-none",
+          isDragging && "cursor-grabbing select-none",
+          "transition-shadow duration-200"
+        )}
+        style={{
+          ...panelStyle,
+          boxShadow:
+            "0 0 40px hsl(var(--primary) / 0.1), 0 25px 50px -12px rgba(0,0,0,0.5)",
+        }}
+      >
+        {/* Title bar — draggable */}
+        <div
+          onMouseDown={handleDragStart}
+          className={cn(
+            "flex items-center justify-between px-3 py-2 border-b border-border bg-secondary/40 shrink-0",
+            !isMaximized && "cursor-grab",
+            isDragging && "cursor-grabbing"
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <GripVertical className="w-3.5 h-3.5 text-muted-foreground" />
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-sm font-semibold text-foreground">
+              Glass AI
+            </span>
+            <span className="text-[10px] text-primary font-medium">Ready</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              onClick={toggleMinimize}
+              className="p-1 rounded hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button
+              onClick={toggleMaximize}
+              className="p-1 rounded hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
+            >
+              {isMaximized ? (
+                <Minimize2 className="w-3.5 h-3.5" />
+              ) : (
+                <Maximize2 className="w-3.5 h-3.5" />
+              )}
+            </button>
+            <button
+              onClick={onClose}
+              className="p-1 rounded hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
+        {!isMinimized && (
+          <>
+            {/* Tab bar */}
+            <div className="flex items-center border-b border-border shrink-0">
+              <button
+                onClick={() => setActiveTab("chat")}
+                className={cn(
+                  "flex items-center gap-1.5 px-4 py-2 text-xs font-medium transition-colors border-b-2",
+                  activeTab === "chat"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <MessageSquare className="w-3.5 h-3.5" />
+                Chat
+              </button>
+              <button
+                onClick={() => setActiveTab("guidance")}
+                className={cn(
+                  "flex items-center gap-1.5 px-4 py-2 text-xs font-medium transition-colors border-b-2",
+                  activeTab === "guidance"
+                    ? "border-primary text-primary"
+                    : "border-transparent text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                Guidance
+                {steps.length > 0 && (
+                  <span className="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-primary/20 text-primary">
+                    {steps.length}
+                  </span>
+                )}
+              </button>
+              <div className="ml-auto flex items-center gap-1 pr-2">
+                <button
+                  onClick={() => {
+                    onClose();
+                    navigate("/dashboard");
+                  }}
+                  className="p-1.5 rounded hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
+                  title="Dashboard"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5" />
+                </button>
+                <button
+                  onClick={() => {
+                    onClose();
+                    navigate("/settings");
+                  }}
+                  className="p-1.5 rounded hover:bg-secondary/80 text-muted-foreground hover:text-foreground transition-colors"
+                  title="Settings"
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </div>
+
+            {/* Content */}
+            <div className="flex-1 overflow-y-auto min-h-0">
+              {activeTab === "chat" ? (
+                <div className="flex flex-col h-full">
+                  {/* Messages */}
+                  <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                    {messages.length === 0 && (
+                      <div className="flex flex-col items-center justify-center h-full text-center py-12 gap-3">
+                        <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                          <Sparkles className="w-6 h-6 text-primary" />
+                        </div>
+                        <div>
+                          <p className="text-sm font-medium text-foreground">
+                            Hey! I'm Glass AI — your Universal Task Engine.
+                          </p>
+                          <p className="text-xs text-muted-foreground mt-1 max-w-[280px]">
+                            Ask me anything or tell me what you're trying to do
+                            on this page. 🚀
+                          </p>
+                        </div>
+                      </div>
+                    )}
+                    {messages.map((msg) => (
+                      <div
+                        key={msg.id}
+                        className={cn(
+                          "flex",
+                          msg.role === "user" ? "justify-end" : "justify-start"
+                        )}
+                      >
+                        <div
+                          className={cn(
+                            "max-w-[85%] rounded-lg px-3 py-2 text-sm",
+                            msg.role === "user"
+                              ? "bg-primary text-primary-foreground"
+                              : "bg-secondary/60 text-foreground border border-border/50"
+                          )}
+                        >
+                          {msg.role === "assistant" ? (
+                            <div className="space-y-1">
+                              <div className="prose prose-sm prose-invert max-w-none [&_p]:mb-2 [&_p:last-child]:mb-0">
+                                <ReactMarkdown>{msg.content}</ReactMarkdown>
+                              </div>
+                              {msg.highlights && msg.highlights.length > 0 && (
+                                <button
+                                  onClick={() => showHighlights(msg)}
+                                  className="flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
+                                >
+                                  <Eye className="w-3 h-3" />
+                                  Show on page ({msg.highlights.length})
+                                </button>
+                              )}
+                            </div>
+                          ) : (
+                            msg.content
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                    {isLoading && (
+                      <div className="flex justify-start">
+                        <div className="bg-secondary/60 border border-border/50 rounded-lg px-3 py-2 flex items-center gap-2">
+                          <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                          <span className="text-xs text-muted-foreground">Analyzing page…</span>
+                        </div>
+                      </div>
+                    )}
+                    <div ref={messagesEndRef} />
+                  </div>
+                </div>
+              ) : (
+                /* Guidance tab */
+                <div className="p-4 space-y-3">
+                  {steps.length === 0 ? (
+                    <div className="text-center py-12">
+                      <p className="text-sm text-muted-foreground">
+                        No active guidance session. Ask a question in Chat to
+                        start one.
+                      </p>
+                    </div>
+                  ) : (
+                    <>
+                      {/* Progress */}
+                      <div>
+                        <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
+                          <span>Progress</span>
+                          <span>{Math.round(progress)}%</span>
+                        </div>
+                        <div className="h-1.5 bg-secondary rounded-full overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-primary transition-all duration-500"
+                            style={{ width: `${progress}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      {/* Steps */}
+                      <div className="space-y-2">
+                        {steps.map((step, i) => (
+                          <div
+                            key={i}
+                            className={cn(
+                              "flex items-center gap-3 p-3 rounded-lg transition-all",
+                              step.status === "active"
+                                ? "bg-primary/10 border border-primary/30"
+                                : step.status === "done"
+                                ? "bg-primary/5"
+                                : "bg-secondary/30"
+                            )}
+                          >
+                            <div className="flex-shrink-0">
+                              {step.status === "done" ? (
+                                <CheckCircle2 className="w-4 h-4 text-primary" />
+                              ) : step.status === "active" ? (
+                                <div className="w-4 h-4 rounded-full border-2 border-primary animate-pulse" />
+                              ) : (
+                                <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30" />
+                              )}
+                            </div>
+                            <span
+                              className={cn(
+                                "text-sm",
+                                step.status === "active"
+                                  ? "text-foreground font-medium"
+                                  : step.status === "done"
+                                  ? "text-muted-foreground line-through"
+                                  : "text-muted-foreground"
+                              )}
+                            >
+                              {step.instruction}
+                            </span>
+                            {step.status === "active" && (
+                              <ArrowRight className="w-3.5 h-3.5 text-primary ml-auto" />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        onClick={handleEndSession}
+                        className="px-3 py-1.5 rounded-lg bg-destructive/10 text-xs font-medium text-destructive hover:bg-destructive/20 transition-colors"
+                      >
+                        End Session
+                      </button>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* Input bar */}
+            <div className="border-t border-border p-3 shrink-0">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                  onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                  placeholder="Ask anything or describe your task..."
+                  className="flex-1 px-3 py-2 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+                  disabled={isLoading}
+                />
+                <button
+                  onClick={handleSend}
+                  disabled={isLoading || !query.trim()}
+                  className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                >
+                  {isLoading ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* Resize handle — bottom-right corner */}
+        {!isMaximized && !isMinimized && (
+          <div
+            onMouseDown={handleResizeStart}
+            className="absolute bottom-0 right-0 w-4 h-4 cursor-se-resize"
+            style={{
+              background:
+                "linear-gradient(135deg, transparent 50%, hsl(var(--muted-foreground) / 0.3) 50%)",
+            }}
+          />
+        )}
+      </div>
+    </>
   );
 }
