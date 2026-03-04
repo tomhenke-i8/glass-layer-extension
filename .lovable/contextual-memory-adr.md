@@ -1,7 +1,7 @@
 # Contextual Memory Architecture — ADR Addendum
 ## Glass AI / UniCoach
 
-**Status:** Approved Design — P0 Implemented, P1-P3 Planned  
+**Status:** Approved Design — P0+P1+P2 Implemented, Proactive Preprocessing Implemented, Light Watchdog Implemented, P3 Planned  
 **Date:** 2026-03-04  
 **Relates to:** ADR §6 (Second Brain), §4.4 (Privacy by Design)
 
@@ -39,14 +39,14 @@ Glass AI guides users through multi-page workflows on arbitrary websites. When a
 | **TTL** | Until session ends or goal changes |
 | **Purpose** | Survive page navigations during active guidance without re-querying the AI. Cache pre-computed step plans keyed by DOM hash. |
 
-### Tier 2 — Behavioral Memory (P2, Planned)
+### Tier 2 — Behavioral Memory (P2, Implemented)
 | Attribute | Value |
 |-----------|-------|
-| **What's captured** | Page visit patterns, form field values, contact info, recurring workflows |
+| **What's captured** | Page visit patterns, form field values, contact info (names, emails, phones, companies, addresses), recurring workflows |
 | **Storage** | `IndexedDB` (local-first, 30-day rolling buffer) |
-| **TTL** | 30 days default, configurable via retention settings |
-| **Privacy gate** | "Local Only" tier = stays in IndexedDB forever. "Encrypted Cloud" tier = syncs to backend. |
-| **Purpose** | Power the CRM auto-fill use case. Recognize returning to salesforce.com and pre-suggest contact fields from LinkedIn data seen days ago. |
+| **TTL** | 30 days default, auto-purged on load |
+| **Privacy gate** | PII auto-masking applied before storage. SSNs/credit cards blocked. HIPAA mode blocks medical data. |
+| **Purpose** | Power Universal Form Intelligence. Cross-domain suggestions: e.g., contact info from LinkedIn → Salesforce form, W-2 values from employer portal → TurboTax fields. |
 
 ### Tier 3 — Second Brain Cloud Sync (P3, Planned)
 | Attribute | Value |
