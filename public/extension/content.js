@@ -28,6 +28,12 @@
   let executionTimeout = null;
   let pendingReanalysis = false;
 
+  // ===== Reactive Continuation State =====
+  let reactiveWatcher = null;       // interval/observer for watching user actions
+  let lastKnownUrl = window.location.href;
+  let reactiveGoal = "";            // the original goal for continuation
+  let reactivePanel = null;         // reference to chat panel for auto-continuation
+
   // ===== Constants =====
   const ACCENT = "#3B82F6";
   const ACCENT_RGB = "59, 130, 246";
@@ -1086,10 +1092,15 @@
       if (guidanceSteps?.length > 0) {
         steps = guidanceSteps;
         currentStepIndex = 0;
+        window.__glassai_goal = text;
 
         // Start the auto-advancing execution engine
         startStepExecution(panel, 0);
       }
+
+      // Start reactive continuation — watches for user actions (typing, navigating)
+      // so we can auto-continue guidance without requiring a new prompt
+      startReactiveContinuation(panel, text);
     });
   }
 
@@ -1280,25 +1291,56 @@
     }
     // Text-based search
     if (!targetText) return null;
+    return findBestElementByText(targetText);
+  }
+
+  // Shared smart element finder — prefers smallest interactive elements, rejects oversized containers
+  function findBestElementByText(targetText) {
     const searchText = targetText.toLowerCase();
-    const candidates = document.querySelectorAll("a, button, input, select, textarea, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [onclick], li, span, div[class*='menu'], div[class*='item']");
+    const INTERACTIVE_TAGS = new Set(["A", "BUTTON", "INPUT", "SELECT", "TEXTAREA"]);
+    const INTERACTIVE_ROLES = new Set(["button", "link", "tab", "menuitem", "option", "checkbox", "radio"]);
+    const candidates = document.querySelectorAll("a, button, input, select, textarea, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [role='option'], [onclick], li, span, label, div[class*='menu'], div[class*='item'], div[class*='btn'], div[class*='button']");
     let bestMatch = null;
-    let bestScore = 0;
+    let bestScore = -1;
+    let bestTextLen = Infinity;
 
     for (const el of candidates) {
+      // Skip elements inside our own overlay
+      if (el.closest && el.closest("#glassai-shadow-host")) continue;
+
       const txt = (el.textContent || "").trim().toLowerCase();
       const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase();
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) continue;
+
       let score = 0;
 
+      // Text matching
       if (txt === searchText) score = 20;
       else if (txt.includes(searchText)) score = 10;
       else if (searchText.includes(txt) && txt.length > 3) score = 8;
-      if (ariaLabel.includes(searchText)) score += 5;
+      if (ariaLabel === searchText) score += 8;
+      else if (ariaLabel.includes(searchText)) score += 5;
 
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0 && score > bestScore) {
+      if (score === 0) continue;
+
+      // Bonus for interactive elements (a, button, input, etc.)
+      const tag = el.tagName;
+      const role = el.getAttribute("role") || "";
+      if (INTERACTIVE_TAGS.has(tag)) score += 6;
+      if (INTERACTIVE_ROLES.has(role)) score += 4;
+
+      // Penalty for oversized containers (likely not the target)
+      if (rect.width > 500 && rect.height > 200) score -= 8;
+      if (rect.width > 800 || rect.height > 400) score -= 10;
+
+      // Prefer elements with shorter text (more specific match)
+      const textLen = txt.length;
+
+      if (score > bestScore || (score === bestScore && textLen < bestTextLen)) {
         bestScore = score;
         bestMatch = el;
+        bestTextLen = textLen;
       }
     }
     return bestMatch;
@@ -1465,7 +1507,225 @@
     });
   }
 
-  // ===== Minimize to Bar / Restore =====
+  // ===== Reactive Continuation System =====
+  // Watches for user actions after Quick Tips (typing in search boxes, page navigation)
+  // and automatically continues guidance without requiring a new prompt.
+
+  function startReactiveContinuation(panel, goal) {
+    stopReactiveContinuation();
+    reactivePanel = panel;
+    reactiveGoal = goal || window.__glassai_goal || "";
+    lastKnownUrl = window.location.href;
+
+    // 1. Watch for URL changes (navigation after clicking a link or submitting a form)
+    const urlCheckInterval = setInterval(() => {
+      const currentUrl = window.location.href;
+      if (currentUrl !== lastKnownUrl) {
+        lastKnownUrl = currentUrl;
+        // User navigated! Auto-continue guidance on new page
+        onReactiveNavigation(panel, "navigated to a new page");
+      }
+    }, 500);
+
+    // 2. Listen for popstate/hashchange
+    const popstateHandler = () => {
+      setTimeout(() => {
+        if (window.location.href !== lastKnownUrl) {
+          lastKnownUrl = window.location.href;
+          onReactiveNavigation(panel, "navigated via back/forward");
+        }
+      }, 300);
+    };
+    window.addEventListener("popstate", popstateHandler);
+    window.addEventListener("hashchange", popstateHandler);
+
+    // 3. Watch for user typing in search/input fields (following Quick Tips)
+    const inputHandler = (e) => {
+      const el = e.target;
+      if (!el || el.closest("#glassai-shadow-host")) return;
+      const tag = el.tagName;
+      if (tag !== "INPUT" && tag !== "TEXTAREA") return;
+
+      // Detect form submission after typing (Enter key or form submit)
+      if (!el.__glassai_submit_listener) {
+        el.__glassai_submit_listener = true;
+        el.addEventListener("keydown", (ke) => {
+          if (ke.key === "Enter") {
+            // User pressed Enter in an input — likely following a Quick Tip
+            setTimeout(() => {
+              if (window.location.href !== lastKnownUrl) {
+                lastKnownUrl = window.location.href;
+                onReactiveNavigation(panel, `searched/submitted: "${el.value}"`);
+              } else {
+                // Page didn't navigate but content may have changed
+                onReactivePageUpdate(panel, `typed "${el.value}" and pressed Enter`);
+              }
+            }, 1500); // Wait for page to respond
+          }
+        });
+      }
+    };
+    document.addEventListener("focusin", inputHandler, true);
+
+    // 4. Watch for form submissions
+    const submitHandler = (e) => {
+      const form = e.target;
+      if (form.closest && form.closest("#glassai-shadow-host")) return;
+      setTimeout(() => {
+        if (window.location.href !== lastKnownUrl) {
+          lastKnownUrl = window.location.href;
+          onReactiveNavigation(panel, "submitted a form");
+        } else {
+          onReactivePageUpdate(panel, "submitted a form");
+        }
+      }, 1500);
+    };
+    document.addEventListener("submit", submitHandler, true);
+
+    reactiveWatcher = {
+      urlCheckInterval,
+      popstateHandler,
+      inputHandler,
+      submitHandler,
+    };
+  }
+
+  function stopReactiveContinuation() {
+    if (!reactiveWatcher) return;
+    clearInterval(reactiveWatcher.urlCheckInterval);
+    window.removeEventListener("popstate", reactiveWatcher.popstateHandler);
+    window.removeEventListener("hashchange", reactiveWatcher.popstateHandler);
+    document.removeEventListener("focusin", reactiveWatcher.inputHandler, true);
+    document.removeEventListener("submit", reactiveWatcher.submitHandler, true);
+    reactiveWatcher = null;
+    reactivePanel = null;
+  }
+
+  function onReactiveNavigation(panel, actionDescription) {
+    if (!panel || pendingReanalysis) return;
+
+    // Wait for new page to load
+    setTimeout(() => {
+      const freshElements = extractPageElements().slice(0, 30);
+      const mode = panel.querySelector(".uc-mode");
+      if (mode) mode.textContent = "Analyzing new page…";
+
+      // Show a proactive notice in chat
+      appendMessage(panel, "assistant", `🔄 I see you ${actionDescription}. Let me check what to do next…`);
+
+      const messages = panel.querySelector(".uc-messages");
+      const typing = document.createElement("div");
+      typing.className = "uc-typing";
+      typing.innerHTML = '<div class="uc-typing-dot"></div><div class="uc-typing-dot"></div><div class="uc-typing-dot"></div>';
+      messages.appendChild(typing);
+      messages.scrollTop = messages.scrollHeight;
+
+      pendingReanalysis = true;
+
+      chrome.runtime.sendMessage({
+        type: "CHAT_MESSAGE",
+        payload: {
+          messages: [
+            ...chatMessages,
+            { role: "user", content: `I just ${actionDescription}. I'm now on ${window.location.href} ("${document.title}"). Continue guiding me toward: "${reactiveGoal}". What should I do next on this page?` },
+          ],
+          pageContext: {
+            url: window.location.href,
+            title: document.title,
+            elements: freshElements,
+          },
+        },
+      }, (response) => {
+        typing.remove();
+        if (mode) mode.textContent = "Guiding";
+        pendingReanalysis = false;
+
+        if (chrome.runtime.lastError || response?.error) {
+          appendMessage(panel, "assistant", "I couldn't analyze the new page. Let me know what you see and I'll help!");
+          return;
+        }
+
+        const reply = response?.response || response?.message || "";
+        if (reply) {
+          chatMessages.push({ role: "assistant", content: reply });
+          appendMessage(panel, "assistant", reply);
+        }
+
+        // If AI returned new steps, start executing them
+        const newSteps = response?.steps || response?.plan?.steps;
+        if (newSteps?.length > 0) {
+          steps = newSteps;
+          currentStepIndex = 0;
+          startStepExecution(panel, 0);
+        } else {
+          // Check for highlightable elements in the reply
+          const highlights = detectHighlightableElements(reply, reactiveGoal);
+          if (highlights.length > 0) addShowOnPageButton(panel, highlights);
+        }
+      });
+    }, 1000); // 1s delay for page to render (Sense phase)
+  }
+
+  function onReactivePageUpdate(panel, actionDescription) {
+    if (!panel || pendingReanalysis) return;
+
+    // Similar to navigation but for same-page updates (AJAX, dynamic content)
+    setTimeout(() => {
+      // Check if DOM has significantly changed
+      const freshElements = extractPageElements().slice(0, 30);
+      const mode = panel.querySelector(".uc-mode");
+      if (mode) mode.textContent = "Watching…";
+
+      appendMessage(panel, "assistant", `👀 I noticed you ${actionDescription}. Checking if the page updated…`);
+
+      const messages = panel.querySelector(".uc-messages");
+      const typing = document.createElement("div");
+      typing.className = "uc-typing";
+      typing.innerHTML = '<div class="uc-typing-dot"></div><div class="uc-typing-dot"></div><div class="uc-typing-dot"></div>';
+      messages.appendChild(typing);
+      messages.scrollTop = messages.scrollHeight;
+
+      pendingReanalysis = true;
+
+      chrome.runtime.sendMessage({
+        type: "CHAT_MESSAGE",
+        payload: {
+          messages: [
+            ...chatMessages,
+            { role: "user", content: `I ${actionDescription} on this page (${window.location.href}). The page may have updated with new content. Continue guiding me toward: "${reactiveGoal}". What should I do next?` },
+          ],
+          pageContext: {
+            url: window.location.href,
+            title: document.title,
+            elements: freshElements,
+          },
+        },
+      }, (response) => {
+        typing.remove();
+        if (mode) mode.textContent = "Ready";
+        pendingReanalysis = false;
+
+        if (chrome.runtime.lastError || response?.error) return;
+
+        const reply = response?.response || response?.message || "";
+        if (reply) {
+          chatMessages.push({ role: "assistant", content: reply });
+          appendMessage(panel, "assistant", reply);
+        }
+
+        const newSteps = response?.steps || response?.plan?.steps;
+        if (newSteps?.length > 0) {
+          steps = newSteps;
+          currentStepIndex = 0;
+          startStepExecution(panel, 0);
+        } else {
+          const highlights = detectHighlightableElements(reply, reactiveGoal);
+          if (highlights.length > 0) addShowOnPageButton(panel, highlights);
+        }
+      });
+    }, 1200);
+  }
+
   let minimizedBar = null;
 
   function minimizeToFab(panel) {
@@ -1577,6 +1837,8 @@
   }
 
   function closePanel(panel) {
+    stopReactiveContinuation();
+    stopExecution();
     panel.classList.add("uc-closing");
     setTimeout(() => {
       panel.style.display = "none";
@@ -1592,35 +1854,14 @@
   }
 
   function findTargetElement(step) {
-    const allElements = document.querySelectorAll("a, button, input, select, textarea, [role], [onclick]");
-    let bestMatch = null;
-    let bestScore = 0;
-
-    allElements.forEach((el) => {
-      let score = 0;
-      const text = (el.textContent || "").trim().toLowerCase();
-      const targetText = (step.targetText || "").toLowerCase();
-      const role = (el.getAttribute("role") || el.tagName).toLowerCase();
-      const targetRole = (step.targetRole || "").toLowerCase();
-
-      if (targetText && text.includes(targetText)) {
-        score += 10;
-        if (text === targetText) score += 5;
-      }
-      if (targetRole && role === targetRole) score += 3;
-      if (el.getAttribute("aria-label")?.toLowerCase().includes(targetText)) score += 8;
-      if (step.selector) {
-        try { if (el.matches(step.selector)) score += 15; } catch (e) {}
-      }
-
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0 && score > bestScore) {
-        bestScore = score;
-        bestMatch = el;
-      }
-    });
-
-    return bestMatch;
+    // Try selector first
+    if (step.selector) {
+      try { const el = document.querySelector(step.selector); if (el) return el; } catch (e) {}
+    }
+    // Use smart text-based finder
+    const targetText = step.targetText || step.description || "";
+    if (targetText) return findBestElementByText(targetText);
+    return null;
   }
 
   // Spotlight with cutout
@@ -2049,18 +2290,8 @@
     if (query.selector) {
       try { const el = document.querySelector(query.selector); if (el) return el; } catch (e) {}
     }
-    // Fall back to text search
-    if (query.text) {
-      const searchText = query.text.toLowerCase();
-      const candidates = document.querySelectorAll("a, button, h1, h2, h3, input, select, [role='button'], [role='link'], [role='tab']");
-      for (const el of candidates) {
-        const txt = (el.textContent || "").trim().toLowerCase();
-        if (txt === searchText || txt.includes(searchText)) {
-          const rect = el.getBoundingClientRect();
-          if (rect.width > 0 && rect.height > 0) return el;
-        }
-      }
-    }
+    // Use smart text-based finder
+    if (query.text) return findBestElementByText(query.text);
     return null;
   }
 
