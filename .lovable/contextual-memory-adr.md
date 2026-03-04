@@ -125,24 +125,37 @@ Every value passes through the PII filter BEFORE entering any storage tier:
 
 ---
 
-## 6. The CRM Insight — Universal Form Intelligence
+## 6. Universal Form Intelligence
 
-Glass AI is effectively a **universal enhancement to every CRM and form-based SaaS**. The user browses LinkedIn, reads emails, visits websites — Glass AI passively captures structured data (names, titles, companies, emails) and when they return to Salesforce/HubSpot/any CRM, offers to fill all matching fields at once.
+**Core Insight:** Glass AI is NOT just a CRM enhancer — it is a **universal enhancement to every form on the web**. Any page with input fields is a candidate for intelligent pre-population from previously observed data.
 
-**This is a separate product wedge that emerges naturally from Tier 2 memory.**
+The concept applies equally to:
+- **CRMs** (Salesforce, HubSpot, Pipedrive) — fill contact/deal fields from LinkedIn, email, or company websites visited earlier
+- **Tax software** (TurboTax, H&R Block) — carry over W-2 values, employer EINs, bank routing numbers seen on other pages
+- **Healthcare portals** — patient intake forms pre-filled from insurance cards or prior visit summaries (privacy-gated)
+- **E-commerce checkouts** — shipping/billing from prior orders on other sites
+- **Government forms** — DMV, visa applications, benefits enrollment from supporting documents viewed online
+- **Developer tools** — config values, API keys, environment variables from docs pages
+- **HR/onboarding systems** — employee info from offer letters, tax forms, direct deposit setup
+- **Insurance applications** — VIN numbers, property details, coverage amounts from comparison sites
+- **Academic submissions** — student IDs, course codes, advisor info from university portals
+- **Any SaaS settings page** — configuration values observed in documentation or other tools
+
+**The key principle:** Glass AI already *sees* this data during normal browsing. The only question is whether it *remembers* and *suggests* it when the user encounters a matching field later. This is not CRM-specific intelligence — it is **Universal Form Intelligence**.
 
 ### Implementation Path:
-1. **P0 (now):** Capture codes/OTPs for same-task continuation
-2. **P1:** Cache DOM snapshots for session continuity
-3. **P2:** Persistent behavioral memory → CRM auto-fill
-4. **P3:** Cloud sync + semantic search → Second Brain
+1. **P0 (now):** Capture codes/OTPs/config values for same-task continuation
+2. **P1:** Session continuity — persist goals, steps, chat across navigations
+3. **P2:** Persistent behavioral memory → Universal Form Intelligence (IndexedDB, 30-day rolling)
+4. **P3:** Cloud sync + semantic search → Second Brain + cross-device form intelligence
 
 ### Competitive Moat:
 No existing product combines:
-- Universal (works on any site)
-- AI-driven field matching (not pre-configured field maps)
-- Privacy-first (local-first, user consent required)
-- Teaching UX (suggest, don't silently auto-fill)
+- Universal (works on ANY site with ANY form, zero pre-configuration)
+- AI-driven field matching (semantic label matching, not hardcoded field maps)
+- Privacy-first (local-first, user consent required, PII auto-masked)
+- Teaching UX (suggest and batch-fill on consent, never silent auto-fill)
+- Cross-domain memory (data from Site A suggests fills on Site B)
 
 ---
 
@@ -151,8 +164,10 @@ No existing product combines:
 1. **Consent granularity:** Per-value opt-in vs. per-type opt-in vs. global toggle? (Current: global toggle per privacy tier)
 2. **Cross-device sync format:** JSON blobs vs. vector embeddings? (Deferred to P3)
 3. **Rate of false positives:** How often will the regex patterns match non-code text? (Needs real-world testing)
-4. **CRM field matching accuracy:** AI-based label matching vs. pre-built field maps for top 10 CRMs? (Deferred to P2)
+4. **Form field matching accuracy:** AI-based semantic label matching vs. pre-built field maps for top verticals (CRM, tax, healthcare, e-commerce)? (Deferred to P2)
 5. **Notification fatigue:** How often should we surface "I can fill fields" before it becomes annoying? (Suggest: max 1 per page load, dismissable with "don't ask on this site")
+6. **Domain-specific capture patterns:** Should we add vertical-specific patterns (e.g., VIN numbers for insurance, EIN for tax) beyond the generic P0 patterns? (P2)
+7. **Field confidence thresholds:** When matching captured data to form fields across different domains, what confidence score justifies a suggestion vs. requiring explicit user selection? (P2)
 
 ---
 
