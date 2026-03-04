@@ -1,0 +1,2 @@
+ALTER TABLE public.profiles ADD COLUMN experience_tier text NOT NULL DEFAULT 'auto';
+COMMENT ON COLUMN public.profiles.experience_tier IS 'auto = system-determined by session count, or manual override: new, intermediate, power';

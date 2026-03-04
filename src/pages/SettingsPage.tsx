@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, EyeOff, Lock, Database, Server, Trash2, ClipboardList, Brain, RefreshCw, Search, Filter, FileDown, Cloud, CloudOff, Sparkles, Link2, Zap } from "lucide-react";
+import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, EyeOff, Lock, Database, Server, Trash2, ClipboardList, Brain, RefreshCw, Search, Filter, FileDown, Cloud, CloudOff, Sparkles, Link2, Zap, Layers } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -617,6 +617,73 @@ function CapturedValuesSection() {
   );
 }
 
+// ===== Experience Tier Override =====
+function ExperienceTierControl() {
+  const [currentTier, setCurrentTier] = useState<string>("auto");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    (async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      const { data } = await supabase
+        .from("profiles")
+        .select("experience_tier")
+        .eq("user_id", user.id)
+        .single();
+      if (data?.experience_tier) setCurrentTier(data.experience_tier);
+    })();
+  }, []);
+
+  const updateTier = async (tier: string) => {
+    setSaving(true);
+    const { data: { user } } = await supabase.auth.getUser();
+    if (!user) { setSaving(false); return; }
+    await supabase.from("profiles").update({ experience_tier: tier } as any).eq("user_id", user.id);
+    setCurrentTier(tier);
+    setSaving(false);
+    window.location.reload();
+  };
+
+  const tiers = [
+    { key: "auto", label: "Auto-detect", desc: "System determines your tier based on session count" },
+    { key: "new", label: "Simplified", desc: "Minimal UI — only essential navigation" },
+    { key: "intermediate", label: "Standard", desc: "Sessions, reports, and extension management" },
+    { key: "power", label: "Power User", desc: "All features unlocked including achievements and sharing" },
+  ];
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center gap-2 mb-4">
+        <Layers className="w-4 h-4 text-primary" />
+        <h3 className="text-sm font-semibold text-foreground">Experience Level</h3>
+      </div>
+      <p className="text-xs text-muted-foreground mb-3">
+        Control how much of the interface is visible. By default, features unlock as you complete more tasks.
+      </p>
+      <div className="space-y-2">
+        {tiers.map((t) => (
+          <button
+            key={t.key}
+            onClick={() => updateTier(t.key)}
+            disabled={saving}
+            className={`w-full text-left p-3 rounded-lg border transition-all ${
+              currentTier === t.key
+                ? "border-primary bg-primary/5"
+                : "border-border bg-secondary/20 hover:border-border/80"
+            }`}
+          >
+            <p className={`text-sm font-medium ${currentTier === t.key ? "text-primary" : "text-foreground"}`}>
+              {t.label}
+            </p>
+            <p className="text-[11px] text-muted-foreground mt-0.5">{t.desc}</p>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const [aiStyle, setAiStyle] = useState<AiStyle>("concise");
   const [privacyTier, setPrivacyTier] = useState<PrivacyTier>("encrypted");
@@ -663,6 +730,9 @@ export default function SettingsPage() {
           ))}
         </div>
       </div>
+
+      {/* Experience Tier Override */}
+      <ExperienceTierControl />
 
       {/* Privacy Tiers */}
       <div className="rounded-xl border border-border bg-card p-5">

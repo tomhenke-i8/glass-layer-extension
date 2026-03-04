@@ -3,6 +3,7 @@ import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy,
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
+import { useUserTier, tierNavFilter } from "@/hooks/useUserTier";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -20,6 +21,11 @@ const navItems = [
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, signOut } = useAuth();
+  const { tier } = useUserTier();
+
+  const allowedPaths = tierNavFilter[tier];
+  // Always show Settings so users can override their tier
+  const visibleNav = navItems.filter((item) => allowedPaths.includes(item.to) || item.to === "/settings");
 
   return (
     <div className="min-h-screen bg-background">
@@ -36,7 +42,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
           </Link>
           <nav className="flex items-center gap-1 overflow-x-auto">
-            {navItems.map(({ to, icon: Icon, label }) => {
+            {visibleNav.map(({ to, icon: Icon, label }) => {
               const active = location.pathname === to;
               return (
                 <Tooltip key={to}>

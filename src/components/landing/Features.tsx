@@ -1,36 +1,36 @@
 import { motion } from "framer-motion";
-import { Brain, Eye, Zap, ShieldCheck, Cpu, Database } from "lucide-react";
+import { ShieldCheck, Globe, Navigation, Zap, Lock, Brain } from "lucide-react";
 
 const features = [
   {
-    icon: Brain,
-    title: "Multi-Agent Watchdog AI",
-    description: "One agent guides. Three watchdogs independently verify every step before you see it — reducing hallucinations by ~85%.",
+    icon: ShieldCheck,
+    title: "Guidance You Can Trust",
+    description: "Every suggestion is independently verified by 3 AI checks before you see it — so you never click the wrong thing.",
   },
   {
-    icon: Eye,
-    title: "Hybrid DOM + Vision",
-    description: "Fast DOM parsing handles 80%+ of pages. Vision models handle Canvas-based apps and obfuscated UIs as a fallback.",
+    icon: Globe,
+    title: "Works on Any Website",
+    description: "From government portals to banking apps to HR systems — no setup, no integrations, no pre-recording required.",
+  },
+  {
+    icon: Navigation,
+    title: "Real-Time, Step-by-Step",
+    description: "See exactly where to click, what to type, and when to submit — highlighted right on the page as you go.",
   },
   {
     icon: Zap,
-    title: "Sense → Analyze → Act",
-    description: "A continuous processing loop that senses the page, analyzes your intent, and renders guidance — all in under 500ms.",
+    title: "Instant Answers",
+    description: "Common tasks load guidance before you even ask. Feels like the website already knows what you need.",
   },
   {
-    icon: Cpu,
-    title: "Speculative Pre-Computation",
-    description: "Predicts your top 3-5 intents on page load and pre-generates guidance plans. Common tasks feel instant.",
+    icon: Lock,
+    title: "Your Data Stays Yours",
+    description: "Local-first processing with HIPAA-grade auto-masking. Nothing leaves your device unless you explicitly allow it.",
   },
   {
-    icon: ShieldCheck,
-    title: "Privacy by Design",
-    description: "HIPAA auto-masking, configurable privacy tiers, local-first processing. Your data never leaves your device unless you allow it.",
-  },
-  {
-    icon: Database,
-    title: "Second Brain Memory",
-    description: "Passively captures your digital activity into a queryable repository. Ask 'What was that site I visited last week?' and get answers.",
+    icon: Brain,
+    title: "Never Forget Anything",
+    description: "Ask 'What was that confirmation number?' or 'Where did I see that policy?' and get answers instantly from your browsing history.",
   },
 ];
 
@@ -45,10 +45,10 @@ const Features = () => {
           viewport={{ once: true }}
         >
           <h2 className="text-4xl md:text-5xl font-bold mb-4">
-            <span className="text-primary">Architecture</span> That Earns Trust
+            Why People <span className="text-primary">Switch to Glass AI</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Every feature engineered for accuracy, speed, and privacy — not just productivity.
+            Stop struggling with confusing websites. Get guided to the finish line — every time.
           </p>
         </motion.div>
 

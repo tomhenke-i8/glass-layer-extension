@@ -1,19 +1,59 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchSessions, fetchReports, generateDailyReport } from "@/lib/api";
-import { Activity, FileText, Zap, TrendingUp, Sparkles, Search } from "lucide-react";
+import { Activity, FileText, Zap, TrendingUp, Sparkles, Search, ArrowRight, Compass } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { useUserTier } from "@/hooks/useUserTier";
+import { useNavigate } from "react-router-dom";
+import { motion } from "framer-motion";
 import StatsCard from "@/components/StatsCard";
 import RecentSessions from "@/components/RecentSessions";
 import QuickActions from "@/components/QuickActions";
 import FloatingChatPanel from "@/components/FloatingChatPanel";
 
+function WelcomeCard() {
+  const navigate = useNavigate();
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="rounded-2xl border border-border bg-card p-8 text-center space-y-6"
+    >
+      <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10">
+        <Compass className="w-8 h-8 text-primary" />
+      </div>
+      <div>
+        <h2 className="text-2xl font-bold text-foreground mb-2">Welcome to Glass AI</h2>
+        <p className="text-muted-foreground max-w-md mx-auto">
+          Tell us what you need to accomplish on any website, and we'll guide you step-by-step. Try your first task to get started!
+        </p>
+      </div>
+      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
+        <Button onClick={() => navigate("/coach")} size="lg" className="gap-2">
+          Try Your First Task
+          <ArrowRight className="w-4 h-4" />
+        </Button>
+        <Button onClick={() => navigate("/download")} variant="outline" size="lg">
+          Get the Extension
+        </Button>
+      </div>
+      <div className="pt-4 border-t border-border">
+        <p className="text-xs text-muted-foreground">
+          Complete a few tasks to unlock more features like session history, reports, and achievements.
+        </p>
+      </div>
+    </motion.div>
+  );
+}
+
 export default function Dashboard() {
   const { user } = useAuth();
+  const { tier, sessionCount } = useUserTier();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
@@ -55,6 +95,42 @@ export default function Dashboard() {
   const completedSessions = sessions.filter((s) => s.result === "completed").length;
   const completionRate = sessions.length > 0 ? Math.round((completedSessions / sessions.length) * 100) : 0;
 
+  // New users see the welcome card
+  if (tier === "new") {
+    return (
+      <div className="space-y-8 animate-slide-up max-w-2xl mx-auto">
+        <WelcomeCard />
+
+        {/* Simple search bar even for new users */}
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (searchQuery.trim()) {
+              setChatInitialQuery(searchQuery.trim());
+              setChatOpen(true);
+              setSearchQuery("");
+            }
+          }}
+          className="relative"
+        >
+          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="What do you need help with?"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="h-14 rounded-xl border-border bg-card pl-12 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
+          />
+        </form>
+
+        <FloatingChatPanel
+          isOpen={chatOpen}
+          onClose={() => setChatOpen(false)}
+          initialQuery={chatInitialQuery}
+        />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-8 animate-slide-up">
       {/* Hero section */}
@@ -67,14 +143,16 @@ export default function Dashboard() {
             Your AI productivity dashboard — track, analyze, optimize.
           </p>
         </div>
-        <Button
-          onClick={() => reportMutation.mutate()}
-          disabled={reportMutation.isPending}
-          className="gap-2"
-        >
-          <Sparkles className="h-4 w-4" />
-          {reportMutation.isPending ? "Generating..." : "Generate Daily Report"}
-        </Button>
+        {tier === "power" && (
+          <Button
+            onClick={() => reportMutation.mutate()}
+            disabled={reportMutation.isPending}
+            className="gap-2"
+          >
+            <Sparkles className="h-4 w-4" />
+            {reportMutation.isPending ? "Generating..." : "Generate Daily Report"}
+          </Button>
+        )}
       </div>
 
       {/* Search bar */}
@@ -118,18 +196,22 @@ export default function Dashboard() {
           icon={TrendingUp}
           accent="success"
         />
-        <StatsCard
-          title="Reports Generated"
-          value={reports.length}
-          icon={FileText}
-          accent="accent"
-        />
-        <StatsCard
-          title="Automations Found"
-          value={reports.reduce((acc, r) => acc + ((r.suggested_automations as string[]) || []).length, 0)}
-          icon={Zap}
-          accent="warning"
-        />
+        {tier === "power" && (
+          <>
+            <StatsCard
+              title="Reports Generated"
+              value={reports.length}
+              icon={FileText}
+              accent="accent"
+            />
+            <StatsCard
+              title="Automations Found"
+              value={reports.reduce((acc, r) => acc + ((r.suggested_automations as string[]) || []).length, 0)}
+              icon={Zap}
+              accent="warning"
+            />
+          </>
+        )}
       </div>
 
       {/* Content grid */}

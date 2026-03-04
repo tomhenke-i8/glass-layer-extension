@@ -4,8 +4,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
+import HowItWorks from "@/components/landing/HowItWorks";
 import UseCases from "@/components/landing/UseCases";
 import SecondBrain from "@/components/landing/SecondBrain";
+import SocialProof from "@/components/landing/SocialProof";
 import CTA from "@/components/landing/CTA";
 import FloatingChatPanel from "@/components/FloatingChatPanel";
 
@@ -19,10 +21,12 @@ const LandingPage = () => {
       <div id="features">
         <Features />
       </div>
+      <HowItWorks />
       <div id="usecases">
         <UseCases />
       </div>
       <SecondBrain />
+      <SocialProof />
       <CTA />
       <footer className="border-t border-border py-8">
         <div className="container mx-auto px-6 text-center text-sm text-muted-foreground">
