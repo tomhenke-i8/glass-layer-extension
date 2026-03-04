@@ -815,6 +815,377 @@
     return extracted.slice(0, 80);
   }
 
+  // ===== P0: Task-Scoped Value Capture System =====
+  // Detects OTPs, confirmation codes, reference numbers, API keys on the current page
+  // Stores them in chrome.storage.session with TTL for cross-page suggestion
+
+  const CAPTURE_PATTERNS = [
+    { type: "otp",       ttl: 5 * 60 * 1000,  regex: /\b(\d{4,8})\b/g,                             contextWords: ["code", "otp", "verify", "verification", "confirm", "pin", "token", "2fa", "mfa", "one-time", "one time"] },
+    { type: "reference", ttl: 60 * 60 * 1000,  regex: /\b([A-Z0-9]{2,4}[-–][A-Z0-9]{4,16})\b/gi,   contextWords: ["reference", "ref", "tracking", "order", "ticket", "case", "confirmation", "booking", "invoice", "receipt"] },
+    { type: "reference", ttl: 60 * 60 * 1000,  regex: /\b([A-Z]{2,5}\d{5,15})\b/g,                  contextWords: ["reference", "ref", "tracking", "order", "ticket", "case", "id", "number"] },
+    { type: "apikey",    ttl: 60 * 60 * 1000,  regex: /\b((?:sk|pk|api|key|token)[_-][A-Za-z0-9_-]{20,})\b/g, contextWords: ["key", "token", "secret", "api", "credential"] },
+    { type: "temppass",  ttl: 10 * 60 * 1000,  regex: /\b([A-Za-z0-9!@#$%^&*]{6,30})\b/g,           contextWords: ["temporary password", "temp password", "one-time password", "reset password", "initial password"] },
+    { type: "config",    ttl: 60 * 60 * 1000,  regex: /:\s*([A-Za-z0-9._:/-]{3,60})\b/g,            contextWords: ["port", "host", "region", "endpoint", "server", "database", "bucket", "domain"] },
+  ];
+
+  // PII patterns that must NEVER be captured
+  const PII_BLOCK_PATTERNS = [
+    /\b\d{3}[-.]?\d{2}[-.]?\d{4}\b/,                    // SSN
+    /\b(?:\d[ -]*?){13,19}\b/,                           // Credit card (13-19 digits)
+    /\b\d{3}[-.]?\d{3}[-.]?\d{4}\b/,                     // Phone (US) — block at Tier 0
+  ];
+
+  // HIPAA keywords — blocked when HIPAA mode is on
+  const HIPAA_KEYWORDS = ["diagnosis", "icd-", "icd10", "medication", "prescription", "patient", "medical record", "health record", "treatment plan", "blood pressure", "hemoglobin", "cholesterol"];
+
+  function isPIIBlocked(value) {
+    for (const pattern of PII_BLOCK_PATTERNS) {
+      if (pattern.test(value)) return true;
+    }
+    return false;
+  }
+
+  function isHIPAABlocked(text) {
+    // Check setting — default off
+    // In real extension, this would come from chrome.storage.sync
+    const lower = text.toLowerCase();
+    return HIPAA_KEYWORDS.some(kw => lower.includes(kw));
+  }
+
+  function scanPageForCapturableValues() {
+    const captures = [];
+    // Scan visible text nodes for patterns
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) => {
+        // Skip our own overlay
+        if (node.parentElement?.closest?.("#glassai-shadow-host")) return NodeFilter.FILTER_REJECT;
+        // Skip hidden elements
+        const el = node.parentElement;
+        if (!el) return NodeFilter.FILTER_REJECT;
+        const style = window.getComputedStyle(el);
+        if (style.display === "none" || style.visibility === "hidden") return NodeFilter.FILTER_REJECT;
+        // Skip script/style
+        const tag = el.tagName;
+        if (tag === "SCRIPT" || tag === "STYLE" || tag === "NOSCRIPT") return NodeFilter.FILTER_REJECT;
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+
+    const textBlocks = [];
+    let node;
+    while (node = walker.nextNode()) {
+      const text = node.textContent.trim();
+      if (text.length > 3 && text.length < 2000) {
+        textBlocks.push({ text, element: node.parentElement });
+      }
+    }
+
+    // Build a combined text for context matching (surrounding 200 chars)
+    for (const block of textBlocks) {
+      const blockLower = block.text.toLowerCase();
+
+      for (const pattern of CAPTURE_PATTERNS) {
+        // Check if context words are present nearby
+        const hasContext = pattern.contextWords.some(cw => blockLower.includes(cw));
+        if (!hasContext) continue;
+
+        // Find matches
+        pattern.regex.lastIndex = 0;
+        let match;
+        while ((match = pattern.regex.exec(block.text)) !== null) {
+          const value = match[1] || match[0];
+
+          // Skip trivially short/long values
+          if (value.length < 3 || value.length > 200) continue;
+
+          // PII filter — absolute block
+          if (isPIIBlocked(value)) continue;
+
+          // HIPAA filter
+          if (isHIPAABlocked(block.text)) continue;
+
+          // Skip common false positives
+          if (pattern.type === "otp" && /^(19|20)\d{2}$/.test(value)) continue; // years
+          if (pattern.type === "otp" && value.length < 4) continue;
+
+          // Determine a label from surrounding context
+          const label = extractLabel(block.text, value, pattern.type);
+
+          captures.push({
+            value,
+            type: pattern.type,
+            label,
+            sourceUrl: window.location.href,
+            sourceTitle: document.title,
+            capturedAt: Date.now(),
+            ttl: pattern.ttl,
+            expiresAt: Date.now() + pattern.ttl,
+          });
+        }
+      }
+    }
+
+    // Deduplicate by value
+    const seen = new Set();
+    return captures.filter(c => {
+      if (seen.has(c.value)) return false;
+      seen.add(c.value);
+      return true;
+    });
+  }
+
+  function extractLabel(text, value, type) {
+    // Try to find a descriptive label near the value
+    const idx = text.indexOf(value);
+    const before = text.slice(Math.max(0, idx - 60), idx).trim();
+    const after = text.slice(idx + value.length, idx + value.length + 40).trim();
+    
+    // Common label patterns: "Your code: 123456" → "Your code"
+    const colonMatch = before.match(/([A-Za-z][A-Za-z\s]{2,30})[:：]\s*$/);
+    if (colonMatch) return colonMatch[1].trim();
+
+    const typeLabels = {
+      otp: "Verification code",
+      reference: "Reference number",
+      apikey: "API key",
+      temppass: "Temporary password",
+      config: "Configuration value",
+    };
+    return typeLabels[type] || "Captured value";
+  }
+
+  async function storeCapturedValues(captures) {
+    if (captures.length === 0) return;
+    try {
+      const result = await chrome.storage.session.get("capturedValues");
+      const existing = result.capturedValues || [];
+      
+      // Remove expired entries
+      const now = Date.now();
+      const valid = existing.filter(v => v.expiresAt > now);
+      
+      // Merge new captures (don't duplicate by value)
+      const existingValues = new Set(valid.map(v => v.value));
+      const newCaptures = captures.filter(c => !existingValues.has(c.value));
+      
+      const merged = [...valid, ...newCaptures].slice(-50); // cap at 50 entries
+      await chrome.storage.session.set({ capturedValues: merged });
+      
+      if (newCaptures.length > 0) {
+        console.log(`[Glass AI] Captured ${newCaptures.length} value(s) from this page`);
+      }
+    } catch (e) {
+      console.warn("[Glass AI] Failed to store captured values:", e);
+    }
+  }
+
+  async function getCapturedValues() {
+    try {
+      const result = await chrome.storage.session.get("capturedValues");
+      const all = result.capturedValues || [];
+      const now = Date.now();
+      return all.filter(v => v.expiresAt > now);
+    } catch (e) {
+      return [];
+    }
+  }
+
+  // Check for fillable input fields that match captured values
+  async function checkForFillableMatches() {
+    const captured = await getCapturedValues();
+    if (captured.length === 0) return;
+
+    // Find empty input fields on the page
+    const inputs = document.querySelectorAll("input:not([type='hidden']):not([type='submit']):not([type='button']):not([type='checkbox']):not([type='radio']), textarea");
+    const emptyInputs = [];
+    
+    for (const input of inputs) {
+      if (input.closest("#glassai-shadow-host")) continue;
+      if (input.value && input.value.trim().length > 0) continue;
+      
+      const label = getInputLabel(input);
+      const placeholder = input.getAttribute("placeholder") || "";
+      const name = input.getAttribute("name") || "";
+      const id = input.id || "";
+      const type = input.getAttribute("type") || "text";
+      
+      emptyInputs.push({ element: input, label, placeholder, name, id, type });
+    }
+
+    if (emptyInputs.length === 0) return;
+
+    // Match captured values to input fields
+    const matches = [];
+    for (const cap of captured) {
+      for (const inp of emptyInputs) {
+        if (isFieldMatch(cap, inp)) {
+          matches.push({ captured: cap, input: inp });
+          break; // one capture per field
+        }
+      }
+    }
+
+    if (matches.length > 0) {
+      showCapturedValueSuggestion(matches);
+    }
+  }
+
+  function getInputLabel(input) {
+    // Check for associated <label>
+    if (input.id) {
+      const label = document.querySelector(`label[for="${input.id}"]`);
+      if (label) return label.textContent.trim();
+    }
+    // Check parent label
+    const parentLabel = input.closest("label");
+    if (parentLabel) return parentLabel.textContent.trim();
+    // Check aria-label
+    const ariaLabel = input.getAttribute("aria-label");
+    if (ariaLabel) return ariaLabel;
+    // Check preceding sibling text
+    const prev = input.previousElementSibling;
+    if (prev && prev.tagName === "LABEL") return prev.textContent.trim();
+    return "";
+  }
+
+  function isFieldMatch(captured, input) {
+    const fieldText = `${input.label} ${input.placeholder} ${input.name} ${input.id}`.toLowerCase();
+    
+    // OTP/verification codes → fields mentioning code, otp, verify, token, pin
+    if (captured.type === "otp") {
+      return /code|otp|verif|token|pin|2fa|mfa|one.?time/i.test(fieldText);
+    }
+    // Reference numbers → fields mentioning reference, tracking, order, ticket
+    if (captured.type === "reference") {
+      return /ref|track|order|ticket|case|confirm|booking|invoice/i.test(fieldText);
+    }
+    // API keys → fields mentioning key, token, secret, api
+    if (captured.type === "apikey") {
+      return /key|token|secret|api|credential/i.test(fieldText);
+    }
+    // Temp passwords → password fields
+    if (captured.type === "temppass") {
+      return input.type === "password" || /password|pass/i.test(fieldText);
+    }
+    // Config values → looser matching based on label
+    if (captured.type === "config") {
+      const capLabel = captured.label.toLowerCase();
+      return fieldText.includes(capLabel.split(" ")[0]);
+    }
+    return false;
+  }
+
+  function showCapturedValueSuggestion(matches) {
+    if (!chatPanel) return; // Only show if Glass Panel is open
+    
+    const messages = chatPanel.querySelector(".uc-messages");
+    if (!messages) return;
+
+    const card = document.createElement("div");
+    card.className = "uc-step-card";
+    card.style.cssText = "background:rgba(16,185,129,0.08);border-color:rgba(16,185,129,0.25);";
+    
+    const matchList = matches.map((m, i) => 
+      `<div style="font-size:12px;padding:4px 0;display:flex;gap:8px;align-items:center;">
+        <span style="color:${SUCCESS};font-weight:600;">${i + 1}.</span>
+        <span style="color:#d1d5db;">${m.captured.label}:</span>
+        <code style="background:rgba(0,0,0,0.3);padding:1px 6px;border-radius:4px;font-size:11px;color:#a7f3d0;">${m.captured.value.length > 30 ? m.captured.value.slice(0, 27) + "…" : m.captured.value}</code>
+        <span style="color:#6b7280;font-size:10px;">→ ${m.input.label || m.input.placeholder || m.input.name || "input field"}</span>
+      </div>`
+    ).join("");
+
+    card.innerHTML = `
+      <div class="uc-step-card-icon">📋</div>
+      <div class="uc-step-card-body">
+        <div class="uc-step-card-label" style="color:${SUCCESS};">Captured Values Available</div>
+        <div class="uc-step-card-desc">
+          I have <strong>${matches.length} value${matches.length > 1 ? "s" : ""}</strong> from your recent browsing that match fields on this page.
+        </div>
+        ${matchList}
+        <div class="uc-step-card-actions" style="margin-top:10px;">
+          <button class="uc-tooltip-btn uc-tooltip-btn-next uc-fill-all-btn">✓ Fill All</button>
+          <button class="uc-tooltip-btn uc-tooltip-btn-skip uc-show-fields-btn">👁 Show Fields First</button>
+          <button class="uc-tooltip-btn uc-tooltip-btn-skip uc-dismiss-capture-btn">Dismiss</button>
+        </div>
+      </div>
+    `;
+
+    messages.appendChild(card);
+    messages.scrollTop = messages.scrollHeight;
+
+    // Wire buttons
+    card.querySelector(".uc-fill-all-btn").addEventListener("click", () => {
+      fillMatchedFields(matches);
+      card.querySelector(".uc-step-card-actions").innerHTML = `<span style="color:${SUCCESS};font-size:12px;font-weight:600;">✓ Filled ${matches.length} field${matches.length > 1 ? "s" : ""}! Review and save.</span>`;
+    });
+
+    card.querySelector(".uc-show-fields-btn").addEventListener("click", () => {
+      // Highlight the matching input fields with glow
+      const targets = matches.map(m => ({
+        text: m.input.label || m.input.placeholder || "",
+        selector: m.input.element.id ? `#${m.input.element.id}` : null,
+        label: m.captured.label,
+        description: `Will fill with: ${m.captured.value.length > 40 ? m.captured.value.slice(0, 37) + "…" : m.captured.value}`,
+      }));
+      showHighlightTargets(targets);
+    });
+
+    card.querySelector(".uc-dismiss-capture-btn").addEventListener("click", () => {
+      card.style.opacity = "0";
+      card.style.transition = "opacity 0.2s";
+      setTimeout(() => card.remove(), 200);
+    });
+  }
+
+  function fillMatchedFields(matches) {
+    for (const m of matches) {
+      const input = m.input.element;
+      if (!input) continue;
+      
+      // Set value via native input setter to trigger React/Vue/Angular change detection
+      const nativeInputValueSetter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
+      const nativeTextareaValueSetter = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, 'value')?.set;
+      
+      if (input.tagName === "TEXTAREA" && nativeTextareaValueSetter) {
+        nativeTextareaValueSetter.call(input, m.captured.value);
+      } else if (nativeInputValueSetter) {
+        nativeInputValueSetter.call(input, m.captured.value);
+      } else {
+        input.value = m.captured.value;
+      }
+      
+      // Dispatch events to trigger framework change handlers
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+      
+      // Brief glow animation
+      const origOutline = input.style.outline;
+      const origTransition = input.style.transition;
+      input.style.transition = "outline 0.3s, box-shadow 0.3s";
+      input.style.outline = `2px solid ${SUCCESS}`;
+      input.style.boxShadow = `0 0 12px rgba(16, 185, 129, 0.3)`;
+      setTimeout(() => {
+        input.style.outline = origOutline;
+        input.style.boxShadow = "";
+        input.style.transition = origTransition;
+      }, 1500);
+    }
+  }
+
+  // Run value scan on page load and after navigations
+  function runValueCaptureScan() {
+    // Delay scan to let page fully render
+    setTimeout(async () => {
+      const captures = scanPageForCapturableValues();
+      await storeCapturedValues(captures);
+      // After storing, also check if current page has fields we can fill
+      await checkForFillableMatches();
+    }, 2000);
+  }
+
+  // Initial scan on page load
+  runValueCaptureScan();
+
   // ===== Chat Panel =====
   function createChatPanel(options = {}) {
     detectHostTheme();
@@ -1604,6 +1975,9 @@
   function onReactiveNavigation(panel, actionDescription) {
     if (!panel || pendingReanalysis) return;
 
+    // Re-scan for capturable values on the new page
+    runValueCaptureScan();
+
     // Wait for new page to load
     setTimeout(() => {
       const freshElements = extractPageElements().slice(0, 30);
@@ -2244,6 +2618,8 @@
         prefill: message.prefill || "",
         autoGuide: message.autoGuide || false,
       });
+      // Check for fillable matches when panel opens
+      setTimeout(() => checkForFillableMatches(), 1000);
       sendResponse({ ok: true });
       return true;
     }
