@@ -30,7 +30,7 @@ interface ChatMessage {
   role: "user" | "assistant";
   content: string;
   timestamp: Date;
-  highlights?: Array<{ text?: string; selector?: string; label: string }>;
+  highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
 }
 
 interface Step {
@@ -89,11 +89,11 @@ function generatePageAwareResponse(
     );
 
     if (seeItBtn) {
-      highlights.push({ text: "See It In Action", label: "Click here for a visual preview of Glass AI" });
+      highlights.push({ text: "See It In Action", label: "Interactive Preview", description: "Click this button to watch a live walkthrough of Glass AI in action. You'll see how the overlay highlights elements and guides you step-by-step — no extension needed." });
       content += "**1.** The **\"See It In Action\"** button takes you to a visual demo.\n\n";
     }
     if (demoLink) {
-      highlights.push({ text: "Demo", label: "Navigate to the interactive demo page" });
+      highlights.push({ text: "Demo", label: "Full Demo Page", description: "This link opens the interactive demo page where you can try Glass AI's guidance system yourself. It simulates real coaching scenarios so you can experience the product firsthand." });
       content += `**${highlights.length}.** The **"Demo"** link in the navigation opens the full interactive demo.\n\n`;
     }
 
@@ -119,9 +119,9 @@ function generatePageAwareResponse(
     );
 
     if (getExtBtn) {
-      highlights.push({ text: "Get Extension", label: "Download the Glass AI browser extension" });
+      highlights.push({ text: "Get Extension", label: "Download Extension", description: "Click here to download the Glass AI browser extension. Once installed, it creates a transparent overlay on any webpage so you can get real-time, visual step-by-step guidance." });
     } else if (dlLink) {
-      highlights.push({ text: dlLink.text, label: "Download the extension" });
+      highlights.push({ text: dlLink.text, label: "Download", description: "This takes you to the extension download page. Install it in Chrome, Edge, or Brave to start getting AI guidance on any website." });
     }
 
     if (highlights.length > 0) {
@@ -137,7 +137,7 @@ function generatePageAwareResponse(
       l.text.toLowerCase().includes("feature")
     );
     if (featLink) {
-      highlights.push({ text: "Features", label: "See all Glass AI features" });
+      highlights.push({ text: "Features", label: "Features Overview", description: "Click here to explore all of Glass AI's capabilities — from visual step-by-step coaching to the Second Brain passive observer that captures your digital activity." });
     }
     return {
       content: "Glass AI can guide you step-by-step through any web task with visual cues.\n\n" +
@@ -153,7 +153,7 @@ function generatePageAwareResponse(
       l.text.toLowerCase().includes("dashboard")
     );
     if (dashLink) {
-      highlights.push({ text: "Dashboard", label: "Go to your Glass AI dashboard" });
+      highlights.push({ text: "Dashboard", label: "Your Dashboard", description: "Click here to access your personal command center. You'll see your coaching history, session analytics, and can launch new guided tasks from there." });
     }
     return {
       content: "You can access your dashboard from the navigation bar.\n\n" +
@@ -169,7 +169,7 @@ function generatePageAwareResponse(
       l.text.toLowerCase().includes("use case")
     );
     if (ucLink) {
-      highlights.push({ text: "Use Cases", label: "Browse real-world use cases" });
+      highlights.push({ text: "Use Cases", label: "Real-World Examples", description: "Browse concrete examples of how Glass AI helps with taxes, healthcare portals, financial tools, and more. Each use case shows the guidance system in action." });
     }
     return {
       content: "Glass AI works for taxes, healthcare, finance, travel — any complex web task.\n\n" +

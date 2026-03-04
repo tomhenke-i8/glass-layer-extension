@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 export interface HighlightTarget {
   id: string;
   label: string;
+  description?: string;
   element: HTMLElement;
   rect: DOMRect;
 }
@@ -74,10 +75,10 @@ export default function PageHighlights({ targets, onDismiss }: PageHighlightsPro
 
   // Position tooltip: prefer below, fall back to above
   const getTooltipPos = (rect: DOMRect, index: number) => {
-    const pad = 12;
+    const pad = 14;
     const below = rect.bottom + pad;
-    const above = rect.top - pad - 48;
-    const useBelow = below + 60 < window.innerHeight;
+    const above = rect.top - pad - 80;
+    const useBelow = below + 100 < window.innerHeight;
     return {
       top: useBelow ? below : Math.max(8, above),
       left: Math.max(8, Math.min(rect.left + rect.width / 2, window.innerWidth - 200)),
@@ -143,8 +144,8 @@ export default function PageHighlights({ targets, onDismiss }: PageHighlightsPro
           </motion.div>
         ))}
 
-        {/* Tooltip labels */}
-        {rects.map(({ id, label, rect }, i) => {
+        {/* Tooltip labels with rich commentary */}
+        {rects.map(({ id, label, description, rect }, i) => {
           const pos = getTooltipPos(rect, i);
           return (
             <motion.div
@@ -152,31 +153,45 @@ export default function PageHighlights({ targets, onDismiss }: PageHighlightsPro
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: i * 0.12 + 0.2, duration: 0.3 }}
-              className="fixed px-4 py-2.5 rounded-xl text-sm font-medium max-w-[280px]"
+              className="fixed rounded-xl max-w-[320px]"
               style={{
                 top: pos.top,
                 left: pos.left,
                 transform: "translateX(-50%)",
-                background: "rgba(15, 18, 25, 0.92)",
-                backdropFilter: "blur(16px) saturate(1.3)",
-                border: "1px solid hsl(var(--primary) / 0.3)",
+                background: "rgba(15, 18, 25, 0.94)",
+                backdropFilter: "blur(20px) saturate(1.4)",
+                border: "1px solid hsl(var(--primary) / 0.35)",
                 color: "#e5e7eb",
                 boxShadow:
-                  "0 8px 32px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.05)",
+                  "0 12px 40px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.05), 0 0 20px hsl(var(--primary) / 0.1)",
                 pointerEvents: "none",
                 zIndex: 10001,
               }}
             >
-              <span
-                className="inline-flex items-center justify-center w-5 h-5 rounded-full text-[10px] font-bold mr-2"
-                style={{
-                  background: "hsl(var(--primary))",
-                  color: "hsl(var(--primary-foreground))",
-                }}
-              >
-                {pos.number}
-              </span>
-              {label}
+              {/* Header with number + label */}
+              <div className="flex items-center gap-2 px-4 pt-3 pb-1.5">
+                <span
+                  className="inline-flex items-center justify-center w-6 h-6 rounded-full text-[11px] font-bold shrink-0"
+                  style={{
+                    background: "hsl(var(--primary))",
+                    color: "hsl(var(--primary-foreground))",
+                    boxShadow: "0 2px 8px hsl(var(--primary) / 0.4)",
+                  }}
+                >
+                  {pos.number}
+                </span>
+                <span className="text-sm font-semibold text-white">{label}</span>
+              </div>
+              {/* Rich commentary / instruction */}
+              {description && (
+                <div
+                  className="px-4 pb-3 pt-1 text-xs leading-relaxed"
+                  style={{ color: "rgba(209, 213, 219, 0.9)" }}
+                >
+                  {description}
+                </div>
+              )}
+              {!description && <div className="pb-2" />}
             </motion.div>
           );
         })}
@@ -188,7 +203,7 @@ export default function PageHighlights({ targets, onDismiss }: PageHighlightsPro
 
 // Helper: find elements on the page by text content or selector
 export function findPageElements(
-  queries: Array<{ text?: string; selector?: string; label: string }>
+  queries: Array<{ text?: string; selector?: string; label: string; description?: string }>
 ): HighlightTarget[] {
   const results: HighlightTarget[] = [];
 
@@ -225,6 +240,7 @@ export function findPageElements(
         results.push({
           id: `hl-${results.length}`,
           label: q.label,
+          description: q.description,
           element: el,
           rect,
         });
