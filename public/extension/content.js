@@ -1090,7 +1090,12 @@
     const messages = panel.querySelector(".uc-messages");
     const msg = document.createElement("div");
     msg.className = `uc-msg uc-msg-${role}`;
-    msg.textContent = text;
+    // Render basic markdown: **bold** and [links](url)
+    const rendered = text
+      .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^\)]+)\)/g, '<a href="$2" target="_blank" style="color:inherit;text-decoration:underline">$1</a>')
+      .replace(/\n/g, '<br>');
+    msg.innerHTML = rendered;
     messages.appendChild(msg);
     messages.scrollTop = messages.scrollHeight;
 
