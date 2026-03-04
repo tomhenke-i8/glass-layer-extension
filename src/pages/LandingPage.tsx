@@ -1,11 +1,17 @@
+import { useState } from "react";
+import { MessageCircle } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
 import Features from "@/components/landing/Features";
 import UseCases from "@/components/landing/UseCases";
 import SecondBrain from "@/components/landing/SecondBrain";
 import CTA from "@/components/landing/CTA";
+import FloatingChatPanel from "@/components/FloatingChatPanel";
 
 const LandingPage = () => {
+  const [chatOpen, setChatOpen] = useState(false);
+
   return (
     <div className="min-h-screen bg-background">
       <Navbar />
@@ -23,6 +29,26 @@ const LandingPage = () => {
           © 2026 Glass AI — The Universal Task Engine for the Web.
         </div>
       </footer>
+
+      {/* Floating chat panel */}
+      <FloatingChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} />
+
+      {/* FAB to open chat */}
+      <AnimatePresence>
+        {!chatOpen && (
+          <motion.button
+            initial={{ scale: 0, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0, opacity: 0 }}
+            onClick={() => setChatOpen(true)}
+            className="fixed bottom-6 right-6 z-[9999] w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
+            style={{ boxShadow: "0 4px 24px hsl(var(--primary) / 0.4)" }}
+            title="Open Glass AI Chat"
+          >
+            <MessageCircle className="w-6 h-6" />
+          </motion.button>
+        )}
+      </AnimatePresence>
     </div>
   );
 };
