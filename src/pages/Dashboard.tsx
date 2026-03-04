@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchSessions, fetchReports, generateDailyReport } from "@/lib/api";
-import { Activity, FileText, Zap, TrendingUp, Sparkles, Search, ArrowRight, Compass } from "lucide-react";
+import { Activity, FileText, Zap, TrendingUp, Sparkles, Search, ArrowRight, Compass, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserTier } from "@/hooks/useUserTier";
+import { useTierCelebration } from "@/hooks/useTierCelebration";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import StatsCard from "@/components/StatsCard";
@@ -42,10 +43,19 @@ function WelcomeCard() {
           Get the Extension
         </Button>
       </div>
-      <div className="pt-4 border-t border-border">
+      <div className="pt-4 border-t border-border flex flex-col items-center gap-2">
         <p className="text-xs text-muted-foreground">
           Complete a few tasks to unlock more features like session history, reports, and achievements.
         </p>
+        <Button
+          onClick={() => navigate("/demo")}
+          variant="ghost"
+          size="sm"
+          className="gap-2 text-muted-foreground hover:text-primary"
+        >
+          <Play className="w-3.5 h-3.5" />
+          Take the Product Tour
+        </Button>
       </div>
     </motion.div>
   );
@@ -54,6 +64,7 @@ function WelcomeCard() {
 export default function Dashboard() {
   const { user } = useAuth();
   const { tier, sessionCount } = useUserTier();
+  useTierCelebration();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
