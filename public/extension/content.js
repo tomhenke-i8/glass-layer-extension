@@ -28,6 +28,47 @@
   let executionTimeout = null;
   let pendingReanalysis = false;
 
+  // ===== P1: Session Continuity State =====
+  const SESSION_KEY = "glassai_session";
+
+  async function saveSessionState() {
+    try {
+      const state = {
+        goal: window.__glassai_goal || reactiveGoal || "",
+        steps: steps,
+        currentStepIndex: currentStepIndex,
+        chatMessages: chatMessages.slice(-50), // cap history
+        url: window.location.href,
+        title: document.title,
+        savedAt: Date.now(),
+        executionActive: executionActive,
+      };
+      await chrome.storage.session.set({ [SESSION_KEY]: state });
+    } catch (e) {
+      console.warn("[Glass AI] Failed to save session state:", e);
+    }
+  }
+
+  async function loadSessionState() {
+    try {
+      const result = await chrome.storage.session.get(SESSION_KEY);
+      const state = result[SESSION_KEY];
+      if (!state) return null;
+      // Expire sessions older than 2 hours
+      if (Date.now() - state.savedAt > 2 * 60 * 60 * 1000) {
+        await chrome.storage.session.remove(SESSION_KEY);
+        return null;
+      }
+      return state;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  async function clearSessionState() {
+    try { await chrome.storage.session.remove(SESSION_KEY); } catch (e) {}
+  }
+
   // ===== Reactive Continuation State =====
   let reactiveWatcher = null;       // interval/observer for watching user actions
   let lastKnownUrl = window.location.href;
@@ -795,6 +836,16 @@
       if (rect.width === 0 || rect.height === 0) return;
       if (rect.top > window.innerHeight * 2) return;
 
+      // Build a unique CSS selector for this element
+      let cssSelector = "";
+      if (el.id) {
+        cssSelector = `#${CSS.escape(el.id)}`;
+      } else {
+        const tag = el.tagName.toLowerCase();
+        const nthIdx = Array.from(el.parentElement?.children || []).filter(c => c.tagName === el.tagName).indexOf(el);
+        cssSelector = tag + (el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).slice(0, 2).map(c => CSS.escape(c)).join(".") : "") + (nthIdx > 0 ? `:nth-of-type(${nthIdx + 1})` : "");
+      }
+
       extracted.push({
         tag: el.tagName,
         text: (el.textContent || "").trim().slice(0, 100),
@@ -803,6 +854,9 @@
         role: el.getAttribute("role") || "",
         classes: Array.from(el.classList).slice(0, 5),
         placeholder: el.getAttribute("placeholder") || "",
+        href: el.getAttribute("href") || "",
+        type: el.getAttribute("type") || "",
+        cssSelector: cssSelector,
         bbox: {
           top: Math.round(rect.top),
           left: Math.round(rect.left),
@@ -812,7 +866,7 @@
       });
     });
 
-    return extracted.slice(0, 80);
+    return extracted.slice(0, 100);
   }
 
   // ===== P0: Task-Scoped Value Capture System =====
@@ -1397,6 +1451,39 @@
 
     // Focus input
     setTimeout(() => input.focus(), 100);
+
+    // P1: Restore session state if available
+    loadSessionState().then(state => {
+      if (!state || !state.goal) return;
+      // Restore chat history
+      if (state.chatMessages?.length > 0) {
+        chatMessages = state.chatMessages;
+        const messages = panel.querySelector(".uc-messages");
+        for (const msg of state.chatMessages) {
+          appendMessage(panel, msg.role === "user" ? "user" : "assistant", msg.content);
+        }
+      }
+      // Restore goal and steps
+      if (state.goal) {
+        window.__glassai_goal = state.goal;
+        reactiveGoal = state.goal;
+      }
+      if (state.steps?.length > 0) {
+        steps = state.steps;
+        currentStepIndex = state.currentStepIndex || 0;
+        // Show a restoration notice
+        const messages = panel.querySelector(".uc-messages");
+        const notice = document.createElement("div");
+        notice.style.cssText = `align-self:flex-start;font-size:11px;color:#9ca3af;padding:4px 10px;animation:uc-msg-in 0.2s ease-out;`;
+        notice.textContent = `🔄 Restored session: "${state.goal}" (step ${currentStepIndex + 1}/${steps.length})`;
+        messages.appendChild(notice);
+        messages.scrollTop = messages.scrollHeight;
+        // Resume execution if it was active
+        if (state.executionActive && currentStepIndex < steps.length) {
+          startStepExecution(panel, currentStepIndex);
+        }
+      }
+    });
   }
 
   function sendMessage(panel) {
@@ -1429,6 +1516,7 @@
     };
 
     chatMessages.push({ role: "user", content: text });
+    saveSessionState(); // P1: persist after each user message
 
     chrome.runtime.sendMessage({
       type: "CHAT_MESSAGE",
@@ -1451,6 +1539,7 @@
       const reply = response?.response || response?.message || "I'm working on that for you…";
       chatMessages.push({ role: "assistant", content: reply });
       appendMessage(panel, "assistant", reply);
+      saveSessionState(); // P1: persist after each AI reply
 
       // Auto-detect page elements mentioned in the response and offer highlights
       const highlightTargets = detectHighlightableElements(reply, text);
@@ -1606,6 +1695,7 @@
     if (executionTimeout) { clearTimeout(executionTimeout); executionTimeout = null; }
 
     currentStepIndex = fromIdx + 1;
+    saveSessionState(); // P1: persist step progress
     
     // Small delay to let DOM settle after user action
     setTimeout(() => {
@@ -2213,6 +2303,7 @@
   function closePanel(panel) {
     stopReactiveContinuation();
     stopExecution();
+    clearSessionState(); // P1: clear session on explicit close
     panel.classList.add("uc-closing");
     setTimeout(() => {
       panel.style.display = "none";
