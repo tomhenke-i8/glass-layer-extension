@@ -174,10 +174,10 @@ export default function CoachingPanel() {
 
           {/* Actions */}
           <div className="flex gap-2 mt-4">
-            <button className="px-3 py-1.5 rounded-lg bg-secondary/60 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
+            <button disabled className="px-3 py-1.5 rounded-lg bg-secondary/60 text-xs font-medium text-muted-foreground/50 cursor-not-allowed transition-colors" title="Coming soon">
               Retry Step
             </button>
-            <button className="px-3 py-1.5 rounded-lg bg-secondary/60 text-xs font-medium text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors">
+            <button disabled className="px-3 py-1.5 rounded-lg bg-secondary/60 text-xs font-medium text-muted-foreground/50 cursor-not-allowed transition-colors" title="Coming soon">
               Alternative Path
             </button>
             <button

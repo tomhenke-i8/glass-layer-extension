@@ -27,7 +27,7 @@ export type Database = {
           title: string | null
           total_steps: number | null
           url: string
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           completed_steps?: number | null
@@ -41,7 +41,7 @@ export type Database = {
           title?: string | null
           total_steps?: number | null
           url: string
-          user_id?: string | null
+          user_id: string
         }
         Update: {
           completed_steps?: number | null
@@ -55,7 +55,7 @@ export type Database = {
           title?: string | null
           total_steps?: number | null
           url?: string
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: []
       }
@@ -69,7 +69,7 @@ export type Database = {
           suggested_automations: Json | null
           suggested_tools: Json | null
           summary: string | null
-          user_id: string | null
+          user_id: string
         }
         Insert: {
           created_at?: string
@@ -80,7 +80,7 @@ export type Database = {
           suggested_automations?: Json | null
           suggested_tools?: Json | null
           summary?: string | null
-          user_id?: string | null
+          user_id: string
         }
         Update: {
           created_at?: string
@@ -91,7 +91,7 @@ export type Database = {
           suggested_automations?: Json | null
           suggested_tools?: Json | null
           summary?: string | null
-          user_id?: string | null
+          user_id?: string
         }
         Relationships: []
       }

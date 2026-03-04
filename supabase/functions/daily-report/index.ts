@@ -14,6 +14,28 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
+    // Extract user_id from JWT
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY") || "";
+    let userId: string | null = null;
+    const authHeader = req.headers.get("authorization");
+    if (authHeader?.startsWith("Bearer ")) {
+      const token = authHeader.replace("Bearer ", "");
+      if (token !== anonKey) {
+        const userClient = createClient(supabaseUrl, anonKey, {
+          global: { headers: { Authorization: `Bearer ${token}` } },
+        });
+        const { data: { user } } = await userClient.auth.getUser(token);
+        userId = user?.id || null;
+      }
+    }
+
+    if (!userId) {
+      return new Response(JSON.stringify({ error: "Authentication required" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const sessionsText = (sessions || []).map((s: any, i: number) =>
       `Session ${i + 1}: Goal="${s.goal}" on ${s.title} (${s.url}), ${s.completed_steps}/${s.total_steps} steps completed, result=${s.result}, tags=${(s.tags || []).join(', ')}`
     ).join('\n');
@@ -83,12 +105,12 @@ Return JSON:
       parsed = { summary: content, suggestedAutomations: [], suggestedTools: [] };
     }
 
-    // Save report to DB
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    // Save report to DB with user_id
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
     await supabase.from("daily_reports").insert({
+      user_id: userId,
       report_date: date || new Date().toISOString().split('T')[0],
       summary: parsed.summary,
       suggested_automations: parsed.suggestedAutomations,

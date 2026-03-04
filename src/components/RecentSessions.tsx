@@ -1,12 +1,15 @@
 import type { SessionLog } from "@/types/glassai";
 import { ExternalLink, CheckCircle, XCircle, Clock } from "lucide-react";
 
+import { MessageCircle } from "lucide-react";
+
 const statusIcons = {
   completed: <CheckCircle className="h-4 w-4 text-success" />,
   partial: <Clock className="h-4 w-4 text-warning" />,
   failed: <XCircle className="h-4 w-4 text-destructive" />,
   cancelled: <XCircle className="h-4 w-4 text-muted-foreground" />,
   in_progress: <Clock className="h-4 w-4 text-primary" />,
+  chat: <MessageCircle className="h-4 w-4 text-primary" />,
 };
 
 export default function RecentSessions({ sessions }: { sessions: SessionLog[] }) {
