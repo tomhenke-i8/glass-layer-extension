@@ -112,6 +112,41 @@ serve(async (req) => {
       });
     }
 
+    if (action === "get_task_profiles") {
+      // Fetch active task profiles for the user
+      const { data, error } = await supabase
+        .from("browser_task_profiles")
+        .select("id, name, trigger_type, domain_patterns, content_patterns, is_active, priority, profile_config, topic_cluster, min_dwell_seconds")
+        .eq("user_id", user.id)
+        .eq("is_active", true)
+        .order("priority", { ascending: true });
+
+      if (error) throw error;
+      return new Response(JSON.stringify({ profiles: data || [] }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "increment_trigger") {
+      const { profile_id } = body;
+      if (profile_id) {
+        await supabase
+          .from("browser_task_profiles")
+          .update({
+            trigger_count: supabase.rpc ? undefined : 0, // fallback
+            last_triggered_at: new Date().toISOString(),
+          })
+          .eq("id", profile_id)
+          .eq("user_id", user.id);
+
+        // Use raw SQL via rpc for atomic increment
+        await supabase.rpc("increment_trigger_count" as any, { p_id: profile_id });
+      }
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     if (action === "bridge_from_behavioral") {
       // Bridge existing behavioral_memory data into shared_memory format
       const { data: memories, error: memError } = await supabase

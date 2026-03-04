@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, EyeOff, Lock, Database, Server, Trash2, ClipboardList, Brain, RefreshCw, Search, Filter, FileDown, Cloud, CloudOff, Sparkles, Link2, Zap, Layers } from "lucide-react";
+import TaskProfileManager from "@/components/settings/TaskProfileManager";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -895,6 +896,9 @@ export default function SettingsPage() {
           Download Extension
         </Link>
       </div>
+
+      {/* Task Profiles */}
+      <TaskProfileManager />
 
       {/* Semantic Search */}
       <SemanticSearchPanel />

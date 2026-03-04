@@ -65,6 +65,69 @@ export type Database = {
         }
         Relationships: []
       }
+      browser_task_profiles: {
+        Row: {
+          content_patterns: string[] | null
+          created_at: string | null
+          definition_of_done: Json | null
+          description: string | null
+          domain_patterns: string[]
+          id: string
+          is_active: boolean | null
+          last_triggered_at: string | null
+          min_dwell_seconds: number | null
+          name: string
+          page_type_filters: string[] | null
+          priority: number | null
+          profile_config: Json
+          topic_cluster: string | null
+          trigger_count: number | null
+          trigger_type: string
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          content_patterns?: string[] | null
+          created_at?: string | null
+          definition_of_done?: Json | null
+          description?: string | null
+          domain_patterns?: string[]
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          min_dwell_seconds?: number | null
+          name: string
+          page_type_filters?: string[] | null
+          priority?: number | null
+          profile_config?: Json
+          topic_cluster?: string | null
+          trigger_count?: number | null
+          trigger_type?: string
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          content_patterns?: string[] | null
+          created_at?: string | null
+          definition_of_done?: Json | null
+          description?: string | null
+          domain_patterns?: string[]
+          id?: string
+          is_active?: boolean | null
+          last_triggered_at?: string | null
+          min_dwell_seconds?: number | null
+          name?: string
+          page_type_filters?: string[] | null
+          priority?: number | null
+          profile_config?: Json
+          topic_cluster?: string | null
+          trigger_count?: number | null
+          trigger_type?: string
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       coaching_sessions: {
         Row: {
           completed_steps: number | null
@@ -214,7 +277,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      increment_trigger_count: { Args: { p_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

@@ -3781,18 +3781,70 @@
     });
   }
 
+  // ===== Task Profile Matching =====
+  let cachedProfiles = [];
+  let profilesCacheTime = 0;
+  const PROFILE_CACHE_TTL = 300000; // 5 min
+
+  function fetchTaskProfiles() {
+    chrome.runtime.sendMessage({ type: "GET_TASK_PROFILES" }, (response) => {
+      if (response?.profiles) {
+        cachedProfiles = response.profiles;
+        profilesCacheTime = Date.now();
+        console.log(`[Glass AI Scribe] Loaded ${cachedProfiles.length} task profiles`);
+      }
+    });
+  }
+
+  function matchDomainPattern(pattern, hostname) {
+    if (pattern.startsWith("*.")) {
+      const suffix = pattern.slice(2);
+      return hostname === suffix || hostname.endsWith("." + suffix);
+    }
+    return hostname === pattern;
+  }
+
+  function getMatchingProfiles() {
+    if (Date.now() - profilesCacheTime > PROFILE_CACHE_TTL) fetchTaskProfiles();
+    const hostname = window.location.hostname;
+    return cachedProfiles
+      .filter(p => p.is_active)
+      .filter(p => {
+        if (p.trigger_type === "always") return true;
+        if (p.domain_patterns && p.domain_patterns.length > 0) {
+          return p.domain_patterns.some(pat => matchDomainPattern(pat, hostname));
+        }
+        return p.trigger_type === "content"; // content profiles always activate, filter by captures
+      })
+      .sort((a, b) => (a.priority || 5) - (b.priority || 5));
+  }
+
   function startScribeMode() {
     if (scribeActive) return;
     scribeActive = true;
     scribeLastUrl = window.location.href;
     scribeMutationCount = 0;
 
-    // Record initial page visit
+    // Load task profiles
+    fetchTaskProfiles();
+
+    // Record initial page visit with matched profiles
+    const matched = getMatchingProfiles();
     sendScribeObservation("navigation", `Opened: ${document.title}`, {
       confidence: 1,
+      matched_profiles: matched.map(p => ({ name: p.name, id: p.id, goal: p.profile_config?.goal })),
     });
 
-    // Watch for DOM mutations (content changes, SPA navigation)
+    // Notify background about profile match for trigger counting
+    if (matched.length > 0) {
+      chrome.runtime.sendMessage({
+        type: "PROFILE_TRIGGERED",
+        profile_ids: matched.map(p => p.id),
+        url: window.location.href,
+      });
+    }
+
+    // Watch for DOM mutations
     scribeMutationObserver = new MutationObserver((mutations) => {
       scribeMutationCount += mutations.length;
     });
@@ -3809,19 +3861,34 @@
 
       // Detect SPA navigation
       if (currentUrl !== scribeLastUrl) {
+        const matched = getMatchingProfiles();
         sendScribeObservation("navigation", `Navigated to: ${document.title}`, {
           from_url: scribeLastUrl,
           confidence: 1,
+          matched_profiles: matched.map(p => ({ name: p.name, id: p.id })),
         });
         scribeLastUrl = currentUrl;
         scribeMutationCount = 0;
+
+        if (matched.length > 0) {
+          chrome.runtime.sendMessage({
+            type: "PROFILE_TRIGGERED",
+            profile_ids: matched.map(p => p.id),
+            url: currentUrl,
+          });
+        }
       }
 
-      // If significant DOM activity, log a summary
+      // If significant DOM activity, log with active profile context
       if (scribeMutationCount > 20) {
+        const matched = getMatchingProfiles();
+        const activeGoals = matched.map(p => p.profile_config?.goal).filter(Boolean);
         sendScribeObservation("intent", `Active editing on ${document.title}`, {
           mutation_count: scribeMutationCount,
           confidence: 0.7,
+          active_profiles: matched.map(p => p.name),
+          active_goals: activeGoals,
+          captures: matched.flatMap(p => p.profile_config?.captures || []),
         });
         scribeMutationCount = 0;
       }

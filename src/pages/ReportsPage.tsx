@@ -1,6 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchReports, generateDailyReport } from "@/lib/api";
 import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb } from "lucide-react";
+import ScribeActivity from "@/components/reports/ScribeActivity";
 import { Button } from "@/components/ui/button";
 import { toast } from "sonner";
 
@@ -55,6 +56,9 @@ export default function ReportsPage() {
           {mutation.isPending ? "Generating..." : "New Report"}
         </Button>
       </div>
+
+      {/* Scribe Activity */}
+      <ScribeActivity />
 
       {isLoading ? (
         <div className="flex items-center justify-center py-20">
