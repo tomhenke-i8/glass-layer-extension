@@ -14,3 +14,6 @@ verify_jwt = false
 
 [functions.bridge-memory]
 verify_jwt = false
+
+[functions.ingest-scribe]
+verify_jwt = false
