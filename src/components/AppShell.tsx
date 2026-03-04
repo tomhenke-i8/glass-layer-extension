@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download, LogOut } from "lucide-react";
+import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download, LogOut, MessageCircle } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/coach", icon: Compass, label: "Companion" },
+  { to: "/chat", icon: MessageCircle, label: "Chat" },
   { to: "/sessions", icon: Activity, label: "Sessions" },
   { to: "/reports", icon: FileText, label: "Reports" },
   { to: "/achievements", icon: Trophy, label: "Achievements" },

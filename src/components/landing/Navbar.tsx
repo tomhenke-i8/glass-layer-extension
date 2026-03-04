@@ -14,6 +14,7 @@ const Navbar = () => (
         <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Features</a>
         <a href="#usecases" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Use Cases</a>
         <Link to="/demo" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Demo</Link>
+        <Link to="/chat" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Chat</Link>
         <Link to="/dashboard" className="text-sm text-muted-foreground hover:text-foreground transition-colors">Dashboard</Link>
       </div>
       <Link
