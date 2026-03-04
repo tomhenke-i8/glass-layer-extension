@@ -21,6 +21,13 @@
   const FONT_MAX = 22;
   const FONT_STEP = 1;
 
+  // ===== Step Execution Engine State =====
+  let executionActive = false;
+  let executionObserver = null;  // MutationObserver for DOM changes
+  let executionClickHandler = null;
+  let executionTimeout = null;
+  let pendingReanalysis = false;
+
   // ===== Constants =====
   const ACCENT = "#3B82F6";
   const ACCENT_RGB = "59, 130, 246";
@@ -1080,8 +1087,8 @@
         steps = guidanceSteps;
         currentStepIndex = 0;
 
-        // Show first step immediately in chat as a guidance card
-        showStepCard(panel, 0);
+        // Start the auto-advancing execution engine
+        startStepExecution(panel, 0);
       }
     });
   }
@@ -1105,16 +1112,35 @@
     }
   }
 
-  // ===== Step Card (interactive one-at-a-time guidance in chat) =====
+  // ===== Step Execution Engine =====
+  // Combines click tracking + MutationObserver for auto-advancing steps
+  // with hybrid re-analysis when significant DOM changes occur
+
+  function stopExecution() {
+    executionActive = false;
+    if (executionObserver) { executionObserver.disconnect(); executionObserver = null; }
+    if (executionTimeout) { clearTimeout(executionTimeout); executionTimeout = null; }
+    pendingReanalysis = false;
+  }
+
+  function startStepExecution(panel, startIdx) {
+    stopExecution();
+    executionActive = true;
+    currentStepIndex = startIdx;
+    showStepCard(panel, startIdx);
+  }
+
   function showStepCard(panel, stepIdx) {
     if (stepIdx >= steps.length) {
       // All steps complete
+      stopExecution();
       const messages = panel.querySelector(".uc-messages");
       const done = document.createElement("div");
       done.className = "uc-step-card uc-step-complete";
       done.innerHTML = `<div class="uc-step-card-icon">✅</div><div class="uc-step-card-body"><strong>All done!</strong> You've completed all ${steps.length} steps.</div>`;
       messages.appendChild(done);
       messages.scrollTop = messages.scrollHeight;
+      appendMessage(panel, "assistant", "Great work! All steps completed. Need help with anything else?");
       return;
     }
 
@@ -1134,9 +1160,11 @@
 
     const card = document.createElement("div");
     card.className = "uc-step-card uc-step-active";
+    card.setAttribute("data-step-idx", stepIdx);
 
     const hasUrl = step.url && step.actionType === "navigate";
     const desc = step.description || step.instruction || `Step ${stepIdx + 1}`;
+    const actionType = step.actionType || "click";
 
     card.innerHTML = `
       <div class="uc-step-card-num">${stepIdx + 1}</div>
@@ -1144,10 +1172,12 @@
         <div class="uc-step-card-label">Step ${stepIdx + 1} of ${steps.length}</div>
         <div class="uc-step-card-desc">${desc}</div>
         ${hasUrl ? `<a class="uc-step-card-link" href="${step.url}" target="_blank">${step.url}</a>` : ''}
+        <div class="uc-step-card-status" style="font-size:11px;color:#9ca3af;margin-top:6px;display:none;"></div>
         <div class="uc-step-card-actions">
           ${hasUrl ? `<button class="uc-tooltip-btn uc-tooltip-btn-next uc-step-go">🔗 Go There</button>` : ''}
           <button class="uc-tooltip-btn uc-tooltip-btn-next uc-step-done-btn">✓ Done</button>
           <button class="uc-tooltip-btn uc-tooltip-btn-skip uc-step-skip-btn">Skip</button>
+          <button class="uc-tooltip-btn uc-tooltip-btn-cancel uc-step-stop-btn">Stop</button>
         </div>
       </div>
     `;
@@ -1159,19 +1189,279 @@
     const goBtn = card.querySelector(".uc-step-go");
     const doneBtn = card.querySelector(".uc-step-done-btn");
     const skipBtn = card.querySelector(".uc-step-skip-btn");
+    const stopBtn = card.querySelector(".uc-step-stop-btn");
 
     if (goBtn) {
-      goBtn.addEventListener("click", () => {
-        window.open(step.url, "_blank");
-      });
+      goBtn.addEventListener("click", () => { window.open(step.url, "_blank"); });
     }
-    doneBtn.addEventListener("click", () => {
-      currentStepIndex = stepIdx + 1;
-      showStepCard(panel, currentStepIndex);
+    doneBtn.addEventListener("click", () => advanceStep(panel, stepIdx));
+    skipBtn.addEventListener("click", () => advanceStep(panel, stepIdx));
+    stopBtn.addEventListener("click", () => {
+      stopExecution();
+      updateStepStatus(card, "⏹ Stopped");
+      appendMessage(panel, "assistant", "Guidance stopped. Let me know if you need anything else!");
     });
-    skipBtn.addEventListener("click", () => {
-      currentStepIndex = stepIdx + 1;
+
+    // Set up auto-detection: click tracking + DOM mutation watching
+    if (executionActive && !hasUrl) {
+      attachStepDetection(panel, card, step, stepIdx);
+    } else if (hasUrl) {
+      updateStepStatus(card, "👆 Click 'Go There' or open the link, then mark as Done");
+    }
+  }
+
+  function updateStepStatus(card, text) {
+    const status = card.querySelector(".uc-step-card-status");
+    if (status) {
+      status.style.display = "block";
+      status.textContent = text;
+    }
+  }
+
+  function advanceStep(panel, fromIdx) {
+    // Clean up current detection
+    if (executionObserver) { executionObserver.disconnect(); executionObserver = null; }
+    if (executionTimeout) { clearTimeout(executionTimeout); executionTimeout = null; }
+
+    currentStepIndex = fromIdx + 1;
+    
+    // Small delay to let DOM settle after user action
+    setTimeout(() => {
+      if (!executionActive) return;
       showStepCard(panel, currentStepIndex);
+    }, 300);
+  }
+
+  function attachStepDetection(panel, card, step, stepIdx) {
+    const targetText = (step.targetText || step.description || "").toLowerCase();
+    const targetSelector = step.targetSelector || step.selector || "";
+    const actionType = step.actionType || "click";
+
+    // Find target element
+    const targetEl = findStepTarget(targetText, targetSelector);
+
+    if (targetEl) {
+      // Highlight the target
+      highlightStepTarget(targetEl);
+      updateStepStatus(card, "👆 Waiting for you to " + actionType + "…");
+
+      // Track click on target
+      const clickHandler = () => {
+        updateStepStatus(card, "✓ Clicked! Watching for changes…");
+        // Start watching DOM for resulting changes (dropdown, modal, navigation)
+        watchDOMAfterAction(panel, card, stepIdx);
+      };
+      targetEl.addEventListener("click", clickHandler, { once: true });
+      executionClickHandler = { el: targetEl, handler: clickHandler };
+
+      // Also watch for any click in the general area (user may click slightly different element)
+      const generalClickHandler = (e) => {
+        // If user clicked somewhere meaningful near the target
+        const clicked = e.target;
+        if (clicked === targetEl || targetEl.contains(clicked) || clicked.contains(targetEl)) return; // handled above
+        
+        // Check if user clicked a related element (e.g., dropdown item that appeared)
+        const clickedText = (clicked.textContent || "").trim().toLowerCase();
+        if (clickedText && targetText && (clickedText.includes(targetText) || targetText.includes(clickedText))) {
+          updateStepStatus(card, "✓ Action detected! Watching…");
+          watchDOMAfterAction(panel, card, stepIdx);
+        }
+      };
+      document.addEventListener("click", generalClickHandler, { once: true, capture: true });
+    } else {
+      updateStepStatus(card, "🔍 Element not found on page — perform the action manually, then click Done");
+    }
+  }
+
+  function findStepTarget(targetText, targetSelector) {
+    // Try selector first
+    if (targetSelector) {
+      try { const el = document.querySelector(targetSelector); if (el) return el; } catch (e) {}
+    }
+    // Text-based search
+    if (!targetText) return null;
+    const searchText = targetText.toLowerCase();
+    const candidates = document.querySelectorAll("a, button, input, select, textarea, [role='button'], [role='link'], [role='tab'], [role='menuitem'], [onclick], li, span, div[class*='menu'], div[class*='item']");
+    let bestMatch = null;
+    let bestScore = 0;
+
+    for (const el of candidates) {
+      const txt = (el.textContent || "").trim().toLowerCase();
+      const ariaLabel = (el.getAttribute("aria-label") || "").toLowerCase();
+      let score = 0;
+
+      if (txt === searchText) score = 20;
+      else if (txt.includes(searchText)) score = 10;
+      else if (searchText.includes(txt) && txt.length > 3) score = 8;
+      if (ariaLabel.includes(searchText)) score += 5;
+
+      const rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && score > bestScore) {
+        bestScore = score;
+        bestMatch = el;
+      }
+    }
+    return bestMatch;
+  }
+
+  function highlightStepTarget(el) {
+    clearGuidanceOverlays();
+    const root = ensureShadowHost();
+    const rect = el.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    // Subtle highlight ring (no spotlight to keep it non-interruptive)
+    const ring = document.createElement("div");
+    ring.className = "uc-highlight";
+    ring.style.cssText = `top:${rect.top - 6}px;left:${rect.left - 6}px;width:${rect.width + 12}px;height:${rect.height + 12}px;`;
+    root.appendChild(ring);
+
+    // Ripple dot
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    root.appendChild(createRippleDot(cx, cy));
+
+    // Scroll into view if needed
+    if (rect.top < 0 || rect.bottom > window.innerHeight) {
+      el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
+
+  function watchDOMAfterAction(panel, card, stepIdx) {
+    let mutationCount = 0;
+    let significantChange = false;
+    let settleTimer = null;
+
+    // Watch for DOM mutations after the user's action
+    if (executionObserver) executionObserver.disconnect();
+    
+    executionObserver = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        // Count significant changes (new nodes added, not just text updates)
+        if (m.type === "childList" && m.addedNodes.length > 0) {
+          for (const node of m.addedNodes) {
+            if (node.nodeType === 1) { // Element node
+              mutationCount++;
+              const el = node;
+              // Detect significant UI changes: dropdowns, modals, new sections
+              const tag = el.tagName?.toLowerCase() || "";
+              const role = el.getAttribute?.("role") || "";
+              const cls = el.className || "";
+              if (role === "menu" || role === "listbox" || role === "dialog" ||
+                  cls.toString().match(/dropdown|modal|popup|menu|overlay|popover/i) ||
+                  tag === "dialog" || tag === "ul" || tag === "select") {
+                significantChange = true;
+              }
+            }
+          }
+        }
+        if (m.type === "attributes" && m.attributeName === "class") {
+          mutationCount++;
+        }
+      }
+
+      // Debounce: wait for DOM to settle
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        executionObserver?.disconnect();
+        
+        if (significantChange) {
+          // Significant DOM change detected — trigger re-analysis
+          updateStepStatus(card, "🔄 New UI detected — analyzing…");
+          requestReanalysis(panel, stepIdx);
+        } else if (mutationCount > 0) {
+          // Minor changes — just advance to next step
+          advanceStep(panel, stepIdx);
+        } else {
+          // No changes — advance anyway (user may have done the action)
+          advanceStep(panel, stepIdx);
+        }
+      }, 800); // Wait 800ms for DOM to settle
+    });
+
+    executionObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["class", "style", "hidden", "aria-expanded", "aria-hidden", "open"],
+    });
+
+    // Safety timeout: if no DOM changes after 5s, just advance
+    executionTimeout = setTimeout(() => {
+      if (executionObserver) executionObserver.disconnect();
+      advanceStep(panel, stepIdx);
+    }, 5000);
+  }
+
+  function requestReanalysis(panel, completedStepIdx) {
+    if (pendingReanalysis) return;
+    pendingReanalysis = true;
+
+    const remainingSteps = steps.slice(completedStepIdx + 1);
+    const originalGoal = window.__glassai_goal || (steps[0]?.description || "");
+    const completedDescriptions = steps.slice(0, completedStepIdx + 1).map(s => s.description || s.instruction || "").join(" → ");
+
+    // Get fresh DOM elements
+    const freshElements = extractPageElements().slice(0, 30);
+
+    // Show typing indicator
+    const messages = panel.querySelector(".uc-messages");
+    const typing = document.createElement("div");
+    typing.className = "uc-typing";
+    typing.innerHTML = '<div class="uc-typing-dot"></div><div class="uc-typing-dot"></div><div class="uc-typing-dot"></div>';
+    messages.appendChild(typing);
+    messages.scrollTop = messages.scrollHeight;
+
+    const mode = panel.querySelector(".uc-mode");
+    mode.textContent = "Re-analyzing…";
+
+    chrome.runtime.sendMessage({
+      type: "CHAT_MESSAGE",
+      payload: {
+        messages: [
+          { role: "user", content: `Continue guiding me. Original goal: "${originalGoal}". Steps completed so far: ${completedDescriptions}. The page has changed — I see new elements (possibly a dropdown, modal, or new page section). What should I do next?` },
+        ],
+        pageContext: {
+          url: window.location.href,
+          title: document.title,
+          elements: freshElements,
+        },
+      },
+    }, (response) => {
+      typing.remove();
+      mode.textContent = "Guiding";
+      pendingReanalysis = false;
+
+      if (chrome.runtime.lastError || response?.error) {
+        // Fallback: just advance to next pre-planned step
+        currentStepIndex = completedStepIdx + 1;
+        showStepCard(panel, currentStepIndex);
+        return;
+      }
+
+      // Check if AI returned new steps
+      const newSteps = response?.steps || response?.plan?.steps;
+      if (newSteps?.length > 0) {
+        // Replace remaining steps with fresh ones from AI
+        steps = [...steps.slice(0, completedStepIdx + 1), ...newSteps];
+        currentStepIndex = completedStepIdx + 1;
+
+        // Show a re-analysis notice
+        const notice = document.createElement("div");
+        notice.style.cssText = `align-self:flex-start;font-size:11px;color:#9ca3af;padding:4px 10px;animation:uc-msg-in 0.2s ease-out;`;
+        notice.textContent = `🔄 Adjusted plan based on what appeared (${newSteps.length} new step${newSteps.length > 1 ? "s" : ""})`;
+        messages.appendChild(notice);
+
+        showStepCard(panel, currentStepIndex);
+      } else {
+        // No new steps — show response and advance
+        const reply = response?.response || response?.message || "";
+        if (reply) {
+          appendMessage(panel, "assistant", reply);
+        }
+        currentStepIndex = completedStepIdx + 1;
+        showStepCard(panel, currentStepIndex);
+      }
     });
   }
 
