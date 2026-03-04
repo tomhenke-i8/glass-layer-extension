@@ -173,6 +173,39 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_memory: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json
+          payload: Json
+          payload_hash: string | null
+          source_product: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json
+          payload?: Json
+          payload_hash?: string | null
+          source_product?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json
+          payload?: Json
+          payload_hash?: string | null
+          source_product?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

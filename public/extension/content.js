@@ -2074,6 +2074,34 @@
     });
   }
 
+  // ===== Watchdog Validation (ADR Decision 2) =====
+  // Non-blocking validation of guidance steps for safety and accuracy
+  async function validateWithWatchdog(goal, stepsToValidate, panel) {
+    try {
+      const stepsText = stepsToValidate.map((s, i) => 
+        `${i + 1}. ${s.description || s.instruction || ""} [target: ${s.targetText || s.targetSelector || "none"}]`
+      ).join("\n");
+
+      return await new Promise((resolve) => {
+        chrome.runtime.sendMessage({
+          type: "PLAN_STEPS",
+          goal: goal,
+          payload: {
+            mode: "watchdog",
+            goal: goal,
+            stepsToValidate: stepsText,
+          },
+        }, (response) => {
+          if (chrome.runtime.lastError) { resolve(null); return; }
+          resolve(response);
+        });
+      });
+    } catch (e) {
+      console.warn("[Glass AI] Watchdog validation error:", e);
+      return null;
+    }
+  }
+
   async function sendMessage(panel) {
     const input = panel.querySelector(".uc-input");
     const text = input.value.trim();
@@ -2156,12 +2184,20 @@
         addShowOnPageButton(panel, highlightTargets);
       }
 
-      // Auto-start guidance if steps are returned
+      // Auto-start guidance if steps are returned — with watchdog validation
       const guidanceSteps = response?.steps || response?.plan?.steps;
       if (guidanceSteps?.length > 0) {
         steps = guidanceSteps;
         currentStepIndex = 0;
         window.__glassai_goal = text;
+
+        // Run watchdog validation in background (non-blocking)
+        validateWithWatchdog(text, guidanceSteps, panel).then(validation => {
+          if (validation && !validation.valid && validation.issues?.length > 0) {
+            const issueText = validation.issues.map(i => `⚠️ Step ${i.stepNumber}: ${i.concern}`).join("\n");
+            appendMessage(panel, "assistant", `🛡️ **Safety Check:**\n${issueText}\n\n_Proceed with caution on flagged steps._`);
+          }
+        });
 
         // Start the auto-advancing execution engine
         startStepExecution(panel, 0);
