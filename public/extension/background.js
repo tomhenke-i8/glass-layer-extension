@@ -122,7 +122,108 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     });
     return false;
   }
+
+  // ===== Cross-Extension Highlight Protocol =====
+  // External extensions (e.g., TeamMate Forge) can request Glass AI to highlight
+  // specific DOM elements on the active page via this message handler.
+  if (message.type === "HIGHLIGHT_ELEMENT") {
+    highlightFromExternal(message).then(sendResponse).catch(err => sendResponse({ error: err.message }));
+    return true;
+  }
+
+  if (message.type === "CLEAR_HIGHLIGHTS") {
+    clearHighlightsOnActiveTab().then(sendResponse).catch(err => sendResponse({ error: err.message }));
+    return true;
+  }
+
+  // ===== Observer Deduplication =====
+  // External extensions notify Glass AI they exist; Glass AI claims primary role
+  if (message.type === "COPILOT_HANDSHAKE") {
+    chrome.storage.local.set({ copilotEnabled: true, glassai_is_primary_observer: true });
+    console.log("[Glass AI] Handshake: External copilot detected, claiming primary observer");
+    sendResponse({ primary: "glassai", acknowledged: true });
+    return false;
+  }
 });
+
+// ===== External Message Listener (from other extensions) =====
+// Allows TeamMate Forge and other extensions to communicate directly
+// via chrome.runtime.sendMessage using Glass AI's extension ID
+chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
+  console.log(`[Glass AI] External message from ${sender.id}:`, message.type);
+
+  if (message.type === "HIGHLIGHT_ELEMENT") {
+    highlightFromExternal(message).then(sendResponse).catch(err => sendResponse({ error: err.message }));
+    return true;
+  }
+
+  if (message.type === "CLEAR_HIGHLIGHTS") {
+    clearHighlightsOnActiveTab().then(sendResponse).catch(err => sendResponse({ error: err.message }));
+    return true;
+  }
+
+  if (message.type === "COPILOT_HANDSHAKE") {
+    chrome.storage.local.set({ copilotEnabled: true, copilot_extension_id: sender.id, glassai_is_primary_observer: true });
+    console.log(`[Glass AI] Handshake with ${sender.id}: Glass AI is primary observer`);
+    sendResponse({ primary: "glassai", acknowledged: true, capabilities: ["highlight", "dom_extract", "entity_capture", "intent_signal"] });
+    return false;
+  }
+
+  if (message.type === "GET_PAGE_CONTEXT") {
+    // Let external extensions request current page DOM data through Glass AI
+    getPageContextFromActiveTab().then(sendResponse).catch(err => sendResponse({ error: err.message }));
+    return true;
+  }
+
+  // Unknown external message
+  sendResponse({ error: "Unknown message type" });
+  return false;
+});
+
+// ===== Highlight Helpers =====
+async function highlightFromExternal({ selector, selectors, text, label, description }) {
+  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tabs[0]?.id) throw new Error("No active tab");
+
+  const targets = [];
+  if (selectors && Array.isArray(selectors)) {
+    for (const s of selectors) {
+      targets.push({ selector: s.selector, text: s.text || "", label: s.label || "", description: s.description || "" });
+    }
+  } else {
+    targets.push({ selector: selector || "", text: text || "", label: label || "Highlighted Element", description: description || "" });
+  }
+
+  try {
+    await chrome.tabs.sendMessage(tabs[0].id, { type: "SHOW_HIGHLIGHTS", targets });
+  } catch (e) {
+    // Inject content script first
+    await chrome.scripting.executeScript({ target: { tabId: tabs[0].id }, files: ["content.js"] });
+    await chrome.tabs.sendMessage(tabs[0].id, { type: "SHOW_HIGHLIGHTS", targets });
+  }
+
+  return { ok: true, highlighted: targets.length };
+}
+
+async function clearHighlightsOnActiveTab() {
+  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tabs[0]?.id) return { ok: false };
+  try {
+    await chrome.tabs.sendMessage(tabs[0].id, { type: "CLEAR_HIGHLIGHTS" });
+  } catch (e) { /* content script not loaded, nothing to clear */ }
+  return { ok: true };
+}
+
+async function getPageContextFromActiveTab() {
+  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (!tabs[0]?.id) throw new Error("No active tab");
+  try {
+    return await chrome.tabs.sendMessage(tabs[0].id, { type: "EXTRACT_DOM" });
+  } catch (e) {
+    await chrome.scripting.executeScript({ target: { tabId: tabs[0].id }, files: ["content.js"] });
+    return await chrome.tabs.sendMessage(tabs[0].id, { type: "EXTRACT_DOM" });
+  }
+}
 
 // ===== Chat Message Handler =====
 async function handleChatMessage({ messages, pageContext }) {
