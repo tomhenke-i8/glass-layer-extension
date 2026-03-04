@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glass AI",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Your Universal Task Engine for the web — from intent to done.",
   "permissions": ["activeTab", "storage", "scripting", "contextMenus"],
   "action": {
@@ -21,6 +21,10 @@
       "run_at": "document_idle"
     }
   ],
+  "externally_connectable": {
+    "ids": ["*"],
+    "matches": ["*://*.lovable.app/*"]
+  },
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

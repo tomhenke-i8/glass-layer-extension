@@ -1677,6 +1677,227 @@
     syncBehavioralMemoryToCloud();
   }, SYNC_INTERVAL);
 
+  // ===== Entity Classification for Cross-Product Bridge =====
+  // Tags captured values with standardized entity_type for shared_memory consumers
+  // (e.g., TeamMate Forge, Innov8 Hub)
+
+  const ENTITY_TYPE_MAP = {
+    vin: "vin",
+    ein: "ein",
+    mrn: "mrn",
+    policy: "policy_number",
+    order: "order_id",
+    routing: "routing_number",
+    caseid: "case_number",
+    course: "course_code",
+    email: "email",
+    phone: "phone",
+    name: "person_name",
+    company: "company_name",
+    address: "address",
+    formvalue: "form_value",
+    otp: "otp",
+    reference: "reference_number",
+    apikey: "api_key",
+    temppass: "temp_password",
+    config: "config_value",
+  };
+
+  function classifyEntityType(capturedType) {
+    return ENTITY_TYPE_MAP[capturedType] || capturedType;
+  }
+
+  // Publish classified entities to shared_memory via bridge-memory edge function
+  async function publishEntitiesToBridge(captures) {
+    if (captures.length === 0) return;
+    try {
+      const { glassai_auth_token } = await chrome.storage.local.get("glassai_auth_token");
+      if (!glassai_auth_token) return;
+
+      const events = captures.map(cap => ({
+        source: "glassai",
+        event_type: "extracted_entity",
+        payload: {
+          entity_type: classifyEntityType(cap.type),
+          value: cap.value,
+          label: cap.label,
+          domain: cap.domain || new URL(cap.sourceUrl || window.location.href).hostname,
+          page_url: cap.sourceUrl || window.location.href,
+          page_title: cap.sourceTitle || document.title,
+          confidence: 0.85,
+          captured_at: cap.capturedAt || Date.now(),
+        },
+        metadata: { bridged_from: "capture_pipeline" },
+      }));
+
+      const resp = await fetch(`${getApiBase()}/bridge-memory`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${glassai_auth_token}`,
+        },
+        body: JSON.stringify({ action: "publish", events }),
+      });
+
+      if (resp.ok) {
+        const result = await resp.json();
+        if (result.published > 0) {
+          console.log(`[Glass AI] Bridge: Published ${result.published} classified entities`);
+        }
+      }
+    } catch (e) {
+      console.warn("[Glass AI] Bridge entity publish error:", e);
+    }
+  }
+
+  // ===== Intent Signal Publishing =====
+  // Detects when user is on carrier/enrollment/quoting pages and publishes
+  // structured intent events for cross-product consumers
+
+  const INTENT_PATTERNS = [
+    // Insurance carrier portals
+    { intent: "carrier_quoting",     urlPatterns: [/quote/i, /rating/i, /premium/i],       titlePatterns: [/quote/i, /rating/i, /premium/i],       carriers: true },
+    { intent: "carrier_enrollment",  urlPatterns: [/enroll/i, /application/i, /submit/i],  titlePatterns: [/enroll/i, /application/i, /new.?business/i], carriers: true },
+    { intent: "policy_servicing",    urlPatterns: [/policy/i, /service/i, /endorsement/i], titlePatterns: [/policy/i, /service/i, /endorsement/i],  carriers: true },
+    { intent: "claims_filing",       urlPatterns: [/claim/i, /loss/i, /fnol/i],            titlePatterns: [/claim/i, /loss.?notice/i, /fnol/i],     carriers: true },
+    // General work intents
+    { intent: "email_compose",       urlPatterns: [/compose/i, /mail.*new/i],              titlePatterns: [/compose/i, /new.?message/i],            carriers: false },
+    { intent: "crm_data_entry",      urlPatterns: [/lead|contact|opportunity|deal/i],      titlePatterns: [/new.?(lead|contact|deal)/i],            carriers: false },
+    { intent: "compliance_research", urlPatterns: [/regulation|compliance|filing|audit/i],  titlePatterns: [/compliance|regulation|filing/i],        carriers: false },
+    { intent: "prospecting",         urlPatterns: [/linkedin.*search|prospect|lead.?gen/i], titlePatterns: [/search|prospect/i],                     carriers: false },
+  ];
+
+  // Known carrier domains for richer context
+  const CARRIER_DOMAINS = [
+    "aetna.com", "anthem.com", "bcbs.com", "cigna.com", "humana.com",
+    "uhc.com", "unitedhealthcare.com", "kaiser", "metlife.com",
+    "hartford.com", "travelers.com", "chubb.com", "zurich.com",
+    "progressive.com", "geico.com", "statefarm.com", "allstate.com",
+    "libertymutual.com", "nationwide.com", "usaa.com", "amfam.com",
+    "erieinsurance.com", "hanover.com", "markel.com", "applied.com",
+    "vertafore.com", "ivans.com", "ams360", "epic.com", "sagitta",
+  ];
+
+  function detectCarrier(hostname) {
+    const domain = hostname.toLowerCase();
+    for (const cd of CARRIER_DOMAINS) {
+      if (domain.includes(cd.replace(".com", ""))) return cd.replace(".com", "").charAt(0).toUpperCase() + cd.replace(".com", "").slice(1);
+    }
+    return null;
+  }
+
+  async function detectAndPublishIntent() {
+    try {
+      const { glassai_auth_token } = await chrome.storage.local.get("glassai_auth_token");
+      if (!glassai_auth_token) return;
+
+      const url = window.location.href;
+      const title = document.title;
+      const hostname = window.location.hostname;
+      const carrier = detectCarrier(hostname);
+
+      const detectedIntents = [];
+      for (const pattern of INTENT_PATTERNS) {
+        // If it requires carrier context, skip non-carrier domains
+        if (pattern.carriers && !carrier) continue;
+
+        const urlMatch = pattern.urlPatterns.some(p => p.test(url));
+        const titleMatch = pattern.titlePatterns.some(p => p.test(title));
+
+        if (urlMatch || titleMatch) {
+          detectedIntents.push({
+            intent_type: pattern.intent,
+            confidence: (urlMatch && titleMatch) ? 0.95 : 0.75,
+          });
+        }
+      }
+
+      if (detectedIntents.length === 0) return;
+
+      // Deduplicate — don't re-publish the same intent for the same page
+      const cacheKey = `glassai_intent_${hostname}_${detectedIntents[0].intent_type}`;
+      const { [cacheKey]: lastPublished } = await chrome.storage.session.get(cacheKey);
+      if (lastPublished && Date.now() - lastPublished < 5 * 60 * 1000) return; // 5min cooldown
+
+      const events = detectedIntents.map(intent => ({
+        source: "glassai",
+        event_type: "intent_signal",
+        payload: {
+          intent_type: intent.intent_type,
+          carrier_name: carrier,
+          page_url: url,
+          page_title: title,
+          page_domain: hostname,
+          confidence: intent.confidence,
+          page_context: {
+            has_forms: document.querySelectorAll("form").length > 0,
+            form_count: document.querySelectorAll("form").length,
+            has_tables: document.querySelectorAll("table").length > 0,
+            input_count: document.querySelectorAll("input, select, textarea").length,
+          },
+          detected_at: new Date().toISOString(),
+        },
+        metadata: { auto_detected: true },
+      }));
+
+      const resp = await fetch(`${getApiBase()}/bridge-memory`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${glassai_auth_token}`,
+        },
+        body: JSON.stringify({ action: "publish", events }),
+      });
+
+      if (resp.ok) {
+        const result = await resp.json();
+        if (result.published > 0) {
+          console.log(`[Glass AI] Intent: Published ${detectedIntents.map(i => i.intent_type).join(", ")} for ${carrier || hostname}`);
+          await chrome.storage.session.set({ [cacheKey]: Date.now() });
+        }
+      }
+    } catch (e) {
+      console.warn("[Glass AI] Intent signal publish error:", e);
+    }
+  }
+
+  // ===== Observer Deduplication Handshake =====
+  // If TeamMate Forge (or another copilot extension) is active, Glass AI becomes
+  // the primary observer and the other extension defers.
+
+  async function checkAndClaimPrimaryObserver() {
+    try {
+      const { copilotEnabled } = await chrome.storage.local.get("copilotEnabled");
+      if (copilotEnabled) {
+        // Another copilot is installed. Glass AI claims primary observer role
+        // because of its richer DOM extraction and PII masking.
+        await chrome.storage.local.set({ glassai_is_primary_observer: true });
+        console.log("[Glass AI] Dedup: Claimed primary observer role (copilot detected)");
+      }
+    } catch (e) {
+      // Not critical — proceed normally
+    }
+  }
+
+  // Run dedup check early
+  checkAndClaimPrimaryObserver();
+
+  // Hook entity publishing into the existing capture pipeline
+  const _origStoreCapturedValues = storeCapturedValues;
+  storeCapturedValues = async function(captures) {
+    await _origStoreCapturedValues(captures);
+    // Also publish classified entities to bridge
+    publishEntitiesToBridge(captures);
+  };
+
+  // Hook entity publishing into behavioral scan
+  const _origScanAndStore = scanAndStoreBehavioralData;
+  scanAndStoreBehavioralData = async function() {
+    await _origScanAndStore();
+    // After behavioral scan, also detect and publish intent
+    detectAndPublishIntent();
+  };
+
   // ===== Proactive Preprocessing (ADR Decision 4) =====
   // On page load, predict top user intents and pre-cache guidance plans
 
