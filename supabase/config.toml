@@ -23,3 +23,6 @@ verify_jwt = false
 
 [functions.analyze-page]
 verify_jwt = false
+
+[functions.text-to-speech]
+verify_jwt = false
