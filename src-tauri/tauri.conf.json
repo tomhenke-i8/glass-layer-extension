@@ -10,7 +10,6 @@
     "beforeBuildCommand": "npm run build"
   },
   "app": {
-    "title": "Glass AI — Universal Companion",
     "windows": [
       {
         "title": "Glass AI",
