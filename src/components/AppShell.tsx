@@ -93,7 +93,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Onboarding wizard */}
       {!prefsLoading && needsOnboarding && (
-        <OnboardingWizard onComplete={savePreferences} isSaving={isSaving} />
+        <OnboardingWizard
+          onComplete={savePreferences}
+          onSkip={() => savePreferences({ onboarding_completed: true })}
+          isSaving={isSaving}
+        />
       )}
     </div>
   );
