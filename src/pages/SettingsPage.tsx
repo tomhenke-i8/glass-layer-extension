@@ -696,6 +696,20 @@ export default function SettingsPage() {
   const [autoMasking, setAutoMasking] = useState(true);
   const [secondBrain, setSecondBrain] = useState(true);
   const [retentionDays, setRetentionDays] = useState(30);
+  const [fontSize, setFontSize] = useState<"small" | "medium" | "large">(() => {
+    if (typeof window !== "undefined") {
+      return (localStorage.getItem("glass-font-size") as "small" | "medium" | "large") || "medium";
+    }
+    return "medium";
+  });
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove("font-small", "font-large");
+    if (fontSize === "small") root.classList.add("font-small");
+    if (fontSize === "large") root.classList.add("font-large");
+    localStorage.setItem("glass-font-size", fontSize);
+  }, [fontSize]);
 
   const privacyTiers: { key: PrivacyTier; label: string; icon: React.ElementType; desc: string }[] = [
     { key: "local", label: "Local Only", icon: Lock, desc: "All processing stays on your device. No data sent to cloud. Maximum privacy." },
@@ -730,6 +744,30 @@ export default function SettingsPage() {
               }`}
             >
               {style}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Font Size */}
+      <div className="rounded-xl border border-border bg-card p-5">
+        <div className="flex items-center gap-2 mb-4">
+          <Palette className="w-4 h-4 text-primary" />
+          <h3 className="text-sm font-semibold text-foreground">Font Size</h3>
+        </div>
+        <div className="flex gap-3">
+          {(["small", "medium", "large"] as const).map((size) => (
+            <button
+              key={size}
+              onClick={() => setFontSize(size)}
+              className={`flex-1 py-3 rounded-lg font-medium capitalize transition-all ${
+                fontSize === size
+                  ? "bg-primary/10 text-primary border border-primary/30"
+                  : "bg-secondary/40 text-muted-foreground hover:text-foreground"
+              }`}
+              style={{ fontSize: size === "small" ? "0.75rem" : size === "large" ? "1rem" : "0.875rem" }}
+            >
+              {size}
             </button>
           ))}
         </div>
