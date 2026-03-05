@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Eye, EyeOff, Clock, Shield, Zap, FileText, Brain, 
   ChevronRight, ChevronLeft, Check, Sparkles, Globe,
-  Lock, HeartPulse, Ban
+  Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserPreferences } from "@/hooks/useUserPreferences";
@@ -17,6 +17,7 @@ const STEPS = [
   "welcome",
   "monitoring",
   "consent",
+  "suggestions",
   "privacy",
   "reports",
   "review",
@@ -36,6 +37,9 @@ export default function OnboardingWizard({ onComplete, isSaving }: OnboardingWiz
     report_schedule: "daily" as "daily" | "weekly" | "biweekly" | "none",
     report_time: "18:00",
     report_dimensions: ["sessions", "completions", "patterns", "tools", "automations"],
+    suggest_tools: true,
+    suggest_shortcuts: true,
+    suggest_alternatives: false,
   });
 
   const step = STEPS[stepIndex];
@@ -83,6 +87,7 @@ export default function OnboardingWizard({ onComplete, isSaving }: OnboardingWiz
               {step === "welcome" && <WelcomeStep />}
               {step === "monitoring" && <MonitoringStep value={prefs.monitoring_mode} onChange={(v) => setPrefs((p) => ({ ...p, monitoring_mode: v }))} />}
               {step === "consent" && <ConsentStep value={prefs.consent_tier} onChange={(v) => setPrefs((p) => ({ ...p, consent_tier: v }))} />}
+              {step === "suggestions" && <SuggestionsStep prefs={prefs} onChange={(updates) => setPrefs((p) => ({ ...p, ...updates }))} />}
               {step === "privacy" && <PrivacyStep prefs={prefs} onChange={(updates) => setPrefs((p) => ({ ...p, ...updates }))} />}
               {step === "reports" && <ReportsStep prefs={prefs} onChange={(updates) => setPrefs((p) => ({ ...p, ...updates }))} />}
               {step === "review" && <ReviewStep prefs={prefs} />}
@@ -291,6 +296,80 @@ function ConsentStep({ value, onChange }: { value: string; onChange: (v: "compan
   );
 }
 
+
+function SuggestionsStep({ prefs, onChange }: { prefs: any; onChange: (u: any) => void }) {
+  const suggestions = [
+    {
+      id: "suggest_tools",
+      key: "suggest_tools" as const,
+      icon: Wrench,
+      title: "Suggest better tools",
+      description: "\"I noticed you're converting files on a sketchy site — want me to find a safer, faster alternative?\"",
+      example: "New apps, browser extensions, or services that could save you time or money.",
+    },
+    {
+      id: "suggest_shortcuts",
+      key: "suggest_shortcuts" as const,
+      icon: Route,
+      title: "Point out faster approaches",
+      description: "\"You just took 6 clicks to do that — here's a 2-click shortcut.\"",
+      example: "Keyboard shortcuts, hidden features, or more efficient workflows in apps you already use.",
+    },
+    {
+      id: "suggest_alternatives",
+      key: "suggest_alternatives" as const,
+      icon: TrendingUp,
+      title: "Flag money-saving opportunities",
+      description: "\"That subscription renewed at $29/mo — I found the same thing for $12/mo.\"",
+      example: "Cheaper alternatives, better deals, or redundant subscriptions you might want to cancel.",
+    },
+  ];
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-xl font-bold text-foreground">Smart Suggestions</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Would you like Glass AI to proactively suggest improvements when it spots an opportunity? You'll always see the suggestion first — it never acts without your OK.
+        </p>
+      </div>
+      <div className="space-y-3">
+        {suggestions.map((s) => {
+          const active = prefs[s.key];
+          return (
+            <button
+              key={s.id}
+              onClick={() => onChange({ [s.key]: !active })}
+              className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                active ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <div className={`p-2 rounded-lg ${active ? "bg-primary/10" : "bg-muted"}`}>
+                  <s.icon className={`w-5 h-5 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center justify-between">
+                    <span className="font-semibold text-foreground text-sm">{s.title}</span>
+                    <div className={`w-10 h-5 rounded-full transition-colors ${active ? "bg-primary" : "bg-muted"}`}>
+                      <div className={`w-4 h-4 rounded-full bg-background shadow transition-transform ${active ? "translate-x-5" : "translate-x-0.5"}`} />
+                    </div>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1 italic">{s.description}</p>
+                  <p className="text-xs text-muted-foreground/70 mt-1">{s.example}</p>
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+      <p className="text-xs text-muted-foreground text-center">
+        These are always non-interruptive — they appear as gentle nudges on the Glass Layer.
+      </p>
+    </div>
+  );
+}
+
 function PrivacyStep({ prefs, onChange }: { prefs: any; onChange: (u: any) => void }) {
   return (
     <div className="space-y-5">
@@ -481,9 +560,16 @@ function ReviewStep({ prefs }: { prefs: any }) {
     none: "No Reports",
   };
 
+  const suggestionsActive = [
+    prefs.suggest_tools && "Tool suggestions",
+    prefs.suggest_shortcuts && "Efficiency tips",
+    prefs.suggest_alternatives && "Money-saving alerts",
+  ].filter(Boolean);
+
   const items = [
     { label: "Monitoring", value: labels[prefs.monitoring_mode] },
     { label: "Autonomy Level", value: labels[prefs.consent_tier] },
+    { label: "Smart Suggestions", value: suggestionsActive.length > 0 ? suggestionsActive.join(", ") : "None" },
     { label: "Data Storage", value: labels[prefs.privacy_mode] },
     { label: "PII Masking", value: prefs.pii_masking ? "Enabled ✓" : "Disabled" },
     { label: "HIPAA Mode", value: prefs.hipaa_mode ? "Enabled ✓" : "Off" },
