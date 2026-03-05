@@ -18,8 +18,7 @@ fn get_platform_info() -> serde_json::Value {
 }
 
 #[tauri::command]
-fn notify_user(title: String, body: String, app: tauri::AppHandle) {
-    // Will use tauri-plugin-notification
+fn notify_user(title: String, body: String, _app: tauri::AppHandle) {
     println!("[Glass AI Notification] {}: {}", title, body);
 }
 
@@ -37,32 +36,9 @@ fn main() {
         // Shell commands
         .plugin(tauri_plugin_shell::init())
         // Setup event handlers
-        .setup(|app| {
-            // Create system tray
-            tray::create_tray(app.handle())?;
-
-            // Register global shortcut: Ctrl+G (Windows/Linux) or Cmd+G (macOS)
-            let app_handle = app.handle().clone();
-            use tauri_plugin_global_shortcut::ShortcutState;
-
-            app.handle().plugin(
-                tauri_plugin_global_shortcut::Builder::new()
-                    .with_handler(move |_shortcut, event| {
-                        if event.state() == ShortcutState::Pressed {
-                            // Toggle main window visibility
-                            if let Some(window) = app_handle.get_webview_window("main") {
-                                if window.is_visible().unwrap_or(false) {
-                                    let _ = window.hide();
-                                } else {
-                                    let _ = window.show();
-                                    let _ = window.set_focus();
-                                }
-                            }
-                        }
-                    })
-                    .build(),
-            )?;
-
+        .setup(|_app| {
+            // Tray icon and global shortcuts will be enabled once icons are added
+            // For now, the app runs as a simple native window
             Ok(())
         })
         // IPC commands accessible from React

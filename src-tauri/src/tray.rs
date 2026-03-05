@@ -2,7 +2,7 @@
 // Persistent tray icon with quick-access menu
 
 use tauri::{
-    AppHandle,
+    AppHandle, Emitter,
     tray::{TrayIconBuilder, MouseButton, MouseButtonState, TrayIconEvent},
     menu::{Menu, MenuItem},
     Manager,
