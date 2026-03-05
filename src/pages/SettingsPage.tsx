@@ -1004,6 +1004,7 @@ function ReconfigureSection() {
             await savePreferences(prefs);
             setShowWizard(false);
           }}
+          onSkip={() => setShowWizard(false)}
           isSaving={isSaving}
         />
       )}

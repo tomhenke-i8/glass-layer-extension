@@ -10,6 +10,7 @@ import { UserPreferences } from "@/hooks/useUserPreferences";
 
 interface OnboardingWizardProps {
   onComplete: (prefs: Partial<UserPreferences>) => Promise<void>;
+  onSkip: () => void;
   isSaving: boolean;
 }
 
@@ -25,7 +26,7 @@ const STEPS = [
 
 type Step = (typeof STEPS)[number];
 
-export default function OnboardingWizard({ onComplete, isSaving }: OnboardingWizardProps) {
+export default function OnboardingWizard({ onComplete, onSkip, isSaving }: OnboardingWizardProps) {
   const [stepIndex, setStepIndex] = useState(0);
   const [prefs, setPrefs] = useState({
     monitoring_mode: "always_on" as "always_on" | "on_demand",
@@ -60,6 +61,13 @@ export default function OnboardingWizard({ onComplete, isSaving }: OnboardingWiz
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
+      {/* Skip button */}
+      <button
+        onClick={onSkip}
+        className="absolute top-6 right-6 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
+        Skip for now
+      </button>
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
