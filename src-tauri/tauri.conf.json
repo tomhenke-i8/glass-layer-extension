@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/nicovank/tauri-docs/main/core/tauri-config-schema/schema.json",
+  "productName": "Glass AI",
+  "version": "0.1.0",
+  "identifier": "ai.glassai.desktop",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "title": "Glass AI — Universal Companion",
+    "windows": [
+      {
+        "title": "Glass AI",
+        "width": 1200,
+        "height": 800,
+        "minWidth": 800,
+        "minHeight": 600,
+        "resizable": true,
+        "fullscreen": false,
+        "transparent": false,
+        "decorations": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' https://*.supabase.co https://*.lovable.app wss://*.supabase.co; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'"
+    },
+    "trayIcon": {
+      "iconPath": "icons/tray-icon.png",
+      "iconAsTemplate": true,
+      "tooltip": "Glass AI — Your Universal Companion"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "shortDescription": "Universal AI Companion for every app",
+    "longDescription": "Glass AI projects an intelligent Glass Layer onto any application — browser or desktop — providing real-time AI guidance without interrupting your workflow.",
+    "category": "Productivity",
+    "copyright": "© 2026 Glass AI",
+    "windows": {
+      "certificateThumbprint": null,
+      "digestAlgorithm": "sha256",
+      "timestampUrl": "http://timestamp.digicert.com"
+    },
+    "macOS": {
+      "minimumSystemVersion": "10.15",
+      "signingIdentity": null
+    }
+  }
+}

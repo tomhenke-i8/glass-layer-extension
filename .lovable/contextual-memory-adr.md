@@ -1,9 +1,10 @@
 # Contextual Memory Architecture — ADR Addendum
-## Glass AI / UniCoach
+## Glass AI — The Glass Layer
 
 **Status:** Approved Design — P0+P1+P2 Implemented, Proactive Preprocessing Implemented, Light Watchdog Implemented, P3 Planned  
-**Date:** 2026-03-04  
+**Date:** 2026-03-05  
 **Relates to:** ADR §6 (Second Brain), §4.4 (Privacy by Design)
+**Terminology:** The "Glass Layer" is the official name for Glass AI's core technology — the transparent, non-interruptive intelligence surface projected onto any application (browser or desktop) without touching the underlying interface. All documentation and code should use this term consistently.
 
 ---
 
@@ -84,7 +85,7 @@ Every value passes through the PII filter BEFORE entering any storage tier:
 
 ## 4. Suggestion UX Design
 
-### Decision: Glass Panel Notification + Glow Confirmation (Hybrid)
+### Decision: Glass Layer Notification + Glow Confirmation (Hybrid)
 
 **Rejected alternatives:**
 - Inline tooltip per field — doesn't support batch action, clutters page with many matches
@@ -94,7 +95,7 @@ Every value passes through the PII filter BEFORE entering any storage tier:
 
 1. **Detection:** On page load or navigation, scan for empty `<input>`, `<textarea>`, `<select>` fields. Cross-reference field labels/names/placeholders against captured values.
 
-2. **Notification:** Glass Panel shows a non-intrusive card:
+2. **Notification:** The Glass Layer shows a non-intrusive card:
    > "I recognize **7 fields** I can help fill from your recent browsing. Want me to populate them?"
    > `[Yes, fill them]` `[Show me first]` `[Dismiss]`
 
