@@ -4,6 +4,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useUserTier, tierNavFilter } from "@/hooks/useUserTier";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
+import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
@@ -22,6 +24,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { tier } = useUserTier();
+  const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
 
   const allowedPaths = tierNavFilter[tier];
   // Always show Settings so users can override their tier
@@ -87,6 +90,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Main content */}
       <main className="container py-8">{children}</main>
+
+      {/* Onboarding wizard */}
+      {!prefsLoading && needsOnboarding && (
+        <OnboardingWizard onComplete={savePreferences} isSaving={isSaving} />
+      )}
     </div>
   );
 }
