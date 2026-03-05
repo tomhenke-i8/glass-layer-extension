@@ -12,6 +12,7 @@ import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import Dashboard from "@/pages/Dashboard";
 import SessionsPage from "@/pages/SessionsPage";
 import ReportsPage from "@/pages/ReportsPage";
+import ReportConfigPage from "@/pages/ReportConfigPage";
 import ExtensionPage from "@/pages/ExtensionPage";
 import DownloadExtension from "@/pages/DownloadExtension";
 import SettingsPage from "@/pages/SettingsPage";
@@ -45,6 +46,7 @@ const App = () => (
             <Route path="/chat" element={<ProtectedRoute><AppShell><ChatPage /></AppShell></ProtectedRoute>} />
             <Route path="/sessions" element={<ProtectedRoute><AppShell><SessionsPage /></AppShell></ProtectedRoute>} />
             <Route path="/reports" element={<ProtectedRoute><AppShell><ReportsPage /></AppShell></ProtectedRoute>} />
+            <Route path="/reports/config" element={<ProtectedRoute><AppShell><ReportConfigPage /></AppShell></ProtectedRoute>} />
             <Route path="/settings" element={<ProtectedRoute><AppShell><SettingsPage /></AppShell></ProtectedRoute>} />
             <Route path="/achievements" element={<ProtectedRoute><AppShell><AchievementsPage /></AppShell></ProtectedRoute>} />
             <Route path="/sharing" element={<ProtectedRoute><AppShell><SharingPage /></AppShell></ProtectedRoute>} />

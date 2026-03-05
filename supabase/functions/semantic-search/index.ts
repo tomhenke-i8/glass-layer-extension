@@ -127,15 +127,17 @@ Examples:
     const { data, error } = await dbQuery;
     if (error) throw error;
 
-    // Step 3: Score and rank results by keyword relevance
+    // Step 3: Score and rank results by keyword relevance (using embedding_text when available)
     const keywords = (searchParams.keywords || []).map((k: string) => k.toLowerCase());
     const scored = (data || []).map((row: any) => {
       let score = 0;
-      const searchable = `${row.value} ${row.label || ""} ${row.domain || ""} ${row.source_title || ""} ${row.field_name || ""}`.toLowerCase();
+      const embeddingText = (row.embedding_text || "").toLowerCase();
+      const searchable = embeddingText || `${row.value} ${row.label || ""} ${row.domain || ""} ${row.source_title || ""} ${row.field_name || ""}`.toLowerCase();
       for (const kw of keywords) {
         if (kw.length < 2) continue;
         if (searchable.includes(kw)) score += 10;
         if (row.value.toLowerCase().includes(kw)) score += 5; // extra weight for value match
+        if (embeddingText.includes(kw)) score += 3; // bonus for embedding match
       }
       // Recency bonus
       const ageHours = (Date.now() - new Date(row.captured_at).getTime()) / 3600000;

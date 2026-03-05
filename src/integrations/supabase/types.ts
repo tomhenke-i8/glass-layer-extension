@@ -19,6 +19,7 @@ export type Database = {
           captured_at: string
           created_at: string
           domain: string | null
+          embedding_text: string | null
           expires_at: string
           field_name: string | null
           field_type: string | null
@@ -35,6 +36,7 @@ export type Database = {
           captured_at?: string
           created_at?: string
           domain?: string | null
+          embedding_text?: string | null
           expires_at: string
           field_name?: string | null
           field_type?: string | null
@@ -51,6 +53,7 @@ export type Database = {
           captured_at?: string
           created_at?: string
           domain?: string | null
+          embedding_text?: string | null
           expires_at?: string
           field_name?: string | null
           field_type?: string | null
@@ -234,6 +237,48 @@ export type Database = {
           display_name?: string | null
           experience_tier?: string
           id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      report_configs: {
+        Row: {
+          created_at: string
+          description: string | null
+          dimensions: Json
+          format_preferences: Json
+          id: string
+          is_active: boolean
+          last_generated_at: string | null
+          name: string
+          schedule: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          dimensions?: Json
+          format_preferences?: Json
+          id?: string
+          is_active?: boolean
+          last_generated_at?: string | null
+          name: string
+          schedule?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          dimensions?: Json
+          format_preferences?: Json
+          id?: string
+          is_active?: boolean
+          last_generated_at?: string | null
+          name?: string
+          schedule?: string
           updated_at?: string
           user_id?: string
         }

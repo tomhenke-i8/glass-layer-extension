@@ -45,6 +45,16 @@ serve(async (req) => {
 
       let pushed = 0;
       for (const obs of observations.slice(0, 500)) {
+        // Generate semantic embedding text for search
+        const embeddingText = [
+          obs.type,
+          obs.label || "",
+          obs.value,
+          obs.domain || "",
+          obs.sourceTitle || "",
+          obs.fieldName || "",
+        ].filter(Boolean).join(" | ");
+
         const { error } = await supabase.from("behavioral_memory").upsert(
           {
             user_id: user.id,
@@ -59,6 +69,7 @@ serve(async (req) => {
             captured_at: new Date(obs.capturedAt).toISOString(),
             expires_at: new Date(obs.expiresAt).toISOString(),
             synced_at: new Date().toISOString(),
+            embedding_text: embeddingText,
           },
           { onConflict: "user_id,type,value,domain" }
         );
