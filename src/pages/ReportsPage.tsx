@@ -1,8 +1,9 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchReports, generateDailyReport } from "@/lib/api";
-import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb } from "lucide-react";
+import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb, Settings2 } from "lucide-react";
 import ScribeActivity from "@/components/reports/ScribeActivity";
 import { Button } from "@/components/ui/button";
+import { Link } from "react-router-dom";
 import { toast } from "sonner";
 
 interface TipSectionProps {
@@ -51,10 +52,17 @@ export default function ReportsPage() {
           <h2 className="text-2xl font-bold tracking-tight">Daily Reports</h2>
           <p className="text-muted-foreground">AI-generated life coaching insights</p>
         </div>
-        <Button onClick={() => mutation.mutate()} disabled={mutation.isPending} className="gap-2">
-          <Sparkles className="h-4 w-4" />
-          {mutation.isPending ? "Generating..." : "New Report"}
-        </Button>
+        <div className="flex gap-2">
+          <Link to="/reports/config">
+            <Button variant="outline" className="gap-2">
+              <Settings2 className="h-4 w-4" /> Configure
+            </Button>
+          </Link>
+          <Button onClick={() => mutation.mutate()} disabled={mutation.isPending} className="gap-2">
+            <Sparkles className="h-4 w-4" />
+            {mutation.isPending ? "Generating..." : "New Report"}
+          </Button>
+        </div>
       </div>
 
       {/* Scribe Activity */}
