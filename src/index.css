@@ -53,6 +53,8 @@
     --warning-foreground: 220 20% 7%;
     --glow-primary: 174 72% 50%;
     --glow-accent: 38 92% 55%;
+    --warm-glow: 25 80% 50%;
+    --surface-warm: 220 16% 11%;
 
     font-family: 'Space Grotesk', system-ui, sans-serif;
   }
@@ -121,5 +123,20 @@
 
   .bg-radial-glow {
     background-image: radial-gradient(ellipse at 50% 0%, hsl(var(--primary) / 0.12) 0%, transparent 60%);
+  }
+
+  .text-gradient-warm {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(135deg, hsl(var(--primary)), hsl(var(--accent)));
+  }
+
+  .bg-warm-radial {
+    background-image: 
+      radial-gradient(ellipse at 30% 20%, hsl(var(--warm-glow) / 0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 70% 80%, hsl(var(--primary) / 0.06) 0%, transparent 50%);
+  }
+
+  .bg-editorial-gradient {
+    background-image: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(var(--surface-warm)) 50%, hsl(var(--background)) 100%);
   }
 }

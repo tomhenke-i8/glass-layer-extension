@@ -6,36 +6,36 @@ const useCases = [
     icon: DollarSign,
     title: "Change 401(k) contributions",
     site: "Benefits portals",
-    complexity: "High",
+    story: "What used to take 20 minutes of hunting through menus",
   },
   {
     icon: Pill,
-    title: "Check medication coverage & copay",
+    title: "Check medication coverage",
     site: "Health plan portals",
-    complexity: "Very High",
+    story: "No more deciphering formulary PDFs",
   },
   {
     icon: Plane,
     title: "Enroll in TSA PreCheck",
     site: "Government sites",
-    complexity: "High",
+    story: "Navigate DHS.gov like a pro",
   },
   {
     icon: FileText,
-    title: "File an unemployment claim",
+    title: "File unemployment claims",
     site: "State portals",
-    complexity: "Very High",
+    story: "Step-by-step through the maze",
   },
   {
     icon: XCircle,
     title: "Cancel hidden subscriptions",
     site: "SaaS & consumer apps",
-    complexity: "Medium-High",
+    story: "Find the cancel button they hid from you",
   },
 ];
 
 const UseCases = () => (
-  <section className="py-32 relative">
+  <section className="py-28 relative bg-warm-radial">
     <div className="container mx-auto px-6 relative z-10">
       <motion.div
         className="text-center mb-16"
@@ -43,11 +43,12 @@ const UseCases = () => (
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
-        <h2 className="text-4xl md:text-5xl font-bold mb-4">
-          The Tasks <span className="text-primary">Nobody Wants to Do</span>
+        <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">Real tasks, real help</p>
+        <h2 className="text-3xl md:text-5xl font-bold mb-4">
+          The tasks <span className="text-gradient-warm">nobody wants to do.</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Frustrating, multi-step tasks on confusing websites — solved with step-by-step guided navigation.
+          Frustrating, multi-step tasks on confusing websites — solved with guided navigation.
         </p>
       </motion.div>
 
@@ -55,26 +56,17 @@ const UseCases = () => (
         {useCases.map((uc, i) => (
           <motion.div
             key={uc.title}
-            className="group p-5 rounded-xl border border-border hover:border-primary/30 bg-card transition-all duration-300 cursor-pointer"
+            className="group p-5 rounded-2xl border border-border/50 bg-card/60 backdrop-blur-sm hover:border-primary/30 transition-all duration-500 cursor-pointer"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.08 }}
+            whileHover={{ y: -4 }}
           >
             <uc.icon className="w-8 h-8 text-primary mb-3 group-hover:scale-110 transition-transform" />
             <h3 className="text-sm font-semibold text-foreground mb-1">{uc.title}</h3>
-            <p className="text-xs text-muted-foreground">{uc.site}</p>
-            <div className="mt-2">
-              <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${
-                uc.complexity === "Very High"
-                  ? "bg-destructive/10 text-destructive"
-                  : uc.complexity === "High"
-                  ? "bg-accent/10 text-accent"
-                  : "bg-primary/10 text-primary"
-              }`}>
-                {uc.complexity} complexity
-              </span>
-            </div>
+            <p className="text-xs text-muted-foreground mb-2">{uc.site}</p>
+            <p className="text-xs text-muted-foreground/70 italic">{uc.story}</p>
           </motion.div>
         ))}
       </div>
