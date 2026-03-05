@@ -317,6 +317,66 @@ export type Database = {
         }
         Relationships: []
       }
+      task_templates: {
+        Row: {
+          action_schema: Json
+          category: string
+          confidence_threshold: number
+          created_at: string
+          description: string
+          id: string
+          is_active: boolean
+          is_system: boolean
+          offer_copy: string
+          subcategory: string | null
+          success_rate: number | null
+          suggestion_type: string
+          title: string
+          trigger_patterns: Json
+          trigger_type: string
+          updated_at: string
+          usage_count: number
+        }
+        Insert: {
+          action_schema?: Json
+          category?: string
+          confidence_threshold?: number
+          created_at?: string
+          description: string
+          id?: string
+          is_active?: boolean
+          is_system?: boolean
+          offer_copy: string
+          subcategory?: string | null
+          success_rate?: number | null
+          suggestion_type?: string
+          title: string
+          trigger_patterns?: Json
+          trigger_type?: string
+          updated_at?: string
+          usage_count?: number
+        }
+        Update: {
+          action_schema?: Json
+          category?: string
+          confidence_threshold?: number
+          created_at?: string
+          description?: string
+          id?: string
+          is_active?: boolean
+          is_system?: boolean
+          offer_copy?: string
+          subcategory?: string | null
+          success_rate?: number | null
+          suggestion_type?: string
+          title?: string
+          trigger_patterns?: Json
+          trigger_type?: string
+          updated_at?: string
+          usage_count?: number
+        }
+        Relationships: []
+      }
       user_preferences: {
         Row: {
           consent_tier: string
