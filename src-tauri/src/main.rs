@@ -46,8 +46,7 @@ fn main() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![]),
         ))
-        // Global keyboard shortcut plugin
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        // Global keyboard shortcut plugin (handler registered in .setup())
         // Desktop notifications
         .plugin(tauri_plugin_notification::init())
         // Shell commands
