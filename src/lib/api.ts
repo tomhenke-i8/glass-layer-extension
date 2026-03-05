@@ -93,3 +93,49 @@ export async function analyzePage(
   if (error) return { success: false, error: error.message };
   return data;
 }
+
+// --- Text-to-Speech (ElevenLabs) ---
+
+export interface TextToSpeechOptions {
+  voiceId?: string;
+  modelId?: string;
+  outputFormat?: string;
+}
+
+/**
+ * Convert text to speech audio via ElevenLabs.
+ * Returns an audio Blob that can be played with `new Audio(URL.createObjectURL(blob))`.
+ */
+export async function textToSpeech(
+  text: string,
+  options?: TextToSpeechOptions
+): Promise<{ success: boolean; audio?: Blob; error?: string }> {
+  try {
+    const response = await supabase.functions.invoke("text-to-speech", {
+      body: { text, ...options },
+    });
+
+    // supabase.functions.invoke returns { data, error }
+    // For binary responses, data is a Blob
+    if (response.error) {
+      return { success: false, error: response.error.message };
+    }
+
+    // The response data should be a Blob (audio binary)
+    if (response.data instanceof Blob) {
+      return { success: true, audio: response.data };
+    }
+
+    // If it came back as JSON, it's likely an error
+    if (response.data?.error) {
+      return { success: false, error: response.data.error };
+    }
+
+    return { success: false, error: "Unexpected response format" };
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Unknown error",
+    };
+  }
+}
