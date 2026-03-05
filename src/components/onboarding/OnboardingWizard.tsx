@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Eye, EyeOff, Clock, Shield, Zap, FileText, Brain, 
   ChevronRight, ChevronLeft, Check, Sparkles, Globe,
-  Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route
+  Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route, Bot
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserPreferences } from "@/hooks/useUserPreferences";
@@ -40,6 +40,7 @@ export default function OnboardingWizard({ onComplete, isSaving }: OnboardingWiz
     suggest_tools: true,
     suggest_shortcuts: true,
     suggest_alternatives: false,
+    suggest_agents: false,
   });
 
   const step = STEPS[stepIndex];
@@ -323,6 +324,14 @@ function SuggestionsStep({ prefs, onChange }: { prefs: any; onChange: (u: any) =
       description: "\"That subscription renewed at $29/mo — I found the same thing for $12/mo.\" Or: \"You do this 3-step process every Monday — want me to create a personal shortcut for you?\"",
       example: "Cheaper alternatives, redundant subscriptions, and custom mini-tools built from your repetitive patterns.",
     },
+    {
+      id: "suggest_agents",
+      key: "suggest_agents" as const,
+      icon: Bot,
+      title: "Deploy agents from what I observe",
+      description: "\"I saw you said you'd email Sarah next week — want me to draft it and remind you?\" Or: \"You mentioned wanting a cold outreach tool — I can spin up a free campaign builder for you.\"",
+      example: "Catches commitments, follow-ups, and unmet needs from your browsing — then offers to act on them.",
+    },
   ];
 
   return (
@@ -564,6 +573,7 @@ function ReviewStep({ prefs }: { prefs: any }) {
     prefs.suggest_tools && "Tool suggestions",
     prefs.suggest_shortcuts && "Efficiency tips",
     prefs.suggest_alternatives && "Money-saving alerts",
+    prefs.suggest_agents && "Agent deployment",
   ].filter(Boolean);
 
   const items = [
