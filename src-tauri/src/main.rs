@@ -6,6 +6,7 @@
 mod tray;
 
 use tauri::Manager;
+use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut};
 
 #[tauri::command]
 fn get_platform_info() -> serde_json::Value {
@@ -26,18 +27,16 @@ fn notify_user(title: String, body: String, _app: tauri::AppHandle) {
 /// Returns base64-encoded PNG data for Vision AI analysis.
 #[tauri::command]
 fn capture_screen(_window_title: Option<String>) -> Result<String, String> {
-    // TODO: Implement with `xcap` or `screenshots` crate
-    // For now, return a stub so the React side can build against the API
-    Err("Screen capture not yet implemented — coming in Phase 2".to_string())
+    // TODO: Implement with `xcap` crate after `cargo add xcap`
+    Err("Screen capture not yet implemented — add xcap crate first".to_string())
 }
 
 /// Phase 3: Get information about the currently focused window.
 /// Enables contextual guidance for non-browser applications.
 #[tauri::command]
 fn get_active_window() -> Result<serde_json::Value, String> {
-    // TODO: Implement with `active-win` or Windows API calls
-    // Stub returns an example structure the React side can consume
-    Err("Active window detection not yet implemented — coming in Phase 3".to_string())
+    // TODO: Implement with `active-win-pos-rs` crate after `cargo add active-win-pos-rs`
+    Err("Active window detection not yet implemented — add active-win-pos-rs crate first".to_string())
 }
 
 fn main() {
@@ -47,16 +46,52 @@ fn main() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![]),
         ))
-        // Global keyboard shortcut (Ctrl+G / Cmd+G)
+        // Global keyboard shortcut plugin
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         // Desktop notifications
         .plugin(tauri_plugin_notification::init())
         // Shell commands
         .plugin(tauri_plugin_shell::init())
-        // Setup event handlers
-        .setup(|_app| {
-            // Tray icon and global shortcuts will be enabled once icons are added
-            // For now, the app runs as a simple native window
+        // Setup: tray icon + global shortcut registration
+        .setup(|app| {
+            // ── System Tray ──
+            let handle = app.handle().clone();
+            if let Err(e) = tray::create_tray(&handle) {
+                eprintln!("[Glass AI] Failed to create system tray: {}", e);
+                // Non-fatal — app still works without tray
+            }
+
+            // ── Global Shortcut: Ctrl+G (Windows/Linux) / Cmd+G (macOS) ──
+            let shortcut = Shortcut::new(Some(Modifiers::CONTROL), Code::KeyG);
+            let handle_for_shortcut = app.handle().clone();
+
+            app.handle().plugin(
+                tauri_plugin_global_shortcut::Builder::new()
+                    .with_handler(move |_app, _shortcut, event| {
+                        if event == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                            if let Some(window) = handle_for_shortcut.get_webview_window("main") {
+                                // Toggle visibility: if visible and focused, hide; otherwise show
+                                let is_visible = window.is_visible().unwrap_or(false);
+                                let is_focused = window.is_focused().unwrap_or(false);
+                                if is_visible && is_focused {
+                                    let _ = window.hide();
+                                } else {
+                                    let _ = window.show();
+                                    let _ = window.set_focus();
+                                }
+                            }
+                        }
+                    })
+                    .build(),
+            )?;
+
+            // Register the shortcut
+            app.global_shortcut().register(shortcut).unwrap_or_else(|e| {
+                eprintln!("[Glass AI] Failed to register Ctrl+G shortcut: {}", e);
+            });
+
+            println!("[Glass AI] Desktop app ready — Ctrl+G to toggle window");
+
             Ok(())
         })
         // IPC commands accessible from React
