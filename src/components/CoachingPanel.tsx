@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Send, Sparkles, Loader2, CheckCircle2, ArrowRight, Wifi, WifiOff } from "lucide-react";
 import { startGuidance, endSession, isChromeExtension } from "@/lib/extension-bridge";
 import { toast } from "sonner";
+import VoiceAgent from "@/components/coaching/VoiceAgent";
 
 interface Step {
   id?: number;
@@ -189,6 +190,14 @@ export default function CoachingPanel() {
           </div>
         </div>
       )}
+
+      {/* Voice Companion */}
+      <VoiceAgent
+        agentId="placeholder-agent-id"
+        onTranscript={(text, role) => {
+          console.log(`[Voice ${role}]:`, text);
+        }}
+      />
 
       {/* Simulated Glass Layer preview */}
       <div className="rounded-xl border border-border bg-card p-5">
