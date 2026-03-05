@@ -63,13 +63,6 @@ export default function OnboardingWizard({ onComplete, onSkip, isSaving }: Onboa
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm">
-      {/* Skip button */}
-      <button
-        onClick={onSkip}
-        className="absolute top-6 right-6 text-sm text-muted-foreground hover:text-foreground transition-colors"
-      >
-        Skip for now
-      </button>
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
@@ -107,23 +100,34 @@ export default function OnboardingWizard({ onComplete, onSkip, isSaving }: Onboa
 
           {/* Navigation */}
           <div className="flex items-center justify-between pt-6 mt-auto border-t border-border">
-            <Button variant="ghost" onClick={back} disabled={isFirst} className="gap-1">
-              <ChevronLeft className="w-4 h-4" /> Back
-            </Button>
-            <div className="flex gap-1.5">
-              {STEPS.map((_, i) => (
-                <div key={i} className={`w-2 h-2 rounded-full transition-colors ${i === stepIndex ? "bg-primary" : i < stepIndex ? "bg-primary/40" : "bg-muted-foreground/20"}`} />
-              ))}
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" onClick={back} disabled={isFirst} className="gap-1">
+                <ChevronLeft className="w-4 h-4" /> Back
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={onSkip}
+                className="text-muted-foreground hover:text-foreground"
+              >
+                Not now, remind me later
+              </Button>
             </div>
-            {isLast ? (
-              <Button onClick={finish} disabled={isSaving} className="gap-1">
-                {isSaving ? "Saving..." : "Let's Go"} <Sparkles className="w-4 h-4" />
-              </Button>
-            ) : (
-              <Button onClick={next} className="gap-1">
-                Continue <ChevronRight className="w-4 h-4" />
-              </Button>
-            )}
+            <div className="flex items-center gap-4">
+              <div className="flex gap-1.5">
+                {STEPS.map((_, i) => (
+                  <div key={i} className={`w-2 h-2 rounded-full transition-colors ${i === stepIndex ? "bg-primary" : i < stepIndex ? "bg-primary/40" : "bg-muted-foreground/20"}`} />
+                ))}
+              </div>
+              {isLast ? (
+                <Button onClick={finish} disabled={isSaving} className="gap-1">
+                  {isSaving ? "Saving..." : "Let's Go"} <Sparkles className="w-4 h-4" />
+                </Button>
+              ) : (
+                <Button onClick={next} className="gap-1">
+                  Continue <ChevronRight className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
           </div>
         </div>
       </motion.div>
