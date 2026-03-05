@@ -4,7 +4,10 @@
 // Note: @tauri-apps/api is only available in the desktop build, not in web
 
 export function isDesktopApp(): boolean {
-  return typeof window !== "undefined" && "__TAURI__" in window;
+  return (
+    typeof window !== "undefined" &&
+    ("__TAURI__" in window || "__TAURI_INTERNALS__" in window)
+  );
 }
 
 export async function getPlatformInfo(): Promise<{
