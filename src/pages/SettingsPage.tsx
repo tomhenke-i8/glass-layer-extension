@@ -1039,8 +1039,14 @@ function ReconfigureSection() {
       {showWizard && (
         <OnboardingWizard
           onComplete={async (prefs) => {
-            await savePreferences(prefs);
-            setShowWizard(false);
+            try {
+              await savePreferences(prefs);
+              setShowWizard(false);
+            } catch (err) {
+              console.error("Failed to save preferences:", err);
+              // Still close the wizard so user isn't stuck
+              setShowWizard(false);
+            }
           }}
           onSkip={() => setShowWizard(false)}
           isSaving={isSaving}
