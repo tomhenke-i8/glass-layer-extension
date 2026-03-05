@@ -50,7 +50,7 @@ export default function ReportsPage() {
       <div className="flex items-end justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Daily Reports</h2>
-          <p className="text-muted-foreground">AI-generated life coaching insights</p>
+          <p className="text-muted-foreground">AI-generated companion insights</p>
         </div>
         <div className="flex gap-2">
           <Link to="/reports/config">
