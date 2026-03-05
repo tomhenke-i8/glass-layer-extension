@@ -6,7 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AppShell from "@/components/AppShell";
-import LandingPage from "@/pages/LandingPage";
+import DesktopRedirect from "@/components/DesktopRedirect";
 import AuthPage from "@/pages/AuthPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import Dashboard from "@/pages/Dashboard";
@@ -34,7 +34,7 @@ const App = () => (
         <AuthProvider>
           <Routes>
             {/* Public pages */}
-            <Route path="/" element={<LandingPage />} />
+            <Route path="/" element={<DesktopRedirect />} />
             <Route path="/auth" element={<AuthPage />} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route path="/download" element={<DownloadExtension />} />

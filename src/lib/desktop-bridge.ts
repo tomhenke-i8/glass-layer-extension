@@ -62,3 +62,52 @@ export function onGenerateReport(callback: () => void): (() => void) | null {
   });
   return () => unlisten?.();
 }
+
+// ── Phase 2: Screen Capture ──────────────────────────────────────────
+
+export interface ScreenCaptureResult {
+  base64Png: string;
+}
+
+/**
+ * Capture a screenshot of the entire screen or a specific window.
+ * Returns base64-encoded PNG for Vision AI analysis.
+ */
+export async function captureScreen(windowTitle?: string): Promise<ScreenCaptureResult | null> {
+  if (!isDesktopApp()) return null;
+  try {
+    const tauriCore = (window as any).__TAURI__?.core;
+    if (!tauriCore?.invoke) return null;
+    const base64Png = await tauriCore.invoke("capture_screen", {
+      windowTitle: windowTitle ?? null,
+    });
+    return { base64Png };
+  } catch (e) {
+    console.warn("[Glass AI Desktop] Screen capture not available:", e);
+    return null;
+  }
+}
+
+// ── Phase 3: Active Window Detection ─────────────────────────────────
+
+export interface ActiveWindowInfo {
+  title: string;
+  processName: string;
+  pid: number;
+}
+
+/**
+ * Get info about the currently focused window on the user's OS.
+ * Enables contextual guidance for non-browser apps (e.g., Windows Settings).
+ */
+export async function getActiveWindow(): Promise<ActiveWindowInfo | null> {
+  if (!isDesktopApp()) return null;
+  try {
+    const tauriCore = (window as any).__TAURI__?.core;
+    if (!tauriCore?.invoke) return null;
+    return await tauriCore.invoke("get_active_window");
+  } catch (e) {
+    console.warn("[Glass AI Desktop] Active window detection not available:", e);
+    return null;
+  }
+}
