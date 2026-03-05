@@ -30,11 +30,11 @@ const Navbar = () => {
         <div className="hidden md:flex items-center gap-8">
           {navLinks.map((link) =>
             link.isAnchor ? (
-              <a key={link.href} href={link.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <a key={link.href} href={link.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium">
                 {link.label}
               </a>
             ) : (
-              <Link key={link.href} to={link.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors">
+              <Link key={link.href} to={link.href} className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium">
                 {link.label}
               </Link>
             )
