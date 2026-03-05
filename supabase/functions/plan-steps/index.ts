@@ -6,6 +6,148 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
+// ─── Enrichment Helpers ─────────────────────────────────────────────
+// These are optional — if they fail or timeout, plan-steps still works.
+
+/**
+ * Fetch real-time web context from Perplexity to ground AI guidance.
+ * Returns a short paragraph the AI can reference, or null on failure.
+ */
+async function fetchWebContext(
+  goal: string,
+  url: string,
+  pageTitle: string
+): Promise<string | null> {
+  const apiKey = Deno.env.get("PERPLEXITY_API_KEY");
+  if (!apiKey) {
+    console.log("Perplexity enrichment skipped — no API key");
+    return null;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 5000); // 5s max
+
+    const searchQuery = `How to ${goal} on ${url || pageTitle || "this website"}`;
+    console.log("Perplexity enrichment query:", searchQuery);
+
+    const response = await fetch("https://api.perplexity.ai/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "sonar",
+        messages: [
+          {
+            role: "system",
+            content:
+              "You are a concise research assistant. Provide a brief factual summary (under 150 words) about how to accomplish the user's goal on the specified website. Focus on current UI layout, menu locations, and required steps. If you don't know, say so briefly.",
+          },
+          { role: "user", content: searchQuery },
+        ],
+        temperature: 0.1,
+      }),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      console.error("Perplexity enrichment failed:", response.status);
+      return null;
+    }
+
+    const data = await response.json();
+    const answer = data.choices?.[0]?.message?.content || "";
+    const citations = data.citations || [];
+
+    if (!answer) return null;
+
+    const citationNote =
+      citations.length > 0
+        ? `\n[Sources: ${citations.slice(0, 3).join(", ")}]`
+        : "";
+
+    console.log("Perplexity enrichment successful");
+    return answer + citationNote;
+  } catch (err) {
+    // AbortError means timeout — that's fine, we just skip enrichment
+    if (err instanceof Error && err.name === "AbortError") {
+      console.log("Perplexity enrichment timed out — skipping");
+    } else {
+      console.error("Perplexity enrichment error:", err);
+    }
+    return null;
+  }
+}
+
+/**
+ * Fetch page content from Firecrawl when DOM elements are sparse.
+ * Returns scraped markdown, or null on failure.
+ * This is the "hybrid DOM + Vision" fallback from the ADR.
+ */
+async function fetchPageFallback(url: string): Promise<string | null> {
+  const apiKey = Deno.env.get("FIRECRAWL_API_KEY");
+  if (!apiKey) {
+    console.log("Firecrawl fallback skipped — no API key");
+    return null;
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000); // 8s max
+
+    console.log("Firecrawl fallback scraping:", url);
+
+    const response = await fetch("https://api.firecrawl.dev/v1/scrape", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        url,
+        formats: ["markdown"],
+        onlyMainContent: true,
+      }),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      console.error("Firecrawl fallback failed:", response.status);
+      return null;
+    }
+
+    const data = await response.json();
+    // Firecrawl v1 nests in data.data
+    const markdown = data.data?.markdown || data.markdown || "";
+
+    if (!markdown) return null;
+
+    // Truncate to ~2000 chars to keep prompt size reasonable
+    const truncated =
+      markdown.length > 2000
+        ? markdown.substring(0, 2000) + "\n...[truncated]"
+        : markdown;
+
+    console.log("Firecrawl fallback successful, length:", truncated.length);
+    return truncated;
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      console.log("Firecrawl fallback timed out — skipping");
+    } else {
+      console.error("Firecrawl fallback error:", err);
+    }
+    return null;
+  }
+}
+
+// ─── Main Handler ───────────────────────────────────────────────────
+
 serve(async (req) => {
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
@@ -21,7 +163,7 @@ serve(async (req) => {
     let userPrompt: string;
 
     if (mode === "chat") {
-      // Conversational chat mode — always produce actionable step-by-step guidance
+      // ── Chat mode (unchanged) ──────────────────────────────────
       const { messages = [], systemPrompt: customSystem } = body;
       systemPrompt = customSystem || `You are Glass AI, a Universal Task Engine that guides users step-by-step through ANY task on the web.
 
@@ -62,14 +204,12 @@ You MUST always respond with valid JSON in this exact format:
 
 If the conversation is casual with no task, omit the "steps" field entirely.
 Never dump all instructions as a text wall in "response" — that defeats the purpose. The steps array IS the guidance.`;
-      // Build messages array for chat
       const chatMessages = messages.map((m: any) => ({
         role: m.role === "user" ? "user" : "assistant",
         content: m.content,
       }));
       userPrompt = chatMessages.length > 0 ? chatMessages[chatMessages.length - 1].content : body.goal || "";
-      
-      // For chat mode, we pass the full conversation history
+
       const response = await fetch(
         "https://ai.gateway.lovable.dev/v1/chat/completions",
         {
@@ -111,7 +251,6 @@ Never dump all instructions as a text wall in "response" — that defeats the pu
       const aiResponse = await response.json();
       const content = aiResponse.choices?.[0]?.message?.content || "";
 
-      // Try to parse as JSON, otherwise return as plain response
       let parsed;
       try {
         const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
@@ -126,7 +265,6 @@ Never dump all instructions as a text wall in "response" — that defeats the pu
         }
       }
 
-      // Ensure response field exists
       if (!parsed.response && typeof content === "string") {
         parsed.response = content;
       }
@@ -134,8 +272,9 @@ Never dump all instructions as a text wall in "response" — that defeats the pu
       return new Response(JSON.stringify(parsed), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
+
     } else if (mode === "watchdog") {
-      // Light watchdog validation — fast single-pass verification of guidance steps
+      // ── Watchdog mode (unchanged) ──────────────────────────────
       const { goal, stepsToValidate } = body;
       systemPrompt = `You are a safety and accuracy validator for an AI navigation assistant. Given a user's goal and proposed guidance steps, verify:
 1. Do the steps logically achieve the goal?
@@ -154,39 +293,83 @@ Return valid JSON only:
 If everything looks correct, return {"valid": true, "issues": []}.
 Be fast and concise. Only flag genuine problems, not stylistic preferences.`;
       userPrompt = `Goal: "${goal}"\n\nProposed Steps:\n${stepsToValidate}\n\nValidate as JSON.`;
+
     } else if (mode === "coach") {
-      // Life-coach mode — broader guidance without DOM context
+      // ── Coach mode — NOW ENRICHED with Perplexity ──────────────
       const { goal } = body;
+
+      // Fetch real-time context from Perplexity (non-blocking, 5s timeout)
+      const webContext = await fetchWebContext(goal, "", "");
+
+      const enrichmentBlock = webContext
+        ? `\n\nREAL-TIME WEB CONTEXT (from live search — use this to ground your advice):\n${webContext}`
+        : "";
+
       systemPrompt = `You are Glass AI, a holistic life coach for the web. Given a user's goal, provide helpful step-by-step guidance that may include:
 - Money-saving tips and better deals
 - Time-saving shortcuts and tools
 - Problem-solving strategies
 - Consumer advocacy advice
 - Productivity recommendations
+${enrichmentBlock ? "\nYou have access to real-time web data below. Use it to make your guidance specific and current — reference actual prices, URLs, and steps." : ""}
 
 Return valid JSON only:
 {
   "steps": [{ "description": "...", "targetText": "", "targetRole": "" }],
   "canAchieve": true,
-  "message": "summary"
+  "message": "summary"${webContext ? ',\n  "sources": ["url1", "url2"]' : ""}
 }`;
-      userPrompt = `User Goal: "${goal}"\n\nProvide guidance as JSON.`;
+      userPrompt = `User Goal: "${goal}"${enrichmentBlock}\n\nProvide guidance as JSON.`;
+
     } else {
-      // Navigate mode — precise DOM-based step planning
-      // Support both old format (url/title/goal/elements) and new format (goal/domData)
+      // ── Navigate mode — NOW ENRICHED with Perplexity + Firecrawl fallback ──
       const goal = body.goal || body.domData?.goal;
       const url = body.url || body.domData?.url || "";
       const title = body.title || body.domData?.title || "";
       const elements = body.elements || body.domData?.elements || [];
       const viewport = body.domData?.viewport || { width: 1920, height: 1080 };
 
+      // ── Enrichment: run Perplexity + (optionally) Firecrawl in parallel ──
+      const enrichmentPromises: Promise<any>[] = [
+        fetchWebContext(goal, url, title),
+      ];
+
+      // If DOM elements are sparse (< 5), try Firecrawl as fallback
+      const isSparseDOM = elements.length < 5;
+      if (isSparseDOM && url) {
+        console.log(`Sparse DOM detected (${elements.length} elements) — triggering Firecrawl fallback`);
+        enrichmentPromises.push(fetchPageFallback(url));
+      }
+
+      const enrichmentResults = await Promise.allSettled(enrichmentPromises);
+
+      const webContext =
+        enrichmentResults[0].status === "fulfilled"
+          ? enrichmentResults[0].value
+          : null;
+
+      const firecrawlContent =
+        isSparseDOM && enrichmentResults[1]?.status === "fulfilled"
+          ? enrichmentResults[1].value
+          : null;
+
+      // ── Build DOM summary ──
       const domSummary = elements
         .slice(0, 100)
         .map(
           (el: any, i: number) =>
-            `[${i}] <${el.tag}> text="${el.text}" aria="${el.ariaLabel || el.ariaLabel || ""}" role="${el.role || ""}" selector="${el.selector || el.cssSelector || ""}" placeholder="${el.placeholder || ""}" href="${el.href || ""}" id="${el.id || ""}" classes="${(el.classes || []).join(" ")}"`
+            `[${i}] <${el.tag}> text="${el.text}" aria="${el.ariaLabel || ""}" role="${el.role || ""}" selector="${el.selector || el.cssSelector || ""}" placeholder="${el.placeholder || ""}" href="${el.href || ""}" id="${el.id || ""}" classes="${(el.classes || []).join(" ")}"`
         )
         .join("\n");
+
+      // ── Build enrichment blocks for the prompt ──
+      const webContextBlock = webContext
+        ? `\n\nREAL-TIME WEB CONTEXT (from Perplexity search — use this to verify element names, menu locations, and correct flow):\n${webContext}`
+        : "";
+
+      const firecrawlBlock = firecrawlContent
+        ? `\n\nPAGE CONTENT FALLBACK (scraped via Firecrawl because DOM elements were sparse — use this to understand the page structure):\n${firecrawlContent}`
+        : "";
 
       systemPrompt = `You are Glass AI, an expert UI navigation assistant. Given a user's goal and a list of interactive DOM elements on the current page, generate a precise step-by-step plan to accomplish the goal.
 
@@ -197,6 +380,8 @@ RULES:
 - If the goal cannot be accomplished with visible elements, say so
 - Consider that actions may cause page navigation or modal popups
 - Return valid JSON only, no markdown
+${webContext ? "- You have REAL-TIME WEB CONTEXT below. Use it to verify your step sequence is correct and matches the actual current UI of this website. If the web context contradicts the DOM, prefer the DOM (it's what the user actually sees)." : ""}
+${firecrawlContent ? "- The DOM had very few elements, so page content was scraped as a fallback. Use it to infer what interactive elements likely exist." : ""}
 
 OUTPUT FORMAT (JSON only):
 {
@@ -227,11 +412,12 @@ Viewport: ${viewport.width}x${viewport.height}
 User Goal: "${goal}"
 
 Interactive Elements:
-${domSummary}
+${domSummary || "(no elements detected)"}${webContextBlock}${firecrawlBlock}
 
 Generate the guidance plan as JSON.`;
     }
 
+    // ── Shared AI call for non-chat modes ──────────────────────────
     const response = await fetch(
       "https://ai.gateway.lovable.dev/v1/chat/completions",
       {
@@ -278,8 +464,8 @@ Generate the guidance plan as JSON.`;
       const jsonMatch = content.match(/```(?:json)?\s*([\s\S]*?)```/);
       const jsonStr = jsonMatch ? jsonMatch[1] : content;
       const rawParsed = JSON.parse(jsonStr.trim());
-      
-      // Normalize: ensure both `plan` and flat `steps`/`canAchieve` exist for backward compat
+
+      // Normalize: ensure both `plan` and flat `steps`/`canAchieve` exist
       if (rawParsed.plan) {
         parsed = {
           plan: rawParsed.plan,
@@ -296,7 +482,6 @@ Generate the guidance plan as JSON.`;
       }
     } catch (parseError) {
       console.error("Failed to parse AI response:", content);
-      // Try extracting raw JSON object
       try {
         const rawJson = content.match(/\{[\s\S]*\}/);
         parsed = rawJson ? JSON.parse(rawJson[0]) : { steps: [], canAchieve: false, message: "Could not parse AI response" };
