@@ -190,9 +190,9 @@ export default function CoachingPanel() {
         </div>
       )}
 
-      {/* Simulated overlay preview */}
+      {/* Simulated Glass Layer preview */}
       <div className="rounded-xl border border-border bg-card p-5">
-        <h3 className="text-sm font-semibold text-foreground mb-3">Overlay Preview</h3>
+        <h3 className="text-sm font-semibold text-foreground mb-3">Glass Layer Preview</h3>
         <div className="relative bg-secondary/30 rounded-lg h-64 overflow-hidden border border-border/30">
           <div className="p-4 space-y-3">
             <div className="h-3 w-32 bg-muted-foreground/10 rounded" />
