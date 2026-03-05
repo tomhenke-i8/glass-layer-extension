@@ -319,9 +319,9 @@ function SuggestionsStep({ prefs, onChange }: { prefs: any; onChange: (u: any) =
       id: "suggest_alternatives",
       key: "suggest_alternatives" as const,
       icon: TrendingUp,
-      title: "Flag money-saving opportunities",
-      description: "\"That subscription renewed at $29/mo — I found the same thing for $12/mo.\"",
-      example: "Cheaper alternatives, better deals, or redundant subscriptions you might want to cancel.",
+      title: "Flag savings & build personal tools",
+      description: "\"That subscription renewed at $29/mo — I found the same thing for $12/mo.\" Or: \"You do this 3-step process every Monday — want me to create a personal shortcut for you?\"",
+      example: "Cheaper alternatives, redundant subscriptions, and custom mini-tools built from your repetitive patterns.",
     },
   ];
 
