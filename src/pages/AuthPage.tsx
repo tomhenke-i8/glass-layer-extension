@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { isDesktopApp } from "@/lib/desktop-bridge";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +17,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const isDesktop = isDesktopApp();
 
   useEffect(() => {
     if (user) navigate("/dashboard", { replace: true });
@@ -78,7 +80,7 @@ export default function AuthPage() {
 
         {/* Card */}
         <div className="rounded-2xl border border-border bg-card p-8 shadow-lg">
-          {!isForgot && (
+          {!isForgot && !isDesktop && (
             <Button
               variant="outline"
               className="mb-6 w-full gap-2 border-border"
@@ -94,7 +96,7 @@ export default function AuthPage() {
             </Button>
           )}
 
-          {!isForgot && (
+          {!isForgot && !isDesktop && (
             <div className="relative mb-6">
               <div className="absolute inset-0 flex items-center">
                 <div className="w-full border-t border-border" />
