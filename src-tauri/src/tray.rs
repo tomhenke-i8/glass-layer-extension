@@ -18,6 +18,7 @@ pub fn create_tray(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
     let menu = Menu::with_items(app, &[&show, &companion, &reports, &separator, &quit])?;
 
     TrayIconBuilder::new()
+        .icon(app.default_window_icon().cloned().expect("No default window icon set"))
         .menu(&menu)
         .tooltip("Glass AI — Universal Companion")
         .on_menu_event(move |app, event| {
