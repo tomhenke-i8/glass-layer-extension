@@ -29,7 +29,7 @@ Glass AI guides users through multi-page workflows on arbitrary websites. When a
 | **TTL** | OTP: 5 min, codes/refs: 1 hour, passwords: never stored unless user opts in |
 | **Privacy gate** | PII auto-masking runs BEFORE storage. SSNs, credit cards, health data are NEVER stored. |
 | **Suggestion UX** | When user lands on a page with empty inputs that match a captured value's type, Glass Panel shows: "I captured [N] values from your recent browsing that may fit fields on this page. Want me to fill them?" |
-| **Fill behavior** | Batch fill on consent → user reviews → user clicks Save. Teaching principle preserved. |
+| **Fill behavior** | Batch fill on consent → user reviews → user clicks Save. Human-in-the-loop preserved. |
 
 ### Tier 1 — Session Continuity (P1, Planned)
 | Attribute | Value |
@@ -102,7 +102,7 @@ Every value passes through the PII filter BEFORE entering any storage tier:
 
 4. **"Yes, fill them"** → all matching fields populate simultaneously with a brief glow animation. User reviews and clicks Save themselves.
 
-5. **Principle:** Teaching, not doing. The user always has the final decision. Glass AI never submits forms — only fills fields on explicit consent.
+5. **Principle:** Human-in-the-loop companion. The user always has the final decision. Glass AI never submits forms — only fills fields on explicit consent. As the Autonomy Dial advances, low-risk actions (filling known fields) may auto-execute while high-risk actions (submit, purchase, delete) always require consent.
 
 ---
 
@@ -154,12 +154,56 @@ No existing product combines:
 - Universal (works on ANY site with ANY form, zero pre-configuration)
 - AI-driven field matching (semantic label matching, not hardcoded field maps)
 - Privacy-first (local-first, user consent required, PII auto-masked)
-- Teaching UX (suggest and batch-fill on consent, never silent auto-fill)
+- Human-in-the-loop UX (suggest and batch-fill on consent, auto-execute low-risk with Autonomy Dial)
 - Cross-domain memory (data from Site A suggests fills on Site B)
+- Autonomy Dial readiness (architecture supports progression from companion → co-pilot → autopilot)
 
 ---
 
-## 7. Open Questions
+## 7. Autonomy Dial Framework
+
+Glass AI is architected for a progressive autonomy spectrum — the "Autonomy Dial." The strategic insight: while competitors race to build fully autonomous agents that struggle with trust and accuracy, Glass AI starts as the transparent companion that earns trust by showing its work. Every interaction trains intent understanding, builds the cross-domain data graph, and validates execution accuracy. When the user is ready — or when the market demands it — we turn the dial.
+
+### Phase 1: Companion (Current)
+- Observe, suggest, fill forms with consent, guide visually
+- Human clicks every button, makes every decision
+- Glass AI provides the intelligence, human provides the agency
+- **Value:** Universal coverage today — works on any site, any task
+
+### Phase 2: Co-pilot (Near-term)
+- Auto-execute low-risk actions (fill known fields, click "Next" buttons)
+- Confirm medium-risk actions ("I'm about to navigate to Settings — OK?")
+- Always-confirm high-risk actions (submit, purchase, delete, send)
+- User-configurable trust thresholds per domain and action type
+- **Value:** 3-5x speed improvement on repetitive workflows
+
+### Phase 3: Autopilot (Future)
+- Full task execution with human override at any point
+- Complete audit trail with step-by-step replay
+- One-click rollback for reversible actions
+- Anomaly detection pauses execution when patterns change
+- **Value:** 10x+ productivity, "set it and forget it" for routine tasks
+
+### Consent Tier System (Planned)
+
+| Tier | Risk Level | Examples | Behavior |
+|------|-----------|----------|----------|
+| **Auto** | Low | Fill known form fields, scroll, highlight | Execute silently, log action |
+| **Notify** | Medium | Click navigation buttons, open dropdowns, select options | Execute + show brief toast notification |
+| **Confirm** | High | Submit forms, send emails, make purchases, delete data | Pause + require explicit user approval |
+| **Block** | Critical | Financial transactions over threshold, irreversible deletes | Require 2-step confirmation + cooldown |
+
+Users can customize tier assignments per domain, per action type, and globally. The system defaults to the most conservative tier and learns from user behavior.
+
+### Strategic Rationale
+
+> "Glass AI is building the trust infrastructure for web automation. We start where no one else is — as a transparent companion that earns trust by showing its work. Every interaction trains our understanding of user intent, builds our cross-domain data graph, and validates our execution accuracy. When the user is ready — or when the market demands it — we turn the dial from companion to co-pilot to autopilot. We're not building an agent that asks for permission. We're building the only agent that already earned it."
+
+**Defensibility:** By the time autonomous agents solve trust for 10 tasks, Glass AI's companion model has covered 10,000 across every domain — with the behavioral data to automate them accurately when the dial turns.
+
+---
+
+## 8. Open Questions
 
 1. **Consent granularity:** Per-value opt-in vs. per-type opt-in vs. global toggle? (Current: global toggle per privacy tier)
 2. **Cross-device sync format:** JSON blobs vs. vector embeddings? (Deferred to P3)
@@ -168,6 +212,8 @@ No existing product combines:
 5. **Notification fatigue:** How often should we surface "I can fill fields" before it becomes annoying? (Suggest: max 1 per page load, dismissable with "don't ask on this site")
 6. **Domain-specific capture patterns:** Should we add vertical-specific patterns (e.g., VIN numbers for insurance, EIN for tax) beyond the generic P0 patterns? (P2)
 7. **Field confidence thresholds:** When matching captured data to form fields across different domains, what confidence score justifies a suggestion vs. requiring explicit user selection? (P2)
+8. **Autonomy Dial defaults:** What should the default consent tier be for new users? (Recommendation: all actions start at "Confirm" tier, user opts into lower tiers per domain)
+9. **Rollback architecture:** For Phase 3 autopilot, how do we implement undo for irreversible actions like sent emails or submitted forms? (Requires integration with host app APIs where available)
 
 ---
 
