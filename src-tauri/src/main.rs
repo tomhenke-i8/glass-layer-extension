@@ -68,7 +68,7 @@ fn main() {
             app.handle().plugin(
                 tauri_plugin_global_shortcut::Builder::new()
                     .with_handler(move |_app, _shortcut, event| {
-                        if event == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
                             if let Some(window) = handle_for_shortcut.get_webview_window("main") {
                                 // Toggle visibility: if visible and focused, hide; otherwise show
                                 let is_visible = window.is_visible().unwrap_or(false);
