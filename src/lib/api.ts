@@ -40,3 +40,56 @@ export async function generateDailyReport(date: string = new Date().toISOString(
 
   return data;
 }
+
+// --- Contextual Search (Perplexity) ---
+
+export interface ContextualSearchOptions {
+  model?: "sonar" | "sonar-pro" | "sonar-reasoning";
+  recency?: "day" | "week" | "month" | "year";
+  domains?: string[];
+  temperature?: number;
+}
+
+export interface ContextualSearchResult {
+  success: boolean;
+  answer?: string;
+  citations?: string[];
+  model?: string;
+  error?: string;
+}
+
+export async function contextualSearch(
+  query: string,
+  context?: { url?: string; pageTitle?: string; goal?: string },
+  options?: ContextualSearchOptions
+): Promise<ContextualSearchResult> {
+  const { data, error } = await supabase.functions.invoke("contextual-search", {
+    body: { query, context, options },
+  });
+
+  if (error) return { success: false, error: error.message };
+  return data;
+}
+
+// --- Page Analysis (Firecrawl) ---
+
+export interface PageAnalysisResult {
+  success: boolean;
+  markdown?: string;
+  links?: string[];
+  metadata?: Record<string, unknown>;
+  error?: string;
+}
+
+export async function analyzePage(
+  url: string,
+  mode: "scrape" | "map" | "search" = "scrape",
+  options?: Record<string, unknown>
+): Promise<PageAnalysisResult> {
+  const { data, error } = await supabase.functions.invoke("analyze-page", {
+    body: { url, mode, options },
+  });
+
+  if (error) return { success: false, error: error.message };
+  return data;
+}
