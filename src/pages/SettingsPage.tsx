@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
-import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, EyeOff, Lock, Database, Server, Trash2, ClipboardList, Brain, RefreshCw, Search, Filter, FileDown, Cloud, CloudOff, Sparkles, Link2, Zap, Layers } from "lucide-react";
+import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, EyeOff, Lock, Database, Server, Trash2, ClipboardList, Brain, RefreshCw, Search, Filter, FileDown, Cloud, CloudOff, Sparkles, Link2, Zap, Layers, RotateCcw } from "lucide-react";
 import TaskProfileManager from "@/components/settings/TaskProfileManager";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
+import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 
 type PrivacyTier = "local" | "encrypted" | "enterprise";
 type AiStyle = "concise" | "verbose";
@@ -897,6 +899,9 @@ export default function SettingsPage() {
         </Link>
       </div>
 
+      {/* Reconfigure Onboarding */}
+      <ReconfigureSection />
+
       {/* Task Profiles */}
       <TaskProfileManager />
 
@@ -930,5 +935,74 @@ export default function SettingsPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+// ===== Reconfigure Onboarding =====
+function ReconfigureSection() {
+  const [showWizard, setShowWizard] = useState(false);
+  const { preferences, savePreferences, isSaving } = useUserPreferences();
+
+  const labels: Record<string, string> = {
+    always_on: "Always Watching",
+    on_demand: "Only When Asked",
+    companion: "Companion",
+    copilot: "Co-pilot",
+    autopilot: "Autopilot",
+    local: "Local Only",
+    encrypted: "Cloud Sync",
+    enterprise: "Enterprise",
+    daily: "Daily",
+    weekly: "Weekly",
+    biweekly: "Every Other Day",
+    none: "None",
+  };
+
+  return (
+    <>
+      <div className="rounded-xl border border-border bg-card p-5">
+        <div className="flex items-center justify-between mb-3">
+          <div className="flex items-center gap-2">
+            <RotateCcw className="w-4 h-4 text-primary" />
+            <h3 className="text-sm font-semibold text-foreground">Companion Configuration</h3>
+          </div>
+          <button
+            onClick={() => setShowWizard(true)}
+            className="text-xs text-primary hover:text-primary/80 font-medium transition-colors"
+          >
+            Reconfigure
+          </button>
+        </div>
+        {preferences ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {[
+              { label: "Monitoring", value: labels[preferences.monitoring_mode] || preferences.monitoring_mode },
+              { label: "Autonomy", value: labels[preferences.consent_tier] || preferences.consent_tier },
+              { label: "Storage", value: labels[preferences.privacy_mode] || preferences.privacy_mode },
+              { label: "Reports", value: labels[preferences.report_schedule] || preferences.report_schedule },
+              { label: "PII Masking", value: preferences.pii_masking ? "On" : "Off" },
+              { label: "HIPAA", value: preferences.hipaa_mode ? "On" : "Off" },
+            ].map((item) => (
+              <div key={item.label} className="p-2.5 rounded-lg bg-secondary/30 border border-border/50">
+                <span className="text-[10px] text-muted-foreground block">{item.label}</span>
+                <span className="text-xs font-medium text-foreground">{item.value}</span>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">Not yet configured. Run the setup wizard to get started.</p>
+        )}
+      </div>
+
+      {showWizard && (
+        <OnboardingWizard
+          onComplete={async (prefs) => {
+            await savePreferences(prefs);
+            setShowWizard(false);
+          }}
+          isSaving={isSaving}
+        />
+      )}
+    </>
   );
 }

@@ -317,6 +317,60 @@ export type Database = {
         }
         Relationships: []
       }
+      user_preferences: {
+        Row: {
+          consent_tier: string
+          created_at: string
+          excluded_domains: string[]
+          hipaa_mode: boolean
+          id: string
+          monitoring_mode: string
+          onboarding_completed: boolean
+          onboarding_completed_at: string | null
+          pii_masking: boolean
+          privacy_mode: string
+          report_dimensions: Json
+          report_schedule: string
+          report_time: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          consent_tier?: string
+          created_at?: string
+          excluded_domains?: string[]
+          hipaa_mode?: boolean
+          id?: string
+          monitoring_mode?: string
+          onboarding_completed?: boolean
+          onboarding_completed_at?: string | null
+          pii_masking?: boolean
+          privacy_mode?: string
+          report_dimensions?: Json
+          report_schedule?: string
+          report_time?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          consent_tier?: string
+          created_at?: string
+          excluded_domains?: string[]
+          hipaa_mode?: boolean
+          id?: string
+          monitoring_mode?: string
+          onboarding_completed?: boolean
+          onboarding_completed_at?: string | null
+          pii_masking?: boolean
+          privacy_mode?: string
+          report_dimensions?: Json
+          report_schedule?: string
+          report_time?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
