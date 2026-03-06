@@ -53,7 +53,7 @@ fn get_active_window() -> Result<serde_json::Value, String> {
     match win {
         Ok(w) => Ok(serde_json::json!({
             "title": w.title,
-            "processName": w.process_name,
+            "processName": w.process_path,
             "pid": w.process_id,
         })),
         Err(()) => Err("Could not detect active window".to_string()),
