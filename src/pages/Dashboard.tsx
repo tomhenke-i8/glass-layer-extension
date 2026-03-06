@@ -132,6 +132,20 @@ export default function Dashboard() {
     setWelcomeDismissed(true);
   };
 
+  // Show onboarding wizard if user hasn't completed it (and didn't skip)
+  if (!prefsLoading && needsOnboarding && !onboardingSkipped) {
+    return (
+      <OnboardingWizard
+        onComplete={async (prefs) => {
+          await savePreferences(prefs);
+          toast.success("Preferences saved! You're all set.");
+        }}
+        onSkip={() => setOnboardingSkipped(true)}
+        isSaving={isSavingPrefs}
+      />
+    );
+  }
+
   // New users see the welcome card (unless dismissed)
   if (tier === "new" && !welcomeDismissed) {
     return (
