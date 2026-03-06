@@ -48,12 +48,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <nav className="flex items-center gap-1 overflow-x-auto">
             {visibleNav.map(({ to, icon: Icon, label }) => {
               const active = location.pathname === to;
+              const lastDownloaded = typeof window !== "undefined" ? localStorage.getItem("glassai_ext_version") : null;
+              const showUpdateDot = to === "/download" && (!lastDownloaded || lastDownloaded !== EXTENSION_CURRENT_VERSION);
               return (
                 <Tooltip key={to}>
                   <TooltipTrigger asChild>
                     <Link
                       to={to}
-                      className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all whitespace-nowrap ${
+                      className={`relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all whitespace-nowrap ${
                         active
                           ? "bg-primary/10 text-primary"
                           : "text-muted-foreground hover:bg-secondary hover:text-foreground"
@@ -61,6 +63,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                     >
                       <Icon className="h-4 w-4" />
                       <span className="hidden lg:inline">{label}</span>
+                      {showUpdateDot && (
+                        <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-destructive animate-pulse" />
+                      )}
                     </Link>
                   </TooltipTrigger>
                   <TooltipContent side="bottom" className="lg:hidden">

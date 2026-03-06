@@ -59,7 +59,7 @@ export function useUserTier(): UserTierResult & { isLoading: boolean } {
 
 /** Which nav items are visible per tier */
 export const tierNavFilter: Record<UserTier, string[]> = {
-  new: ["/dashboard", "/coach", "/chat", "/download"],
-  intermediate: ["/dashboard", "/coach", "/chat", "/sessions", "/reports", "/extension", "/download"],
-  power: ["/dashboard", "/coach", "/chat", "/sessions", "/reports", "/achievements", "/sharing", "/settings", "/extension", "/download"],
+  new: ["/dashboard", "/coach", "/chat", "/followups", "/download"],
+  intermediate: ["/dashboard", "/coach", "/chat", "/sessions", "/reports", "/followups", "/extension", "/download"],
+  power: ["/dashboard", "/coach", "/chat", "/sessions", "/reports", "/achievements", "/sharing", "/followups", "/settings", "/extension", "/download"],
 };

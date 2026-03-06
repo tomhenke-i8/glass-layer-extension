@@ -75,6 +75,7 @@ const DownloadExtension = () => {
 
       const content = await zip.generateAsync({ type: "blob" });
       saveAs(content, "glass-ai-extension.zip");
+      localStorage.setItem("glassai_ext_version", "0.4.0");
       setDownloaded(true);
     } catch (err) {
       console.error("Download failed:", err);
