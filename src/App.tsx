@@ -21,6 +21,7 @@ import SharingPage from "@/pages/SharingPage";
 import CoachingPanel from "@/components/CoachingPanel";
 import ChatPage from "@/pages/ChatPage";
 import DemoPage from "@/pages/DemoPage";
+import FollowUpQueue from "@/pages/FollowUpQueue";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();

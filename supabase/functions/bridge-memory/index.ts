@@ -190,6 +190,102 @@ serve(async (req) => {
       });
     }
 
+    if (action === "save_followup") {
+      // Save selected text as a follow-up item in behavioral_memory
+      const { entry } = body;
+      if (!entry || !entry.value) {
+        return new Response(JSON.stringify({ error: "Missing entry value" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const expiresAt = new Date();
+      expiresAt.setDate(expiresAt.getDate() + 90); // 90-day retention for follow-ups
+
+      const { data, error: insertError } = await supabase
+        .from("behavioral_memory")
+        .insert({
+          user_id: user.id,
+          type: "follow_up",
+          value: entry.value,
+          label: entry.label || "Follow-up",
+          source_url: entry.source_url || "",
+          source_title: entry.source_title || "",
+          domain: entry.domain || "",
+          field_name: entry.field_name || "user_saved",
+          field_type: entry.field_type || "selection",
+          embedding_text: entry.embedding_text || `Follow-up: ${entry.value}`,
+          captured_at: entry.captured_at || new Date().toISOString(),
+          expires_at: expiresAt.toISOString(),
+        })
+        .select()
+        .single();
+
+      if (insertError) throw insertError;
+
+      // Also bridge to shared_memory for cross-product visibility
+      await supabase.from("shared_memory").insert({
+        user_id: user.id,
+        source_product: "glassai",
+        event_type: "follow_up",
+        payload: {
+          value: entry.value,
+          source_url: entry.source_url,
+          source_title: entry.source_title,
+          domain: entry.domain,
+        },
+        metadata: { saved_via: "context_menu", behavioral_memory_id: data?.id },
+      });
+
+      return new Response(JSON.stringify({ saved: true, id: data?.id }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "get_followups") {
+      // Retrieve follow-up items for the dashboard
+      const { status: filterStatus, limit: lim = 50 } = body;
+      let query = supabase
+        .from("behavioral_memory")
+        .select("*")
+        .eq("user_id", user.id)
+        .eq("type", "follow_up")
+        .gt("expires_at", new Date().toISOString())
+        .order("captured_at", { ascending: false })
+        .limit(Math.min(lim, 200));
+
+      const { data, error: queryError } = await query;
+      if (queryError) throw queryError;
+
+      return new Response(JSON.stringify({ followups: data || [] }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    if (action === "resolve_followup") {
+      // Mark a follow-up as resolved by updating its label
+      const { id } = body;
+      if (!id) {
+        return new Response(JSON.stringify({ error: "Missing id" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const { error: updateError } = await supabase
+        .from("behavioral_memory")
+        .update({ label: "Follow-up (Resolved)", field_name: "resolved" })
+        .eq("id", id)
+        .eq("user_id", user.id);
+
+      if (updateError) throw updateError;
+
+      return new Response(JSON.stringify({ resolved: true }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     return new Response(JSON.stringify({ error: "Unknown action" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
