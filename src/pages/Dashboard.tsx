@@ -83,6 +83,9 @@ export default function Dashboard() {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
 
+  const { needsOnboarding, savePreferences, isSaving: isSavingPrefs, isLoading: prefsLoading } = useUserPreferences();
+  const [onboardingSkipped, setOnboardingSkipped] = useState(false);
+
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
     queryFn: async () => {
