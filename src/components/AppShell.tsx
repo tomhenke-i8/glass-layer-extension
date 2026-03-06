@@ -7,6 +7,8 @@ import { useUserTier, tierNavFilter } from "@/hooks/useUserTier";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 
+const EXTENSION_CURRENT_VERSION = "0.4.0";
+
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/coach", icon: Compass, label: "Companion" },
