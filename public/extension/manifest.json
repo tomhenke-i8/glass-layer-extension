@@ -23,7 +23,7 @@
   ],
   "externally_connectable": {
     "ids": ["*"],
-    "matches": ["*://*.lovable.app/*"]
+    "matches": ["*://*.lovable.app/*", "*://glassai.dev/*", "*://*.glassai.dev/*"]
   },
   "icons": {
     "16": "icons/icon16.png",

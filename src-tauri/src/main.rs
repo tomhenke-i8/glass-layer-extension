@@ -1,5 +1,5 @@
 // Glass AI Desktop — Main Entry Point
-// System tray, global hotkeys, auto-start, and IPC bridge
+// System tray, global hotkeys, auto-start, clipboard monitoring, and IPC bridge
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
@@ -7,6 +7,8 @@ mod tray;
 
 use tauri::Manager;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut};
+use std::sync::{Arc, Mutex};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 #[tauri::command]
 fn get_platform_info() -> serde_json::Value {
@@ -60,25 +62,84 @@ fn get_active_window() -> Result<serde_json::Value, String> {
     }
 }
 
+// ── Clipboard Monitoring State ──────────────────────────────────────
+
+#[derive(Clone, serde::Serialize)]
+struct ClipboardEntry {
+    text: String,
+    timestamp: u64,
+    source_window: String,
+}
+
+struct ClipboardState {
+    history: Vec<ClipboardEntry>,
+    last_content: String,
+    monitoring: bool,
+}
+
+type ClipboardStore = Arc<Mutex<ClipboardState>>;
+
+/// Get the clipboard history (last 50 entries).
+#[tauri::command]
+fn get_clipboard_history(state: tauri::State<'_, ClipboardStore>) -> Vec<ClipboardEntry> {
+    let store = state.lock().unwrap();
+    store.history.clone()
+}
+
+/// Toggle clipboard monitoring on/off.
+#[tauri::command]
+fn set_clipboard_monitoring(enabled: bool, state: tauri::State<'_, ClipboardStore>) -> bool {
+    let mut store = state.lock().unwrap();
+    store.monitoring = enabled;
+    enabled
+}
+
+/// Check if clipboard monitoring is active.
+#[tauri::command]
+fn get_clipboard_monitoring_status(state: tauri::State<'_, ClipboardStore>) -> bool {
+    let store = state.lock().unwrap();
+    store.monitoring
+}
+
+/// Clear clipboard history.
+#[tauri::command]
+fn clear_clipboard_history(state: tauri::State<'_, ClipboardStore>) {
+    let mut store = state.lock().unwrap();
+    store.history.clear();
+}
+
 fn main() {
+    // Initialize clipboard state
+    let clipboard_state: ClipboardStore = Arc::new(Mutex::new(ClipboardState {
+        history: Vec::new(),
+        last_content: String::new(),
+        monitoring: false,
+    }));
+
+    let clipboard_for_poll = clipboard_state.clone();
+
     tauri::Builder::default()
+        .manage(clipboard_state)
         // Auto-start on system boot
         .plugin(tauri_plugin_autostart::init(
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             Some(vec![]),
         ))
-        // Global keyboard shortcut plugin (handler registered in .setup())
+        // Global keyboard shortcut plugin
         // Desktop notifications
         .plugin(tauri_plugin_notification::init())
         // Shell commands
         .plugin(tauri_plugin_shell::init())
-        // Setup: tray icon + global shortcut registration
-        .setup(|app| {
+        // Clipboard access
+        .plugin(tauri_plugin_clipboard_manager::init())
+        // Auto-updater — checks for updates from your release endpoint
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        // Setup: tray icon + global shortcut + clipboard polling
+        .setup(move |app| {
             // ── System Tray ──
             let handle = app.handle().clone();
             if let Err(e) = tray::create_tray(&handle) {
                 eprintln!("[Glass AI] Failed to create system tray: {}", e);
-                // Non-fatal — app still works without tray
             }
 
             // ── Global Shortcut: Ctrl+G (Windows/Linux) / Cmd+G (macOS) ──
@@ -90,7 +151,6 @@ fn main() {
                     .with_handler(move |_app, _shortcut, event| {
                         if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
                             if let Some(window) = handle_for_shortcut.get_webview_window("main") {
-                                // Toggle visibility: if visible and focused, hide; otherwise show
                                 let is_visible = window.is_visible().unwrap_or(false);
                                 let is_focused = window.is_focused().unwrap_or(false);
                                 if is_visible && is_focused {
@@ -110,6 +170,66 @@ fn main() {
                 eprintln!("[Glass AI] Failed to register Ctrl+G shortcut: {}", e);
             });
 
+            // ── Clipboard Polling (every 2 seconds) ──
+            let clipboard_store = clipboard_for_poll.clone();
+            let app_handle = app.handle().clone();
+            std::thread::spawn(move || {
+                loop {
+                    std::thread::sleep(std::time::Duration::from_secs(2));
+
+                    let is_monitoring = {
+                        let store = clipboard_store.lock().unwrap();
+                        store.monitoring
+                    };
+
+                    if !is_monitoring {
+                        continue;
+                    }
+
+                    // Read clipboard via the plugin
+                    if let Ok(clipboard) = app_handle.try_state::<tauri_plugin_clipboard_manager::ClipboardManager>() {
+                        if let Ok(text) = clipboard.read_text() {
+                            let text = text.trim().to_string();
+                            if text.is_empty() {
+                                continue;
+                            }
+
+                            let mut store = clipboard_store.lock().unwrap();
+                            if text != store.last_content {
+                                store.last_content = text.clone();
+
+                                // Get active window for context
+                                let source = active_win_pos_rs::get_active_window()
+                                    .map(|w| w.title)
+                                    .unwrap_or_default();
+
+                                let timestamp = SystemTime::now()
+                                    .duration_since(UNIX_EPOCH)
+                                    .unwrap_or_default()
+                                    .as_secs();
+
+                                let entry = ClipboardEntry {
+                                    text,
+                                    timestamp,
+                                    source_window: source,
+                                };
+
+                                // Emit to frontend
+                                if let Some(window) = app_handle.get_webview_window("main") {
+                                    let _ = window.emit("clipboard-change", &entry);
+                                }
+
+                                store.history.push(entry);
+                                // Cap at 50 entries
+                                if store.history.len() > 50 {
+                                    store.history.remove(0);
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
             println!("[Glass AI] Desktop app ready — Ctrl+G to toggle window");
 
             Ok(())
@@ -120,6 +240,10 @@ fn main() {
             notify_user,
             capture_screen,
             get_active_window,
+            get_clipboard_history,
+            set_clipboard_monitoring,
+            get_clipboard_monitoring_status,
+            clear_clipboard_history,
         ])
         .run(tauri::generate_context!())
         .expect("Failed to launch Glass AI Desktop");
