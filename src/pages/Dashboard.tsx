@@ -17,6 +17,8 @@ import QuickActions from "@/components/QuickActions";
 import InlineChatSheet from "@/components/InlineChatSheet";
 import DesktopStatusPanel from "@/components/DesktopStatusPanel";
 import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
+import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
