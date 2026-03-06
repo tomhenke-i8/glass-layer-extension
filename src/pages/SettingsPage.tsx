@@ -147,9 +147,12 @@ function CrossProductBridge() {
   const [products, setProducts] = useState<string[]>([]);
   const [bridging, setBridging] = useState(false);
   const [bridgedCount, setBridgedCount] = useState<number | null>(null);
+  const [lastSyncTime, setLastSyncTime] = useState<string | null>(null);
+  const [sharedCount, setSharedCount] = useState<number | null>(null);
 
   useEffect(() => {
     loadProducts();
+    loadSyncStatus();
   }, []);
 
   const loadProducts = async () => {
@@ -158,6 +161,22 @@ function CrossProductBridge() {
         body: { action: "products" },
       });
       if (!error && data?.products) setProducts(data.products);
+    } catch { /* silent */ }
+  };
+
+  const loadSyncStatus = async () => {
+    try {
+      const { data, error, count } = await supabase
+        .from("shared_memory")
+        .select("created_at", { count: "exact" })
+        .order("created_at", { ascending: false })
+        .limit(1);
+      if (!error) {
+        setSharedCount(count || 0);
+        if (data && data.length > 0) {
+          setLastSyncTime(data[0].created_at);
+        }
+      }
     } catch { /* silent */ }
   };
 
@@ -170,6 +189,7 @@ function CrossProductBridge() {
       if (!error && data) {
         setBridgedCount(data.bridged || 0);
         loadProducts();
+        loadSyncStatus();
       }
     } catch { /* silent */ }
     setBridging(false);
@@ -183,13 +203,36 @@ function CrossProductBridge() {
     "5500insights": { name: "5500 Insights", icon: "📊" },
   };
 
+  const formatSyncTime = (iso: string) => {
+    const d = new Date(iso);
+    const now = new Date();
+    const diffMs = now.getTime() - d.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    if (diffMins < 1) return "just now";
+    if (diffMins < 60) return `${diffMins}m ago`;
+    const diffHours = Math.floor(diffMins / 60);
+    if (diffHours < 24) return `${diffHours}h ago`;
+    const diffDays = Math.floor(diffHours / 24);
+    return `${diffDays}d ago`;
+  };
+
+  const isSynced = (sharedCount ?? 0) > 0;
+
   return (
     <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
           <Link2 className="w-4 h-4 text-primary" />
           <h3 className="text-sm font-semibold text-foreground">Cross-Product Intelligence</h3>
-          <span className="text-[10px] bg-accent/10 text-accent-foreground px-2 py-0.5 rounded-full font-medium">Bridge</span>
+          {isSynced ? (
+            <span className="text-[10px] bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+              <Cloud className="w-3 h-3" /> Synced
+            </span>
+          ) : (
+            <span className="text-[10px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+              <CloudOff className="w-3 h-3" /> Not synced
+            </span>
+          )}
         </div>
         <button
           onClick={bridgeData}
@@ -203,6 +246,19 @@ function CrossProductBridge() {
       <p className="text-[11px] text-muted-foreground mb-3">
         Share your Glass AI observations across your product ecosystem. Data captured here becomes available in PortalHub, Virtual Team Builder, and other connected products.
       </p>
+
+      {/* Sync status details */}
+      <div className="flex items-center gap-4 mb-3 text-[10px] text-muted-foreground">
+        {sharedCount !== null && (
+          <span>{sharedCount} observations bridged</span>
+        )}
+        {lastSyncTime && (
+          <span>Last sync: {formatSyncTime(lastSyncTime)}</span>
+        )}
+        {!isSynced && (
+          <span className="text-amber-400">Click "Sync to Bridge" to share observations with your ecosystem</span>
+        )}
+      </div>
 
       {bridgedCount !== null && (
         <div className="p-2 rounded-lg bg-primary/5 border border-primary/20 mb-3 text-xs text-primary">
