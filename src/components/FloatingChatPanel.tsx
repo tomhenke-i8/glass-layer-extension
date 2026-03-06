@@ -221,10 +221,51 @@ export default function FloatingChatPanel({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Handle initial query
+  // Handle initial query — auto-send it
+  const initialQuerySentRef = useRef("");
   useEffect(() => {
-    if (initialQuery && isOpen) {
+    if (initialQuery && isOpen && initialQuery !== initialQuerySentRef.current) {
+      initialQuerySentRef.current = initialQuery;
       setQuery(initialQuery);
+      // Auto-send after a brief render
+      setTimeout(() => {
+        const userMessage: ChatMessage = {
+          id: crypto.randomUUID(),
+          role: "user",
+          content: initialQuery.trim(),
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, userMessage]);
+        setIsLoading(true);
+
+        setTimeout(async () => {
+          try {
+            const result = generatePageAwareResponse(initialQuery.trim());
+            const assistantMsg: ChatMessage = {
+              id: crypto.randomUUID(),
+              role: "assistant",
+              content: result.content,
+              timestamp: new Date(),
+              highlights: result.highlights,
+            };
+            setMessages((prev) => [...prev, assistantMsg]);
+            if (result.highlights && result.highlights.length > 0) {
+              const found = findPageElements(result.highlights);
+              setHighlightTargets(found);
+            }
+          } catch {
+            setMessages((prev) => [...prev, {
+              id: crypto.randomUUID(),
+              role: "assistant",
+              content: `I can help with "${initialQuery}". Try asking about the demo, features, or extension.`,
+              timestamp: new Date(),
+            }]);
+          } finally {
+            setIsLoading(false);
+            setQuery("");
+          }
+        }, 600);
+      }, 100);
     }
   }, [initialQuery, isOpen]);
 
