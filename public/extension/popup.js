@@ -1,8 +1,25 @@
-// Glass AI Popup — Chat-first floating panel
+// Glass AI Popup — Auth-first, chat-enabled control center
 document.addEventListener("DOMContentLoaded", () => {
   const APP_URL = "%%DASHBOARD_URL%%";
+  const SUPABASE_URL = "%%SUPABASE_URL%%";
+  const SUPABASE_KEY = "%%SUPABASE_ANON_KEY%%";
 
-  // Elements
+  // ===== Auth Elements =====
+  const authOverlay = document.getElementById("authOverlay");
+  const mainApp = document.getElementById("mainApp");
+  const authEmail = document.getElementById("authEmail");
+  const authPassword = document.getElementById("authPassword");
+  const authLoginBtn = document.getElementById("authLoginBtn");
+  const authError = document.getElementById("authError");
+  const authSignupLink = document.getElementById("authSignupLink");
+  const userEmailEl = document.getElementById("userEmail");
+  const logoutBtn = document.getElementById("logoutBtn");
+
+  // ===== Scribe Elements =====
+  const scribeToggle = document.getElementById("scribeToggle");
+  const scribeStatus = document.getElementById("scribeStatus");
+
+  // ===== Chat Elements =====
   const chatInput = document.getElementById("chatInput");
   const sendBtn = document.getElementById("sendBtn");
   const chatMessages = document.getElementById("chatMessages");
@@ -14,13 +31,158 @@ document.addEventListener("DOMContentLoaded", () => {
   const skipBtn = document.getElementById("skipBtn");
   const endBtn = document.getElementById("endBtn");
   const stepBadge = document.getElementById("stepBadge");
-  const settingsBtn = document.getElementById("settingsBtn");
+  const openOnPageBtn = document.getElementById("openOnPageBtn");
 
-  // State
   let messages = [];
   let steps = [];
   let currentStepIndex = 0;
   let hasStartedChat = false;
+
+  // ===== Auth Logic =====
+  async function checkAuth() {
+    const result = await chrome.storage.local.get([
+      "glassai_access_token", "glassai_user_email",
+      "glassai_token_expiry", "glassai_refresh_token"
+    ]);
+
+    if (result.glassai_access_token) {
+      // Check expiry and refresh if needed
+      if (result.glassai_token_expiry && Date.now() > result.glassai_token_expiry && result.glassai_refresh_token) {
+        const refreshed = await refreshToken(result.glassai_refresh_token);
+        if (!refreshed) { showLogin(); return; }
+      }
+      showApp(result.glassai_user_email || "User");
+    } else {
+      showLogin();
+    }
+  }
+
+  async function refreshToken(token) {
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: token }),
+      });
+      if (!resp.ok) return false;
+      const data = await resp.json();
+      await chrome.storage.local.set({
+        glassai_access_token: data.access_token,
+        glassai_refresh_token: data.refresh_token,
+        glassai_token_expiry: Date.now() + (data.expires_in * 1000) - 60000,
+        glassai_user_email: data.user?.email || "",
+        glassai_user_id: data.user?.id || "",
+      });
+      return true;
+    } catch { return false; }
+  }
+
+  function showLogin() {
+    authOverlay.classList.remove("hidden");
+    mainApp.style.display = "none";
+  }
+
+  function showApp(email) {
+    authOverlay.classList.add("hidden");
+    mainApp.style.display = "flex";
+    userEmailEl.textContent = email;
+    loadScribeStatus();
+  }
+
+  authLoginBtn.addEventListener("click", async () => {
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+    if (!email || !password) { showAuthError("Enter email and password"); return; }
+
+    authLoginBtn.disabled = true;
+    authLoginBtn.textContent = "Signing in...";
+    authError.style.display = "none";
+
+    try {
+      const resp = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+        method: "POST",
+        headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        showAuthError(err.error_description || err.msg || "Invalid credentials");
+        return;
+      }
+
+      const data = await resp.json();
+      await chrome.storage.local.set({
+        glassai_access_token: data.access_token,
+        glassai_refresh_token: data.refresh_token,
+        glassai_token_expiry: Date.now() + (data.expires_in * 1000) - 60000,
+        glassai_user_email: data.user?.email || email,
+        glassai_user_id: data.user?.id || "",
+      });
+      showApp(data.user?.email || email);
+    } catch (e) {
+      showAuthError("Connection error — check your network");
+    } finally {
+      authLoginBtn.disabled = false;
+      authLoginBtn.textContent = "Sign In";
+    }
+  });
+
+  authPassword.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") authLoginBtn.click();
+  });
+
+  function showAuthError(msg) {
+    authError.textContent = msg;
+    authError.style.display = "block";
+  }
+
+  logoutBtn.addEventListener("click", async () => {
+    await chrome.storage.local.remove([
+      "glassai_access_token", "glassai_refresh_token",
+      "glassai_token_expiry", "glassai_user_email", "glassai_user_id"
+    ]);
+    showLogin();
+  });
+
+  authSignupLink.addEventListener("click", (e) => {
+    e.preventDefault();
+    chrome.tabs.create({ url: APP_URL + "/auth" });
+  });
+
+  // ===== Scribe Toggle =====
+  function loadScribeStatus() {
+    chrome.runtime.sendMessage({ type: "GET_SCRIBE_STATUS" }, (resp) => {
+      if (resp) {
+        scribeToggle.checked = resp.scribe_enabled;
+        scribeStatus.textContent = resp.scribe_enabled ? "On" : "Off";
+        scribeStatus.className = "scribe-status " + (resp.scribe_enabled ? "on" : "off");
+      }
+    });
+  }
+
+  scribeToggle.addEventListener("change", () => {
+    const enabled = scribeToggle.checked;
+    chrome.runtime.sendMessage({ type: "TOGGLE_SCRIBE", enabled }, () => {
+      scribeStatus.textContent = enabled ? "On" : "Off";
+      scribeStatus.className = "scribe-status " + (enabled ? "on" : "off");
+    });
+  });
+
+  // ===== Open Glass Layer on Page =====
+  openOnPageBtn.addEventListener("click", async () => {
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (!tab?.id) return;
+    try {
+      await chrome.tabs.sendMessage(tab.id, { type: "OPEN_CHAT_PANEL" });
+    } catch {
+      try {
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+        await chrome.tabs.sendMessage(tab.id, { type: "OPEN_CHAT_PANEL" });
+      } catch (e) { console.warn("Cannot inject:", e.message); }
+    }
+    window.close();
+  });
 
   // ===== Tab switching =====
   document.querySelectorAll(".tab-btn").forEach(btn => {
@@ -37,6 +199,7 @@ document.addEventListener("DOMContentLoaded", () => {
     "link-dashboard": "/dashboard",
     "link-sessions": "/sessions",
     "link-reports": "/reports",
+    "link-followups": "/followups",
     "link-settings": "/settings",
   };
   Object.entries(links).forEach(([id, path]) => {
@@ -48,10 +211,6 @@ document.addEventListener("DOMContentLoaded", () => {
         chrome.tabs.create({ url: APP_URL + path });
       });
     }
-  });
-
-  settingsBtn.addEventListener("click", () => {
-    chrome.tabs.create({ url: APP_URL + "/settings" });
   });
 
   // ===== Context toggle =====
@@ -73,7 +232,6 @@ document.addEventListener("DOMContentLoaded", () => {
     messages.push({ role, content, time: Date.now() });
     if (!hasStartedChat) {
       hasStartedChat = true;
-      // Clear empty state
       const empty = chatMessages.querySelector(".chat-empty");
       if (empty) empty.remove();
       quickChips.style.display = "none";
@@ -116,9 +274,7 @@ document.addEventListener("DOMContentLoaded", () => {
         try {
           const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
           domData = await chrome.tabs.sendMessage(tab.id, { type: "EXTRACT_DOM" });
-        } catch (e) {
-          console.warn("Could not extract DOM:", e);
-        }
+        } catch (e) { console.warn("Could not extract DOM:", e); }
       }
 
       const result = await chrome.runtime.sendMessage({
@@ -141,26 +297,22 @@ document.addEventListener("DOMContentLoaded", () => {
         return;
       }
 
-      // Set guidance steps
       steps = planSteps;
       currentStepIndex = 0;
       renderGuidance();
 
       addMessage("assistant", `I've created a ${steps.length}-step plan for "${text}". Switch to the Guidance tab to follow along! ✨`);
 
-      // Switch to guidance tab
       document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
       document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
       document.querySelector('[data-tab="guidance"]').classList.add("active");
       document.getElementById("panel-guidance").classList.add("active");
 
-      // Send to content script for overlay
       if (useContext) {
         const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
         await chrome.tabs.sendMessage(tab.id, { type: "START_GUIDANCE", steps, goal: text });
       }
 
-      // Log session
       chrome.runtime.sendMessage({
         type: "LOG_SESSION",
         payload: { url: domData?.url || "popup", title: domData?.title || "Popup", goal: text, steps, completedSteps: 0, totalSteps: steps.length, result: "started" },
@@ -175,9 +327,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   sendBtn.addEventListener("click", handleSend);
-  chatInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") handleSend();
-  });
+  chatInput.addEventListener("keydown", (e) => { if (e.key === "Enter") handleSend(); });
 
   // ===== Guidance rendering =====
   function renderGuidance() {
@@ -192,23 +342,13 @@ document.addEventListener("DOMContentLoaded", () => {
     stepBadge.textContent = steps.length;
     guidanceActions.style.display = "flex";
 
-    const progress = steps.length > 0 ? (currentStepIndex / steps.length) * 100 : 0;
-    let html = `
-      <div class="progress-bar-wrap">
-        <div class="progress-label"><span>Progress</span><span>${Math.round(progress)}%</span></div>
-        <div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div>
-      </div>
-    `;
+    const progress = (currentStepIndex / steps.length) * 100;
+    let html = `<div class="progress-bar-wrap"><div class="progress-label"><span>Progress</span><span>${Math.round(progress)}%</span></div><div class="progress-track"><div class="progress-fill" style="width:${progress}%"></div></div></div>`;
 
     steps.forEach((step, i) => {
       const status = i < currentStepIndex ? "done" : i === currentStepIndex ? "active" : "pending";
       const desc = step.description || step.instruction || `Step ${i + 1}`;
-      html += `
-        <div class="step-item ${status}">
-          <div class="step-dot">${status === "done" ? "✓" : ""}</div>
-          <div class="step-text">${desc}</div>
-        </div>
-      `;
+      html += `<div class="step-item ${status}"><div class="step-dot">${status === "done" ? "✓" : ""}</div><div class="step-text">${desc}</div></div>`;
     });
 
     guidanceContent.innerHTML = html;
@@ -226,7 +366,6 @@ document.addEventListener("DOMContentLoaded", () => {
     steps = [];
     currentStepIndex = 0;
     renderGuidance();
-    // Switch back to chat
     document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     document.querySelector('[data-tab="chat"]').classList.add("active");
@@ -234,7 +373,6 @@ document.addEventListener("DOMContentLoaded", () => {
     chrome.runtime.sendMessage({ type: "STOP_GUIDANCE" });
   });
 
-  // Listen for state updates from background
   chrome.runtime.onMessage.addListener((message) => {
     if (message.type === "STATE_UPDATE" && message.state) {
       if (message.state.currentPlan?.steps) {
@@ -244,4 +382,7 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     }
   });
+
+  // ===== Initialize =====
+  checkAuth();
 });

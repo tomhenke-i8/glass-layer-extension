@@ -1,15 +1,61 @@
 // Glass AI Background Service Worker
-// Handles context menus, message routing, API calls, and passive scribe mode
+// Handles context menus, message routing, API calls, auth, and passive scribe mode
 
 const API_BASE = "%%SUPABASE_URL%%/functions/v1";
 const API_KEY = "%%SUPABASE_ANON_KEY%%";
 
+// ===== Auth Token Helper =====
+async function getAuthToken() {
+  try {
+    const result = await chrome.storage.local.get([
+      "glassai_access_token", "glassai_token_expiry", "glassai_refresh_token"
+    ]);
+    if (result.glassai_access_token) {
+      if (result.glassai_token_expiry && Date.now() < result.glassai_token_expiry) {
+        return result.glassai_access_token;
+      }
+      if (result.glassai_refresh_token) {
+        const refreshed = await doRefreshToken(result.glassai_refresh_token);
+        if (refreshed) return refreshed;
+      }
+    }
+    return API_KEY;
+  } catch { return API_KEY; }
+}
+
+async function doRefreshToken(refreshTok) {
+  try {
+    const supaUrl = API_BASE.replace("/functions/v1", "");
+    const resp = await fetch(`${supaUrl}/auth/v1/token?grant_type=refresh_token`, {
+      method: "POST",
+      headers: { "apikey": API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshTok }),
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    await chrome.storage.local.set({
+      glassai_access_token: data.access_token,
+      glassai_refresh_token: data.refresh_token,
+      glassai_token_expiry: Date.now() + (data.expires_in * 1000) - 60000,
+      glassai_user_email: data.user?.email || "",
+      glassai_user_id: data.user?.id || "",
+    });
+    return data.access_token;
+  } catch { return null; }
+}
+
+// Authenticated fetch wrapper
+async function authFetch(url, options = {}) {
+  const token = await getAuthToken();
+  const headers = { ...options.headers, "Authorization": `Bearer ${token}` };
+  return fetch(url, { ...options, headers });
+}
+
 // ===== Scribe State =====
-let scribeBuffer = []; // buffered observations waiting to be flushed
-const SCRIBE_FLUSH_INTERVAL = 60000; // flush every 60s
+let scribeBuffer = [];
+const SCRIBE_FLUSH_INTERVAL = 60000;
 let scribeFlushTimer = null;
 
-// ===== Task Profiles Cache =====
 let profilesCache = null;
 let profilesCacheTime = 0;
 
@@ -26,12 +72,9 @@ async function flushScribeBuffer() {
   if (scribeBuffer.length === 0) return;
   const batch = scribeBuffer.splice(0, 100);
   try {
-    const resp = await fetch(`${API_BASE}/ingest-scribe`, {
+    const resp = await authFetch(`${API_BASE}/ingest-scribe`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${API_KEY}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ observations: batch }),
     });
     if (!resp.ok) {
@@ -51,47 +94,10 @@ async function flushScribeBuffer() {
 chrome.runtime.onInstalled.addListener(() => {
   console.log("Glass AI installed");
   chrome.storage.local.set({ glassai_enabled: true });
-  chrome.contextMenus.create({
-    id: "glassai-ask",
-    title: "Chat with Companion",
-    contexts: ["all"],
-  });
-
-  chrome.contextMenus.create({
-    id: "glassai-guide",
-    title: "Start Walkthrough",
-    contexts: ["page", "frame"],
-  });
-
-  chrome.contextMenus.create({
-    id: "glassai-selection",
-    title: "Ask Companion about '%s'",
-    contexts: ["selection"],
-  });
-
-  chrome.contextMenus.create({
-    id: "glassai-save-followup",
-    title: "Save to Second Brain for Follow-up",
-    contexts: ["selection"],
-  });
-});
-
-// ===== Extension Icon Click — open floating panel on page =====
-chrome.action.onClicked.addListener(async (tab) => {
-  if (!tab?.id) return;
-  try {
-    await chrome.tabs.sendMessage(tab.id, { type: "OPEN_CHAT_PANEL" });
-  } catch (e) {
-    try {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        files: ["content.js"],
-      });
-      await chrome.tabs.sendMessage(tab.id, { type: "OPEN_CHAT_PANEL" });
-    } catch (injectErr) {
-      console.warn("Cannot inject on this page:", injectErr.message);
-    }
-  }
+  chrome.contextMenus.create({ id: "glassai-ask", title: "Chat with Companion", contexts: ["all"] });
+  chrome.contextMenus.create({ id: "glassai-guide", title: "Start Walkthrough", contexts: ["page", "frame"] });
+  chrome.contextMenus.create({ id: "glassai-selection", title: "Ask Companion about '%s'", contexts: ["selection"] });
+  chrome.contextMenus.create({ id: "glassai-save-followup", title: "Save to Second Brain for Follow-up", contexts: ["selection"] });
 });
 
 // ===== Context Menu Click Handler =====
@@ -116,19 +122,14 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       captured_at: new Date().toISOString(),
     };
 
-    // Save to backend via bridge-memory
     try {
-      const resp = await fetch(`${API_BASE}/bridge-memory`, {
+      const resp = await authFetch(`${API_BASE}/bridge-memory`, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": `Bearer ${API_KEY}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save_followup", entry }),
       });
 
       const result = await resp.json();
-      // Notify content script to show toast
       try {
         await chrome.tabs.sendMessage(tab.id, {
           type: "SHOW_TOAST",
@@ -136,7 +137,6 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
           variant: resp.ok ? "success" : "error",
         });
       } catch (e) { /* content script not available */ }
-
       console.log("[Glass AI] Follow-up saved:", result);
     } catch (err) {
       console.warn("[Glass AI] Follow-up save error:", err);
@@ -147,12 +147,7 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
           variant: "warning",
         });
       } catch (e) {}
-
-      // Queue in scribe buffer as fallback
-      scribeBuffer.push({
-        ...entry,
-        event_type: "follow_up_queued",
-      });
+      scribeBuffer.push({ ...entry, event_type: "follow_up_queued" });
     }
     return;
   }
@@ -174,12 +169,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   try {
     await chrome.tabs.sendMessage(tab.id, payload);
   } catch (e) {
-    // Content script not injected on this tab (e.g. chrome:// pages) — inject it first
     try {
-      await chrome.scripting.executeScript({
-        target: { tabId: tab.id },
-        files: ["content.js"],
-      });
+      await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
       await chrome.tabs.sendMessage(tab.id, payload);
     } catch (injectErr) {
       console.warn("Cannot inject content script on this page:", injectErr.message);
@@ -220,11 +211,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "OPEN_PANEL") {
     chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
       if (tabs[0]?.id) {
-        try {
-          await chrome.tabs.sendMessage(tabs[0].id, { type: "OPEN_CHAT_PANEL" });
-        } catch (e) {
-          console.warn("Content script not available on this tab:", e.message);
-        }
+        try { await chrome.tabs.sendMessage(tabs[0].id, { type: "OPEN_CHAT_PANEL" }); } catch (e) {}
       }
     });
     return false;
@@ -236,7 +223,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.local.set({ scribe_enabled: enabled });
     if (enabled) {
       startScribeFlushTimer();
-      // Notify all tabs to start observing
       chrome.tabs.query({}, (tabs) => {
         for (const tab of tabs) {
           if (tab.id) {
@@ -245,7 +231,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         }
       });
     } else {
-      flushScribeBuffer(); // flush remaining
+      flushScribeBuffer();
       stopScribeFlushTimer();
       chrome.tabs.query({}, (tabs) => {
         for (const tab of tabs) {
@@ -266,42 +252,39 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  // ===== Scribe Observation from Content Script =====
   if (message.type === "SCRIBE_OBSERVATION") {
     scribeBuffer.push(message.observation);
-    // Auto-flush if buffer is large
     if (scribeBuffer.length >= 50) flushScribeBuffer();
     sendResponse({ buffered: scribeBuffer.length });
     return false;
   }
 
-  // ===== Task Profile Fetching for Content Script =====
   if (message.type === "GET_TASK_PROFILES") {
-    // Serve from cache if fresh
     if (profilesCache && Date.now() - profilesCacheTime < 300000) {
       sendResponse({ profiles: profilesCache });
       return false;
     }
-    // Fetch from API
-    fetch(`${API_BASE}/bridge-memory`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
-      body: JSON.stringify({ action: "get_task_profiles" }),
-    }).then(r => r.json()).then(data => {
-      profilesCache = data.profiles || [];
-      profilesCacheTime = Date.now();
-      sendResponse({ profiles: profilesCache });
-    }).catch(() => sendResponse({ profiles: profilesCache || [] }));
+    (async () => {
+      try {
+        const r = await authFetch(`${API_BASE}/bridge-memory`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ action: "get_task_profiles" }),
+        });
+        const data = await r.json();
+        profilesCache = data.profiles || [];
+        profilesCacheTime = Date.now();
+        sendResponse({ profiles: profilesCache });
+      } catch { sendResponse({ profiles: profilesCache || [] }); }
+    })();
     return true;
   }
 
-  // ===== Profile Trigger Count Update =====
   if (message.type === "PROFILE_TRIGGERED") {
-    // Fire-and-forget: increment trigger counts
     for (const id of (message.profile_ids || [])) {
-      fetch(`${API_BASE}/bridge-memory`, {
+      authFetch(`${API_BASE}/bridge-memory`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${API_KEY}` },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "increment_trigger", profile_id: id }),
       }).catch(() => {});
     }
@@ -309,7 +292,6 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return false;
   }
 
-  // ===== Cross-Extension Highlight Protocol =====
   if (message.type === "HIGHLIGHT_ELEMENT") {
     highlightFromExternal(message).then(sendResponse).catch(err => sendResponse({ error: err.message }));
     return true;
@@ -320,10 +302,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  // ===== Observer Deduplication =====
   if (message.type === "COPILOT_HANDSHAKE") {
     chrome.storage.local.set({ copilotEnabled: true, glassai_is_primary_observer: true });
-    console.log("[Glass AI] Handshake: External copilot detected, claiming primary observer");
     sendResponse({ primary: "glassai", acknowledged: true });
     return false;
   }
@@ -334,9 +314,7 @@ chrome.storage.local.get("scribe_enabled", (result) => {
   if (result.scribe_enabled) startScribeFlushTimer();
 });
 
-// ===== External Message Listener (from other extensions) =====
-// Allows TeamMate Forge and other extensions to communicate directly
-// via chrome.runtime.sendMessage using Glass AI's extension ID
+// ===== External Message Listener =====
 chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
   console.log(`[Glass AI] External message from ${sender.id}:`, message.type);
 
@@ -352,18 +330,15 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
 
   if (message.type === "COPILOT_HANDSHAKE") {
     chrome.storage.local.set({ copilotEnabled: true, copilot_extension_id: sender.id, glassai_is_primary_observer: true });
-    console.log(`[Glass AI] Handshake with ${sender.id}: Glass AI is primary observer`);
     sendResponse({ primary: "glassai", acknowledged: true, capabilities: ["highlight", "dom_extract", "entity_capture", "intent_signal"] });
     return false;
   }
 
   if (message.type === "GET_PAGE_CONTEXT") {
-    // Let external extensions request current page DOM data through Glass AI
     getPageContextFromActiveTab().then(sendResponse).catch(err => sendResponse({ error: err.message }));
     return true;
   }
 
-  // Unknown external message
   sendResponse({ error: "Unknown message type" });
   return false;
 });
@@ -385,7 +360,6 @@ async function highlightFromExternal({ selector, selectors, text, label, descrip
   try {
     await chrome.tabs.sendMessage(tabs[0].id, { type: "SHOW_HIGHLIGHTS", targets });
   } catch (e) {
-    // Inject content script first
     await chrome.scripting.executeScript({ target: { tabId: tabs[0].id }, files: ["content.js"] });
     await chrome.tabs.sendMessage(tabs[0].id, { type: "SHOW_HIGHLIGHTS", targets });
   }
@@ -396,9 +370,7 @@ async function highlightFromExternal({ selector, selectors, text, label, descrip
 async function clearHighlightsOnActiveTab() {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tabs[0]?.id) return { ok: false };
-  try {
-    await chrome.tabs.sendMessage(tabs[0].id, { type: "CLEAR_HIGHLIGHTS" });
-  } catch (e) { /* content script not loaded, nothing to clear */ }
+  try { await chrome.tabs.sendMessage(tabs[0].id, { type: "CLEAR_HIGHLIGHTS" }); } catch (e) {}
   return { ok: true };
 }
 
@@ -421,17 +393,13 @@ async function handleChatMessage({ messages, pageContext }) {
     goal: messages?.[messages.length - 1]?.content || "",
   };
 
-  // If page context is available, include it in the system prompt
   if (pageContext) {
     payload.systemPrompt = `You are Glass AI, a Universal Task Engine that helps users accomplish tasks on any website. You are currently on: ${pageContext.url} (${pageContext.title}). Available interactive elements on this page: ${JSON.stringify(pageContext.elements?.slice(0, 30))}. If the user asks for guidance on this page, provide step-by-step instructions referencing specific elements. For general questions, respond conversationally and helpfully.`;
   }
 
-  const resp = await fetch(`${API_BASE}/plan-steps`, {
+  const resp = await authFetch(`${API_BASE}/plan-steps`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${API_KEY}`,
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
 
@@ -441,17 +409,13 @@ async function handleChatMessage({ messages, pageContext }) {
     if (status === 402) return { error: "AI credits exhausted. Please add credits to continue." };
     throw new Error(`API error: ${status}`);
   }
-  
+
   const data = await resp.json();
-  
-  // Persist to database
+
   try {
-    await fetch(`${API_BASE}/log-session`, {
+    await authFetch(`${API_BASE}/log-session`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${API_KEY}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         url: pageContext?.url || "chat",
         title: pageContext?.title || "Chat session",
@@ -465,7 +429,7 @@ async function handleChatMessage({ messages, pageContext }) {
   } catch (e) {
     console.warn("Failed to persist chat session:", e);
   }
-  
+
   return data;
 }
 
@@ -475,46 +439,32 @@ async function planSteps(goal, domData) {
     ? { goal, domData, mode: "navigate" }
     : { goal, url: "", title: "", elements: [], mode: "coach" };
 
-  const resp = await fetch(`${API_BASE}/plan-steps`, {
+  const resp = await authFetch(`${API_BASE}/plan-steps`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${API_KEY}`,
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
   if (!resp.ok) throw new Error(`API error: ${resp.status}`);
   const data = await resp.json();
 
-  // Light Watchdog: validate guidance before returning
   const validated = await watchdogValidate(goal, data);
   return { success: true, plan: validated.plan || validated };
 }
 
 // ===== Light Multi-Agent Watchdog =====
-// Single fast verification call to catch hallucinated guidance before display
-// Uses a cheap/fast model to validate the primary agent's output
-
 async function watchdogValidate(goal, plan) {
   try {
     const steps = plan?.plan?.steps || plan?.steps || [];
-    if (steps.length === 0) return plan; // nothing to validate
+    if (steps.length === 0) return plan;
 
     const stepsText = steps.map((s, i) =>
       `${i + 1}. ${s.instruction || s.description || ""} → target: "${s.targetSelector || s.targetText || ""}"`
     ).join("\n");
 
-    const resp = await fetch(`${API_BASE}/plan-steps`, {
+    const resp = await authFetch(`${API_BASE}/plan-steps`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${API_KEY}`,
-      },
-      body: JSON.stringify({
-        mode: "watchdog",
-        goal,
-        stepsToValidate: stepsText,
-      }),
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ mode: "watchdog", goal, stepsToValidate: stepsText }),
     });
 
     if (!resp.ok) {
@@ -524,10 +474,8 @@ async function watchdogValidate(goal, plan) {
 
     const result = await resp.json();
 
-    // If watchdog flagged issues, annotate steps with warnings
     if (result.issues && result.issues.length > 0) {
       console.log(`[Watchdog] Found ${result.issues.length} issue(s):`, result.issues);
-      // Add confidence warnings to flagged steps
       for (const issue of result.issues) {
         const stepIdx = issue.stepNumber - 1;
         if (steps[stepIdx]) {
@@ -542,7 +490,7 @@ async function watchdogValidate(goal, plan) {
     return plan;
   } catch (e) {
     console.warn("[Watchdog] Error during validation:", e);
-    return plan; // Fail open — show unvalidated guidance rather than nothing
+    return plan;
   }
 }
 
@@ -553,12 +501,9 @@ async function logSession(payload) {
   await chrome.storage.local.set({ sessions });
 
   try {
-    await fetch(`${API_BASE}/log-session`, {
+    await authFetch(`${API_BASE}/log-session`, {
       method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "Authorization": `Bearer ${API_KEY}`,
-      },
+      headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
   } catch (e) {
@@ -576,12 +521,9 @@ async function generateReport(payload) {
     s.timestamp && s.timestamp.startsWith(today)
   );
 
-  const resp = await fetch(`${API_BASE}/daily-report`, {
+  const resp = await authFetch(`${API_BASE}/daily-report`, {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": `Bearer ${API_KEY}`,
-    },
+    headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ date: today, sessions: todaySessions }),
   });
   if (!resp.ok) throw new Error(`API error: ${resp.status}`);
