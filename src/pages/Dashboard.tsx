@@ -16,6 +16,7 @@ import RecentSessions from "@/components/RecentSessions";
 import QuickActions from "@/components/QuickActions";
 import FloatingChatPanel from "@/components/FloatingChatPanel";
 import DesktopStatusPanel from "@/components/DesktopStatusPanel";
+import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
 
 function WelcomeCard() {
   const navigate = useNavigate();
@@ -226,8 +227,9 @@ export default function Dashboard() {
         )}
       </div>
 
-      {/* Desktop status panel (only renders in Tauri) */}
+      {/* Desktop panels (only render in Tauri) */}
       <DesktopStatusPanel />
+      <DesktopCoachingPanel />
 
       {/* Content grid */}
       <div className="grid gap-6 lg:grid-cols-3">

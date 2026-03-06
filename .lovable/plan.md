@@ -1,100 +1,85 @@
+# Glass AI — Project Plan & Roadmap
 
-
-# Merge Plan: 3 Sibling Projects into UniCoach
-
-## Summary
-
-Pull files from **Web Navigator AI**, **UniCoach Guide**, and **Web Whisperer** into this project, consolidate the routing, upgrade the `plan-steps` edge function, and add the extension download page.
+## Product Identity
+Glass AI — Universal Visual AI Browser Extension + Desktop App that provides real-time AI-driven coaching overlays on any interface.
 
 ---
 
-## New Dependencies
+## Completed Milestones
 
-- `framer-motion` — used by Navigator's landing pages, extension components, and download page
-- `jszip` — used by Whisperer's download page
-- `file-saver` — used by Whisperer's download page
+### ✅ Phase 0: Foundation Merge
+- Merged Web Navigator AI, UniCoach Guide, and Web Whisperer into unified codebase
+- Consolidated routing, edge functions, and extension files
+- Unified design system with semantic tokens
 
----
+### ✅ Phase 1: Core Web Platform
+- Landing page with Hero, Features, CTA, Use Cases, Social Proof
+- Dashboard with stats, recent sessions, quick actions
+- Coaching panel with extension-bridge integration
+- Authentication (signup/login) with Lovable Cloud
+- Settings, Achievements, Sharing, Reports pages
+- Chrome Extension (Manifest V3) with Shadow DOM overlay
+- Edge functions: plan-steps, log-session, daily-report, semantic-search, bridge-memory, ingest-scribe, contextual-search, analyze-page, text-to-speech
 
-## Files to Create (copy from sibling projects)
+### ✅ Phase 2: Desktop App — Native Intelligence
+- Tauri desktop app (Rust) with system tray + global hotkey (Ctrl+G)
+- `capture_screen` command via xcap crate → base64 PNG screenshots
+- `get_active_window` command via active-win-pos-rs → title, process, PID
+- Desktop bridge (React) with safe dynamic Tauri API access
+- Verified working on Windows (screenshot: 852KB, window detection: accurate)
 
-### From Web Navigator AI
-| Target | Source |
-|--------|--------|
-| `src/components/extension/GuidancePanel.tsx` | GuidancePanel with confidence scores, skip/pause/resume |
-| `src/components/extension/ExtensionPopup.tsx` | Extension popup wrapper with tabs (coach/report/settings) |
-| `src/components/extension/GoalInput.tsx` | Goal input with voice support |
-| `src/components/extension/QuickActions.tsx` | Quick action buttons (replaces existing `src/components/QuickActions.tsx` in purpose — but that file is dashboard quick actions, so keep both) |
-| `src/components/landing/Hero.tsx` | Landing hero section |
-| `src/components/landing/Features.tsx` | Features grid section |
-| `src/components/landing/CTA.tsx` | CTA section |
-| `src/components/landing/UseCases.tsx` | Use cases section |
-| `src/components/landing/Navbar.tsx` | Landing page navbar |
-| `src/pages/LandingPage.tsx` | Assembled landing page (adapted from Navigator's Index.tsx) |
+### ✅ Phase 3: Vision AI Backend
+- `analyze-screenshot` edge function deployed and tested
+- Accepts base64 screenshot + active window context + user goal
+- Uses Gemini 2.5 Flash via Lovable AI gateway for multimodal analysis
+- Returns contextual AI guidance based on what's visible on screen
 
-### From UniCoach Guide
-| Target | Source |
-|--------|--------|
-| `src/lib/extension-bridge.ts` | Chrome messaging abstraction with mock fallbacks |
-| `src/components/CoachingPanel.tsx` | Full coaching session UI with extension-bridge integration |
-| `src/pages/SettingsPage.tsx` | Privacy tiers, AI style, hotkeys, report time |
-| `src/pages/AchievementsPage.tsx` | Gamification/badges page |
-| `src/pages/SharingPage.tsx` | Session sharing/export page |
-
-### From Web Whisperer
-| Target | Source |
-|--------|--------|
-| `public/extension/manifest.json` | Overwrite — Whisperer's cleaner Manifest V3 |
-| `public/extension/background.js` | Overwrite — Whisperer's service worker |
-| `public/extension/content.js` | Overwrite — Shadow DOM overlay with FAB + coaching panel |
-| `public/extension/content.css` | Overwrite — cleaner isolation styles |
-| `public/extension/popup.html` | Overwrite — Whisperer's popup |
-| `public/extension/popup.js` | Overwrite — Whisperer's popup logic |
-| `src/pages/DownloadExtension.tsx` | JSZip-based extension download page |
+### ✅ Phase 4: Desktop Coaching UI
+- `DesktopCoachingPanel` component with goal input, analyze button, auto-watch mode
+- Live active window polling (every 5s in auto mode)
+- Guidance display with animation, re-analyze, and history
+- `DesktopStatusPanel` enhanced with live window tracking, capture size display
+- Both panels conditionally render only in Tauri desktop environment
 
 ---
 
-## Files to Modify
+## Current Phase: Phase 5 — Integration & Polish
 
-### `src/App.tsx` — New Route Structure
-```
-/ → LandingPage (public marketing, no AppShell)
-/dashboard → Dashboard (existing, wrapped in AppShell)
-/coach → CoachingPanel page (from Guide, wrapped in AppShell)
-/sessions → SessionsPage (existing, wrapped in AppShell)
-/reports → ReportsPage (existing, wrapped in AppShell)
-/settings → SettingsPage (from Guide, wrapped in AppShell)
-/achievements → AchievementsPage (from Guide, wrapped in AppShell)
-/sharing → SharingPage (from Guide, wrapped in AppShell)
-/extension → ExtensionPage (existing, wrapped in AppShell)
-/download → DownloadExtension (from Whisperer, no AppShell)
-```
+### 🔲 5a: End-to-End Desktop Coaching Flow
+- Test full loop: goal → capture → analyze → guidance display in Tauri
+- Wire "Retry" and "Alternative Path" buttons in coaching panel
+- Add guidance persistence to coaching_sessions table
 
-### `src/components/AppShell.tsx` — Add Nav Items
-Add links for: Coach, Settings, Achievements, Sharing, Download. Update Dashboard link to `/dashboard`.
+### 🔲 5b: Proactive Preprocessing (from ADR Decision 4)
+- On window change, silently pre-analyze top 3-5 likely intents
+- Cache predictions in IndexedDB for sub-100ms response
+- Cost budget: ~$0.001-0.005 per analysis
 
-### `supabase/functions/plan-steps/index.ts` — Upgrade with Navigator's Logic
-- Increase element limit from 50 → 100
-- Add `selector`, `viewport`, `placeholder`, `href` to element descriptions
-- Use Navigator's richer system prompt (with `targetSelector`, `actionType`, `expectedOutcome`, `confidence`)
-- Add `mode` parameter: `"navigate"` (precise selectors, default) vs `"coach"` (life-coach broader guidance)
-- Keep backward-compatible response shape (still return `steps`, `canAchieve`)
-- Add structured output format with `plan` wrapper for Navigator compatibility
+### 🔲 5c: Multi-Agent Watchdog (from ADR Decision 2)
+- Add 3 passive validation agents (Logic, Safety, Domain)
+- Consensus voting before displaying guidance
+- Confidence scoring with threshold-based fallbacks
 
 ---
 
-## Edge Function Consolidation
+## Future Phases
 
-- **plan-steps**: Upgraded (absorbs Navigator's `ai-guidance` + Guide's coaching mode)
-- **log-session**: Keep as-is
-- **daily-report**: Keep as-is
-- No new edge functions created
+### Phase 6: Second Brain / Perpetual Observer
+- Local-first IndexedDB 30-day rolling buffer
+- Cloud sync with encrypted long-term storage
+- Auto-CRM from browsing patterns
+- Daily multi-agent synthesis → strategic insights
+
+### Phase 7: Enterprise Features
+- Team management, SSO, custom branding
+- Analytics dashboard for org-wide usage
+- B2B2C embedded SDK
+
+### Phase 8: Cross-Browser
+- Firefox extension port
+- Safari extension (separate build pipeline, demand-driven)
 
 ---
 
-## What is NOT changed
-- No design tokens modified
-- No new DB tables
-- No renaming of "UniCoach" in extension files
-- Existing dashboard components (`StatsCard`, `RecentSessions`, existing `QuickActions`) untouched
-
+## Architecture Reference
+See `.lovable/contextual-memory-adr.md` for full 36-council ADR with all architectural decisions.
