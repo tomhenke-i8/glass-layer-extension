@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "ai.glassai.desktop",
   "build": {
-    "frontendDist": "../dist",
+    "frontendDist": "https://glassai.dev",
     "devUrl": "http://localhost:8080",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build"
+    "beforeBuildCommand": ""
   },
   "app": {
     "withGlobalTauri": true,
