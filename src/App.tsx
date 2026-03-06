@@ -21,6 +21,7 @@ import SharingPage from "@/pages/SharingPage";
 import CoachingPanel from "@/components/CoachingPanel";
 import ChatPage from "@/pages/ChatPage";
 import DemoPage from "@/pages/DemoPage";
+import FollowUpQueue from "@/pages/FollowUpQueue";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -51,6 +52,7 @@ const App = () => (
             <Route path="/achievements" element={<ProtectedRoute><AppShell><AchievementsPage /></AppShell></ProtectedRoute>} />
             <Route path="/sharing" element={<ProtectedRoute><AppShell><SharingPage /></AppShell></ProtectedRoute>} />
             <Route path="/extension" element={<ProtectedRoute><AppShell><ExtensionPage /></AppShell></ProtectedRoute>} />
+            <Route path="/followups" element={<ProtectedRoute><AppShell><FollowUpQueue /></AppShell></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>

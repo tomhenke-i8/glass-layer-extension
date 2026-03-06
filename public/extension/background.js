@@ -68,6 +68,12 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Ask Companion about '%s'",
     contexts: ["selection"],
   });
+
+  chrome.contextMenus.create({
+    id: "glassai-save-followup",
+    title: "Save to Second Brain for Follow-up",
+    contexts: ["selection"],
+  });
 });
 
 // ===== Extension Icon Click — open floating panel on page =====
@@ -91,6 +97,65 @@ chrome.action.onClicked.addListener(async (tab) => {
 // ===== Context Menu Click Handler =====
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
+
+  // ===== Save to Second Brain for Follow-up =====
+  if (info.menuItemId === "glassai-save-followup") {
+    const selectedText = info.selectionText || "";
+    if (!selectedText.trim()) return;
+
+    const entry = {
+      type: "follow_up",
+      value: selectedText.trim(),
+      label: "Follow-up",
+      source_url: info.pageUrl || tab.url || "",
+      source_title: tab.title || "",
+      domain: (() => { try { return new URL(info.pageUrl || tab.url || "").hostname; } catch { return ""; } })(),
+      field_name: "user_saved",
+      field_type: "selection",
+      embedding_text: `Follow-up: ${selectedText.trim()} (from ${tab.title || "unknown page"})`,
+      captured_at: new Date().toISOString(),
+    };
+
+    // Save to backend via bridge-memory
+    try {
+      const resp = await fetch(`${API_BASE}/bridge-memory`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${API_KEY}`,
+        },
+        body: JSON.stringify({ action: "save_followup", entry }),
+      });
+
+      const result = await resp.json();
+      // Notify content script to show toast
+      try {
+        await chrome.tabs.sendMessage(tab.id, {
+          type: "SHOW_TOAST",
+          message: resp.ok ? "✅ Saved to Second Brain" : "⚠️ Save failed — try again",
+          variant: resp.ok ? "success" : "error",
+        });
+      } catch (e) { /* content script not available */ }
+
+      console.log("[Glass AI] Follow-up saved:", result);
+    } catch (err) {
+      console.warn("[Glass AI] Follow-up save error:", err);
+      try {
+        await chrome.tabs.sendMessage(tab.id, {
+          type: "SHOW_TOAST",
+          message: "⚠️ Offline — saved locally",
+          variant: "warning",
+        });
+      } catch (e) {}
+
+      // Queue in scribe buffer as fallback
+      scribeBuffer.push({
+        ...entry,
+        event_type: "follow_up_queued",
+      });
+    }
+    return;
+  }
 
   const payload = {
     type: "OPEN_CHAT_PANEL",
