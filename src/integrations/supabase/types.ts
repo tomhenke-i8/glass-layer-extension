@@ -212,6 +212,45 @@ export type Database = {
         }
         Relationships: []
       }
+      memory_summaries: {
+        Row: {
+          created_at: string
+          data_types_captured: Json
+          domain: string
+          id: string
+          key_entities: Json
+          pattern_summary: string | null
+          raw_row_count: number
+          summary_month: string
+          user_id: string
+          visit_count: number
+        }
+        Insert: {
+          created_at?: string
+          data_types_captured?: Json
+          domain: string
+          id?: string
+          key_entities?: Json
+          pattern_summary?: string | null
+          raw_row_count?: number
+          summary_month: string
+          user_id: string
+          visit_count?: number
+        }
+        Update: {
+          created_at?: string
+          data_types_captured?: Json
+          domain?: string
+          id?: string
+          key_entities?: Json
+          pattern_summary?: string | null
+          raw_row_count?: number
+          summary_month?: string
+          user_id?: string
+          visit_count?: number
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           avatar_url: string | null
