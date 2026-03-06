@@ -52,6 +52,7 @@ const App = () => (
             <Route path="/achievements" element={<ProtectedRoute><AppShell><AchievementsPage /></AppShell></ProtectedRoute>} />
             <Route path="/sharing" element={<ProtectedRoute><AppShell><SharingPage /></AppShell></ProtectedRoute>} />
             <Route path="/extension" element={<ProtectedRoute><AppShell><ExtensionPage /></AppShell></ProtectedRoute>} />
+            <Route path="/followups" element={<ProtectedRoute><AppShell><FollowUpQueue /></AppShell></ProtectedRoute>} />
 
             <Route path="*" element={<NotFound />} />
           </Routes>
