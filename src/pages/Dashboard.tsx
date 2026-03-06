@@ -14,7 +14,7 @@ import { motion } from "framer-motion";
 import StatsCard from "@/components/StatsCard";
 import RecentSessions from "@/components/RecentSessions";
 import QuickActions from "@/components/QuickActions";
-import FloatingChatPanel from "@/components/FloatingChatPanel";
+import InlineChatSheet from "@/components/InlineChatSheet";
 import DesktopStatusPanel from "@/components/DesktopStatusPanel";
 import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
 
@@ -154,7 +154,7 @@ export default function Dashboard() {
           />
         </form>
 
-        <FloatingChatPanel
+        <InlineChatSheet
           isOpen={chatOpen}
           onClose={() => setChatOpen(false)}
           initialQuery={chatInitialQuery}
@@ -208,7 +208,7 @@ export default function Dashboard() {
         />
       </form>
 
-      <FloatingChatPanel
+      <InlineChatSheet
         isOpen={chatOpen}
         onClose={() => setChatOpen(false)}
         initialQuery={chatInitialQuery}
