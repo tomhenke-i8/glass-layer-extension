@@ -3905,14 +3905,47 @@
     console.log("[Glass AI Scribe] Passive observation stopped");
   }
 
-  // Listen for scribe toggle from background
+  // Listen for scribe toggle and toast notifications from background
   chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
     if (msg.type === "SCRIBE_MODE") {
       if (msg.enabled) startScribeMode();
       else stopScribeMode();
       sendResponse({ ok: true });
     }
+
+    if (msg.type === "SHOW_TOAST") {
+      showGlassToast(msg.message, msg.variant || "success");
+      sendResponse({ ok: true });
+    }
   });
+
+  // ===== Glass Toast Notification =====
+  function showGlassToast(message, variant = "success") {
+    const root = ensureShadowHost();
+    const toast = document.createElement("div");
+    const bgColor = variant === "success" ? "rgba(16, 185, 129, 0.95)"
+                  : variant === "error"   ? "rgba(239, 68, 68, 0.95)"
+                  : "rgba(245, 158, 11, 0.95)";
+    toast.style.cssText = `
+      position: fixed; bottom: 24px; right: 24px; z-index: 2147483647;
+      padding: 12px 20px; border-radius: 12px;
+      background: ${bgColor}; color: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 14px; font-weight: 600;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+      pointer-events: auto; cursor: default;
+      animation: uc-slide-in 0.3s ease-out;
+      backdrop-filter: blur(12px);
+    `;
+    toast.textContent = message;
+    root.appendChild(toast);
+    setTimeout(() => {
+      toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(10px)";
+      setTimeout(() => toast.remove(), 300);
+    }, 2500);
+  }
 
   // Auto-start if scribe was previously enabled
   chrome.storage.local.get("scribe_enabled", (result) => {
