@@ -18,7 +18,7 @@ import FloatingChatPanel from "@/components/FloatingChatPanel";
 import DesktopStatusPanel from "@/components/DesktopStatusPanel";
 import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
 
-function WelcomeCard() {
+function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
 
   return (
@@ -49,15 +49,25 @@ function WelcomeCard() {
         <p className="text-xs text-muted-foreground">
           Complete a few tasks to unlock more features like session history, reports, and achievements.
         </p>
-        <Button
-          onClick={() => navigate("/demo")}
-          variant="ghost"
-          size="sm"
-          className="gap-2 text-muted-foreground hover:text-primary"
-        >
-          <Play className="w-3.5 h-3.5" />
-          Take the Product Tour
-        </Button>
+        <div className="flex items-center gap-3">
+          <Button
+            onClick={() => navigate("/demo")}
+            variant="ghost"
+            size="sm"
+            className="gap-2 text-muted-foreground hover:text-primary"
+          >
+            <Play className="w-3.5 h-3.5" />
+            Take the Product Tour
+          </Button>
+          <Button
+            onClick={onDismiss}
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground/60 hover:text-muted-foreground text-xs"
+          >
+            Dismiss
+          </Button>
+        </div>
       </div>
     </motion.div>
   );
@@ -108,11 +118,20 @@ export default function Dashboard() {
   const completedSessions = sessions.filter((s) => s.result === "completed").length;
   const completionRate = sessions.length > 0 ? Math.round((completedSessions / sessions.length) * 100) : 0;
 
-  // New users see the welcome card
-  if (tier === "new") {
+  const [welcomeDismissed, setWelcomeDismissed] = useState(() => {
+    return localStorage.getItem("glass-welcome-dismissed") === "true";
+  });
+
+  const dismissWelcome = () => {
+    localStorage.setItem("glass-welcome-dismissed", "true");
+    setWelcomeDismissed(true);
+  };
+
+  // New users see the welcome card (unless dismissed)
+  if (tier === "new" && !welcomeDismissed) {
     return (
       <div className="space-y-8 animate-slide-up max-w-2xl mx-auto">
-        <WelcomeCard />
+        <WelcomeCard onDismiss={dismissWelcome} />
 
         {/* Simple search bar even for new users */}
         <form

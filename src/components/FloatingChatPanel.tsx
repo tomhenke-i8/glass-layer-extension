@@ -1,4 +1,5 @@
-import { useState, useRef, useCallback, useEffect } from "react";
+import { useState, useRef, useCallback, useEffect, useMemo } from "react";
+import { supabase } from "@/integrations/supabase/client";
 import {
   X,
   Minus,
@@ -221,53 +222,80 @@ export default function FloatingChatPanel({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // Gather current page context for AI
+  const getPageContext = useCallback(() => {
+    const navLinks = Array.from(document.querySelectorAll("nav a, nav button, header a"))
+      .map((el) => el.textContent?.trim())
+      .filter(Boolean);
+    const buttons = Array.from(document.querySelectorAll("button, a[class*='btn']"))
+      .map((el) => el.textContent?.trim())
+      .filter((t) => t && t.length < 50);
+    return {
+      title: document.title,
+      url: window.location.href,
+      navLinks: navLinks.slice(0, 10),
+      buttons: buttons.slice(0, 10),
+    };
+  }, []);
+
+  // Call AI chat backend
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]) => {
+    try {
+      const { data, error } = await supabase.functions.invoke("chat", {
+        body: {
+          messages: allMessages.map((m) => ({ role: m.role, content: m.content })),
+          pageContext: getPageContext(),
+        },
+      });
+      if (error) throw error;
+      return data.content || "I'm not sure how to help with that.";
+    } catch (err) {
+      console.warn("AI chat error, falling back to local:", err);
+      const lastUserMsg = allMessages.filter(m => m.role === "user").pop();
+      const result = generatePageAwareResponse(lastUserMsg?.content || "");
+      return result.content;
+    }
+  }, [getPageContext]);
+
   // Handle initial query — auto-send it
   const initialQuerySentRef = useRef("");
   useEffect(() => {
     if (initialQuery && isOpen && initialQuery !== initialQuerySentRef.current) {
       initialQuerySentRef.current = initialQuery;
-      setQuery(initialQuery);
-      // Auto-send after a brief render
-      setTimeout(() => {
-        const userMessage: ChatMessage = {
-          id: crypto.randomUUID(),
-          role: "user",
-          content: initialQuery.trim(),
-          timestamp: new Date(),
-        };
-        setMessages((prev) => [...prev, userMessage]);
-        setIsLoading(true);
+      setQuery("");
 
-        setTimeout(async () => {
-          try {
-            const result = generatePageAwareResponse(initialQuery.trim());
-            const assistantMsg: ChatMessage = {
-              id: crypto.randomUUID(),
-              role: "assistant",
-              content: result.content,
-              timestamp: new Date(),
-              highlights: result.highlights,
-            };
-            setMessages((prev) => [...prev, assistantMsg]);
-            if (result.highlights && result.highlights.length > 0) {
-              const found = findPageElements(result.highlights);
-              setHighlightTargets(found);
-            }
-          } catch {
-            setMessages((prev) => [...prev, {
-              id: crypto.randomUUID(),
-              role: "assistant",
-              content: `I can help with "${initialQuery}". Try asking about the demo, features, or extension.`,
-              timestamp: new Date(),
-            }]);
-          } finally {
-            setIsLoading(false);
-            setQuery("");
-          }
-        }, 600);
-      }, 100);
+      const userMessage: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: "user",
+        content: initialQuery.trim(),
+        timestamp: new Date(),
+      };
+      setMessages((prev) => [...prev, userMessage]);
+      setIsLoading(true);
+
+      (async () => {
+        try {
+          const content = await callAIChat([userMessage]);
+          const assistantMsg: ChatMessage = {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content,
+            timestamp: new Date(),
+          };
+          setMessages((prev) => [...prev, assistantMsg]);
+        } catch {
+          setMessages((prev) => [...prev, {
+            id: crypto.randomUUID(),
+            role: "assistant",
+            content: `I can help with "${initialQuery}". What would you like to know?`,
+            timestamp: new Date(),
+          }]);
+        } finally {
+          setIsLoading(false);
+        }
+      })();
     }
-  }, [initialQuery, isOpen]);
+  }, [initialQuery, isOpen, callAIChat]);
 
   // Drag handlers
   const handleDragStart = useCallback(
@@ -357,6 +385,8 @@ export default function FloatingChatPanel({
     setHighlightTargets(found);
   }, []);
 
+
+
   const handleSend = async () => {
     if (!query.trim() || isLoading) return;
 
@@ -377,45 +407,50 @@ export default function FloatingChatPanel({
       clearHighlightsViaExtension().catch(() => {});
     }
 
-    // Small delay to simulate "analyzing page..."
-    await new Promise((r) => setTimeout(r, 600));
-
-    let content = "";
-    let highlights: ChatMessage["highlights"] = [];
-
     try {
-      const result = generatePageAwareResponse(currentQuery);
-      content = result.content;
-      highlights = result.highlights;
-    } catch (err) {
-      console.warn("Page analysis error:", err);
-      content = `I can help with "${currentQuery}". Try asking about the demo, features, or extension — I'll highlight what you need right on the page.`;
-    }
+      const allMessages = [...messages, userMessage];
+      const content = await callAIChat(allMessages);
 
-    const assistantMsg: ChatMessage = {
-      id: crypto.randomUUID(),
-      role: "assistant",
-      content,
-      timestamp: new Date(),
-      highlights,
-    };
-    setMessages((prev) => [...prev, assistantMsg]);
-    setIsLoading(false);
+      // Check if local highlight keywords match for visual cues
+      let highlights: ChatMessage["highlights"] = [];
+      try {
+        const localResult = generatePageAwareResponse(currentQuery);
+        highlights = localResult.highlights;
+      } catch { /* no highlights */ }
 
-    // Auto-show highlights after message is rendered
-    if (highlights && highlights.length > 0) {
-      setTimeout(() => {
-        if (isChromeExtension()) {
-          showHighlightsViaExtension(highlights!).catch(() => {
-            // Extension unavailable — fall back to React overlay
+      const assistantMsg: ChatMessage = {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content,
+        timestamp: new Date(),
+        highlights,
+      };
+      setMessages((prev) => [...prev, assistantMsg]);
+
+      // Auto-show highlights
+      if (highlights && highlights.length > 0) {
+        setTimeout(() => {
+          if (isChromeExtension()) {
+            showHighlightsViaExtension(highlights!).catch(() => {
+              const found = findPageElements(highlights!);
+              setHighlightTargets(found);
+            });
+          } else {
             const found = findPageElements(highlights!);
             setHighlightTargets(found);
-          });
-        } else {
-          const found = findPageElements(highlights!);
-          setHighlightTargets(found);
-        }
-      }, 300);
+          }
+        }, 300);
+      }
+    } catch (err) {
+      console.error("Chat error:", err);
+      setMessages((prev) => [...prev, {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: `Sorry, I had trouble processing that. Could you try rephrasing?`,
+        timestamp: new Date(),
+      }]);
+    } finally {
+      setIsLoading(false);
     }
   };
 
