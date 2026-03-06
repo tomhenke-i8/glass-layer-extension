@@ -114,3 +114,84 @@ export async function getActiveWindow(): Promise<ActiveWindowInfo | null> {
     return null;
   }
 }
+
+// ── Phase 4: Clipboard Monitoring ────────────────────────────────────
+
+export interface ClipboardEntry {
+  text: string;
+  timestamp: number;
+  source_window: string;
+}
+
+/**
+ * Get the clipboard history (last 50 entries).
+ */
+export async function getClipboardHistory(): Promise<ClipboardEntry[]> {
+  if (!isDesktopApp()) return [];
+  try {
+    const tauriCore = (window as any).__TAURI__?.core;
+    if (!tauriCore?.invoke) return [];
+    return await tauriCore.invoke("get_clipboard_history");
+  } catch (e) {
+    console.warn("[Glass AI Desktop] Clipboard history not available:", e);
+    return [];
+  }
+}
+
+/**
+ * Toggle clipboard monitoring on/off.
+ */
+export async function setClipboardMonitoring(enabled: boolean): Promise<boolean> {
+  if (!isDesktopApp()) return false;
+  try {
+    const tauriCore = (window as any).__TAURI__?.core;
+    if (!tauriCore?.invoke) return false;
+    return await tauriCore.invoke("set_clipboard_monitoring", { enabled });
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Check if clipboard monitoring is currently active.
+ */
+export async function getClipboardMonitoringStatus(): Promise<boolean> {
+  if (!isDesktopApp()) return false;
+  try {
+    const tauriCore = (window as any).__TAURI__?.core;
+    if (!tauriCore?.invoke) return false;
+    return await tauriCore.invoke("get_clipboard_monitoring_status");
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Clear all clipboard history.
+ */
+export async function clearClipboardHistory(): Promise<void> {
+  if (!isDesktopApp()) return;
+  try {
+    const tauriCore = (window as any).__TAURI__?.core;
+    if (tauriCore?.invoke) {
+      await tauriCore.invoke("clear_clipboard_history");
+    }
+  } catch {}
+}
+
+/**
+ * Listen for clipboard change events.
+ */
+export function onClipboardChange(callback: (entry: ClipboardEntry) => void): (() => void) | null {
+  if (!isDesktopApp()) return null;
+  const tauriEvent = (window as any).__TAURI__?.event;
+  if (!tauriEvent?.listen) return null;
+
+  let unlisten: (() => void) | null = null;
+  tauriEvent.listen("clipboard-change", (event: { payload: ClipboardEntry }) => {
+    callback(event.payload);
+  }).then((fn: () => void) => {
+    unlisten = fn;
+  });
+  return () => unlisten?.();
+}
