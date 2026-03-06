@@ -23,20 +23,41 @@ fn notify_user(title: String, body: String, _app: tauri::AppHandle) {
     println!("[Glass AI Notification] {}: {}", title, body);
 }
 
-/// Phase 2: Capture a screenshot of the primary screen or a specific window.
+/// Phase 2: Capture a screenshot of the primary screen.
 /// Returns base64-encoded PNG data for Vision AI analysis.
 #[tauri::command]
 fn capture_screen(_window_title: Option<String>) -> Result<String, String> {
-    // TODO: Implement with `xcap` crate after `cargo add xcap`
-    Err("Screen capture not yet implemented — add xcap crate first".to_string())
+    use xcap::Monitor;
+    use std::io::Cursor;
+
+    let monitors = Monitor::all().map_err(|e| format!("Failed to list monitors: {}", e))?;
+    let monitor = monitors.first().ok_or("No monitors found")?;
+    let image = monitor.capture_image().map_err(|e| format!("Capture failed: {}", e))?;
+
+    // Encode to PNG then base64
+    let mut buf = Cursor::new(Vec::new());
+    image
+        .write_to(&mut buf, xcap::image::ImageFormat::Png)
+        .map_err(|e| format!("PNG encode failed: {}", e))?;
+
+    use base64::Engine;
+    let b64 = base64::engine::general_purpose::STANDARD.encode(buf.into_inner());
+    Ok(b64)
 }
 
 /// Phase 3: Get information about the currently focused window.
 /// Enables contextual guidance for non-browser applications.
 #[tauri::command]
 fn get_active_window() -> Result<serde_json::Value, String> {
-    // TODO: Implement with `active-win-pos-rs` crate after `cargo add active-win-pos-rs`
-    Err("Active window detection not yet implemented — add active-win-pos-rs crate first".to_string())
+    let win = active_win_pos_rs::get_active_window();
+    match win {
+        Ok(w) => Ok(serde_json::json!({
+            "title": w.title,
+            "processName": w.process_name,
+            "pid": w.process_id,
+        })),
+        Err(()) => Err("Could not detect active window".to_string()),
+    }
 }
 
 fn main() {
