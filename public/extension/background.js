@@ -68,6 +68,12 @@ chrome.runtime.onInstalled.addListener(() => {
     title: "Ask Companion about '%s'",
     contexts: ["selection"],
   });
+
+  chrome.contextMenus.create({
+    id: "glassai-save-followup",
+    title: "Save to Second Brain for Follow-up",
+    contexts: ["selection"],
+  });
 });
 
 // ===== Extension Icon Click — open floating panel on page =====
