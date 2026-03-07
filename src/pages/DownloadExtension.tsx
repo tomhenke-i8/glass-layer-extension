@@ -78,7 +78,7 @@ const DownloadExtension = () => {
       }
 
       const sizes = [16, 48, 128];
-      const iconsFolder = zip.folder("icons");
+      const iconsFolder = folder!.folder("icons");
 
       for (const size of sizes) {
         const canvas = document.createElement("canvas");
@@ -110,7 +110,7 @@ const DownloadExtension = () => {
       }
 
       const content = await zip.generateAsync({ type: "blob" });
-      saveAs(content, "glass-ai-extension.zip");
+      saveAs(content, `glass-ai-extension-v${EXTENSION_CURRENT_VERSION}.zip`);
       localStorage.setItem("glassai_ext_version", EXTENSION_CURRENT_VERSION);
       setDownloaded(true);
     } catch (err) {
