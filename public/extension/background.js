@@ -122,22 +122,44 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
       captured_at: new Date().toISOString(),
     };
 
-    try {
+    // Retry helper — tries up to 2 times, refreshing token on 401
+    async function attemptSave(retryCount = 0) {
       const resp = await authFetch(`${API_BASE}/bridge-memory`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ action: "save_followup", entry }),
       });
 
+      if (!resp.ok && resp.status === 401 && retryCount === 0) {
+        // Force token refresh and retry once
+        console.log("[Glass AI] Got 401 on save, forcing token refresh...");
+        const stored = await chrome.storage.local.get("glassai_refresh_token");
+        if (stored.glassai_refresh_token) {
+          const refreshed = await doRefreshToken(stored.glassai_refresh_token);
+          if (refreshed) {
+            console.log("[Glass AI] Token refreshed, retrying save...");
+            return attemptSave(retryCount + 1);
+          }
+        }
+      }
+
+      return resp;
+    }
+
+    try {
+      const resp = await attemptSave();
       const result = await resp.json();
+      const toastMsg = resp.ok
+        ? "✅ Saved to Second Brain"
+        : `⚠️ Save failed (${resp.status}): ${result.error || "unknown error"}`;
       try {
         await chrome.tabs.sendMessage(tab.id, {
           type: "SHOW_TOAST",
-          message: resp.ok ? "✅ Saved to Second Brain" : "⚠️ Save failed — try again",
+          message: toastMsg,
           variant: resp.ok ? "success" : "error",
         });
       } catch (e) { /* content script not available */ }
-      console.log("[Glass AI] Follow-up saved:", result);
+      console.log("[Glass AI] Follow-up save result:", resp.status, result);
     } catch (err) {
       console.warn("[Glass AI] Follow-up save error:", err);
       try {
