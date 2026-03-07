@@ -53,6 +53,7 @@ function useInstalledExtensionVersion() {
 const DownloadExtension = () => {
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
+  const navigate = useNavigate();
   const { installedVersion, status, latestVersion } = useInstalledExtensionVersion();
 
   const handleDownload = async () => {
