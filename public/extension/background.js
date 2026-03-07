@@ -163,14 +163,22 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     try {
       const resp = await attemptSave();
       const result = await resp.json();
-      const toastMsg = resp.ok
-        ? "✅ Saved to Second Brain"
-        : `⚠️ Save failed (${resp.status}): ${result.error || "unknown error"}`;
+      let toastMsg, variant;
+      if (resp.ok) {
+        toastMsg = "✅ Saved to Second Brain";
+        variant = "success";
+      } else if (resp.status === 401) {
+        toastMsg = "🔑 Session expired — please click the Glass AI extension icon and log in again";
+        variant = "error";
+      } else {
+        toastMsg = `⚠️ Save failed (${resp.status}): ${result.error || "unknown error"}`;
+        variant = "error";
+      }
       try {
         await chrome.tabs.sendMessage(tab.id, {
           type: "SHOW_TOAST",
           message: toastMsg,
-          variant: resp.ok ? "success" : "error",
+          variant,
         });
       } catch (e) { /* content script not available */ }
       console.log("[Glass AI] Follow-up save result:", resp.status, result);
