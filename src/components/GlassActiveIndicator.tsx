@@ -10,13 +10,46 @@ const SNOOZE_OPTIONS: SnoozeOption[] = [
 ];
 
 const STORAGE_KEY = "glassai_indicator_paused_until";
+const VISIBILITY_KEY = "glassai_visibility";
+
+export type GlassVisibility = "all" | "extension_only" | "desktop_only" | "off";
+
+export function getGlassVisibility(): GlassVisibility {
+  const val = localStorage.getItem(VISIBILITY_KEY);
+  if (val === "extension_only" || val === "desktop_only" || val === "off") return val;
+  return "all";
+}
+
+export function setGlassVisibility(v: GlassVisibility) {
+  localStorage.setItem(VISIBILITY_KEY, v);
+  window.dispatchEvent(new CustomEvent("glassai_visibility_change", { detail: v }));
+}
 
 export default function GlassActiveIndicator() {
+  const [visibility, setVisibility] = useState<GlassVisibility>(getGlassVisibility);
   const [paused, setPaused] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [resumeAt, setResumeAt] = useState<number | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  // Detect if running in Tauri desktop
+  const isTauri = typeof window !== "undefined" && !!(window as any).__TAURI__;
+
+  // Determine if this surface should show the indicator
+  const shouldShow =
+    visibility === "all" ||
+    (visibility === "desktop_only" && isTauri) ||
+    (visibility === "extension_only" && !isTauri); // web app shows for extension_only too (it IS the web surface)
+
+  // Listen for visibility changes from Settings
+  useEffect(() => {
+    const handler = (e: Event) => {
+      setVisibility((e as CustomEvent).detail as GlassVisibility);
+    };
+    window.addEventListener("glassai_visibility_change", handler);
+    return () => window.removeEventListener("glassai_visibility_change", handler);
+  }, []);
 
   // Load persisted pause state
   useEffect(() => {
@@ -24,7 +57,6 @@ export default function GlassActiveIndicator() {
     if (stored) {
       const until = parseInt(stored, 10);
       if (isNaN(until)) {
-        // "Until I resume" — stays paused
         setPaused(true);
         setResumeAt(null);
       } else if (until > Date.now()) {
@@ -55,13 +87,13 @@ export default function GlassActiveIndicator() {
 
   // Simulate processing pulses
   useEffect(() => {
-    if (paused) return;
+    if (paused || !shouldShow) return;
     const interval = setInterval(() => {
       setIsProcessing(true);
       setTimeout(() => setIsProcessing(false), 2000);
     }, 8000);
     return () => clearInterval(interval);
-  }, [paused]);
+  }, [paused, shouldShow]);
 
   // Close menu on outside click
   useEffect(() => {
@@ -95,6 +127,8 @@ export default function GlassActiveIndicator() {
     localStorage.removeItem(STORAGE_KEY);
   }, []);
 
+  if (!shouldShow || visibility === "off") return null;
+
   return (
     <>
       {/* Green border — all four edges */}
@@ -108,8 +142,8 @@ export default function GlassActiveIndicator() {
             className="fixed inset-0 pointer-events-none z-[9998]"
             style={{
               boxShadow: isProcessing
-                ? "inset 0 0 0 2px hsl(152 60% 48% / 0.7), inset 0 0 12px hsl(152 60% 48% / 0.15)"
-                : "inset 0 0 0 1.5px hsl(152 60% 48% / 0.35)",
+                ? "inset 0 0 0 2px hsl(var(--success) / 0.7), inset 0 0 12px hsl(var(--success) / 0.15)"
+                : "inset 0 0 0 1.5px hsl(var(--success) / 0.35)",
               transition: "box-shadow 0.8s ease",
             }}
           />
@@ -129,21 +163,20 @@ export default function GlassActiveIndicator() {
           className="group relative flex items-center justify-center w-4 h-4 rounded-full transition-all duration-300 hover:scale-150 focus:outline-none"
           style={{
             background: paused
-              ? "hsl(215 15% 40%)"
-              : "hsl(152 60% 48%)",
+              ? "hsl(var(--muted-foreground))"
+              : "hsl(var(--success))",
             boxShadow: paused
               ? "none"
               : isProcessing
-                ? "0 0 8px hsl(152 60% 48% / 0.8), 0 0 20px hsl(152 60% 48% / 0.3)"
-                : "0 0 6px hsl(152 60% 48% / 0.4)",
+                ? "0 0 8px hsl(var(--success) / 0.8), 0 0 20px hsl(var(--success) / 0.3)"
+                : "0 0 6px hsl(var(--success) / 0.4)",
           }}
           title={paused ? "Glass AI paused — click to resume" : "Glass AI active — click to pause"}
         >
-          {/* Pulse ring when processing */}
           {!paused && isProcessing && (
             <span
               className="absolute inset-0 rounded-full animate-ping"
-              style={{ background: "hsl(152 60% 48% / 0.4)" }}
+              style={{ background: "hsl(var(--success) / 0.4)" }}
             />
           )}
         </button>
