@@ -101,6 +101,11 @@
 
   // ===== Shadow DOM Setup =====
   function ensureShadowHost() {
+    // If shadowHost exists but was detached from the DOM, reset it
+    if (shadowHost && !shadowHost.isConnected) {
+      shadowHost = null;
+      shadowRoot = null;
+    }
     if (shadowHost) return shadowRoot;
     shadowHost = document.createElement("div");
     shadowHost.id = "glassai-shadow-host";
@@ -3987,12 +3992,21 @@
   // Re-initialize indicator when a sleeping tab wakes up
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") {
-      // Tab woke up — re-check blocklist and re-init if needed
+      // Tab woke up — re-check if indicator elements are still in the DOM
       if (!glassIndicatorInitialized) {
         initGlassIndicator();
-      } else if (glassIndicatorBorder && !glassIndicatorBorder.isConnected) {
-        // Elements were removed (e.g. by browser cleanup), re-render
+      } else if (
+        (shadowHost && !shadowHost.isConnected) ||
+        (glassIndicatorBorder && !glassIndicatorBorder.isConnected)
+      ) {
+        // Shadow host or elements were removed, re-render everything
         glassIndicatorInitialized = false;
+        shadowHost = null;
+        shadowRoot = null;
+        glassIndicatorBorder = null;
+        glassIndicatorDot = null;
+        glassIndicatorMenu = null;
+        if (glassProcessingInterval) clearInterval(glassProcessingInterval);
         initGlassIndicator();
       }
     }
