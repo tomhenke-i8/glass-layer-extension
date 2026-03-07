@@ -5,6 +5,7 @@ import TaskProfileManager from "@/components/settings/TaskProfileManager";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { type GlassVisibility, getGlassVisibility, setGlassVisibility } from "@/components/GlassActiveIndicator";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 
 type PrivacyTier = "local" | "encrypted" | "enterprise";
