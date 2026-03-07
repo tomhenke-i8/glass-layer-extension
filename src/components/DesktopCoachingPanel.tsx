@@ -14,9 +14,14 @@ import {
   RefreshCw,
   Target,
   MessageSquare,
+  RotateCcw,
+  Route,
+  Save,
+  CheckCircle2,
 } from "lucide-react";
 import { isDesktopApp, captureScreen, getActiveWindow, type ActiveWindowInfo } from "@/lib/desktop-bridge";
 import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 
 interface GuidanceResult {
@@ -26,13 +31,17 @@ interface GuidanceResult {
 }
 
 export default function DesktopCoachingPanel() {
+  const { user } = useAuth();
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [activeWindow, setActiveWindow] = useState<ActiveWindowInfo | null>(null);
   const [guidance, setGuidance] = useState<GuidanceResult | null>(null);
   const [userGoal, setUserGoal] = useState("");
   const [autoMode, setAutoMode] = useState(false);
   const [history, setHistory] = useState<GuidanceResult[]>([]);
+  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [isSaved, setIsSaved] = useState(false);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const sessionStartRef = useRef<Date | null>(null);
   const isDesktop = isDesktopApp();
 
   // Poll active window every 5 seconds when auto mode is on
@@ -45,7 +54,6 @@ export default function DesktopCoachingPanel() {
     const poll = async () => {
       const win = await getActiveWindow();
       if (win) {
-        // Only re-analyze if window changed
         if (win.title !== activeWindow?.title) {
           setActiveWindow(win);
           await analyzeCurrentScreen(win);
@@ -54,35 +62,99 @@ export default function DesktopCoachingPanel() {
     };
 
     intervalRef.current = setInterval(poll, 5000);
-    poll(); // Run immediately
+    poll();
 
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
   }, [autoMode, activeWindow?.title, userGoal]);
 
+  // Persist coaching session to database
+  const persistSession = useCallback(
+    async (guidanceHistory: GuidanceResult[]) => {
+      if (!user || guidanceHistory.length === 0) return;
+
+      const duration = sessionStartRef.current
+        ? Math.round((Date.now() - sessionStartRef.current.getTime()) / 1000)
+        : 0;
+
+      const sessionData = {
+        user_id: user.id,
+        goal: userGoal || "Desktop coaching session",
+        url: `desktop://${activeWindow?.processName || "unknown"}`,
+        title: activeWindow?.title || "Desktop Session",
+        steps_json: guidanceHistory.map((g, i) => ({
+          step: i + 1,
+          guidance: g.guidance,
+          window: g.active_window?.title || null,
+          timestamp: g.analyzed_at,
+        })),
+        total_steps: guidanceHistory.length,
+        completed_steps: guidanceHistory.length,
+        duration_seconds: duration,
+        result: "completed",
+        tags: ["desktop", activeWindow?.processName || "unknown"].filter(Boolean),
+      };
+
+      try {
+        if (sessionId) {
+          await supabase
+            .from("coaching_sessions")
+            .update(sessionData)
+            .eq("id", sessionId);
+        } else {
+          const { data, error } = await supabase
+            .from("coaching_sessions")
+            .insert(sessionData)
+            .select("id")
+            .single();
+          if (error) throw error;
+          if (data) setSessionId(data.id);
+        }
+        setIsSaved(true);
+        setTimeout(() => setIsSaved(false), 2000);
+        toast.success("Session saved");
+      } catch (err: any) {
+        console.error("[Desktop Coaching] Save failed:", err);
+        toast.error("Failed to save session");
+      }
+    },
+    [user, userGoal, activeWindow, sessionId]
+  );
+
   const analyzeCurrentScreen = useCallback(
-    async (windowInfo?: ActiveWindowInfo | null) => {
+    async (windowInfo?: ActiveWindowInfo | null, requestType?: "retry" | "alternative") => {
       if (!isDesktop) return;
       setIsAnalyzing(true);
+
+      // Start session timer on first analysis
+      if (!sessionStartRef.current) {
+        sessionStartRef.current = new Date();
+      }
+
       try {
-        // Step 1: Capture screenshot
         const capture = await captureScreen();
         if (!capture) {
           toast.error("Screen capture unavailable");
           return;
         }
 
-        // Step 2: Get active window if not provided
         const win = windowInfo ?? (await getActiveWindow());
         if (win) setActiveWindow(win);
 
-        // Step 3: Send to Vision AI
+        // Modify goal based on request type
+        let effectiveGoal = userGoal || undefined;
+        if (requestType === "retry" && guidance) {
+          effectiveGoal = `${userGoal || "Help me"}. My previous attempt didn't work. The previous guidance was: "${guidance.guidance}". Please provide different, more specific instructions.`;
+        } else if (requestType === "alternative" && guidance) {
+          effectiveGoal = `${userGoal || "Help me"}. I want an ALTERNATIVE approach. The previous suggestion was: "${guidance.guidance}". Please suggest a completely different method to achieve the same goal.`;
+        }
+
         const { data, error } = await supabase.functions.invoke("analyze-screenshot", {
           body: {
             screenshot_base64: capture.base64Png,
             active_window: win,
-            user_goal: userGoal || undefined,
+            user_goal: effectiveGoal,
           },
         });
 
@@ -90,7 +162,7 @@ export default function DesktopCoachingPanel() {
 
         const result = data as GuidanceResult;
         setGuidance(result);
-        setHistory((prev) => [result, ...prev].slice(0, 10));
+        setHistory((prev) => [result, ...prev].slice(0, 20));
       } catch (err: any) {
         console.error("[Desktop Coaching] Analysis failed:", err);
         toast.error("Analysis failed: " + (err.message || "Unknown error"));
@@ -98,10 +170,9 @@ export default function DesktopCoachingPanel() {
         setIsAnalyzing(false);
       }
     },
-    [userGoal]
+    [userGoal, guidance]
   );
 
-  // Don't render outside desktop app
   if (!isDesktop) return null;
 
   return (
@@ -163,6 +234,21 @@ export default function DesktopCoachingPanel() {
             <span className="truncate max-w-[200px]">{activeWindow.title}</span>
           </div>
         )}
+
+        {/* Save session button */}
+        {history.length > 0 && (
+          <button
+            onClick={() => persistSession(history)}
+            className="ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary hover:text-foreground transition-all"
+          >
+            {isSaved ? (
+              <CheckCircle2 className="w-3.5 h-3.5 text-primary" />
+            ) : (
+              <Save className="w-3.5 h-3.5" />
+            )}
+            {isSaved ? "Saved" : "Save Session"}
+          </button>
+        )}
       </div>
 
       {/* Current guidance */}
@@ -194,6 +280,27 @@ export default function DesktopCoachingPanel() {
                 <p className="text-sm text-foreground/90 leading-relaxed whitespace-pre-wrap">
                   {guidance.guidance}
                 </p>
+
+                {/* Retry + Alternative Path buttons */}
+                <div className="flex items-center gap-2 mt-3 pt-3 border-t border-border/30">
+                  <button
+                    onClick={() => analyzeCurrentScreen(undefined, "retry")}
+                    disabled={isAnalyzing}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary hover:text-foreground transition-all disabled:opacity-50"
+                  >
+                    <RotateCcw className="w-3 h-3" />
+                    Retry — Didn't Work
+                  </button>
+                  <button
+                    onClick={() => analyzeCurrentScreen(undefined, "alternative")}
+                    disabled={isAnalyzing}
+                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary hover:text-foreground transition-all disabled:opacity-50"
+                  >
+                    <Route className="w-3 h-3" />
+                    Alternative Path
+                  </button>
+                </div>
+
                 <p className="text-[10px] text-muted-foreground mt-2">
                   Analyzed at {new Date(guidance.analyzed_at).toLocaleTimeString()}
                 </p>
