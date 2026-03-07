@@ -258,7 +258,7 @@ export default function ActivityPulse() {
       >
         <div className="flex items-center gap-3 overflow-x-auto">
           <div className="flex items-center gap-1.5">
-            <div className="h-2 w-2 rounded-full bg-green-500 animate-pulse" />
+            <div className="h-2 w-2 rounded-full bg-success animate-pulse" />
             <span className="text-xs font-semibold text-foreground">Today</span>
           </div>
 
