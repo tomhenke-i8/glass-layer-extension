@@ -101,6 +101,11 @@
 
   // ===== Shadow DOM Setup =====
   function ensureShadowHost() {
+    // If shadowHost exists but was detached from the DOM, reset it
+    if (shadowHost && !shadowHost.isConnected) {
+      shadowHost = null;
+      shadowRoot = null;
+    }
     if (shadowHost) return shadowRoot;
     shadowHost = document.createElement("div");
     shadowHost.id = "glassai-shadow-host";
