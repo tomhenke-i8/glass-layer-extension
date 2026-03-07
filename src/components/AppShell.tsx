@@ -108,6 +108,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           isSaving={isSaving}
         />
       )}
+
+      {/* Glass active indicator — green border + corner dot */}
+      <GlassActiveIndicator />
     </div>
   );
 }
