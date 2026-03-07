@@ -1,13 +1,18 @@
 import { supabase } from "@/integrations/supabase/client";
 import type { SessionLog, DailyReport } from "@/types/glassai";
 
-export async function fetchSessions(limit = 50): Promise<SessionLog[]> {
-  const { data, error } = await supabase
+export async function fetchSessions(limit = 50, domain?: string): Promise<SessionLog[]> {
+  let query = supabase
     .from("coaching_sessions")
     .select("*")
     .order("created_at", { ascending: false })
     .limit(limit);
 
+  if (domain) {
+    query = query.ilike("url", `%${domain}%`);
+  }
+
+  const { data, error } = await query;
   if (error) throw error;
   return (data || []) as unknown as SessionLog[];
 }
