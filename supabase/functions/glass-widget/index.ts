@@ -98,6 +98,40 @@ Deno.serve(async (req) => {
       });
     }
 
+    // SAVE coaching session as a reusable tour
+    if (action === "save-tour" && req.method === "POST") {
+      const body = await req.json();
+      const { tour_key, title, description, steps, branding } = body;
+
+      if (!steps || !Array.isArray(steps) || steps.length === 0) {
+        return new Response(JSON.stringify({ error: "steps array required" }), {
+          status: 400,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const { data, error } = await supabase
+        .from("tour_definitions")
+        .insert({
+          project_slug: projectSlug,
+          tour_key: tour_key || `session-${Date.now()}`,
+          title: title || "Saved Tour",
+          description: description || "Generated from coaching session",
+          steps,
+          branding: branding || {},
+          trigger_type: "button",
+          is_active: true,
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      return new Response(JSON.stringify({ success: true, tour: data }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     return new Response(JSON.stringify({ error: "Unknown action" }), {
       status: 400,
       headers: { ...corsHeaders, "Content-Type": "application/json" },
