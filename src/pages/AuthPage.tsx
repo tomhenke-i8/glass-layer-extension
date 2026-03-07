@@ -57,6 +57,7 @@ export default function AuthPage() {
   const [loading, setLoading] = useState(false);
   const isDesktop = isDesktopApp();
   const isExtensionLogin = searchParams.get("extension_login") === "true";
+  const isAutoReauth = searchParams.get("auto_reauth") === "true";
 
   // When user is authenticated and this was an extension login, send tokens back
   useEffect(() => {
@@ -67,14 +68,23 @@ export default function AuthPage() {
         expires_in: session.expires_in,
         user: { email: user.email, id: user.id },
       });
+
+      if (isAutoReauth) {
+        // Silent re-auth: close the tab automatically
+        toast.success("Session refreshed! Closing this tab...");
+        setTimeout(() => {
+          try { window.close(); } catch { /* fallback: navigate */ navigate("/dashboard", { replace: true }); }
+        }, 1500);
+        return;
+      }
+
       toast.success("Signed in! You can return to the extension now.");
-      // Don't navigate away — let the user see the success message
       const timer = setTimeout(() => navigate("/dashboard", { replace: true }), 3000);
       return () => clearTimeout(timer);
     } else if (user && !isExtensionLogin) {
       navigate("/dashboard", { replace: true });
     }
-  }, [user, session, isExtensionLogin, navigate]);
+  }, [user, session, isExtensionLogin, isAutoReauth, navigate]);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();

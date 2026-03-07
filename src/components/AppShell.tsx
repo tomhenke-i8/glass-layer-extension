@@ -8,7 +8,7 @@ import { useUserPreferences } from "@/hooks/useUserPreferences";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 
-const EXTENSION_CURRENT_VERSION = "0.5.1";
+const EXTENSION_CURRENT_VERSION = "0.5.2";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
