@@ -6,7 +6,7 @@ import { Link } from "react-router-dom";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 
-const EXTENSION_CURRENT_VERSION = "0.5.0";
+const EXTENSION_CURRENT_VERSION = "0.5.1";
 
 const EXTENSION_FILES = [
   "manifest.json",

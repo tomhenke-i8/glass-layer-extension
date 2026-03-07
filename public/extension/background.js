@@ -14,13 +14,20 @@ async function getAuthToken() {
       if (result.glassai_token_expiry && Date.now() < result.glassai_token_expiry) {
         return result.glassai_access_token;
       }
+      // Token expired — try refresh
       if (result.glassai_refresh_token) {
         const refreshed = await doRefreshToken(result.glassai_refresh_token);
         if (refreshed) return refreshed;
       }
+      // Refresh failed — clear stale tokens so popup shows logged-out state
+      console.warn("[Glass AI] Auth tokens expired and refresh failed. User must re-login.");
+      await chrome.storage.local.remove([
+        "glassai_access_token", "glassai_token_expiry", "glassai_refresh_token",
+        "glassai_user_email", "glassai_user_id"
+      ]);
     }
-    return API_KEY;
-  } catch { return API_KEY; }
+    return null; // No valid auth — return null instead of anon key
+  } catch { return null; }
 }
 
 async function doRefreshToken(refreshTok) {
@@ -47,6 +54,13 @@ async function doRefreshToken(refreshTok) {
 // Authenticated fetch wrapper
 async function authFetch(url, options = {}) {
   const token = await getAuthToken();
+  if (!token) {
+    // Return a fake 401 response so callers handle it uniformly
+    return new Response(JSON.stringify({ error: "Not authenticated. Please log in via the Glass AI extension popup." }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
   const headers = { ...options.headers, "Authorization": `Bearer ${token}` };
   return fetch(url, { ...options, headers });
 }
@@ -149,14 +163,22 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     try {
       const resp = await attemptSave();
       const result = await resp.json();
-      const toastMsg = resp.ok
-        ? "✅ Saved to Second Brain"
-        : `⚠️ Save failed (${resp.status}): ${result.error || "unknown error"}`;
+      let toastMsg, variant;
+      if (resp.ok) {
+        toastMsg = "✅ Saved to Second Brain";
+        variant = "success";
+      } else if (resp.status === 401) {
+        toastMsg = "🔑 Session expired — please click the Glass AI extension icon and log in again";
+        variant = "error";
+      } else {
+        toastMsg = `⚠️ Save failed (${resp.status}): ${result.error || "unknown error"}`;
+        variant = "error";
+      }
       try {
         await chrome.tabs.sendMessage(tab.id, {
           type: "SHOW_TOAST",
           message: toastMsg,
-          variant: resp.ok ? "success" : "error",
+          variant,
         });
       } catch (e) { /* content script not available */ }
       console.log("[Glass AI] Follow-up save result:", resp.status, result);
