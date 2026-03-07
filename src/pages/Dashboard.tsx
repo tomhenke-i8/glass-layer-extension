@@ -234,7 +234,8 @@ export default function Dashboard() {
         initialQuery={chatInitialQuery}
       />
 
-      {/* Stats grid */}
+      {/* Activity Pulse */}
+      <ActivityPulse />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatsCard
           title="Sessions Today"
