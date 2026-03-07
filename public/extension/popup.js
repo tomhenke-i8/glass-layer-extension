@@ -444,6 +444,29 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // ===== Version Display =====
+  const versionLabel = document.getElementById("versionLabel");
+  const versionStatusEl = document.getElementById("versionStatus");
+  const manifest = chrome.runtime.getManifest();
+  versionLabel.textContent = `v${manifest.version}`;
+
+  // Check latest version from dashboard
+  (async () => {
+    try {
+      const resp = await fetch(`${APP_URL}/extension/manifest.json`);
+      if (resp.ok) {
+        const latest = await resp.json();
+        if (latest.version && latest.version !== manifest.version) {
+          versionStatusEl.textContent = `Update available → v${latest.version}`;
+          versionStatusEl.style.color = "hsl(38, 92%, 55%)";
+        } else {
+          versionStatusEl.textContent = "✓ Up to date";
+          versionStatusEl.style.color = "hsl(174, 72%, 50%)";
+        }
+      }
+    } catch { /* offline or unreachable */ }
+  })();
+
   // ===== Initialize =====
   checkAuth();
 });
