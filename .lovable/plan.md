@@ -71,21 +71,40 @@ Glass AI — Universal Visual AI Browser Extension + Desktop App that provides r
 
 ---
 
-## Current Phase: Phase 6b — Context Ingestion Expansion
+### ✅ Phase 6b: Context Ingestion Expansion
 
-### 🔲 Forward-to-Glass Email Ingestion
-- Edge function to receive forwarded emails
-- Parse with AI into entities/summaries
-- Store in behavioral_memory pipeline
+#### Forward-to-Glass Email Ingestion
+- `ingest-email` edge function receives forwarded emails
+- AI parsing (Gemini Flash) extracts contacts, decisions, action items, deadlines, key facts
+- Stored in `behavioral_memory` with 90-day retention, searchable via Second Brain
 
-### 🔲 Local File Indexing (Tauri)
-- Rust-side directory scanning
-- Text extraction from common formats
-- Push summaries to behavioral_memory
+#### Calendar Integration
+- `calendar-context` edge function processes calendar events
+- AI generates meeting prep notes with priorities, key attendees, suggested actions
+- Stored as short-lived (7-day) behavioral memory for just-in-time prep
 
-### 🔲 Calendar Integration
-- Google Calendar API scopes
-- Meeting prep context in daily synthesis
+#### Local File Indexing (Tauri)
+- Rust-side `scan_directory` command with recursive walk (max depth 5, 50 files, 50KB cap)
+- Supports text formats: md, txt, csv, json, py, rs, ts, sql, yaml, etc.
+- `index-files` edge function summarizes files with AI, extracts entities
+- Desktop bridge `scanDirectory()` exposes to React frontend
+- 60-day retention in behavioral_memory
+
+---
+
+## Current Phase: Phase 7 — Enterprise Features
+
+### 🔲 Team Management
+- Organization accounts, team invites
+- Shared coaching sessions and reports
+
+### 🔲 SSO / Custom Branding
+- SAML/OIDC enterprise SSO
+- White-label overlay branding
+
+### 🔲 Analytics Dashboard
+- Org-wide usage metrics
+- Adoption and engagement tracking
 
 ---
 

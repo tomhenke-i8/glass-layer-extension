@@ -62,7 +62,88 @@ fn get_active_window() -> Result<serde_json::Value, String> {
     }
 }
 
-// ── Clipboard Monitoring State ──────────────────────────────────────
+/// Phase 6b: Scan a directory for text-based files and return their contents.
+/// Used for local file indexing — sends file data to the index-files edge function.
+#[tauri::command]
+fn scan_directory(dir_path: String, extensions: Option<Vec<String>>) -> Result<serde_json::Value, String> {
+    use std::fs;
+    use std::path::Path;
+
+    let path = Path::new(&dir_path);
+    if !path.is_dir() {
+        return Err(format!("Not a directory: {}", dir_path));
+    }
+
+    let allowed_ext: Vec<String> = extensions.unwrap_or_else(|| {
+        vec![
+            "txt", "md", "csv", "json", "xml", "html", "log",
+            "rs", "ts", "tsx", "js", "jsx", "py", "toml", "yaml", "yml",
+            "sql", "sh", "bat", "cfg", "ini", "env",
+        ].into_iter().map(String::from).collect()
+    });
+
+    let mut files = Vec::new();
+    let max_files = 50;
+    let max_file_size = 50_000u64; // 50KB per file
+
+    fn walk_dir(
+        dir: &Path,
+        files: &mut Vec<serde_json::Value>,
+        allowed: &[String],
+        max: usize,
+        max_size: u64,
+        depth: usize,
+    ) {
+        if depth > 5 || files.len() >= max {
+            return;
+        }
+        if let Ok(entries) = std::fs::read_dir(dir) {
+            for entry in entries.flatten() {
+                if files.len() >= max {
+                    break;
+                }
+                let path = entry.path();
+                if path.is_dir() {
+                    // Skip hidden dirs and common large dirs
+                    let name = path.file_name().unwrap_or_default().to_string_lossy();
+                    if name.starts_with('.') || name == "node_modules" || name == "target" || name == "__pycache__" {
+                        continue;
+                    }
+                    walk_dir(&path, files, allowed, max, max_size, depth + 1);
+                } else if path.is_file() {
+                    let ext = path.extension().unwrap_or_default().to_string_lossy().to_lowercase();
+                    if !allowed.iter().any(|a| a == &ext) {
+                        continue;
+                    }
+                    if let Ok(meta) = std::fs::metadata(&path) {
+                        if meta.len() > max_size {
+                            continue;
+                        }
+                    }
+                    if let Ok(content) = std::fs::read_to_string(&path) {
+                        files.push(serde_json::json!({
+                            "name": path.file_name().unwrap_or_default().to_string_lossy(),
+                            "path": path.to_string_lossy(),
+                            "extension": ext,
+                            "size_bytes": content.len(),
+                            "content": content,
+                        }));
+                    }
+                }
+            }
+        }
+    }
+
+    walk_dir(path, &mut files, &allowed_ext, max_files, max_file_size, 0);
+
+    Ok(serde_json::json!({
+        "directory": dir_path,
+        "files_found": files.len(),
+        "files": files,
+    }))
+}
+
+
 
 #[derive(Clone, serde::Serialize)]
 struct ClipboardEntry {
@@ -244,6 +325,7 @@ fn main() {
             set_clipboard_monitoring,
             get_clipboard_monitoring_status,
             clear_clipboard_history,
+            scan_directory,
         ])
         .run(tauri::generate_context!())
         .expect("Failed to launch Glass AI Desktop");

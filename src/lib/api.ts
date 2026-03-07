@@ -139,3 +139,58 @@ export async function textToSpeech(
     };
   }
 }
+
+// --- Forward-to-Glass Email Ingestion ---
+
+export async function ingestEmail(params: {
+  subject?: string;
+  body: string;
+  sender?: string;
+  forwarded_from?: string;
+  user_id: string;
+}): Promise<{ success: boolean; entities_extracted?: number; types?: string[]; error?: string }> {
+  const { data, error } = await supabase.functions.invoke("ingest-email", {
+    body: params,
+  });
+  if (error) return { success: false, error: error.message };
+  return data;
+}
+
+// --- Calendar Context / Meeting Prep ---
+
+export async function processCalendarEvents(params: {
+  user_id: string;
+  events: Array<{
+    title: string;
+    start: string;
+    end?: string;
+    attendees?: string[];
+    description?: string;
+    location?: string;
+  }>;
+}): Promise<{ success: boolean; meetings_processed?: number; prep?: any[]; error?: string }> {
+  const { data, error } = await supabase.functions.invoke("calendar-context", {
+    body: params,
+  });
+  if (error) return { success: false, error: error.message };
+  return data;
+}
+
+// --- Local File Indexing ---
+
+export async function indexLocalFiles(params: {
+  user_id: string;
+  files: Array<{
+    name: string;
+    path: string;
+    extension: string;
+    content: string;
+    size_bytes?: number;
+  }>;
+}): Promise<{ success: boolean; files_indexed?: number; categories?: string[]; error?: string }> {
+  const { data, error } = await supabase.functions.invoke("index-files", {
+    body: params,
+  });
+  if (error) return { success: false, error: error.message };
+  return data;
+}
