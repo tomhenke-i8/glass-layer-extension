@@ -31,6 +31,7 @@ interface SessionStats {
   todaySessions: number;
   weekSessions: number;
   todayDuration: number;
+  timeSavedMinutes: number;
 }
 
 interface TimelineEntry {
@@ -250,7 +251,8 @@ export default function ActivityPulse() {
   }, [timeline]);
 
   const mem = memoryStats || { totalMemories: 0, totalDomains: 0, todayMemories: 0, weekMemories: 0, topDomains: [], weeklyGrowth: [0, 0, 0, 0] };
-  const sess = sessionStats || { todaySessions: 0, weekSessions: 0, todayDuration: 0 };
+  const sess = sessionStats || { todaySessions: 0, weekSessions: 0, todayDuration: 0, timeSavedMinutes: 0 };
+  const timeSaved = sess.timeSavedMinutes;
 
   return (
     <motion.div
