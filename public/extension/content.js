@@ -3953,6 +3953,10 @@
   });
 
   // ===== Glass Active Indicator (green border + corner dot) =====
+  // Skip indicator on Glass AI's own domains
+  const GLASS_OWN_DOMAINS = ["glassai.dev", "lovable.app", "localhost"];
+  const isOwnDomain = GLASS_OWN_DOMAINS.some(d => window.location.hostname.includes(d));
+
   let glassIndicatorPaused = false;
   let glassIndicatorBorder = null;
   let glassIndicatorDot = null;
@@ -4151,6 +4155,8 @@
     }
   });
 
-  // Initialize the indicator
-  initGlassIndicator();
+  // Initialize the indicator (skip on Glass AI's own domains)
+  if (!isOwnDomain) {
+    initGlassIndicator();
+  }
 })();

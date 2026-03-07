@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, EyeOff, Lock, Database, Server, Trash2, ClipboardList, Brain, RefreshCw, Search, Filter, FileDown, Cloud, CloudOff, Sparkles, Link2, Zap, Layers, RotateCcw } from "lucide-react";
+import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, EyeOff, Lock, Database, Server, Trash2, ClipboardList, Brain, RefreshCw, Search, Filter, FileDown, Cloud, CloudOff, Sparkles, Link2, Zap, Layers, RotateCcw, MonitorSmartphone } from "lucide-react";
 import SetPasswordSection from "@/components/settings/SetPasswordSection";
 import TaskProfileManager from "@/components/settings/TaskProfileManager";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { type GlassVisibility, getGlassVisibility, setGlassVisibility } from "@/components/GlassActiveIndicator";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 
 type PrivacyTier = "local" | "encrypted" | "enterprise";
@@ -829,6 +830,9 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      {/* Glass Visibility */}
+      <GlassVisibilitySection />
+
       {/* Reset Welcome Card */}
       <div className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-2">
@@ -1051,6 +1055,56 @@ export default function SettingsPage() {
           </div>
           <p className="text-xs text-muted-foreground">English</p>
         </div>
+      </div>
+    </div>
+  );
+}
+
+// ===== Glass Visibility Control =====
+function GlassVisibilitySection() {
+  const [current, setCurrent] = useState<GlassVisibility>(getGlassVisibility);
+
+  const options: { key: GlassVisibility; label: string; desc: string; icon: string }[] = [
+    { key: "all", label: "All Surfaces", desc: "Show indicator on web app, extension, and desktop", icon: "🌐" },
+    { key: "extension_only", label: "Extension Only", desc: "Show only on browser pages via the extension", icon: "🧩" },
+    { key: "desktop_only", label: "Desktop Only", desc: "Show only in the Tauri desktop app", icon: "🖥️" },
+    { key: "off", label: "Off", desc: "Hide the active indicator everywhere", icon: "⊘" },
+  ];
+
+  const handleSelect = (key: GlassVisibility) => {
+    setCurrent(key);
+    setGlassVisibility(key);
+  };
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center gap-2 mb-2">
+        <MonitorSmartphone className="w-4 h-4 text-primary" />
+        <h3 className="text-sm font-semibold text-foreground">Glass Visibility</h3>
+      </div>
+      <p className="text-[11px] text-muted-foreground mb-4">
+        Control where the green active indicator border and corner dot appear.
+      </p>
+      <div className="grid grid-cols-2 gap-2">
+        {options.map((opt) => (
+          <button
+            key={opt.key}
+            onClick={() => handleSelect(opt.key)}
+            className={`text-left p-3 rounded-lg border transition-all ${
+              current === opt.key
+                ? "border-primary bg-primary/5"
+                : "border-border bg-secondary/20 hover:border-border/80"
+            }`}
+          >
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-base">{opt.icon}</span>
+              <span className={`text-xs font-medium ${current === opt.key ? "text-primary" : "text-foreground"}`}>
+                {opt.label}
+              </span>
+            </div>
+            <p className="text-[10px] text-muted-foreground leading-relaxed">{opt.desc}</p>
+          </button>
+        ))}
       </div>
     </div>
   );
