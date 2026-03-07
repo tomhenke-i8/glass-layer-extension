@@ -212,6 +212,153 @@ export type Database = {
         }
         Relationships: []
       }
+      entities: {
+        Row: {
+          aliases: string[] | null
+          attributes: Json | null
+          canonical_name: string
+          created_at: string | null
+          embedding: string | null
+          entity_type: string
+          first_seen_at: string | null
+          id: string
+          last_seen_at: string | null
+          mention_count: number | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          aliases?: string[] | null
+          attributes?: Json | null
+          canonical_name: string
+          created_at?: string | null
+          embedding?: string | null
+          entity_type: string
+          first_seen_at?: string | null
+          id?: string
+          last_seen_at?: string | null
+          mention_count?: number | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          aliases?: string[] | null
+          attributes?: Json | null
+          canonical_name?: string
+          created_at?: string | null
+          embedding?: string | null
+          entity_type?: string
+          first_seen_at?: string | null
+          id?: string
+          last_seen_at?: string | null
+          mention_count?: number | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      entity_relationships: {
+        Row: {
+          context: string | null
+          created_at: string | null
+          first_observed_at: string | null
+          from_entity_id: string
+          id: string
+          last_observed_at: string | null
+          observation_count: number | null
+          relationship_type: string
+          strength: number | null
+          to_entity_id: string
+          user_id: string
+        }
+        Insert: {
+          context?: string | null
+          created_at?: string | null
+          first_observed_at?: string | null
+          from_entity_id: string
+          id?: string
+          last_observed_at?: string | null
+          observation_count?: number | null
+          relationship_type: string
+          strength?: number | null
+          to_entity_id: string
+          user_id: string
+        }
+        Update: {
+          context?: string | null
+          created_at?: string | null
+          first_observed_at?: string | null
+          from_entity_id?: string
+          id?: string
+          last_observed_at?: string | null
+          observation_count?: number | null
+          relationship_type?: string
+          strength?: number | null
+          to_entity_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "entity_relationships_from_entity_id_fkey"
+            columns: ["from_entity_id"]
+            isOneToOne: false
+            referencedRelation: "entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "entity_relationships_to_entity_id_fkey"
+            columns: ["to_entity_id"]
+            isOneToOne: false
+            referencedRelation: "entities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      memory_entities: {
+        Row: {
+          confidence: number | null
+          created_at: string | null
+          entity_id: string
+          id: string
+          memory_id: string
+          role: string | null
+          user_id: string
+        }
+        Insert: {
+          confidence?: number | null
+          created_at?: string | null
+          entity_id: string
+          id?: string
+          memory_id: string
+          role?: string | null
+          user_id: string
+        }
+        Update: {
+          confidence?: number | null
+          created_at?: string | null
+          entity_id?: string
+          id?: string
+          memory_id?: string
+          role?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memory_entities_entity_id_fkey"
+            columns: ["entity_id"]
+            isOneToOne: false
+            referencedRelation: "entities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "memory_entities_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "behavioral_memory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memory_summaries: {
         Row: {
           created_at: string

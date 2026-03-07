@@ -56,3 +56,9 @@ verify_jwt = false
 
 [functions.index-files]
 verify_jwt = false
+
+[functions.mcp-server]
+verify_jwt = false
+
+[functions.extract-entities]
+verify_jwt = false
