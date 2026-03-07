@@ -830,6 +830,9 @@ export default function SettingsPage() {
         </div>
       </div>
 
+      {/* Glass Visibility */}
+      <GlassVisibilitySection />
+
       {/* Reset Welcome Card */}
       <div className="rounded-xl border border-border bg-card p-5">
         <div className="flex items-center gap-2 mb-2">
