@@ -40,7 +40,8 @@ export default function GlassActiveIndicator() {
   const shouldShow =
     visibility === "all" ||
     (visibility === "desktop_only" && isTauri) ||
-    (visibility === "extension_only" && !isTauri); // web app shows for extension_only too (it IS the web surface)
+    (visibility === "extension_only" && !isTauri);
+  // "off" falls through to shouldShow = false
 
   // Listen for visibility changes from Settings
   useEffect(() => {
@@ -127,7 +128,7 @@ export default function GlassActiveIndicator() {
     localStorage.removeItem(STORAGE_KEY);
   }, []);
 
-  if (!shouldShow || visibility === "off") return null;
+  if (!shouldShow) return null;
 
   return (
     <>
