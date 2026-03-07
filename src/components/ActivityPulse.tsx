@@ -13,6 +13,7 @@ import {
   Clock,
   Layers,
   ArrowUpRight,
+  Zap,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
@@ -100,7 +101,7 @@ function useActivityStats() {
 
       const { data: sessions, error } = await supabase
         .from("coaching_sessions")
-        .select("id, created_at, duration_seconds")
+        .select("id, created_at, duration_seconds, completed_steps, total_steps, result")
         .eq("user_id", user.id)
         .gte("created_at", weekStart);
 
@@ -108,10 +109,15 @@ function useActivityStats() {
       const all = sessions || [];
       const today = all.filter((s) => s.created_at >= todayStart);
 
+      // Estimate time saved: completed sessions × avg 3 min saved per session
+      const completedToday = today.filter((s) => s.result === "completed").length;
+      const timeSavedMinutes = completedToday * 3 + Math.floor(today.reduce((acc, s) => acc + (s.completed_steps || 0), 0) * 0.5);
+
       return {
         todaySessions: today.length,
         weekSessions: all.length,
         todayDuration: today.reduce((acc, s) => acc + (s.duration_seconds || 0), 0),
+        timeSavedMinutes,
       };
     },
     enabled: !!user,
