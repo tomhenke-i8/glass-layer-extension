@@ -32,3 +32,15 @@ verify_jwt = false
 
 [functions.analyze-screenshot]
 verify_jwt = false
+
+[functions.predict-intents]
+verify_jwt = false
+
+[functions.validate-guidance]
+verify_jwt = false
+
+[functions.sync-memory]
+verify_jwt = false
+
+[functions.summarize-memory]
+verify_jwt = false
