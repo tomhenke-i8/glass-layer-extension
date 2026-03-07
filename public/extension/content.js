@@ -3960,18 +3960,43 @@
   let glassIndicatorMenu = null;
   let glassProcessingInterval = null;
   let glassBlockedDomains = [];
+  let glassIndicatorInitialized = false;
+
+  function isDomainBlocked(blockedList, domain) {
+    // Support both legacy string[] and new {domain, blocked_at}[] formats
+    return blockedList.some((entry) =>
+      typeof entry === "string" ? entry === domain : entry.domain === domain
+    );
+  }
 
   function initGlassIndicator() {
     // Check if this domain is blocked before rendering anything
     const currentDomain = window.location.hostname;
     chrome.storage.local.get("glassai_blocked_domains", (result) => {
       glassBlockedDomains = result.glassai_blocked_domains || [];
-      if (glassBlockedDomains.includes(currentDomain)) {
+      if (isDomainBlocked(glassBlockedDomains, currentDomain)) {
         return; // Don't render indicator on blocked domains
       }
-      renderGlassIndicator();
+      if (!glassIndicatorInitialized) {
+        glassIndicatorInitialized = true;
+        renderGlassIndicator();
+      }
     });
   }
+
+  // Re-initialize indicator when a sleeping tab wakes up
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") {
+      // Tab woke up — re-check blocklist and re-init if needed
+      if (!glassIndicatorInitialized) {
+        initGlassIndicator();
+      } else if (glassIndicatorBorder && !glassIndicatorBorder.isConnected) {
+        // Elements were removed (e.g. by browser cleanup), re-render
+        glassIndicatorInitialized = false;
+        initGlassIndicator();
+      }
+    }
+  });
 
   function renderGlassIndicator() {
     const root = ensureShadowHost();
@@ -4137,11 +4162,11 @@
     blockBtn.textContent = "Never on " + currentDomain;
     blockBtn.style.color = "#f87171";
     blockBtn.addEventListener("click", () => {
-      // Add domain to blocklist
+      // Add domain to blocklist with timestamp for audit trail
       chrome.storage.local.get("glassai_blocked_domains", (result) => {
         const blocked = result.glassai_blocked_domains || [];
-        if (!blocked.includes(currentDomain)) {
-          blocked.push(currentDomain);
+        if (!isDomainBlocked(blocked, currentDomain)) {
+          blocked.push({ domain: currentDomain, blocked_at: new Date().toISOString() });
           chrome.storage.local.set({ glassai_blocked_domains: blocked });
         }
       });
