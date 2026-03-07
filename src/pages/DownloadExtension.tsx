@@ -142,11 +142,15 @@ const DownloadExtension = () => {
   return (
     <div className="min-h-screen bg-background">
       <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 backdrop-blur-xl bg-background/80">
-        <div className="container mx-auto px-6 h-16 flex items-center">
+        <div className="container mx-auto px-6 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2">
             <span className="text-2xl">🧭</span>
             <span className="font-bold text-lg text-foreground">Glass AI</span>
           </Link>
+          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5">
+            <ArrowLeft className="h-4 w-4" />
+            Back
+          </Button>
         </div>
       </nav>
       <main className="pt-24 pb-20 px-6">
