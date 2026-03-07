@@ -13,6 +13,7 @@ import {
   Clock,
   Layers,
   ArrowUpRight,
+  Zap,
 } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
@@ -30,6 +31,7 @@ interface SessionStats {
   todaySessions: number;
   weekSessions: number;
   todayDuration: number;
+  timeSavedMinutes: number;
 }
 
 interface TimelineEntry {
@@ -100,7 +102,7 @@ function useActivityStats() {
 
       const { data: sessions, error } = await supabase
         .from("coaching_sessions")
-        .select("id, created_at, duration_seconds")
+        .select("id, created_at, duration_seconds, completed_steps, total_steps, result")
         .eq("user_id", user.id)
         .gte("created_at", weekStart);
 
@@ -108,10 +110,15 @@ function useActivityStats() {
       const all = sessions || [];
       const today = all.filter((s) => s.created_at >= todayStart);
 
+      // Estimate time saved: completed sessions × avg 3 min saved per session
+      const completedToday = today.filter((s) => s.result === "completed").length;
+      const timeSavedMinutes = completedToday * 3 + Math.floor(today.reduce((acc, s) => acc + (s.completed_steps || 0), 0) * 0.5);
+
       return {
         todaySessions: today.length,
         weekSessions: all.length,
         todayDuration: today.reduce((acc, s) => acc + (s.duration_seconds || 0), 0),
+        timeSavedMinutes,
       };
     },
     enabled: !!user,
@@ -244,7 +251,8 @@ export default function ActivityPulse() {
   }, [timeline]);
 
   const mem = memoryStats || { totalMemories: 0, totalDomains: 0, todayMemories: 0, weekMemories: 0, topDomains: [], weeklyGrowth: [0, 0, 0, 0] };
-  const sess = sessionStats || { todaySessions: 0, weekSessions: 0, todayDuration: 0 };
+  const sess = sessionStats || { todaySessions: 0, weekSessions: 0, todayDuration: 0, timeSavedMinutes: 0 };
+  const timeSaved = sess.timeSavedMinutes;
 
   return (
     <motion.div
@@ -280,6 +288,13 @@ export default function ActivityPulse() {
               label="guided"
               value={formatDuration(sess.todayDuration)}
               icon={Clock}
+            />
+          )}
+          {timeSaved > 0 && (
+            <ClickableStat
+              label="saved"
+              value={`~${timeSaved} min`}
+              icon={Zap}
             />
           )}
 
@@ -371,7 +386,7 @@ function TimelineList({ entries, emptyText }: { entries: TimelineEntry[]; emptyT
 }
 
 function KnowledgeGrowth({ stats }: { stats: MemoryStats }) {
-  const maxGrowth = Math.max(...stats.weeklyGrowth, 1);
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-4">
@@ -397,20 +412,26 @@ function KnowledgeGrowth({ stats }: { stats: MemoryStats }) {
         <span>this week</span>
       </div>
 
-      {/* Top domains */}
+      {/* Top domains — clickable */}
       {stats.topDomains.length > 0 && (
         <div className="space-y-2">
           <span className="text-xs font-medium text-muted-foreground">Top Domains</span>
           {stats.topDomains.map((d) => (
-            <div key={d.domain} className="flex items-center gap-2">
+            <button
+              key={d.domain}
+              onClick={() => navigate(`/sessions?domain=${encodeURIComponent(d.domain)}`)}
+              className="w-full flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-secondary/40 transition-colors group"
+              title={`View memories from ${d.domain}`}
+            >
               <Globe className="h-3 w-3 text-muted-foreground" />
-              <span className="text-xs text-foreground flex-1 truncate">{d.domain}</span>
+              <span className="text-xs text-foreground flex-1 truncate text-left group-hover:text-primary transition-colors">{d.domain}</span>
               <span className="text-xs text-muted-foreground">{d.count}</span>
               <Progress
                 value={(d.count / stats.totalMemories) * 100}
                 className="w-16 h-1.5"
               />
-            </div>
+              <ArrowUpRight className="h-3 w-3 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
           ))}
         </div>
       )}
