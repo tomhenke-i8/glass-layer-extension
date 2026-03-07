@@ -14,13 +14,20 @@ async function getAuthToken() {
       if (result.glassai_token_expiry && Date.now() < result.glassai_token_expiry) {
         return result.glassai_access_token;
       }
+      // Token expired — try refresh
       if (result.glassai_refresh_token) {
         const refreshed = await doRefreshToken(result.glassai_refresh_token);
         if (refreshed) return refreshed;
       }
+      // Refresh failed — clear stale tokens so popup shows logged-out state
+      console.warn("[Glass AI] Auth tokens expired and refresh failed. User must re-login.");
+      await chrome.storage.local.remove([
+        "glassai_access_token", "glassai_token_expiry", "glassai_refresh_token",
+        "glassai_user_email", "glassai_user_id"
+      ]);
     }
-    return API_KEY;
-  } catch { return API_KEY; }
+    return null; // No valid auth — return null instead of anon key
+  } catch { return null; }
 }
 
 async function doRefreshToken(refreshTok) {
