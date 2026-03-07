@@ -282,6 +282,13 @@ export default function ActivityPulse() {
               icon={Clock}
             />
           )}
+          {timeSaved > 0 && (
+            <ClickableStat
+              label="saved"
+              value={`~${timeSaved} min`}
+              icon={Zap}
+            />
+          )}
 
           <div className="h-4 w-px bg-border" />
 
