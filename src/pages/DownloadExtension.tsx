@@ -66,13 +66,15 @@ const DownloadExtension = () => {
         "%%DASHBOARD_URL%%": window.location.origin,
       };
 
+      const folder = zip.folder(`glass-ai-extension-v${EXTENSION_CURRENT_VERSION}`);
+
       for (const file of EXTENSION_FILES) {
         const res = await fetch(`/extension/${file}`);
         let text = await res.text();
         for (const [placeholder, value] of Object.entries(replacements)) {
           text = text.split(placeholder).join(value);
         }
-        zip.file(file, text);
+        folder!.file(file, text);
       }
 
       const sizes = [16, 48, 128];
