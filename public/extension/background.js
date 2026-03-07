@@ -206,8 +206,9 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
         toastMsg = "✅ Saved to Second Brain";
         variant = "success";
       } else if (resp.status === 401) {
-        toastMsg = "🔑 Session expired — please click the Glass AI extension icon and log in again";
+        toastMsg = "🔑 Session expired — re-opening login to reconnect...";
         variant = "error";
+        triggerAutoReauth();
       } else {
         toastMsg = `⚠️ Save failed (${resp.status}): ${result.error || "unknown error"}`;
         variant = "error";
