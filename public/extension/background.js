@@ -54,6 +54,13 @@ async function doRefreshToken(refreshTok) {
 // Authenticated fetch wrapper
 async function authFetch(url, options = {}) {
   const token = await getAuthToken();
+  if (!token) {
+    // Return a fake 401 response so callers handle it uniformly
+    return new Response(JSON.stringify({ error: "Not authenticated. Please log in via the Glass AI extension popup." }), {
+      status: 401,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
   const headers = { ...options.headers, "Authorization": `Bearer ${token}` };
   return fetch(url, { ...options, headers });
 }
