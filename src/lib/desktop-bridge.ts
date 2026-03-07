@@ -195,3 +195,39 @@ export function onClipboardChange(callback: (entry: ClipboardEntry) => void): ((
   });
   return () => unlisten?.();
 }
+
+// ── Phase 6b: Local File Scanning ────────────────────────────────────
+
+export interface ScanResult {
+  directory: string;
+  files_found: number;
+  files: Array<{
+    name: string;
+    path: string;
+    extension: string;
+    size_bytes: number;
+    content: string;
+  }>;
+}
+
+/**
+ * Scan a local directory for text-based files.
+ * Returns file contents for AI indexing via the index-files edge function.
+ */
+export async function scanDirectory(
+  dirPath: string,
+  extensions?: string[]
+): Promise<ScanResult | null> {
+  if (!isDesktopApp()) return null;
+  try {
+    const tauriCore = (window as any).__TAURI__?.core;
+    if (!tauriCore?.invoke) return null;
+    return await tauriCore.invoke("scan_directory", {
+      dirPath,
+      extensions: extensions ?? null,
+    });
+  } catch (e) {
+    console.warn("[Glass AI Desktop] Directory scan failed:", e);
+    return null;
+  }
+}
