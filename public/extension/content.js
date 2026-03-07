@@ -3951,4 +3951,206 @@
   chrome.storage.local.get("scribe_enabled", (result) => {
     if (result.scribe_enabled) startScribeMode();
   });
+
+  // ===== Glass Active Indicator (green border + corner dot) =====
+  let glassIndicatorPaused = false;
+  let glassIndicatorBorder = null;
+  let glassIndicatorDot = null;
+  let glassIndicatorMenu = null;
+  let glassProcessingInterval = null;
+
+  function initGlassIndicator() {
+    const root = ensureShadowHost();
+
+    // Add indicator styles
+    const indicatorStyle = document.createElement("style");
+    indicatorStyle.textContent = `
+      .glass-border {
+        position: fixed; inset: 0; pointer-events: none; z-index: 2147483640;
+        box-shadow: inset 0 0 0 1.5px rgba(16, 185, 129, 0.35);
+        transition: box-shadow 0.8s ease, opacity 0.6s ease;
+      }
+      .glass-border.processing {
+        box-shadow: inset 0 0 0 2px rgba(16, 185, 129, 0.7), inset 0 0 12px rgba(16, 185, 129, 0.15);
+      }
+      .glass-border.hidden { opacity: 0; }
+
+      .glass-dot {
+        position: fixed; bottom: 16px; right: 16px; z-index: 2147483641;
+        width: 14px; height: 14px; border-radius: 50%;
+        background: #10B981; cursor: pointer; pointer-events: auto;
+        box-shadow: 0 0 6px rgba(16, 185, 129, 0.4);
+        transition: transform 0.2s, background 0.3s, box-shadow 0.3s;
+      }
+      .glass-dot:hover { transform: scale(1.5); }
+      .glass-dot.paused { background: #6b7280; box-shadow: none; }
+      .glass-dot.processing {
+        box-shadow: 0 0 8px rgba(16, 185, 129, 0.8), 0 0 20px rgba(16, 185, 129, 0.3);
+      }
+
+      .glass-dot-ping {
+        position: fixed; bottom: 16px; right: 16px; z-index: 2147483640;
+        width: 14px; height: 14px; border-radius: 50%;
+        background: rgba(16, 185, 129, 0.4); pointer-events: none;
+        animation: glass-ping 1.5s cubic-bezier(0, 0, 0.2, 1) infinite;
+      }
+      @keyframes glass-ping {
+        75%, 100% { transform: scale(2.5); opacity: 0; }
+      }
+
+      .glass-snooze-menu {
+        position: fixed; bottom: 36px; right: 10px; z-index: 2147483642;
+        width: 150px; border-radius: 10px; overflow: hidden;
+        background: rgba(15, 18, 25, 0.95); backdrop-filter: blur(16px);
+        border: 1px solid rgba(255,255,255,0.1);
+        box-shadow: 0 12px 40px rgba(0,0,0,0.5);
+        pointer-events: auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        animation: uc-slide-in 0.15s ease-out;
+      }
+      .glass-snooze-menu .menu-title {
+        padding: 8px 12px 4px; font-size: 10px; font-weight: 700;
+        text-transform: uppercase; letter-spacing: 0.05em; color: #6b7280;
+      }
+      .glass-snooze-menu button {
+        display: block; width: 100%; padding: 8px 12px; border: none;
+        background: transparent; color: #e5e7eb; font-size: 12px; font-weight: 500;
+        text-align: left; cursor: pointer; font-family: inherit;
+        transition: background 0.15s;
+      }
+      .glass-snooze-menu button:hover { background: rgba(255,255,255,0.08); }
+    `;
+    root.appendChild(indicatorStyle);
+
+    // Border
+    glassIndicatorBorder = document.createElement("div");
+    glassIndicatorBorder.className = "glass-border";
+    root.appendChild(glassIndicatorBorder);
+
+    // Dot
+    glassIndicatorDot = document.createElement("div");
+    glassIndicatorDot.className = "glass-dot";
+    glassIndicatorDot.title = "Glass AI active — click to pause";
+    glassIndicatorDot.addEventListener("click", onDotClick);
+    root.appendChild(glassIndicatorDot);
+
+    // Simulate processing pulses
+    glassProcessingInterval = setInterval(() => {
+      if (glassIndicatorPaused) return;
+      glassIndicatorBorder?.classList.add("processing");
+      glassIndicatorDot?.classList.add("processing");
+      // Add ping element
+      const ping = document.createElement("div");
+      ping.className = "glass-dot-ping";
+      root.appendChild(ping);
+      setTimeout(() => {
+        glassIndicatorBorder?.classList.remove("processing");
+        glassIndicatorDot?.classList.remove("processing");
+        ping.remove();
+      }, 2000);
+    }, 8000);
+
+    // Check stored pause state
+    chrome.storage.local.get("glassai_paused_until", (result) => {
+      const val = result.glassai_paused_until;
+      if (!val) return;
+      if (val === "indefinite") {
+        setIndicatorPaused(true);
+      } else {
+        const until = parseInt(val, 10);
+        if (until > Date.now()) {
+          setIndicatorPaused(true);
+          setTimeout(() => setIndicatorPaused(false), until - Date.now());
+        } else {
+          chrome.storage.local.remove("glassai_paused_until");
+        }
+      }
+    });
+  }
+
+  function onDotClick() {
+    if (glassIndicatorPaused) {
+      setIndicatorPaused(false);
+      chrome.storage.local.remove("glassai_paused_until");
+      return;
+    }
+    // Toggle snooze menu
+    if (glassIndicatorMenu) {
+      glassIndicatorMenu.remove();
+      glassIndicatorMenu = null;
+      return;
+    }
+    showSnoozeMenu();
+  }
+
+  function showSnoozeMenu() {
+    const root = ensureShadowHost();
+    glassIndicatorMenu = document.createElement("div");
+    glassIndicatorMenu.className = "glass-snooze-menu";
+    glassIndicatorMenu.innerHTML = '<div class="menu-title">Pause Glass</div>';
+
+    const options = [
+      { label: "15 minutes", minutes: 15 },
+      { label: "1 hour", minutes: 60 },
+      { label: "Until I resume", minutes: null },
+    ];
+
+    options.forEach((opt) => {
+      const btn = document.createElement("button");
+      btn.textContent = opt.label;
+      btn.addEventListener("click", () => {
+        setIndicatorPaused(true);
+        if (opt.minutes !== null) {
+          const until = Date.now() + opt.minutes * 60 * 1000;
+          chrome.storage.local.set({ glassai_paused_until: String(until) });
+          setTimeout(() => setIndicatorPaused(false), opt.minutes * 60 * 1000);
+        } else {
+          chrome.storage.local.set({ glassai_paused_until: "indefinite" });
+        }
+        glassIndicatorMenu.remove();
+        glassIndicatorMenu = null;
+      });
+      glassIndicatorMenu.appendChild(btn);
+    });
+
+    root.appendChild(glassIndicatorMenu);
+
+    // Close on outside click
+    setTimeout(() => {
+      const closer = (e) => {
+        if (glassIndicatorMenu && !glassIndicatorMenu.contains(e.target) && e.target !== glassIndicatorDot) {
+          glassIndicatorMenu.remove();
+          glassIndicatorMenu = null;
+          document.removeEventListener("click", closer, true);
+        }
+      };
+      document.addEventListener("click", closer, true);
+    }, 50);
+  }
+
+  function setIndicatorPaused(paused) {
+    glassIndicatorPaused = paused;
+    if (paused) {
+      glassIndicatorBorder?.classList.add("hidden");
+      glassIndicatorDot?.classList.add("paused");
+      glassIndicatorDot?.classList.remove("processing");
+      glassIndicatorBorder?.classList.remove("processing");
+      if (glassIndicatorDot) glassIndicatorDot.title = "Glass AI paused — click to resume";
+    } else {
+      glassIndicatorBorder?.classList.remove("hidden");
+      glassIndicatorDot?.classList.remove("paused");
+      if (glassIndicatorDot) glassIndicatorDot.title = "Glass AI active — click to pause";
+      chrome.storage.local.remove("glassai_paused_until");
+    }
+  }
+
+  // Listen for pause toggle from background/popup
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.type === "GLASS_INDICATOR_PAUSE") {
+      setIndicatorPaused(msg.paused);
+      sendResponse({ ok: true });
+    }
+  });
+
+  // Initialize the indicator
+  initGlassIndicator();
 })();

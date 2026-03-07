@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useUserTier, tierNavFilter } from "@/hooks/useUserTier";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
+import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 
 const EXTENSION_CURRENT_VERSION = "0.4.0";
 
@@ -107,6 +108,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           isSaving={isSaving}
         />
       )}
+
+      {/* Glass active indicator — green border + corner dot */}
+      <GlassActiveIndicator />
     </div>
   );
 }
