@@ -1,8 +1,10 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { Send, Sparkles, Loader2, CheckCircle2, ArrowRight, Wifi, WifiOff } from "lucide-react";
 import { startGuidance, endSession, isChromeExtension } from "@/lib/extension-bridge";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import VoiceAgent from "@/components/coaching/VoiceAgent";
+import PlanPreview, { type PreviewStep } from "@/components/coaching/PlanPreview";
 
 interface Step {
   id?: number;
@@ -12,43 +14,129 @@ interface Step {
   targetText?: string;
 }
 
+type Phase = "idle" | "researching" | "preview" | "active";
+
 export default function CoachingPanel() {
   const [query, setQuery] = useState("");
-  const [isActive, setIsActive] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [previewSteps, setPreviewSteps] = useState<PreviewStep[]>([]);
+  const [previewMessage, setPreviewMessage] = useState("");
+  const [previewFeasible, setPreviewFeasible] = useState(true);
+  const [isParsing, setIsParsing] = useState(false);
   const [steps, setSteps] = useState<Step[]>([]);
   const [sessionQuery, setSessionQuery] = useState("");
 
   const isExtension = isChromeExtension();
 
+  // Phase 1: Research — call plan-steps and show preview
   const handleGuide = async () => {
     if (!query.trim()) return;
+    setPhase("researching");
+    setSessionQuery(query);
 
-    setIsLoading(true);
     try {
-      const result = await startGuidance(query);
-      if (result.success && result.session) {
-        setSteps(result.session.steps);
-        setSessionQuery(query);
-        setIsActive(true);
-        setQuery("");
-        toast.success("Guidance session started!");
+      if (isExtension) {
+        // In extension mode, use the full startGuidance flow but intercept for preview
+        const result = await startGuidance(query);
+        if (result.success && result.session) {
+          const mapped: PreviewStep[] = result.session.steps.map((s: any) => ({
+            instruction: s.instruction || s.description,
+            selector: s.selector || s.targetSelector,
+            targetText: s.targetText,
+            confidence: s.confidence,
+            expectedOutcome: s.expectedOutcome,
+          }));
+          setPreviewSteps(mapped);
+          setPreviewMessage("");
+          setPreviewFeasible(true);
+          setPhase("preview");
+        } else {
+          toast.error(result.error || "Failed to generate guidance");
+          setPhase("idle");
+        }
       } else {
-        toast.error(result.error || "Failed to generate guidance");
+        // Web preview: call plan-steps directly
+        const { data, error } = await supabase.functions.invoke("plan-steps", {
+          body: { mode: "coach", goal: query },
+        });
+        if (error) throw error;
+
+        const rawSteps = data?.steps || data?.plan?.steps || [];
+        const mapped: PreviewStep[] = rawSteps.map((s: any) => ({
+          instruction: s.instruction || s.description,
+          selector: s.targetSelector || s.selector,
+          targetText: s.targetText,
+          confidence: s.confidence,
+          expectedOutcome: s.expectedOutcome,
+        }));
+
+        setPreviewSteps(mapped);
+        setPreviewMessage(data?.message || data?.plan?.notes || "");
+        setPreviewFeasible(data?.canAchieve ?? data?.plan?.feasible ?? true);
+        setPhase("preview");
       }
+      setQuery("");
     } catch (err: any) {
-      toast.error(err.message || "Failed to start guidance");
-    } finally {
-      setIsLoading(false);
+      toast.error(err.message || "Failed to research steps");
+      setPhase("idle");
     }
   };
 
+  // Phase 2: User confirms → start visual walkthrough
+  const handleConfirm = useCallback((confirmedSteps: PreviewStep[]) => {
+    const activeSteps: Step[] = confirmedSteps.map((s, i) => ({
+      instruction: s.instruction,
+      selector: s.selector,
+      targetText: s.targetText,
+      status: i === 0 ? "active" : "pending",
+    }));
+    setSteps(activeSteps);
+    setPhase("active");
+    toast.success("Walkthrough started!");
+  }, []);
+
+  // Custom steps: parse pasted text via plan-steps "parse" mode
+  const handlePasteCustomSteps = useCallback(async (text: string) => {
+    setIsParsing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("plan-steps", {
+        body: { mode: "parse", customText: text, goal: sessionQuery },
+      });
+      if (error) throw error;
+
+      const rawSteps = data?.steps || [];
+      const mapped: PreviewStep[] = rawSteps.map((s: any) => ({
+        instruction: s.instruction || s.description,
+        selector: s.selector,
+        targetText: s.targetText,
+        confidence: s.confidence,
+        expectedOutcome: s.expectedOutcome,
+      }));
+
+      setPreviewSteps(mapped);
+      setPreviewMessage(data?.message || "Steps parsed from your instructions.");
+      setPreviewFeasible(data?.canAchieve ?? true);
+      toast.success("Steps parsed successfully!");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to parse steps");
+    } finally {
+      setIsParsing(false);
+    }
+  }, [sessionQuery]);
+
   const handleEnd = async () => {
     await endSession();
-    setIsActive(false);
+    setPhase("idle");
     setSteps([]);
+    setPreviewSteps([]);
     setSessionQuery("");
     toast.info("Session ended");
+  };
+
+  const handleCancelPreview = () => {
+    setPhase("idle");
+    setPreviewSteps([]);
+    setPreviewMessage("");
   };
 
   const progress = steps.length
@@ -72,41 +160,59 @@ export default function CoachingPanel() {
         )}
       </div>
 
-      {/* Query input */}
-      <div className="rounded-xl border border-border bg-card p-5">
-        <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3 block">
-          What do you need help with?
-        </label>
-        <div className="flex gap-2">
-          <div className="flex-1 relative">
-            <Sparkles className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && handleGuide()}
-              placeholder='e.g. "How do I change my password here?"'
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all"
-              disabled={isLoading}
-            />
+      {/* Query input — shown in idle and researching phases */}
+      {(phase === "idle" || phase === "researching") && (
+        <div className="rounded-xl border border-border bg-card p-5">
+          <label className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3 block">
+            What do you need help with?
+          </label>
+          <div className="flex gap-2">
+            <div className="flex-1 relative">
+              <Sparkles className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary" />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && handleGuide()}
+                placeholder='e.g. "How do I change my password here?"'
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary/50 transition-all"
+                disabled={phase === "researching"}
+              />
+            </div>
+            <button
+              onClick={handleGuide}
+              disabled={phase === "researching" || !query.trim()}
+              className="px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {phase === "researching" ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4" />
+              )}
+              {phase === "researching" ? "Researching…" : "Guide Me"}
+            </button>
           </div>
-          <button
-            onClick={handleGuide}
-            disabled={isLoading || !query.trim()}
-            className="px-4 py-2.5 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin" />
-            ) : (
-              <Send className="w-4 h-4" />
-            )}
-            Guide Me
-          </button>
         </div>
-      </div>
+      )}
+
+      {/* Plan Preview — shown after research, before walkthrough */}
+      {phase === "preview" && (
+        <div className="rounded-xl border border-border bg-card p-5">
+          <PlanPreview
+            goal={sessionQuery}
+            steps={previewSteps}
+            message={previewMessage}
+            feasible={previewFeasible}
+            isParsing={isParsing}
+            onConfirm={handleConfirm}
+            onCancel={handleCancelPreview}
+            onPasteCustomSteps={handlePasteCustomSteps}
+          />
+        </div>
+      )}
 
       {/* Active session */}
-      {isActive && steps.length > 0 && (
+      {phase === "active" && steps.length > 0 && (
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex items-center justify-between mb-4">
             <div>

@@ -15,6 +15,7 @@ import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import PageHighlights, { findPageElements, type HighlightTarget } from "./PageHighlights";
+import PlanPreview, { type PreviewStep } from "./coaching/PlanPreview";
 import {
   Sheet,
   SheetContent,
@@ -44,6 +45,8 @@ interface InlineChatSheetProps {
   initialQuery?: string;
 }
 
+type GuidancePhase = "idle" | "researching" | "preview" | "active";
+
 export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: InlineChatSheetProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState(initialQuery);
@@ -53,6 +56,14 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
   const [activeTab, setActiveTab] = useState<"chat" | "guidance">("chat");
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  // Plan Preview state
+  const [guidancePhase, setGuidancePhase] = useState<GuidancePhase>("idle");
+  const [previewSteps, setPreviewSteps] = useState<PreviewStep[]>([]);
+  const [previewMessage, setPreviewMessage] = useState("");
+  const [previewFeasible, setPreviewFeasible] = useState(true);
+  const [previewGoal, setPreviewGoal] = useState("");
+  const [isParsing, setIsParsing] = useState(false);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -142,11 +153,94 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
     }
   };
 
+  // Guidance: start research
+  const handleStartGuidance = async () => {
+    if (!query.trim()) return;
+    setPreviewGoal(query.trim());
+    setGuidancePhase("researching");
+    setActiveTab("guidance");
+
+    try {
+      const { data, error } = await supabase.functions.invoke("plan-steps", {
+        body: { mode: "coach", goal: query.trim() },
+      });
+      if (error) throw error;
+
+      const rawSteps = data?.steps || data?.plan?.steps || [];
+      const mapped: PreviewStep[] = rawSteps.map((s: any) => ({
+        instruction: s.instruction || s.description,
+        selector: s.targetSelector || s.selector,
+        targetText: s.targetText,
+        confidence: s.confidence,
+        expectedOutcome: s.expectedOutcome,
+      }));
+
+      setPreviewSteps(mapped);
+      setPreviewMessage(data?.message || data?.plan?.notes || "");
+      setPreviewFeasible(data?.canAchieve ?? data?.plan?.feasible ?? true);
+      setGuidancePhase("preview");
+      setQuery("");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to research steps");
+      setGuidancePhase("idle");
+    }
+  };
+
+  // Guidance: confirm and start walkthrough
+  const handleConfirmWalkthrough = useCallback((confirmed: PreviewStep[]) => {
+    const activeSteps: Step[] = confirmed.map((s, i) => ({
+      instruction: s.instruction,
+      selector: s.selector,
+      targetText: s.targetText,
+      status: i === 0 ? "active" : "pending",
+    }));
+    setSteps(activeSteps);
+    setGuidancePhase("active");
+    toast.success("Walkthrough started!");
+  }, []);
+
+  // Guidance: parse custom pasted steps
+  const handlePasteCustomSteps = useCallback(async (text: string) => {
+    setIsParsing(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("plan-steps", {
+        body: { mode: "parse", customText: text, goal: previewGoal },
+      });
+      if (error) throw error;
+
+      const rawSteps = data?.steps || [];
+      const mapped: PreviewStep[] = rawSteps.map((s: any) => ({
+        instruction: s.instruction || s.description,
+        selector: s.selector,
+        targetText: s.targetText,
+        confidence: s.confidence,
+        expectedOutcome: s.expectedOutcome,
+      }));
+
+      setPreviewSteps(mapped);
+      setPreviewMessage(data?.message || "Steps parsed from your instructions.");
+      setPreviewFeasible(data?.canAchieve ?? true);
+      toast.success("Steps parsed!");
+    } catch (err: any) {
+      toast.error(err.message || "Failed to parse steps");
+    } finally {
+      setIsParsing(false);
+    }
+  }, [previewGoal]);
+
   const handleEndSession = async () => {
     await endSession();
     setSteps([]);
+    setGuidancePhase("idle");
+    setPreviewSteps([]);
     setActiveTab("chat");
     toast.info("Session ended");
+  };
+
+  const handleCancelPreview = () => {
+    setGuidancePhase("idle");
+    setPreviewSteps([]);
+    setPreviewMessage("");
   };
 
   const progress = steps.length ? (steps.filter((s) => s.status === "done").length / steps.length) * 100 : 0;
@@ -192,8 +286,10 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
             >
               <Sparkles className="w-3.5 h-3.5" />
               Guidance
-              {steps.length > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-primary/20 text-primary">{steps.length}</span>
+              {(steps.length > 0 || guidancePhase === "preview") && (
+                <span className="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-primary/20 text-primary">
+                  {guidancePhase === "preview" ? "Preview" : steps.length}
+                </span>
               )}
             </button>
           </div>
@@ -256,11 +352,38 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
               </div>
             ) : (
               <div className="p-4 space-y-3">
-                {steps.length === 0 ? (
-                  <div className="text-center py-12">
-                    <p className="text-sm text-muted-foreground">No active guidance session. Ask a question in Chat to start one.</p>
+                {guidancePhase === "idle" && steps.length === 0 && (
+                  <div className="text-center py-8 space-y-3">
+                    <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                      <Sparkles className="w-6 h-6 text-primary" />
+                    </div>
+                    <p className="text-sm text-muted-foreground">
+                      Type a goal below and I'll research the steps, then show you the plan before we begin.
+                    </p>
                   </div>
-                ) : (
+                )}
+
+                {guidancePhase === "researching" && (
+                  <div className="text-center py-12 space-y-3">
+                    <Loader2 className="w-8 h-8 animate-spin text-primary mx-auto" />
+                    <p className="text-sm text-muted-foreground">Researching steps for "{previewGoal}"…</p>
+                  </div>
+                )}
+
+                {guidancePhase === "preview" && (
+                  <PlanPreview
+                    goal={previewGoal}
+                    steps={previewSteps}
+                    message={previewMessage}
+                    feasible={previewFeasible}
+                    isParsing={isParsing}
+                    onConfirm={handleConfirmWalkthrough}
+                    onCancel={handleCancelPreview}
+                    onPasteCustomSteps={handlePasteCustomSteps}
+                  />
+                )}
+
+                {guidancePhase === "active" && steps.length > 0 && (
                   <>
                     <div>
                       <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
@@ -299,17 +422,30 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend()}
-                placeholder="Ask anything..."
+                onKeyDown={(e) => {
+                  if (e.key !== "Enter") return;
+                  if (activeTab === "guidance" && guidancePhase === "idle") {
+                    handleStartGuidance();
+                  } else {
+                    handleSend();
+                  }
+                }}
+                placeholder={activeTab === "guidance" ? "Describe what you want to do…" : "Ask anything..."}
                 className="flex-1 px-3 py-2 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
-                disabled={isLoading}
+                disabled={isLoading || guidancePhase === "researching"}
               />
               <button
-                onClick={handleSend}
-                disabled={isLoading || !query.trim()}
+                onClick={() => {
+                  if (activeTab === "guidance" && guidancePhase === "idle") {
+                    handleStartGuidance();
+                  } else {
+                    handleSend();
+                  }
+                }}
+                disabled={isLoading || guidancePhase === "researching" || !query.trim()}
                 className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                {isLoading || guidancePhase === "researching" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
               </button>
             </div>
           </div>

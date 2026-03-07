@@ -294,6 +294,43 @@ If everything looks correct, return {"valid": true, "issues": []}.
 Be fast and concise. Only flag genuine problems, not stylistic preferences.`;
       userPrompt = `Goal: "${goal}"\n\nProposed Steps:\n${stepsToValidate}\n\nValidate as JSON.`;
 
+    } else if (mode === "parse") {
+      // ── Parse mode: convert pasted text into structured steps ──
+      const { customText, goal: parseGoal } = body;
+
+      systemPrompt = `You are Glass AI, a step parser. The user has pasted raw text (instructions, a how-to guide, numbered steps, or freeform text). Your job is to convert this into a clean, structured list of actionable guidance steps.
+
+RULES:
+- Extract individual actions from the text
+- Each step should be ONE atomic action (click, type, navigate, verify)
+- Infer targetText when the text mentions UI elements by name
+- Add confidence scores: 95 for explicit instructions, 70 for inferred ones
+- If the text is very vague, do your best and note uncertainty
+- Return valid JSON only
+
+OUTPUT FORMAT:
+{
+  "steps": [
+    {
+      "instruction": "Clear text of what to do",
+      "targetText": "visible text of the target element if mentioned",
+      "confidence": 90,
+      "expectedOutcome": "What should happen after this step"
+    }
+  ],
+  "canAchieve": true,
+  "message": "Brief summary of what these steps accomplish"
+}`;
+
+      userPrompt = `User's goal: "${parseGoal || "Follow these instructions"}"
+
+Pasted text to convert into structured steps:
+---
+${customText}
+---
+
+Parse into structured guidance steps as JSON.`;
+
     } else if (mode === "coach") {
       // ── Coach mode — NOW ENRICHED with Perplexity ──────────────
       const { goal } = body;
