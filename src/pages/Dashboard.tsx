@@ -19,6 +19,7 @@ import DesktopStatusPanel from "@/components/DesktopStatusPanel";
 import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import ActivityPulse from "@/components/ActivityPulse";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
@@ -233,7 +234,8 @@ export default function Dashboard() {
         initialQuery={chatInitialQuery}
       />
 
-      {/* Stats grid */}
+      {/* Activity Pulse */}
+      <ActivityPulse />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatsCard
           title="Sessions Today"
