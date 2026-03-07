@@ -3,7 +3,7 @@
   "name": "Glass AI",
   "version": "0.5.0",
   "description": "Your Universal Visual AI Companion for the web — from intent to done.",
-  "permissions": ["activeTab", "storage", "scripting", "contextMenus", "identity"],
+  "permissions": ["activeTab", "storage", "scripting", "contextMenus"],
   "action": {
     "default_popup": "popup.html",
     "default_icon": {
