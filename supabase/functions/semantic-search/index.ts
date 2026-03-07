@@ -110,7 +110,6 @@ Examples:
 
     // Filter by domain if specified
     if (searchParams.domains?.length > 0 && searchParams.domains[0]) {
-      // Use ilike for domain matching
       const domainFilter = searchParams.domains.map((d: string) => `domain.ilike.%${d}%`).join(",");
       dbQuery = dbQuery.or(domainFilter);
     }
@@ -127,23 +126,63 @@ Examples:
     const { data, error } = await dbQuery;
     if (error) throw error;
 
-    // Step 3: Score and rank results by keyword relevance (using embedding_text when available)
+    // Step 2b: Also query memory_summaries for long-term historical data
+    let summaryResults: any[] = [];
+    try {
+      let summaryQuery = supabase
+        .from("memory_summaries")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("summary_month", { ascending: false })
+        .limit(24); // Up to 2 years of monthly summaries
+
+      if (searchParams.domains?.length > 0 && searchParams.domains[0]) {
+        const domainFilter = searchParams.domains.map((d: string) => `domain.ilike.%${d}%`).join(",");
+        summaryQuery = summaryQuery.or(domainFilter);
+      }
+
+      const { data: summaries } = await summaryQuery;
+      if (summaries?.length) {
+        summaryResults = summaries.map((s: any) => ({
+          id: s.id,
+          type: "_summary",
+          value: s.pattern_summary || `${s.domain}: ${s.visit_count} visits`,
+          domain: s.domain,
+          label: `Monthly summary (${s.summary_month})`,
+          captured_at: s.created_at,
+          source_title: `${s.domain} — ${s.visit_count} visits, ${s.raw_row_count} data points`,
+          embedding_text: `${s.pattern_summary || ""} ${s.domain} ${JSON.stringify(s.key_entities)}`,
+          _is_summary: true,
+          _raw_row_count: s.raw_row_count,
+          _visit_count: s.visit_count,
+          _key_entities: s.key_entities,
+          _data_types: s.data_types_captured,
+        }));
+      }
+    } catch { /* summaries query failed — non-critical */ }
+
+    // Step 3: Score and rank ALL results by keyword relevance
     const keywords = (searchParams.keywords || []).map((k: string) => k.toLowerCase());
-    const scored = (data || []).map((row: any) => {
+    const allRows = [...(data || []), ...summaryResults];
+    const scored = allRows.map((row: any) => {
       let score = 0;
       const embeddingText = (row.embedding_text || "").toLowerCase();
       const searchable = embeddingText || `${row.value} ${row.label || ""} ${row.domain || ""} ${row.source_title || ""} ${row.field_name || ""}`.toLowerCase();
       for (const kw of keywords) {
         if (kw.length < 2) continue;
         if (searchable.includes(kw)) score += 10;
-        if (row.value.toLowerCase().includes(kw)) score += 5; // extra weight for value match
-        if (embeddingText.includes(kw)) score += 3; // bonus for embedding match
+        if ((row.value || "").toLowerCase().includes(kw)) score += 5;
+        if (embeddingText.includes(kw)) score += 3;
       }
-      // Recency bonus
-      const ageHours = (Date.now() - new Date(row.captured_at).getTime()) / 3600000;
-      if (ageHours < 1) score += 5;
-      else if (ageHours < 24) score += 3;
-      else if (ageHours < 168) score += 1;
+      // Recency bonus (summaries get lower recency bonus)
+      if (row._is_summary) {
+        score += 2; // Base bonus for historical context
+      } else {
+        const ageHours = (Date.now() - new Date(row.captured_at).getTime()) / 3600000;
+        if (ageHours < 1) score += 5;
+        else if (ageHours < 24) score += 3;
+        else if (ageHours < 168) score += 1;
+      }
       return { ...row, _score: score };
     });
 
