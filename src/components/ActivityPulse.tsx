@@ -386,7 +386,7 @@ function TimelineList({ entries, emptyText }: { entries: TimelineEntry[]; emptyT
 }
 
 function KnowledgeGrowth({ stats }: { stats: MemoryStats }) {
-  const maxGrowth = Math.max(...stats.weeklyGrowth, 1);
+  const navigate = useNavigate();
 
   return (
     <div className="space-y-4">
@@ -412,20 +412,26 @@ function KnowledgeGrowth({ stats }: { stats: MemoryStats }) {
         <span>this week</span>
       </div>
 
-      {/* Top domains */}
+      {/* Top domains — clickable */}
       {stats.topDomains.length > 0 && (
         <div className="space-y-2">
           <span className="text-xs font-medium text-muted-foreground">Top Domains</span>
           {stats.topDomains.map((d) => (
-            <div key={d.domain} className="flex items-center gap-2">
+            <button
+              key={d.domain}
+              onClick={() => navigate(`/sessions?domain=${encodeURIComponent(d.domain)}`)}
+              className="w-full flex items-center gap-2 rounded-lg px-1 py-1 hover:bg-secondary/40 transition-colors group"
+              title={`View memories from ${d.domain}`}
+            >
               <Globe className="h-3 w-3 text-muted-foreground" />
-              <span className="text-xs text-foreground flex-1 truncate">{d.domain}</span>
+              <span className="text-xs text-foreground flex-1 truncate text-left group-hover:text-primary transition-colors">{d.domain}</span>
               <span className="text-xs text-muted-foreground">{d.count}</span>
               <Progress
                 value={(d.count / stats.totalMemories) * 100}
                 className="w-16 h-1.5"
               />
-            </div>
+              <ArrowUpRight className="h-3 w-3 text-muted-foreground/40 opacity-0 group-hover:opacity-100 transition-opacity" />
+            </button>
           ))}
         </div>
       )}
