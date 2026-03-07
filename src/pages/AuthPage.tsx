@@ -17,7 +17,8 @@ const KNOWN_EXTENSION_IDS = [
 
 /** Try to send auth tokens to the Glass AI extension */
 function sendTokensToExtension(session: { access_token: string; refresh_token?: string; expires_in?: number; user?: { email?: string; id?: string } }) {
-  if (typeof chrome === "undefined" || !chrome.runtime?.sendMessage) return;
+  const w = window as any;
+  if (!w.chrome?.runtime?.sendMessage) return;
 
   const payload = {
     type: "EXTENSION_AUTH_TOKENS",
@@ -31,8 +32,8 @@ function sendTokensToExtension(session: { access_token: string; refresh_token?: 
   // Try all known extension IDs
   for (const extId of KNOWN_EXTENSION_IDS) {
     try {
-      chrome.runtime.sendMessage(extId, payload, () => {
-        if (chrome.runtime.lastError) { /* extension not found, ignore */ }
+      w.chrome.runtime.sendMessage(extId, payload, () => {
+        if (w.chrome.runtime.lastError) { /* extension not found, ignore */ }
       });
     } catch { /* ignore */ }
   }
