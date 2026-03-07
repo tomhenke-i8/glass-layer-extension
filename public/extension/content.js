@@ -3959,8 +3959,21 @@
   let glassIndicatorDot = null;
   let glassIndicatorMenu = null;
   let glassProcessingInterval = null;
+  let glassBlockedDomains = [];
 
   function initGlassIndicator() {
+    // Check if this domain is blocked before rendering anything
+    const currentDomain = window.location.hostname;
+    chrome.storage.local.get("glassai_blocked_domains", (result) => {
+      glassBlockedDomains = result.glassai_blocked_domains || [];
+      if (glassBlockedDomains.includes(currentDomain)) {
+        return; // Don't render indicator on blocked domains
+      }
+      renderGlassIndicator();
+    });
+  }
+
+  function renderGlassIndicator() {
     const root = ensureShadowHost();
 
     // Add indicator styles
