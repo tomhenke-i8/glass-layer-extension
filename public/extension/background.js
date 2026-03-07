@@ -307,6 +307,11 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ primary: "glassai", acknowledged: true });
     return false;
   }
+
+  if (message.type === "GET_VERSION") {
+    sendResponse({ version: chrome.runtime.getManifest().version });
+    return false;
+  }
 });
 
 // ===== Restore scribe timer on startup =====
@@ -337,6 +342,11 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
   if (message.type === "GET_PAGE_CONTEXT") {
     getPageContextFromActiveTab().then(sendResponse).catch(err => sendResponse({ error: err.message }));
     return true;
+  }
+
+  if (message.type === "GET_VERSION") {
+    sendResponse({ version: chrome.runtime.getManifest().version });
+    return false;
   }
 
   sendResponse({ error: "Unknown message type" });
