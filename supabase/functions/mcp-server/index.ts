@@ -20,11 +20,7 @@ function extractUserId(authHeader?: string): string | null {
   } catch { return null; }
 }
 
-// We store the current userId in a global so handlers can access it
 let currentUserId: string | null = null;
-
-const app = new Hono();
-app.options("/*", () => new Response(null, { headers: corsHeaders }));
 
 const mcp = new McpServer({ name: "glass-ai-pkg", version: "1.0.0" });
 
@@ -45,10 +41,8 @@ mcp.tool("search_memories", {
     const sb = getSupabaseClient();
     let q = sb.from("behavioral_memory")
       .select("id, type, value, label, domain, source_url, source_title, captured_at")
-      .eq("user_id", currentUserId)
-      .ilike("value", `%${params.query}%`)
-      .order("captured_at", { ascending: false })
-      .limit(params.limit || 20);
+      .eq("user_id", currentUserId).ilike("value", `%${params.query}%`)
+      .order("captured_at", { ascending: false }).limit(params.limit || 20);
     if (params.domain) q = q.eq("domain", params.domain);
     if (params.type) q = q.eq("type", params.type);
     const { data, error } = await q;
@@ -100,9 +94,7 @@ mcp.tool("list_relationships", {
     if (!currentUserId) return { content: [{ type: "text" as const, text: "Unauthorized" }] };
     const sb = getSupabaseClient();
     let q = sb.from("entity_relationships").select("*")
-      .eq("user_id", currentUserId)
-      .order("last_observed_at", { ascending: false })
-      .limit(params.limit || 50);
+      .eq("user_id", currentUserId).order("last_observed_at", { ascending: false }).limit(params.limit || 50);
     if (params.entity_id) q = q.or(`from_entity_id.eq.${params.entity_id},to_entity_id.eq.${params.entity_id}`);
     if (params.relationship_type) q = q.eq("relationship_type", params.relationship_type);
     if (params.min_strength) q = q.gte("strength", params.min_strength);
@@ -180,11 +172,16 @@ mcp.tool("store_memory", {
   },
 });
 
+// Bind transport to server — this returns a request handler
 const transport = new StreamableHttpTransport();
+const mcpHandler = transport.bind(mcp);
+
+const app = new Hono();
+app.options("/*", () => new Response(null, { headers: corsHeaders }));
 
 app.all("/*", async (c) => {
   currentUserId = extractUserId(c.req.header("authorization"));
-  const response = await transport.handleRequest(c.req.raw, mcp);
+  const response = await mcpHandler(c.req.raw);
   const headers = new Headers(response.headers);
   Object.entries(corsHeaders).forEach(([k, v]) => headers.set(k, v));
   return new Response(response.body, { status: response.status, headers });
