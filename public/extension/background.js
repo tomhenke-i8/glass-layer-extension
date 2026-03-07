@@ -51,6 +51,44 @@ async function doRefreshToken(refreshTok) {
   } catch { return null; }
 }
 
+// ===== Proactive Token Refresh =====
+const TOKEN_REFRESH_ALARM = "glassai_token_refresh";
+chrome.alarms.create(TOKEN_REFRESH_ALARM, { periodInMinutes: 30 });
+
+chrome.alarms.onAlarm.addListener(async (alarm) => {
+  if (alarm.name !== TOKEN_REFRESH_ALARM) return;
+  const result = await chrome.storage.local.get(["glassai_refresh_token", "glassai_token_expiry"]);
+  if (!result.glassai_refresh_token) return;
+  if (result.glassai_token_expiry && result.glassai_token_expiry - Date.now() < 35 * 60 * 1000) {
+    console.log("[Glass AI] Proactive token refresh...");
+    const refreshed = await doRefreshToken(result.glassai_refresh_token);
+    console.log("[Glass AI] Proactive refresh", refreshed ? "succeeded" : "failed");
+  }
+});
+
+// Refresh on service worker startup (browser launch / wake)
+(async () => {
+  const result = await chrome.storage.local.get(["glassai_refresh_token", "glassai_token_expiry"]);
+  if (result.glassai_refresh_token && (!result.glassai_token_expiry || result.glassai_token_expiry - Date.now() < 35 * 60 * 1000)) {
+    console.log("[Glass AI] Startup token refresh...");
+    await doRefreshToken(result.glassai_refresh_token);
+  }
+})();
+
+// ===== Auto Re-Auth Helper =====
+let autoReauthInProgress = false;
+async function triggerAutoReauth() {
+  if (autoReauthInProgress) return;
+  autoReauthInProgress = true;
+  console.log("[Glass AI] Triggering auto re-auth via web app...");
+  try {
+    await chrome.tabs.create({ url: "https://dom-navigator-buddy.lovable.app/auth?extension_login=true&auto_reauth=true", active: false });
+  } catch (e) {
+    console.warn("[Glass AI] Auto re-auth failed:", e);
+  }
+  setTimeout(() => { autoReauthInProgress = false; }, 120000);
+}
+
 // Authenticated fetch wrapper
 async function authFetch(url, options = {}) {
   const token = await getAuthToken();
