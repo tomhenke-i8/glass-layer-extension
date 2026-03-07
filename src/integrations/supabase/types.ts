@@ -563,6 +563,51 @@ export type Database = {
         }
         Relationships: []
       }
+      tour_definitions: {
+        Row: {
+          branding: Json
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          project_slug: string
+          steps: Json
+          title: string
+          tour_key: string
+          trigger_selector: string | null
+          trigger_type: string
+          updated_at: string
+        }
+        Insert: {
+          branding?: Json
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          project_slug: string
+          steps?: Json
+          title: string
+          tour_key?: string
+          trigger_selector?: string | null
+          trigger_type?: string
+          updated_at?: string
+        }
+        Update: {
+          branding?: Json
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          project_slug?: string
+          steps?: Json
+          title?: string
+          tour_key?: string
+          trigger_selector?: string | null
+          trigger_type?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_preferences: {
         Row: {
           consent_tier: string
@@ -614,6 +659,45 @@ export type Database = {
           report_time?: string
           updated_at?: string
           user_id?: string
+        }
+        Relationships: []
+      }
+      widget_analytics: {
+        Row: {
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json
+          page_url: string | null
+          project_slug: string
+          session_id: string | null
+          step_index: number | null
+          tour_key: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json
+          page_url?: string | null
+          project_slug: string
+          session_id?: string | null
+          step_index?: number | null
+          tour_key?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          created_at?: string
+          event_type?: string
+          id?: string
+          metadata?: Json
+          page_url?: string | null
+          project_slug?: string
+          session_id?: string | null
+          step_index?: number | null
+          tour_key?: string | null
+          user_agent?: string | null
         }
         Relationships: []
       }
