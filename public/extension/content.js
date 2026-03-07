@@ -3959,8 +3959,21 @@
   let glassIndicatorDot = null;
   let glassIndicatorMenu = null;
   let glassProcessingInterval = null;
+  let glassBlockedDomains = [];
 
   function initGlassIndicator() {
+    // Check if this domain is blocked before rendering anything
+    const currentDomain = window.location.hostname;
+    chrome.storage.local.get("glassai_blocked_domains", (result) => {
+      glassBlockedDomains = result.glassai_blocked_domains || [];
+      if (glassBlockedDomains.includes(currentDomain)) {
+        return; // Don't render indicator on blocked domains
+      }
+      renderGlassIndicator();
+    });
+  }
+
+  function renderGlassIndicator() {
     const root = ensureShadowHost();
 
     // Add indicator styles
@@ -4112,6 +4125,34 @@
       });
       glassIndicatorMenu.appendChild(btn);
     });
+
+    // Divider
+    const divider = document.createElement("div");
+    divider.style.cssText = "height:1px;margin:4px 8px;background:rgba(255,255,255,0.08);";
+    glassIndicatorMenu.appendChild(divider);
+
+    // "Never for this website" option
+    const currentDomain = window.location.hostname;
+    const blockBtn = document.createElement("button");
+    blockBtn.textContent = "Never on " + currentDomain;
+    blockBtn.style.color = "#f87171";
+    blockBtn.addEventListener("click", () => {
+      // Add domain to blocklist
+      chrome.storage.local.get("glassai_blocked_domains", (result) => {
+        const blocked = result.glassai_blocked_domains || [];
+        if (!blocked.includes(currentDomain)) {
+          blocked.push(currentDomain);
+          chrome.storage.local.set({ glassai_blocked_domains: blocked });
+        }
+      });
+      // Remove indicator elements immediately
+      glassIndicatorBorder?.remove();
+      glassIndicatorDot?.remove();
+      glassIndicatorMenu.remove();
+      glassIndicatorMenu = null;
+      if (glassProcessingInterval) clearInterval(glassProcessingInterval);
+    });
+    glassIndicatorMenu.appendChild(blockBtn);
 
     root.appendChild(glassIndicatorMenu);
 
