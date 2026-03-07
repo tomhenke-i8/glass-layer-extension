@@ -16,7 +16,7 @@ Glass AI — Universal Visual AI Browser Extension + Desktop App that provides r
 - Landing page with Hero, Features, CTA, Use Cases, Social Proof
 - Dashboard with stats, recent sessions, quick actions
 - Coaching panel with extension-bridge integration
-- Authentication (signup/login) with Lovable Cloud
+- Authentication (signup/login) with Lovable Cloud + Google OAuth
 - Settings, Achievements, Sharing, Reports pages
 - Chrome Extension (Manifest V3) with Shadow DOM overlay
 - Edge functions: plan-steps, log-session, daily-report, semantic-search, bridge-memory, ingest-scribe, contextual-search, analyze-page, text-to-speech
@@ -26,56 +26,77 @@ Glass AI — Universal Visual AI Browser Extension + Desktop App that provides r
 - `capture_screen` command via xcap crate → base64 PNG screenshots
 - `get_active_window` command via active-win-pos-rs → title, process, PID
 - Desktop bridge (React) with safe dynamic Tauri API access
-- Verified working on Windows (screenshot: 852KB, window detection: accurate)
+- Clipboard monitoring with history (last 50 entries)
 
 ### ✅ Phase 3: Vision AI Backend
 - `analyze-screenshot` edge function deployed and tested
-- Accepts base64 screenshot + active window context + user goal
 - Uses Gemini 2.5 Flash via Lovable AI gateway for multimodal analysis
 - Returns contextual AI guidance based on what's visible on screen
 
 ### ✅ Phase 4: Desktop Coaching UI
-- `DesktopCoachingPanel` component with goal input, analyze button, auto-watch mode
-- Live active window polling (every 5s in auto mode)
-- Guidance display with animation, re-analyze, and history
-- `DesktopStatusPanel` enhanced with live window tracking, capture size display
-- Both panels conditionally render only in Tauri desktop environment
+- `DesktopCoachingPanel` with goal input, analyze, auto-watch mode
+- `DesktopStatusPanel` with live window tracking, capture display
+
+### ✅ Phase 5: Integration & Polish
+
+#### 5a: End-to-End Desktop Coaching Flow
+- Retry ("Didn't Work") and Alternative Path buttons wired in coaching panel
+- Previous guidance context injected into retry/alternative prompts
+- Guidance persistence to `coaching_sessions` table with Save Session button
+- Session timing, step history, and desktop tags
+
+#### 5b: Proactive Preprocessing
+- `predict-intents` edge function predicts top 5 user intents per window context
+- Uses Gemini Flash Lite for fast, cheap predictions (~$0.001/call)
+- `intent-cache.ts` IndexedDB cache with 10-minute TTL for sub-100ms response
+- Cache hit avoids network call entirely
+
+#### 5c: Multi-Agent Watchdog
+- `validate-guidance` edge function with 3 parallel validation agents
+- Logic Verifier: checks actionability, specificity, contradictions
+- Safety Agent: checks for data loss, security, privacy risks
+- Domain Expert: checks terminology, best practices, suggests improvements
+- 2/3 consensus required to approve guidance
+- Fail-open on agent errors (preserves UX)
+
+### ✅ Phase 6: Second Brain / Perpetual Observer
+- Semantic search enhanced to query BOTH `behavioral_memory` AND `memory_summaries`
+- Long-term historical data (monthly summaries) now searchable alongside active data
+- `daily-synthesis` edge function: multi-agent intelligence briefing
+  - Analyst Agent: patterns, anomalies, cross-domain connections
+  - Strategist Agent: recommendations, tools, automation opportunities
+  - Wellness Coach Agent: digital wellbeing assessment
+  - Chairman Agent: synthesizes all 3 into unified daily briefing
+- Summarize-then-purge data retention: monthly cron compresses expired data into summaries
 
 ---
 
-## Current Phase: Phase 5 — Integration & Polish
+## Current Phase: Phase 6b — Context Ingestion Expansion
 
-### 🔲 5a: End-to-End Desktop Coaching Flow
-- Test full loop: goal → capture → analyze → guidance display in Tauri
-- Wire "Retry" and "Alternative Path" buttons in coaching panel
-- Add guidance persistence to coaching_sessions table
+### 🔲 Forward-to-Glass Email Ingestion
+- Edge function to receive forwarded emails
+- Parse with AI into entities/summaries
+- Store in behavioral_memory pipeline
 
-### 🔲 5b: Proactive Preprocessing (from ADR Decision 4)
-- On window change, silently pre-analyze top 3-5 likely intents
-- Cache predictions in IndexedDB for sub-100ms response
-- Cost budget: ~$0.001-0.005 per analysis
+### 🔲 Local File Indexing (Tauri)
+- Rust-side directory scanning
+- Text extraction from common formats
+- Push summaries to behavioral_memory
 
-### 🔲 5c: Multi-Agent Watchdog (from ADR Decision 2)
-- Add 3 passive validation agents (Logic, Safety, Domain)
-- Consensus voting before displaying guidance
-- Confidence scoring with threshold-based fallbacks
+### 🔲 Calendar Integration
+- Google Calendar API scopes
+- Meeting prep context in daily synthesis
 
 ---
 
 ## Future Phases
 
-### Phase 6: Second Brain / Perpetual Observer
-- Local-first IndexedDB 30-day rolling buffer
-- Cloud sync with encrypted long-term storage
-- Auto-CRM from browsing patterns
-- Daily multi-agent synthesis → strategic insights
-
-### Phase 7: Enterprise Features
+### Phase 7: Enterprise Features (Batched)
 - Team management, SSO, custom branding
 - Analytics dashboard for org-wide usage
 - B2B2C embedded SDK
 
-### Phase 8: Cross-Browser
+### Phase 8: Cross-Browser (On Hold)
 - Firefox extension port
 - Safari extension (separate build pipeline, demand-driven)
 

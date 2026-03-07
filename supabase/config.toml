@@ -44,3 +44,6 @@ verify_jwt = false
 
 [functions.summarize-memory]
 verify_jwt = false
+
+[functions.daily-synthesis]
+verify_jwt = false
