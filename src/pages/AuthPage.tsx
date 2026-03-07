@@ -1,5 +1,5 @@
-import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useEffect, useCallback } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { isDesktopApp } from "@/lib/desktop-bridge";
 import { lovable } from "@/integrations/lovable/index";
@@ -9,19 +9,71 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 
+// Known Glass AI extension IDs — add yours after loading in chrome://extensions
+const KNOWN_EXTENSION_IDS = [
+  // Add your extension ID here after first install, e.g.:
+  // "abcdefghijklmnopqrstuvwxyz123456"
+];
+
+/** Try to send auth tokens to the Glass AI extension */
+function sendTokensToExtension(session: { access_token: string; refresh_token?: string; expires_in?: number; user?: { email?: string; id?: string } }) {
+  if (typeof chrome === "undefined" || !chrome.runtime?.sendMessage) return;
+
+  const payload = {
+    type: "EXTENSION_AUTH_TOKENS",
+    access_token: session.access_token,
+    refresh_token: session.refresh_token || "",
+    expires_in: session.expires_in || 3600,
+    email: session.user?.email || "",
+    user_id: session.user?.id || "",
+  };
+
+  // Try all known extension IDs
+  for (const extId of KNOWN_EXTENSION_IDS) {
+    try {
+      chrome.runtime.sendMessage(extId, payload, () => {
+        if (chrome.runtime.lastError) { /* extension not found, ignore */ }
+      });
+    } catch { /* ignore */ }
+  }
+
+  // Also broadcast via BroadcastChannel as fallback
+  try {
+    const bc = new BroadcastChannel("glassai_ext_auth");
+    bc.postMessage(payload);
+    setTimeout(() => bc.close(), 1000);
+  } catch { /* ignore */ }
+}
+
 export default function AuthPage() {
-  const { user } = useAuth();
+  const { user, session } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isSignUp, setIsSignUp] = useState(false);
   const [isForgot, setIsForgot] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const isDesktop = isDesktopApp();
+  const isExtensionLogin = searchParams.get("extension_login") === "true";
 
+  // When user is authenticated and this was an extension login, send tokens back
   useEffect(() => {
-    if (user) navigate("/dashboard", { replace: true });
-  }, [user, navigate]);
+    if (user && session && isExtensionLogin) {
+      sendTokensToExtension({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+        expires_in: session.expires_in,
+        user: { email: user.email, id: user.id },
+      });
+      toast.success("Signed in! You can return to the extension now.");
+      // Don't navigate away — let the user see the success message
+      const timer = setTimeout(() => navigate("/dashboard", { replace: true }), 3000);
+      return () => clearTimeout(timer);
+    } else if (user && !isExtensionLogin) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [user, session, isExtensionLogin, navigate]);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -46,7 +98,7 @@ export default function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate("/dashboard");
+        if (!isExtensionLogin) navigate("/dashboard");
       }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Auth error");
@@ -57,7 +109,7 @@ export default function AuthPage() {
 
   const handleGoogle = async () => {
     const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: window.location.origin + (isExtensionLogin ? "/auth?extension_login=true" : ""),
     });
     if (error) toast.error(error.message);
   };

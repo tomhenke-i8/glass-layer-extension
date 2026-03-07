@@ -345,6 +345,22 @@ chrome.storage.local.get("scribe_enabled", (result) => {
 chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
   console.log(`[Glass AI] External message from ${sender.id}:`, message.type);
 
+  // ===== Extension Auth Tokens from Web App =====
+  if (message.type === "EXTENSION_AUTH_TOKENS") {
+    chrome.storage.local.set({
+      glassai_access_token: message.access_token,
+      glassai_refresh_token: message.refresh_token || "",
+      glassai_token_expiry: Date.now() + ((message.expires_in || 3600) * 1000) - 60000,
+      glassai_user_email: message.email || "",
+      glassai_user_id: message.user_id || "",
+    }, () => {
+      // Forward to popup if open
+      chrome.runtime.sendMessage({ type: "EXTENSION_AUTH_TOKENS", ...message }).catch(() => {});
+      sendResponse({ ok: true });
+    });
+    return true;
+  }
+
   if (message.type === "HIGHLIGHT_ELEMENT") {
     highlightFromExternal(message).then(sendResponse).catch(err => sendResponse({ error: err.message }));
     return true;
