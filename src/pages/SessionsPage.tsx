@@ -5,7 +5,6 @@ import RecentSessions from "@/components/RecentSessions";
 import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SessionsSkeleton } from "@/components/PageSkeletons";
-import { Badge } from "@/components/ui/badge";
 
 export default function SessionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
