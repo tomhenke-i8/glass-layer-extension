@@ -121,7 +121,7 @@ export default function ChatPage() {
   ];
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] w-full bg-background -mx-[calc((100vw-var(--container-width,100%))/2)] -my-8 px-[calc((100vw-var(--container-width,100%))/2)]" style={{ marginLeft: "calc(-1 * (100vw - 100%) / 2)", marginRight: "calc(-1 * (100vw - 100%) / 2)", marginTop: "-2rem", marginBottom: "-2rem" }}>
+    <div className="flex w-full bg-background" style={{ height: "calc(100vh - 4rem)", marginTop: "-2rem", marginBottom: "-2rem" }}>
       <div className="flex flex-col w-full max-w-2xl mx-auto border-x border-border/30">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/50 bg-card/60 backdrop-blur-sm shrink-0">
