@@ -1,11 +1,18 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Sparkles, Menu, X } from "lucide-react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const Navbar = () => {
   const { user } = useAuth();
   const [menuOpen, setMenuOpen] = useState(false);
+  const location = useLocation();
+
+  // Auto-close on route change
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   const navLinks = [
     { href: "#features", label: "Features", isAnchor: true },
@@ -16,7 +23,7 @@ const Navbar = () => {
   ];
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 backdrop-blur-xl bg-background/80">
+    <nav className="fixed top-0 left-0 right-0 z-50 border-b border-border/50 backdrop-blur-xl bg-background/80" aria-label="Landing navigation">
       <div className="container mx-auto px-6 h-16 flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center gap-2">
@@ -41,8 +48,9 @@ const Navbar = () => {
           )}
         </div>
 
-        {/* Desktop auth buttons */}
+        {/* Desktop auth buttons + theme toggle */}
         <div className="hidden md:flex items-center gap-3">
+          <ThemeToggle />
           {user ? (
             <Link
               to="/dashboard"
@@ -68,14 +76,18 @@ const Navbar = () => {
           )}
         </div>
 
-        {/* Mobile hamburger button */}
-        <button
-          onClick={() => setMenuOpen(!menuOpen)}
-          className="md:hidden flex items-center justify-center w-10 h-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
-          aria-label="Toggle menu"
-        >
-          {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-        </button>
+        {/* Mobile buttons */}
+        <div className="flex items-center gap-2 md:hidden">
+          <ThemeToggle />
+          <button
+            onClick={() => setMenuOpen(!menuOpen)}
+            className="flex items-center justify-center w-10 h-10 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+          >
+            {menuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
       </div>
 
       {/* Mobile dropdown menu */}
@@ -96,7 +108,6 @@ const Navbar = () => {
                 <Link
                   key={link.href}
                   to={link.href}
-                  onClick={() => setMenuOpen(false)}
                   className="text-sm text-muted-foreground hover:text-foreground transition-colors py-2"
                 >
                   {link.label}
@@ -108,7 +119,6 @@ const Navbar = () => {
               {user ? (
                 <Link
                   to="/dashboard"
-                  onClick={() => setMenuOpen(false)}
                   className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm text-center hover:scale-105 transition-transform"
                 >
                   Dashboard
@@ -117,14 +127,12 @@ const Navbar = () => {
                 <>
                   <Link
                     to="/auth"
-                    onClick={() => setMenuOpen(false)}
                     className="px-5 py-2.5 rounded-lg border border-border text-sm font-medium text-foreground text-center hover:bg-secondary transition-colors"
                   >
                     Sign In
                   </Link>
                   <Link
                     to="/auth"
-                    onClick={() => setMenuOpen(false)}
                     className="px-5 py-2.5 rounded-lg bg-primary text-primary-foreground font-medium text-sm text-center hover:scale-105 transition-transform"
                   >
                     Get Started

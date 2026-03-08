@@ -37,20 +37,25 @@ const LandingPage = () => {
       {/* Floating chat panel */}
       <FloatingChatPanel isOpen={chatOpen} onClose={() => setChatOpen(false)} />
 
-      {/* FAB to open chat */}
+      {/* FAB to open chat — using div wrapper to avoid framer-motion ref warning */}
       <AnimatePresence>
         {!chatOpen && (
-          <motion.button
+          <motion.div
             initial={{ scale: 0, opacity: 0 }}
             animate={{ scale: 1, opacity: 1 }}
             exit={{ scale: 0, opacity: 0 }}
-            onClick={() => setChatOpen(true)}
-            className="fixed bottom-6 right-6 z-[9999] w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
-            style={{ boxShadow: "0 4px 24px hsl(var(--primary) / 0.4)" }}
-            title="Open Glass AI Chat"
+            className="fixed bottom-6 right-6 z-[9999]"
           >
-            <MessageCircle className="w-6 h-6" />
-          </motion.button>
+            <button
+              onClick={() => setChatOpen(true)}
+              className="w-14 h-14 rounded-full bg-primary text-primary-foreground shadow-lg hover:scale-110 transition-transform flex items-center justify-center"
+              style={{ boxShadow: "0 4px 24px hsl(var(--primary) / 0.4)" }}
+              title="Open Glass AI Chat"
+              aria-label="Open Glass AI Chat"
+            >
+              <MessageCircle className="w-6 h-6" />
+            </button>
+          </motion.div>
         )}
       </AnimatePresence>
     </div>
