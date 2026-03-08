@@ -251,14 +251,6 @@ const DownloadExtension = () => {
             ))}
           </div>
 
-          <div className="mt-10 text-center">
-            <Button variant="ghost" size="sm" asChild>
-              <Link to="/">
-                <ArrowLeft className="w-4 h-4 mr-1.5" />
-                Back to Home
-              </Link>
-            </Button>
-          </div>
         </div>
       </main>
     </div>

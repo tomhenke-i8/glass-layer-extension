@@ -121,7 +121,7 @@ export default function ChatPage() {
   ];
 
   return (
-    <div className="flex h-screen w-full bg-background">
+    <div className="flex h-[calc(100vh-4rem)] w-full bg-background -mt-8 -mb-8">
       <div className="flex flex-col w-full max-w-2xl mx-auto border-x border-border/30">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/50 bg-card/60 backdrop-blur-sm shrink-0">

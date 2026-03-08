@@ -1,5 +1,6 @@
+import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download, LogOut, MessageCircle, Brain } from "lucide-react";
+import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download, LogOut, MessageCircle, Brain, Menu, X } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -7,6 +8,7 @@ import { useUserTier, tierNavFilter } from "@/hooks/useUserTier";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
+import ThemeToggle from "@/components/ThemeToggle";
 
 const EXTENSION_CURRENT_VERSION = "0.5.2";
 
@@ -29,9 +31,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const { user, signOut } = useAuth();
   const { tier } = useUserTier();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const allowedPaths = tierNavFilter[tier];
-  // Always show Settings so users can override their tier
   const visibleNav = navItems.filter((item) => allowedPaths.includes(item.to) || item.to === "/settings");
 
   return (
@@ -48,7 +50,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <p className="text-xs text-muted-foreground">Visual AI Web Companion</p>
             </div>
           </Link>
-          <nav className="flex items-center gap-1 overflow-x-auto">
+
+          {/* Desktop nav */}
+          <nav className="hidden md:flex items-center gap-1 overflow-x-auto">
             {visibleNav.map(({ to, icon: Icon, label }) => {
               const active = location.pathname === to;
               const lastDownloaded = typeof window !== "undefined" ? localStorage.getItem("glassai_ext_version") : null;
@@ -77,6 +81,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </Tooltip>
               );
             })}
+            <ThemeToggle />
             <Tooltip>
               <TooltipTrigger asChild>
                 <Button
@@ -94,7 +99,55 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </TooltipContent>
             </Tooltip>
           </nav>
+
+          {/* Mobile hamburger */}
+          <div className="flex items-center gap-2 md:hidden">
+            <ThemeToggle />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="p-2"
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </Button>
+          </div>
         </div>
+
+        {/* Mobile menu dropdown */}
+        {mobileOpen && (
+          <div className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl">
+            <nav className="container py-3 space-y-1">
+              {visibleNav.map(({ to, icon: Icon, label }) => {
+                const active = location.pathname === to;
+                return (
+                  <Link
+                    key={to}
+                    to={to}
+                    onClick={() => setMobileOpen(false)}
+                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
+                      active
+                        ? "bg-primary/10 text-primary"
+                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                    {label}
+                  </Link>
+                );
+              })}
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => { signOut(); setMobileOpen(false); }}
+                className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive px-3 py-2.5"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign Out
+              </Button>
+            </nav>
+          </div>
+        )}
       </header>
 
       {/* Main content */}
@@ -109,7 +162,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Glass active indicator — green border + corner dot */}
+      {/* Glass active indicator */}
       <GlassActiveIndicator />
     </div>
   );
