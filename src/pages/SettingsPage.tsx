@@ -174,6 +174,7 @@ function ReconfigureSection() {
 }
 
 export default function SettingsPage() {
+  const { preferences, savePreferences } = useUserPreferences();
   const [aiStyle, setAiStyle] = useState<AiStyle>("concise");
   const [privacyTier, setPrivacyTier] = useState<PrivacyTier>("encrypted");
   const [reportTime, setReportTime] = useState("18:00");
@@ -181,12 +182,29 @@ export default function SettingsPage() {
   const [autoMasking, setAutoMasking] = useState(true);
   const [secondBrain, setSecondBrain] = useState(true);
   const [retentionDays, setRetentionDays] = useState(30);
+  const [hydrated, setHydrated] = useState(false);
   const [fontSize, setFontSize] = useState<"small" | "medium" | "large">(() => {
     if (typeof window !== "undefined") {
       return (localStorage.getItem("glass-font-size") as "small" | "medium" | "large") || "medium";
     }
     return "medium";
   });
+
+  // Hydrate from DB preferences
+  useEffect(() => {
+    if (preferences && !hydrated) {
+      setPrivacyTier(preferences.privacy_mode as PrivacyTier);
+      setReportTime(preferences.report_time || "18:00");
+      setHipaaMode(preferences.hipaa_mode);
+      setAutoMasking(preferences.pii_masking);
+      setHydrated(true);
+    }
+  }, [preferences, hydrated]);
+
+  // Persist privacy-related settings changes to DB
+  const persistSetting = (patch: Record<string, unknown>) => {
+    savePreferences(patch as any).catch((err: Error) => console.error("Failed to save setting:", err));
+  };
 
   useEffect(() => {
     const root = document.documentElement;
