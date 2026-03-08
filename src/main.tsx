@@ -8,3 +8,10 @@ if (savedFontSize === "small") document.documentElement.classList.add("font-smal
 if (savedFontSize === "large") document.documentElement.classList.add("font-large");
 
 createRoot(document.getElementById("root")!).render(<App />);
+
+// Register service worker for PWA
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  });
+}

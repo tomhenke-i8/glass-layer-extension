@@ -1,7 +1,6 @@
 import type { SessionLog } from "@/types/glassai";
-import { ExternalLink, CheckCircle, XCircle, Clock } from "lucide-react";
-
-import { MessageCircle } from "lucide-react";
+import { ExternalLink, CheckCircle, XCircle, Clock, MessageCircle } from "lucide-react";
+import { Link } from "react-router-dom";
 
 const statusIcons = {
   completed: <CheckCircle className="h-4 w-4 text-success" />,
@@ -28,7 +27,7 @@ export default function RecentSessions({ sessions }: { sessions: SessionLog[] })
       </div>
       <div className="divide-y divide-border/30">
         {sessions.map((s) => (
-          <div key={s.id} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-secondary/30">
+          <Link key={s.id} to={s.id ? `/sessions/${s.id}` : "#"} className="flex items-center gap-4 px-5 py-3.5 transition-colors hover:bg-secondary/30">
             {statusIcons[s.result] || statusIcons.in_progress}
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm font-medium">{s.goal}</p>
@@ -41,11 +40,11 @@ export default function RecentSessions({ sessions }: { sessions: SessionLog[] })
               <p>{s.created_at ? new Date(s.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : ''}</p>
             </div>
             {s.url && (
-              <a href={s.url} target="_blank" rel="noopener" className="text-muted-foreground hover:text-primary">
+              <span onClick={(e) => { e.preventDefault(); window.open(s.url, "_blank"); }} className="text-muted-foreground hover:text-primary cursor-pointer">
                 <ExternalLink className="h-3.5 w-3.5" />
-              </a>
+              </span>
             )}
-          </div>
+          </Link>
         ))}
       </div>
     </div>

@@ -174,6 +174,7 @@ function ReconfigureSection() {
 }
 
 export default function SettingsPage() {
+  const { preferences, savePreferences } = useUserPreferences();
   const [aiStyle, setAiStyle] = useState<AiStyle>("concise");
   const [privacyTier, setPrivacyTier] = useState<PrivacyTier>("encrypted");
   const [reportTime, setReportTime] = useState("18:00");
@@ -181,12 +182,29 @@ export default function SettingsPage() {
   const [autoMasking, setAutoMasking] = useState(true);
   const [secondBrain, setSecondBrain] = useState(true);
   const [retentionDays, setRetentionDays] = useState(30);
+  const [hydrated, setHydrated] = useState(false);
   const [fontSize, setFontSize] = useState<"small" | "medium" | "large">(() => {
     if (typeof window !== "undefined") {
       return (localStorage.getItem("glass-font-size") as "small" | "medium" | "large") || "medium";
     }
     return "medium";
   });
+
+  // Hydrate from DB preferences
+  useEffect(() => {
+    if (preferences && !hydrated) {
+      setPrivacyTier(preferences.privacy_mode as PrivacyTier);
+      setReportTime(preferences.report_time || "18:00");
+      setHipaaMode(preferences.hipaa_mode);
+      setAutoMasking(preferences.pii_masking);
+      setHydrated(true);
+    }
+  }, [preferences, hydrated]);
+
+  // Persist privacy-related settings changes to DB
+  const persistSetting = (patch: Record<string, unknown>) => {
+    savePreferences(patch as any).catch((err: Error) => console.error("Failed to save setting:", err));
+  };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -331,7 +349,7 @@ export default function SettingsPage() {
                 return (
                   <button
                     key={tier.key}
-                    onClick={() => setPrivacyTier(tier.key)}
+                    onClick={() => { setPrivacyTier(tier.key); persistSetting({ privacy_mode: tier.key }); }}
                     className={`w-full text-left p-4 rounded-lg border transition-all ${
                       privacyTier === tier.key ? "border-primary bg-primary/5" : "border-border bg-secondary/20 hover:border-border/80"
                     }`}
@@ -362,8 +380,8 @@ export default function SettingsPage() {
             </div>
             <div className="space-y-4">
               {[
-                { label: "PII Auto-Masking", desc: "Automatically detect and redact SSNs, emails, phone numbers, credit cards", value: autoMasking, toggle: () => setAutoMasking(!autoMasking) },
-                { label: "HIPAA Compliance Mode", desc: "Auto-mask PHI, enable audit logging, enforce encryption", value: hipaaMode, toggle: () => setHipaaMode(!hipaaMode) },
+                { label: "PII Auto-Masking", desc: "Automatically detect and redact SSNs, emails, phone numbers, credit cards", value: autoMasking, toggle: () => { setAutoMasking(!autoMasking); persistSetting({ pii_masking: !autoMasking }); } },
+                { label: "HIPAA Compliance Mode", desc: "Auto-mask PHI, enable audit logging, enforce encryption", value: hipaaMode, toggle: () => { setHipaaMode(!hipaaMode); persistSetting({ hipaa_mode: !hipaaMode }); } },
                 { label: "Second Brain (Passive Capture)", desc: "Capture browsing activity for queryable memory and daily synthesis", value: secondBrain, toggle: () => setSecondBrain(!secondBrain) },
               ].map((item) => (
                 <div key={item.label} className="flex items-center justify-between">
@@ -412,7 +430,7 @@ export default function SettingsPage() {
             </div>
             <div className="flex items-center gap-4">
               <label className="text-sm text-muted-foreground">Deliver at:</label>
-              <input type="time" value={reportTime} onChange={(e) => setReportTime(e.target.value)}
+              <input type="time" value={reportTime} onChange={(e) => { setReportTime(e.target.value); persistSetting({ report_time: e.target.value }); }}
                 className="px-3 py-2 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40" />
             </div>
           </div>
