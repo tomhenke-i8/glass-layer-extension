@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchReports, generateDailyReport } from "@/lib/api";
 import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb, Settings2 } from "lucide-react";
 import ScribeActivity from "@/components/reports/ScribeActivity";
+import { ReportsSkeleton } from "@/components/PageSkeletons";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { toast } from "sonner";
@@ -69,9 +70,7 @@ export default function ReportsPage() {
       <ScribeActivity />
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <ReportsSkeleton />
       ) : reports.length === 0 ? (
         <div className="rounded-xl border border-border/50 bg-card p-12 text-center">
           <Sparkles className="mx-auto mb-4 h-8 w-8 text-accent" />

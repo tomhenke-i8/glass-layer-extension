@@ -17,7 +17,7 @@ import QuickActions from "@/components/QuickActions";
 import InlineChatSheet from "@/components/InlineChatSheet";
 import DesktopStatusPanel from "@/components/DesktopStatusPanel";
 import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
-import { useUserPreferences } from "@/hooks/useUserPreferences";
+
 import ActivityPulse from "@/components/ActivityPulse";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
@@ -83,7 +83,7 @@ export default function Dashboard() {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
 
-  const { isLoading: prefsLoading } = useUserPreferences();
+  
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],

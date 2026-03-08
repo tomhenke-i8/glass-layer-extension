@@ -24,6 +24,8 @@ import ChatPage from "@/pages/ChatPage";
 import DemoPage from "@/pages/DemoPage";
 import FollowUpQueue from "@/pages/FollowUpQueue";
 import NotFound from "./pages/NotFound";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import CommandPalette from "@/components/CommandPalette";
 
 const queryClient = new QueryClient();
 
@@ -33,32 +35,33 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-      <BrowserRouter>
-        <AuthProvider>
-          <Routes>
-            {/* Public pages */}
-            <Route path="/" element={<DesktopRedirect />} />
-            <Route path="/auth" element={<AuthPage />} />
-            <Route path="/reset-password" element={<ResetPasswordPage />} />
-            <Route path="/download" element={<DownloadExtension />} />
-            <Route path="/demo" element={<DemoPage />} />
+        <BrowserRouter>
+          <AuthProvider>
+            <CommandPalette />
+            <Routes>
+              {/* Public pages */}
+              <Route path="/" element={<DesktopRedirect />} />
+              <Route path="/auth" element={<AuthPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route path="/download" element={<DownloadExtension />} />
+              <Route path="/demo" element={<DemoPage />} />
 
-            {/* Protected pages */}
-            <Route path="/dashboard" element={<ProtectedRoute><AppShell><Dashboard /></AppShell></ProtectedRoute>} />
-            <Route path="/coach" element={<ProtectedRoute><AppShell><CoachingPanel /></AppShell></ProtectedRoute>} />
-            <Route path="/chat" element={<ProtectedRoute><AppShell><ChatPage /></AppShell></ProtectedRoute>} />
-            <Route path="/sessions" element={<ProtectedRoute><AppShell><SessionsPage /></AppShell></ProtectedRoute>} />
-            <Route path="/reports" element={<ProtectedRoute><AppShell><ReportsPage /></AppShell></ProtectedRoute>} />
-            <Route path="/reports/config" element={<ProtectedRoute><AppShell><ReportConfigPage /></AppShell></ProtectedRoute>} />
-            <Route path="/settings" element={<ProtectedRoute><AppShell><SettingsPage /></AppShell></ProtectedRoute>} />
-            <Route path="/achievements" element={<ProtectedRoute><AppShell><AchievementsPage /></AppShell></ProtectedRoute>} />
-            <Route path="/sharing" element={<ProtectedRoute><AppShell><SharingPage /></AppShell></ProtectedRoute>} />
-            <Route path="/extension" element={<ProtectedRoute><AppShell><ExtensionPage /></AppShell></ProtectedRoute>} />
-            <Route path="/followups" element={<ProtectedRoute><AppShell><FollowUpQueue /></AppShell></ProtectedRoute>} />
+              {/* Protected pages */}
+              <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/coach" element={<ProtectedRoute><AppShell><ErrorBoundary><CoachingPanel /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/chat" element={<ProtectedRoute><AppShell><ErrorBoundary><ChatPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/sessions" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/reports" element={<ProtectedRoute><AppShell><ErrorBoundary><ReportsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/reports/config" element={<ProtectedRoute><AppShell><ErrorBoundary><ReportConfigPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/settings" element={<ProtectedRoute><AppShell><ErrorBoundary><SettingsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/achievements" element={<ProtectedRoute><AppShell><ErrorBoundary><AchievementsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/sharing" element={<ProtectedRoute><AppShell><ErrorBoundary><SharingPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/extension" element={<ProtectedRoute><AppShell><ErrorBoundary><ExtensionPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/followups" element={<ProtectedRoute><AppShell><ErrorBoundary><FollowUpQueue /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </AuthProvider>
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
     </QueryClientProvider>
