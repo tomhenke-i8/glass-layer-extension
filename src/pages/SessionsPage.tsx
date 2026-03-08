@@ -4,6 +4,8 @@ import { fetchSessions } from "@/lib/api";
 import RecentSessions from "@/components/RecentSessions";
 import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { SessionsSkeleton } from "@/components/PageSkeletons";
+import { Badge } from "@/components/ui/badge";
 
 export default function SessionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
@@ -36,9 +38,7 @@ export default function SessionsPage() {
       </div>
 
       {isLoading ? (
-        <div className="flex items-center justify-center py-20">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-        </div>
+        <SessionsSkeleton />
       ) : (
         <RecentSessions sessions={sessions} />
       )}
