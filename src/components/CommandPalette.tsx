@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { MessageCircle, Search, Compass, FileText, Activity, Settings, Trophy, X } from "lucide-react";
+import { MessageCircle, Search, Compass, FileText, Activity, Settings, Trophy, X, ListChecks, Share2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 
 const commands = [
@@ -8,8 +8,10 @@ const commands = [
   { label: "Companion", icon: Compass, path: "/coach", keywords: ["coach", "companion", "guide", "task"] },
   { label: "Dashboard", icon: Activity, path: "/dashboard", keywords: ["dashboard", "home", "overview"] },
   { label: "Sessions", icon: Activity, path: "/sessions", keywords: ["sessions", "history"] },
+  { label: "Follow-ups", icon: ListChecks, path: "/followups", keywords: ["followups", "follow", "queue", "todo"] },
   { label: "Reports", icon: FileText, path: "/reports", keywords: ["reports", "daily", "analytics"] },
   { label: "Achievements", icon: Trophy, path: "/achievements", keywords: ["achievements", "badges", "progress"] },
+  { label: "Sharing", icon: Share2, path: "/sharing", keywords: ["sharing", "share", "export"] },
   { label: "Settings", icon: Settings, path: "/settings", keywords: ["settings", "preferences", "config"] },
 ];
 
