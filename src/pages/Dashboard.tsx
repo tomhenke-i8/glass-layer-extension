@@ -17,7 +17,6 @@ import QuickActions from "@/components/QuickActions";
 import InlineChatSheet from "@/components/InlineChatSheet";
 import DesktopStatusPanel from "@/components/DesktopStatusPanel";
 import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
-import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import ActivityPulse from "@/components/ActivityPulse";
 
@@ -84,8 +83,7 @@ export default function Dashboard() {
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
 
-  const { needsOnboarding, savePreferences, isSaving: isSavingPrefs, isLoading: prefsLoading } = useUserPreferences();
-  const [onboardingSkipped, setOnboardingSkipped] = useState(false);
+  const { isLoading: prefsLoading } = useUserPreferences();
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -132,20 +130,6 @@ export default function Dashboard() {
     localStorage.setItem("glass-welcome-dismissed", "true");
     setWelcomeDismissed(true);
   };
-
-  // Show onboarding wizard if user hasn't completed it (and didn't skip)
-  if (!prefsLoading && needsOnboarding && !onboardingSkipped) {
-    return (
-      <OnboardingWizard
-        onComplete={async (prefs) => {
-          await savePreferences(prefs);
-          toast.success("Preferences saved! You're all set.");
-        }}
-        onSkip={() => setOnboardingSkipped(true)}
-        isSaving={isSavingPrefs}
-      />
-    );
-  }
 
   // New users see the welcome card (unless dismissed)
   if (tier === "new" && !welcomeDismissed) {
