@@ -23,6 +23,7 @@ import CoachingPanel from "@/components/CoachingPanel";
 import ChatPage from "@/pages/ChatPage";
 import DemoPage from "@/pages/DemoPage";
 import FollowUpQueue from "@/pages/FollowUpQueue";
+import SessionDetailPage from "@/pages/SessionDetailPage";
 import NotFound from "./pages/NotFound";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CommandPalette from "@/components/CommandPalette";
@@ -51,6 +52,7 @@ const App = () => (
               <Route path="/coach" element={<ProtectedRoute><AppShell><ErrorBoundary><CoachingPanel /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/chat" element={<ProtectedRoute><AppShell><ErrorBoundary><ChatPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/sessions" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/sessions/:id" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionDetailPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/reports" element={<ProtectedRoute><AppShell><ErrorBoundary><ReportsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/reports/config" element={<ProtectedRoute><AppShell><ErrorBoundary><ReportConfigPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/settings" element={<ProtectedRoute><AppShell><ErrorBoundary><SettingsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
