@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
 import { MessageCircle, Search, Compass, FileText, Activity, Settings, Trophy, X } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
@@ -16,9 +16,11 @@ const commands = [
 export default function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [selectedIndex, setSelectedIndex] = useState(0);
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
+  const listRef = useRef<HTMLDivElement>(null);
 
   const handleKeyDown = useCallback((e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === "k") {
@@ -40,6 +42,11 @@ export default function CommandPalette() {
     setOpen(false);
   }, [location.pathname]);
 
+  // Reset selection when query changes
+  useEffect(() => {
+    setSelectedIndex(0);
+  }, [query]);
+
   if (!open || !user) return null;
 
   const filtered = query.trim()
@@ -53,6 +60,18 @@ export default function CommandPalette() {
     navigate(path);
     setOpen(false);
     setQuery("");
+  };
+
+  const handleInputKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedIndex((prev) => Math.min(prev + 1, filtered.length - 1));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedIndex((prev) => Math.max(prev - 1, 0));
+    } else if (e.key === "Enter" && filtered.length > 0) {
+      go(filtered[selectedIndex].path);
+    }
   };
 
   return (
@@ -73,11 +92,7 @@ export default function CommandPalette() {
             type="text"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" && filtered.length > 0) {
-                go(filtered[0].path);
-              }
-            }}
+            onKeyDown={handleInputKeyDown}
             placeholder="Type a command or search…"
             className="flex-1 py-3 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
@@ -87,20 +102,26 @@ export default function CommandPalette() {
         </div>
 
         {/* Results */}
-        <div className="max-h-64 overflow-y-auto py-2">
+        <div ref={listRef} className="max-h-64 overflow-y-auto py-2" role="listbox">
           {filtered.length === 0 && (
             <p className="px-4 py-6 text-sm text-muted-foreground text-center">No results found</p>
           )}
-          {filtered.map((cmd) => {
+          {filtered.map((cmd, index) => {
             const Icon = cmd.icon;
             const active = location.pathname === cmd.path;
+            const isSelected = index === selectedIndex;
             return (
               <button
                 key={cmd.path}
                 onClick={() => go(cmd.path)}
+                onMouseEnter={() => setSelectedIndex(index)}
+                role="option"
+                aria-selected={isSelected}
                 className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm transition-colors ${
-                  active
+                  isSelected
                     ? "bg-primary/10 text-primary"
+                    : active
+                    ? "text-primary"
                     : "text-foreground hover:bg-secondary"
                 }`}
               >
@@ -114,6 +135,7 @@ export default function CommandPalette() {
 
         {/* Footer */}
         <div className="border-t border-border px-4 py-2 flex items-center gap-4 text-[10px] text-muted-foreground">
+          <span><kbd className="px-1.5 py-0.5 rounded bg-secondary text-foreground font-mono">↑↓</kbd> Navigate</span>
           <span><kbd className="px-1.5 py-0.5 rounded bg-secondary text-foreground font-mono">↵</kbd> Select</span>
           <span><kbd className="px-1.5 py-0.5 rounded bg-secondary text-foreground font-mono">Esc</kbd> Close</span>
         </div>

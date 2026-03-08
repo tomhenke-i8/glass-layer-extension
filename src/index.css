@@ -116,6 +116,7 @@
 @layer base {
   html {
     font-size: var(--font-size-base);
+    scroll-behavior: smooth;
   }
 
   html.font-small {
