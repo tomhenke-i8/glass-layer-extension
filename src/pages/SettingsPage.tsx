@@ -298,7 +298,7 @@ export default function SettingsPage() {
             </div>
             <p className="text-[11px] text-muted-foreground mb-3">Show the welcome introduction card again.</p>
             <button
-              onClick={() => { localStorage.removeItem("glass-welcome-dismissed"); alert("Welcome card will appear next time you visit the Dashboard."); }}
+              onClick={() => { localStorage.removeItem("glass-welcome-dismissed"); toast.success("Welcome card will appear next time you visit the Dashboard."); }}
               className="px-4 py-2 rounded-lg bg-secondary/60 text-sm text-foreground hover:bg-secondary transition-colors"
             >
               Show Welcome Card Again
