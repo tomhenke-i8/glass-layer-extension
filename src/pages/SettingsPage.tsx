@@ -423,6 +423,7 @@ export default function SettingsPage() {
 
         {/* ===== Data & Memory Tab ===== */}
         <TabsContent value="data" className="space-y-6 mt-6">
+          <DataExportSection />
           <SemanticSearchPanel />
           <BehavioralMemoryViewer />
           <CapturedValuesSection />
