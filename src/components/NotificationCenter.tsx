@@ -40,13 +40,14 @@ export default function NotificationCenter() {
       (reports || []).forEach((r) => {
         const age = Date.now() - new Date(r.created_at).getTime();
         if (age < 24 * 60 * 60 * 1000) {
-          items.push({
+           items.push({
             id: `report-${r.id}`,
             type: "report",
             title: "Daily Report Ready",
             description: `Your report for ${r.report_date} is available.`,
             time: r.created_at,
             read: false,
+            link: "/reports",
           });
         }
       });
