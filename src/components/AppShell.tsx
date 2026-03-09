@@ -10,6 +10,8 @@ import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
 import KeyboardShortcuts from "@/components/KeyboardShortcuts";
+import NotificationCenter from "@/components/NotificationCenter";
+import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 
 const EXTENSION_CURRENT_VERSION = "0.5.2";
 
@@ -33,6 +35,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const { tier } = useUserTier();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
+  useAchievementCelebration();
 
   // Auto-close mobile menu on route change
   useEffect(() => {
@@ -88,6 +91,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </Tooltip>
               );
             })}
+            <NotificationCenter />
             <ThemeToggle />
             <Tooltip>
               <TooltipTrigger asChild>
