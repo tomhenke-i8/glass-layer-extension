@@ -17,6 +17,7 @@ import QuickActions from "@/components/QuickActions";
 import InlineChatSheet from "@/components/InlineChatSheet";
 import DesktopStatusPanel from "@/components/DesktopStatusPanel";
 import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
+import DashboardCharts from "@/components/DashboardCharts";
 
 import ActivityPulse from "@/components/ActivityPulse";
 
