@@ -610,6 +610,7 @@ export type Database = {
       }
       user_preferences: {
         Row: {
+          ai_coaching_style: string
           consent_tier: string
           created_at: string
           excluded_domains: string[]
@@ -623,10 +624,12 @@ export type Database = {
           report_dimensions: Json
           report_schedule: string
           report_time: string
+          retention_days: number
           updated_at: string
           user_id: string
         }
         Insert: {
+          ai_coaching_style?: string
           consent_tier?: string
           created_at?: string
           excluded_domains?: string[]
@@ -640,10 +643,12 @@ export type Database = {
           report_dimensions?: Json
           report_schedule?: string
           report_time?: string
+          retention_days?: number
           updated_at?: string
           user_id: string
         }
         Update: {
+          ai_coaching_style?: string
           consent_tier?: string
           created_at?: string
           excluded_domains?: string[]
@@ -657,6 +662,7 @@ export type Database = {
           report_dimensions?: Json
           report_schedule?: string
           report_time?: string
+          retention_days?: number
           updated_at?: string
           user_id?: string
         }
