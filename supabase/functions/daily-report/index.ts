@@ -10,7 +10,7 @@ serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response(null, { headers: corsHeaders });
 
   try {
-    const { date, sessions } = await req.json();
+    const { date, sessions, scribe_events } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) throw new Error("LOVABLE_API_KEY not configured");
 
@@ -40,11 +40,33 @@ serve(async (req) => {
       `Session ${i + 1}: Goal="${s.goal}" on ${s.title} (${s.url}), ${s.completed_steps}/${s.total_steps} steps completed, result=${s.result}, tags=${(s.tags || []).join(', ')}`
     ).join('\n');
 
-    const systemPrompt = `You are Glass AI — a universal companion that makes every part of life easier. You analyze browsing sessions to help users across all dimensions of their digital life.
+    // Summarize scribe observations (browsing activity from extension)
+    const scribeObservations = (scribe_events || []);
+    const domainCounts: Record<string, number> = {};
+    const eventTypes: Record<string, number> = {};
+    for (const evt of scribeObservations) {
+      const payload = evt.payload || {};
+      const domain = (() => { try { return new URL(payload.url || payload.domain || '').hostname; } catch { return payload.domain || 'unknown'; } })();
+      domainCounts[domain] = (domainCounts[domain] || 0) + 1;
+      const evtType = evt.event_type || payload.type || 'observation';
+      eventTypes[evtType] = (eventTypes[evtType] || 0) + 1;
+    }
+    const topScribeDomains = Object.entries(domainCounts).sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const scribeText = scribeObservations.length > 0
+      ? `\n\nBrowsing Activity (${scribeObservations.length} observations from passive monitoring):\nTop sites visited: ${topScribeDomains.map(([d, c]) => `${d} (${c}x)`).join(', ')}\nEvent types: ${Object.entries(eventTypes).map(([t, c]) => `${t} (${c})`).join(', ')}\nSample observations:\n${scribeObservations.slice(0, 15).map((e: any) => `- [${e.event_type}] ${e.payload?.summary || e.payload?.url || e.payload?.type || 'observation'} (${new Date(e.created_at).toLocaleTimeString()})`).join('\n')}`
+      : '\n\nNo passive browsing observations captured today.';
+
+    const totalActivity = (sessions || []).length + scribeObservations.length;
+
+    const systemPrompt = `You are Glass AI — a universal companion that makes every part of life easier. You analyze browsing sessions AND passive browsing observations to help users across all dimensions of their digital life.
+
+You receive two types of data:
+- **Coaching Sessions**: Guided step-by-step tasks the user explicitly started
+- **Browsing Observations**: Passive monitoring data from the Glass AI extension showing what sites the user visited and what they did
 
 Your report should cover ALL of these dimensions where relevant:
 
-1. **Activity Summary** — What sites and tasks were worked on today
+1. **Activity Summary** — What sites and tasks were worked on today (from both sessions AND passive observations)
 2. **Time & Productivity** — Repeated manual work, inefficiencies, time-wasters, and how to streamline
 3. **Money & Savings** — If the user was shopping, comparing prices, paying bills, managing subscriptions, or dealing with finances: suggest ways to save money (cashback extensions, price trackers like Honey/CamelCamelCamel, better deals, subscription audits, etc.)
 4. **Better Problem-Solving** — If the user was researching, troubleshooting, or trying to figure something out: suggest better search strategies, communities (Reddit, Stack Overflow, specialized forums), expert resources, or AI tools that could help them get answers faster
@@ -59,9 +81,12 @@ Be warm, encouraging, and actionable. Think of yourself as a trusted companion w
 Return valid JSON only.`;
 
     const userPrompt = `Date: ${date || new Date().toISOString().split('T')[0]}
-Sessions today: ${(sessions || []).length}
+Coaching sessions today: ${(sessions || []).length}
+Browsing observations today: ${scribeObservations.length}
+Total activity signals: ${totalActivity}
 
-${sessionsText || "No sessions recorded today."}
+${sessionsText || "No guided coaching sessions today."}
+${scribeText}
 
 Return JSON:
 {
@@ -70,7 +95,7 @@ Return JSON:
   "suggestedTools": ["tool/service name: how it helps and why", ...],
   "moneySavingTips": ["specific money-saving suggestion based on their browsing", ...],
   "problemSolvingTips": ["better approach to a problem they were working on", ...],
-  "metrics": { "totalSessions": N, "completionRate": "X%", "topSites": ["..."] }
+  "metrics": { "totalSessions": N, "totalObservations": N, "completionRate": "X%", "topSites": ["..."] }
 }`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
@@ -116,7 +141,7 @@ Return JSON:
       summary: parsed.summary,
       suggested_automations: parsed.suggestedAutomations,
       suggested_tools: parsed.suggestedTools,
-      session_count: (sessions || []).length,
+      session_count: totalActivity,
       raw_report: parsed,
     });
 

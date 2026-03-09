@@ -29,16 +29,31 @@ export async function fetchReports(limit = 30): Promise<DailyReport[]> {
 }
 
 export async function generateDailyReport(date: string = new Date().toISOString().split("T")[0]): Promise<DailyReport> {
-  // Fetch today's sessions
   const today = date || new Date().toISOString().split("T")[0];
+
+  // Fetch coaching sessions for the day
   const { data: sessions } = await supabase
     .from("coaching_sessions")
     .select("*")
     .gte("created_at", `${today}T00:00:00`)
     .lte("created_at", `${today}T23:59:59`);
 
+  // Also fetch scribe observations (browsing activity from extension)
+  const { data: scribeEvents } = await supabase
+    .from("shared_memory")
+    .select("*")
+    .eq("source_product", "glassai-scribe")
+    .gte("created_at", `${today}T00:00:00`)
+    .lte("created_at", `${today}T23:59:59`)
+    .order("created_at", { ascending: false })
+    .limit(200);
+
   const { data, error } = await supabase.functions.invoke("daily-report", {
-    body: { date: today, sessions: sessions || [] },
+    body: {
+      date: today,
+      sessions: sessions || [],
+      scribe_events: scribeEvents || [],
+    },
   });
 
   if (error) throw new Error(error.message || "Failed to generate report");
