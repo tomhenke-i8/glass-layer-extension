@@ -4,10 +4,12 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import QrCodeModal from "@/components/QrCodeModal";
 
 export default function SharingPage() {
   const { user } = useAuth();
   const [inviteEmail, setInviteEmail] = useState("");
+  const [qrTarget, setQrTarget] = useState<{ url: string; title?: string } | null>(null);
 
   const { data: sessions = [] } = useQuery({
     queryKey: ["sharing-sessions", user?.id],
@@ -44,6 +46,20 @@ export default function SharingPage() {
     copySessionLink(latestSession.id);
   };
 
+  const openQr = (sessionId?: string, title?: string) => {
+    const baseUrl = sessionId
+      ? `${window.location.origin}/sessions/${sessionId}`
+      : window.location.origin;
+    if (!sessionId && !latestSession) {
+      toast.error("No completed sessions to share yet");
+      return;
+    }
+    setQrTarget({
+      url: sessionId ? baseUrl : `${window.location.origin}/sessions/${latestSession.id}`,
+      title: title || latestSession?.title || latestSession?.goal,
+    });
+  };
+
   const shareToSocial = () => {
     if (!latestSession) {
       toast.error("No completed sessions to share yet");
@@ -63,7 +79,6 @@ export default function SharingPage() {
       toast.error("Please enter a valid email address");
       return;
     }
-    // Copy invite link as a fallback since we don't have email sending
     const link = `${window.location.origin}/auth?ref=${user?.id?.slice(0, 8)}`;
     navigator.clipboard.writeText(link).then(
       () => {
@@ -102,7 +117,7 @@ export default function SharingPage() {
             Copy Link
           </button>
           <button
-            onClick={() => toast.info("QR code generation coming soon!")}
+            onClick={() => openQr()}
             className="flex-1 flex items-center justify-center gap-2 py-3 rounded-lg bg-secondary/60 text-secondary-foreground text-sm font-medium hover:bg-secondary transition-colors"
           >
             <QrCode className="w-4 h-4" />
@@ -145,6 +160,13 @@ export default function SharingPage() {
                     <p>{session.completed_steps}/{session.total_steps} steps</p>
                   </div>
                   <button
+                    onClick={() => openQr(session.id, session.title || session.goal)}
+                    className="p-2 rounded-lg hover:bg-secondary/60 transition-colors"
+                    title="Show QR code"
+                  >
+                    <QrCode className="w-3.5 h-3.5 text-muted-foreground" />
+                  </button>
+                  <button
                     onClick={() => copySessionLink(session.id)}
                     className="p-2 rounded-lg hover:bg-secondary/60 transition-colors"
                     title="Copy session link"
@@ -181,6 +203,15 @@ export default function SharingPage() {
           </button>
         </div>
       </div>
+
+      {/* QR Modal */}
+      {qrTarget && (
+        <QrCodeModal
+          url={qrTarget.url}
+          title={qrTarget.title}
+          onClose={() => setQrTarget(null)}
+        />
+      )}
     </div>
   );
 }
