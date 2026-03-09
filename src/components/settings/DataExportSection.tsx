@@ -79,7 +79,7 @@ export default function DataExportSection() {
         const blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json" });
         saveAs(blob, `glass-ai-${option.key}-${new Date().toISOString().slice(0, 10)}.json`);
       } else {
-        const csv = toCSV(rows as Record<string, unknown>[]);
+        const csv = toCSV(rows as unknown as Record<string, unknown>[]);
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
         saveAs(blob, `glass-ai-${option.key}-${new Date().toISOString().slice(0, 10)}.csv`);
       }
