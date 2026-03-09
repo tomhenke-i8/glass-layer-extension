@@ -408,7 +408,7 @@ export default function SettingsPage() {
                   <p className="text-sm text-foreground">Local Data Retention</p>
                   <span className="text-xs text-muted-foreground">{retentionDays} days</span>
                 </div>
-                <input type="range" min={7} max={90} value={retentionDays} onChange={(e) => setRetentionDays(Number(e.target.value))} onMouseUp={() => persistSetting({ excluded_domains: [] })} onTouchEnd={() => persistSetting({ excluded_domains: [] })} className="w-full accent-primary" />
+                <input type="range" min={7} max={90} value={retentionDays} onChange={(e) => setRetentionDays(Number(e.target.value))} onMouseUp={() => persistSetting({ retention_days: retentionDays } as any)} onTouchEnd={() => persistSetting({ retention_days: retentionDays } as any)} className="w-full accent-primary" />
                 <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
                   <span>7 days</span>
                   <span>90 days</span>
