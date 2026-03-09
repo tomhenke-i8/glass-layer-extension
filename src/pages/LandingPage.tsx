@@ -10,24 +10,25 @@ import SecondBrain from "@/components/landing/SecondBrain";
 import SocialProof from "@/components/landing/SocialProof";
 import CTA from "@/components/landing/CTA";
 import FloatingChatPanel from "@/components/FloatingChatPanel";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 const LandingPage = () => {
   const [chatOpen, setChatOpen] = useState(false);
 
   return (
     <div className="min-h-screen bg-background">
-      <Navbar />
-      <Hero />
+      <ErrorBoundary><Navbar /></ErrorBoundary>
+      <ErrorBoundary><Hero /></ErrorBoundary>
       <div id="features">
-        <Features />
+        <ErrorBoundary><Features /></ErrorBoundary>
       </div>
-      <HowItWorks />
+      <ErrorBoundary><HowItWorks /></ErrorBoundary>
       <div id="usecases">
-        <UseCases />
+        <ErrorBoundary><UseCases /></ErrorBoundary>
       </div>
-      <SecondBrain />
-      <SocialProof />
-      <CTA />
+      <ErrorBoundary><SecondBrain /></ErrorBoundary>
+      <ErrorBoundary><SocialProof /></ErrorBoundary>
+      <ErrorBoundary><CTA /></ErrorBoundary>
       <footer className="border-t border-border py-8">
         <div className="container mx-auto px-6 text-center text-sm text-muted-foreground">
           © 2026 Glass AI — The Universal Task Engine for the Web.
