@@ -6,8 +6,8 @@ import {
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface Session {
-  id: string;
-  created_at: string;
+  id?: string;
+  created_at?: string;
   result?: string | null;
   url: string;
   goal: string;
