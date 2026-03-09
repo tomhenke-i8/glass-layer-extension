@@ -198,6 +198,8 @@ export default function SettingsPage() {
       setReportTime(preferences.report_time || "18:00");
       setHipaaMode(preferences.hipaa_mode);
       setAutoMasking(preferences.pii_masking);
+      if ((preferences as any).ai_coaching_style) setAiStyle((preferences as any).ai_coaching_style as AiStyle);
+      if ((preferences as any).retention_days) setRetentionDays((preferences as any).retention_days);
       setHydrated(true);
     }
   }, [preferences, hydrated]);
