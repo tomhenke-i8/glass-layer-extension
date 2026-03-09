@@ -134,15 +134,101 @@ Return JSON:
     // Save report to DB with user_id
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
+    const reportDate = date || new Date().toISOString().split('T')[0];
 
     await supabase.from("daily_reports").insert({
       user_id: userId,
-      report_date: date || new Date().toISOString().split('T')[0],
+      report_date: reportDate,
       summary: parsed.summary,
       suggested_automations: parsed.suggestedAutomations,
       suggested_tools: parsed.suggestedTools,
       session_count: totalActivity,
       raw_report: parsed,
+    });
+
+    // --- Save insights back to Second Brain ---
+    const expiresAt = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString(); // 90-day retention
+    const insightEntries: any[] = [];
+
+    // Save each automation suggestion
+    for (const item of (parsed.suggestedAutomations || [])) {
+      insightEntries.push({
+        user_id: userId,
+        type: "report_insight",
+        value: item,
+        label: "Suggested Automation",
+        domain: "daily-report",
+        source_title: `Daily Report — ${reportDate}`,
+        source_url: `glassai://reports/${reportDate}`,
+        embedding_text: `Automation suggestion: ${item}`,
+        expires_at: expiresAt,
+      });
+    }
+
+    // Save each tool suggestion
+    for (const item of (parsed.suggestedTools || [])) {
+      insightEntries.push({
+        user_id: userId,
+        type: "report_insight",
+        value: item,
+        label: "Suggested Tool",
+        domain: "daily-report",
+        source_title: `Daily Report — ${reportDate}`,
+        source_url: `glassai://reports/${reportDate}`,
+        embedding_text: `Tool recommendation: ${item}`,
+        expires_at: expiresAt,
+      });
+    }
+
+    // Save money-saving and problem-solving tips
+    for (const item of (parsed.moneySavingTips || [])) {
+      insightEntries.push({
+        user_id: userId,
+        type: "report_insight",
+        value: item,
+        label: "Money-Saving Tip",
+        domain: "daily-report",
+        source_title: `Daily Report — ${reportDate}`,
+        source_url: `glassai://reports/${reportDate}`,
+        embedding_text: `Money-saving tip: ${item}`,
+        expires_at: expiresAt,
+      });
+    }
+
+    for (const item of (parsed.problemSolvingTips || [])) {
+      insightEntries.push({
+        user_id: userId,
+        type: "report_insight",
+        value: item,
+        label: "Problem-Solving Tip",
+        domain: "daily-report",
+        source_title: `Daily Report — ${reportDate}`,
+        source_url: `glassai://reports/${reportDate}`,
+        embedding_text: `Problem-solving strategy: ${item}`,
+        expires_at: expiresAt,
+      });
+    }
+
+    // Batch insert into behavioral_memory
+    if (insightEntries.length > 0) {
+      await supabase.from("behavioral_memory").insert(insightEntries);
+    }
+
+    // Cross-post summary to shared_memory bridge for ecosystem visibility
+    await supabase.from("shared_memory").insert({
+      user_id: userId,
+      source_product: "glassai-reports",
+      event_type: "daily_synthesis",
+      payload: {
+        report_date: reportDate,
+        summary: parsed.summary,
+        automation_count: (parsed.suggestedAutomations || []).length,
+        tool_count: (parsed.suggestedTools || []).length,
+        tip_count: (parsed.moneySavingTips || []).length + (parsed.problemSolvingTips || []).length,
+        top_sites: parsed.metrics?.topSites || [],
+        total_activity: totalActivity,
+      },
+      metadata: { generated_at: new Date().toISOString() },
     });
 
     return new Response(JSON.stringify(parsed), {
