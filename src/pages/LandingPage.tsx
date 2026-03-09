@@ -10,6 +10,7 @@ import SecondBrain from "@/components/landing/SecondBrain";
 import SocialProof from "@/components/landing/SocialProof";
 import CTA from "@/components/landing/CTA";
 import FloatingChatPanel from "@/components/FloatingChatPanel";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 const LandingPage = () => {
   const [chatOpen, setChatOpen] = useState(false);
