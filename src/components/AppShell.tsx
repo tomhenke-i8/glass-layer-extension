@@ -11,6 +11,7 @@ import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
 import KeyboardShortcuts from "@/components/KeyboardShortcuts";
 import NotificationCenter from "@/components/NotificationCenter";
+import NotificationToast from "@/components/NotificationToast";
 import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 
 const EXTENSION_CURRENT_VERSION = "0.5.2";
