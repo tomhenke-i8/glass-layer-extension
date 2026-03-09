@@ -5,6 +5,7 @@ import SetPasswordSection from "@/components/settings/SetPasswordSection";
 import TaskProfileManager from "@/components/settings/TaskProfileManager";
 import SemanticSearchPanel from "@/components/settings/SemanticSearchPanel";
 import CrossProductBridge from "@/components/settings/CrossProductBridge";
+import DataExportSection from "@/components/settings/DataExportSection";
 import BehavioralMemoryViewer from "@/components/settings/BehavioralMemoryViewer";
 import CapturedValuesSection from "@/components/settings/CapturedValuesSection";
 import { Link } from "react-router-dom";
