@@ -93,6 +93,7 @@ export default function NotificationCenter() {
             description: `You've completed ${count} coaching sessions.`,
             time: new Date().toISOString(),
             read: false,
+            link: "/achievements",
           });
         }
       }
