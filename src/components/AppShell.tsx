@@ -181,6 +181,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Glass active indicator */}
       <GlassActiveIndicator />
       <KeyboardShortcuts />
+      <NotificationToast />
     </div>
   );
 }

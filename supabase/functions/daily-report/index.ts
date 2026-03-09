@@ -141,7 +141,7 @@ Return JSON:
       summary: parsed.summary,
       suggested_automations: parsed.suggestedAutomations,
       suggested_tools: parsed.suggestedTools,
-      session_count: (sessions || []).length,
+      session_count: totalActivity,
       raw_report: parsed,
     });
 
