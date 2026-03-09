@@ -16,6 +16,8 @@ export interface UserPreferences {
   excluded_domains: string[];
   onboarding_completed: boolean;
   onboarding_completed_at: string | null;
+  ai_coaching_style: string;
+  retention_days: number;
 }
 
 export function useUserPreferences() {
