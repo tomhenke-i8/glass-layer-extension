@@ -114,7 +114,7 @@ export default function NotificationCenter() {
   };
 
   return (
-    <Popover>
+    <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <button
           className="relative p-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors"
@@ -141,7 +141,14 @@ export default function NotificationCenter() {
             {visible.map((n) => {
               const Icon = iconMap[n.type];
               return (
-                <div key={n.id} className="px-4 py-3 flex items-start gap-3 hover:bg-secondary/30 transition-colors">
+                <div
+                  key={n.id}
+                  className="px-4 py-3 flex items-start gap-3 hover:bg-secondary/30 transition-colors cursor-pointer"
+                  onClick={() => {
+                    setOpen(false);
+                    navigate(n.link);
+                  }}
+                >
                   <div className="h-8 w-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
                     <Icon className="h-4 w-4 text-primary" />
                   </div>
@@ -153,7 +160,10 @@ export default function NotificationCenter() {
                     </p>
                   </div>
                   <button
-                    onClick={() => setDismissed((prev) => new Set(prev).add(n.id))}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setDismissed((prev) => new Set(prev).add(n.id));
+                    }}
                     className="p-1 rounded hover:bg-secondary text-muted-foreground/40 hover:text-muted-foreground"
                     aria-label="Dismiss"
                   >
