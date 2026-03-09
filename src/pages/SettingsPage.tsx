@@ -255,7 +255,7 @@ export default function SettingsPage() {
               {(["concise", "verbose"] as const).map((style) => (
                 <button
                   key={style}
-                  onClick={() => setAiStyle(style)}
+                  onClick={() => { setAiStyle(style); persistSetting({ ai_coaching_style: style }); }}
                   className={`flex-1 py-3 rounded-lg text-sm font-medium capitalize transition-all ${
                     aiStyle === style ? "bg-primary/10 text-primary border border-primary/30" : "bg-secondary/40 text-muted-foreground hover:text-foreground"
                   }`}
