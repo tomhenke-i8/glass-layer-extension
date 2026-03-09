@@ -87,7 +87,7 @@ export default function ReportsPage() {
                   <Calendar className="h-4 w-4 text-primary" />
                   <span className="font-semibold">{report.report_date}</span>
                   <span className="ml-auto text-sm text-muted-foreground">
-                    {report.session_count} sessions
+                    {report.session_count} activity signals
                   </span>
                 </div>
                 <div className="px-6 py-5">
