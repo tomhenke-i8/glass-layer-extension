@@ -77,6 +77,7 @@ export default function NotificationCenter() {
             description: "Keep it going — come back tomorrow!",
             time: new Date().toISOString(),
             read: false,
+            link: "/achievements",
           });
         }
 
