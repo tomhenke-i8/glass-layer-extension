@@ -14,6 +14,7 @@ interface Notification {
   description: string;
   time: string;
   read: boolean;
+  link: string;
 }
 
 export default function NotificationCenter() {
