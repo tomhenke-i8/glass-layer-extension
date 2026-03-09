@@ -219,6 +219,9 @@ export default function Dashboard() {
 
       {/* Activity Pulse */}
       <ActivityPulse />
+
+      {/* Analytics Charts */}
+      <DashboardCharts sessions={sessions} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatsCard
           title="Sessions Today"
