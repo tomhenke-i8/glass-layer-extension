@@ -388,7 +388,7 @@ export default function SettingsPage() {
               {[
                 { label: "PII Auto-Masking", desc: "Automatically detect and redact SSNs, emails, phone numbers, credit cards", value: autoMasking, toggle: () => { setAutoMasking(!autoMasking); persistSetting({ pii_masking: !autoMasking }); } },
                 { label: "HIPAA Compliance Mode", desc: "Auto-mask PHI, enable audit logging, enforce encryption", value: hipaaMode, toggle: () => { setHipaaMode(!hipaaMode); persistSetting({ hipaa_mode: !hipaaMode }); } },
-                { label: "Second Brain (Passive Capture)", desc: "Capture browsing activity for queryable memory and daily synthesis", value: secondBrain, toggle: () => setSecondBrain(!secondBrain) },
+                { label: "Second Brain (Passive Capture)", desc: "Capture browsing activity for queryable memory and daily synthesis", value: secondBrain, toggle: () => { setSecondBrain(!secondBrain); persistSetting({ monitoring_mode: !secondBrain ? "always_on" : "on_demand" }); } },
               ].map((item) => (
                 <div key={item.label} className="flex items-center justify-between">
                   <div>
@@ -406,7 +406,7 @@ export default function SettingsPage() {
                   <p className="text-sm text-foreground">Local Data Retention</p>
                   <span className="text-xs text-muted-foreground">{retentionDays} days</span>
                 </div>
-                <input type="range" min={7} max={90} value={retentionDays} onChange={(e) => setRetentionDays(Number(e.target.value))} className="w-full accent-primary" />
+                <input type="range" min={7} max={90} value={retentionDays} onChange={(e) => setRetentionDays(Number(e.target.value))} onMouseUp={() => persistSetting({ excluded_domains: [] })} onTouchEnd={() => persistSetting({ excluded_domains: [] })} className="w-full accent-primary" />
                 <div className="flex justify-between text-[10px] text-muted-foreground mt-1">
                   <span>7 days</span>
                   <span>90 days</span>
