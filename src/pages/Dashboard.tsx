@@ -17,6 +17,7 @@ import QuickActions from "@/components/QuickActions";
 import InlineChatSheet from "@/components/InlineChatSheet";
 import DesktopStatusPanel from "@/components/DesktopStatusPanel";
 import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
+import DashboardCharts from "@/components/DashboardCharts";
 
 import ActivityPulse from "@/components/ActivityPulse";
 
@@ -218,6 +219,9 @@ export default function Dashboard() {
 
       {/* Activity Pulse */}
       <ActivityPulse />
+
+      {/* Analytics Charts */}
+      <DashboardCharts sessions={sessions} />
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatsCard
           title="Sessions Today"
