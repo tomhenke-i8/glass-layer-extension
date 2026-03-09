@@ -10,6 +10,7 @@ import CapturedValuesSection from "@/components/settings/CapturedValuesSection";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { toast } from "sonner";
 import { type GlassVisibility, getGlassVisibility, setGlassVisibility } from "@/components/GlassActiveIndicator";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 
@@ -203,7 +204,12 @@ export default function SettingsPage() {
 
   // Persist privacy-related settings changes to DB
   const persistSetting = (patch: Record<string, unknown>) => {
-    savePreferences(patch as any).catch((err: Error) => console.error("Failed to save setting:", err));
+    savePreferences(patch as any)
+      .then(() => toast.success("Setting saved"))
+      .catch((err: Error) => {
+        console.error("Failed to save setting:", err);
+        toast.error("Failed to save setting");
+      });
   };
 
   useEffect(() => {

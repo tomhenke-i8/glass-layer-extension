@@ -151,13 +151,15 @@ function useActivityStats() {
       const entries: TimelineEntry[] = [];
 
       (sessionsRes.data || []).forEach((s) => {
+        let hostname = "unknown";
+        try { hostname = new URL(s.url).hostname; } catch { /* invalid URL */ }
         entries.push({
           id: s.id,
           type: "session",
           title: s.title || s.goal,
-          subtitle: new URL(s.url).hostname,
+          subtitle: hostname,
           time: s.created_at,
-          domain: new URL(s.url).hostname,
+          domain: hostname,
         });
       });
 
