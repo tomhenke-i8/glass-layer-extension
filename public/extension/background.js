@@ -83,7 +83,7 @@ async function triggerAutoReauth() {
   autoReauthInProgress = true;
   console.log("[Glass AI] Triggering auto re-auth via web app...");
   try {
-    await chrome.tabs.create({ url: "https://dom-navigator-buddy.lovable.app/auth?extension_login=true&auto_reauth=true", active: false });
+    await chrome.tabs.create({ url: "https://glassai.dev/auth?extension_login=true&auto_reauth=true", active: true });
   } catch (e) {
     console.warn("[Glass AI] Auto re-auth failed:", e);
   }
