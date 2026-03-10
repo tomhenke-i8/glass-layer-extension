@@ -30,6 +30,7 @@ import CommandPalette from "@/components/CommandPalette";
 import BillingPage from "@/pages/BillingPage";
 import AdminAnalyticsPage from "@/pages/AdminAnalyticsPage";
 import OrgManagementPage from "@/pages/OrgManagementPage";
+import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 
 const queryClient = new QueryClient();
 
