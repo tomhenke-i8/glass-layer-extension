@@ -53,13 +53,14 @@ async function doRefreshToken(refreshTok) {
 
 // ===== Proactive Token Refresh =====
 const TOKEN_REFRESH_ALARM = "glassai_token_refresh";
-chrome.alarms.create(TOKEN_REFRESH_ALARM, { periodInMinutes: 30 });
+chrome.alarms.create(TOKEN_REFRESH_ALARM, { periodInMinutes: 10 });
 
 chrome.alarms.onAlarm.addListener(async (alarm) => {
   if (alarm.name !== TOKEN_REFRESH_ALARM) return;
   const result = await chrome.storage.local.get(["glassai_refresh_token", "glassai_token_expiry"]);
   if (!result.glassai_refresh_token) return;
-  if (result.glassai_token_expiry && result.glassai_token_expiry - Date.now() < 35 * 60 * 1000) {
+  // Always refresh if within 15 min of expiry (or already expired)
+  if (!result.glassai_token_expiry || result.glassai_token_expiry - Date.now() < 15 * 60 * 1000) {
     console.log("[Glass AI] Proactive token refresh...");
     const refreshed = await doRefreshToken(result.glassai_refresh_token);
     console.log("[Glass AI] Proactive refresh", refreshed ? "succeeded" : "failed");
@@ -69,7 +70,7 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 // Refresh on service worker startup (browser launch / wake)
 (async () => {
   const result = await chrome.storage.local.get(["glassai_refresh_token", "glassai_token_expiry"]);
-  if (result.glassai_refresh_token && (!result.glassai_token_expiry || result.glassai_token_expiry - Date.now() < 35 * 60 * 1000)) {
+  if (result.glassai_refresh_token && (!result.glassai_token_expiry || result.glassai_token_expiry - Date.now() < 15 * 60 * 1000)) {
     console.log("[Glass AI] Startup token refresh...");
     await doRefreshToken(result.glassai_refresh_token);
   }
