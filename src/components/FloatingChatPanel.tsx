@@ -302,14 +302,22 @@ export default function FloatingChatPanel({
 
       (async () => {
         try {
-          const content = await callAIChat([userMessage]);
+          const result = await callAIChat([userMessage]);
           const assistantMsg: ChatMessage = {
             id: crypto.randomUUID(),
             role: "assistant",
-            content,
+            content: result.content,
             timestamp: new Date(),
+            highlights: result.highlights,
           };
           setMessages((prev) => [...prev, assistantMsg]);
+          // Auto-show highlights from initial query
+          if (result.highlights && result.highlights.length > 0) {
+            setTimeout(() => {
+              const found = findPageElements(result.highlights!);
+              setHighlightTargets(found);
+            }, 300);
+          }
         } catch {
           setMessages((prev) => [...prev, {
             id: crypto.randomUUID(),
