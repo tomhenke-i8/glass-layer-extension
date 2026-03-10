@@ -395,6 +395,29 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     sendResponse({ version: chrome.runtime.getManifest().version });
     return false;
   }
+
+  // ===== Universal Form Intelligence =====
+  if (message.type === "POPULATE_FORM") {
+    (async () => {
+      try {
+        const resp = await authFetch(`${API_BASE}/populate-form`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(message.payload),
+        });
+        if (!resp.ok) {
+          const errData = await resp.json().catch(() => ({}));
+          sendResponse({ error: errData.error || `API error: ${resp.status}` });
+          return;
+        }
+        const data = await resp.json();
+        sendResponse(data);
+      } catch (e) {
+        sendResponse({ error: e.message || "Form population failed" });
+      }
+    })();
+    return true;
+  }
 });
 
 // ===== Restore scribe timer on startup =====
