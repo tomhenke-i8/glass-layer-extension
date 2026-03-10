@@ -272,7 +272,6 @@ export default function DesktopCoachingPanel() {
           {overlayMode ? <X className="w-3.5 h-3.5" /> : <Layers className="w-3.5 h-3.5" />}
           {overlayMode ? "Overlay ON" : "Overlay OFF"}
         </button>
-        </button>
 
         {activeWindow && (
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
