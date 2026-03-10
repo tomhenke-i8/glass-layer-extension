@@ -123,6 +123,9 @@ let scribeBuffer = [];
 const SCRIBE_FLUSH_INTERVAL = 60000;
 let scribeFlushTimer = null;
 
+// Task-scoped auto-Scribe: tracks whether Scribe was auto-activated for a guidance session
+let autoScribeSessionId = null;  // non-null = Scribe was auto-started for this session
+
 let profilesCache = null;
 let profilesCacheTime = 0;
 
