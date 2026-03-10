@@ -4234,4 +4234,285 @@
 
   // Initialize the indicator on every page
   initGlassIndicator();
+
+  // ===== Universal Form Intelligence =====
+  // Detects form fields, sends descriptors to AI for classification,
+  // and shows an overlay with suggested values from the knowledge graph + behavioral memory
+
+  let formIntelActive = false;
+  let formIntelOverlays = [];
+  let formIntelDebounce = null;
+
+  function extractFormFields() {
+    const fields = [];
+    const inputs = document.querySelectorAll(
+      'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="image"]), textarea, select'
+    );
+
+    inputs.forEach((el, idx) => {
+      // Skip fields that already have values (unless they're default/placeholder)
+      const rect = el.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return; // hidden
+
+      // Find associated label
+      let label = "";
+      if (el.id) {
+        const labelEl = document.querySelector(`label[for="${el.id}"]`);
+        if (labelEl) label = labelEl.textContent.trim();
+      }
+      if (!label) {
+        const parent = el.closest("label");
+        if (parent) label = parent.textContent.replace(el.value || "", "").trim();
+      }
+      if (!label) {
+        // Check preceding sibling or parent text
+        const prev = el.previousElementSibling;
+        if (prev && (prev.tagName === "LABEL" || prev.tagName === "SPAN" || prev.tagName === "DIV")) {
+          label = prev.textContent.trim();
+        }
+      }
+
+      fields.push({
+        index: idx,
+        id: el.id || "",
+        name: el.name || "",
+        type: el.type || el.tagName.toLowerCase(),
+        label: label.slice(0, 100),
+        placeholder: el.placeholder || "",
+        autocomplete: el.autocomplete || "",
+        ariaLabel: el.getAttribute("aria-label") || "",
+        hasValue: !!(el.value && el.value.trim()),
+        rect: { top: rect.top, left: rect.left, width: rect.width, height: rect.height },
+      });
+    });
+
+    return fields;
+  }
+
+  function showFormIntelButton() {
+    const fields = extractFormFields();
+    const emptyFields = fields.filter(f => !f.hasValue);
+    if (emptyFields.length < 2) return; // Only show for forms with 2+ empty fields
+
+    const root = ensureShadowHost();
+
+    // Remove existing button
+    const existing = root.querySelector(".glass-form-intel-btn");
+    if (existing) existing.remove();
+
+    const btn = document.createElement("div");
+    btn.className = "glass-form-intel-btn";
+    btn.style.cssText = `
+      position: fixed; bottom: 56px; right: 12px; z-index: 2147483641;
+      display: flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 10px;
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.9), rgba(59, 130, 246, 0.9));
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.15);
+      box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+      color: #fff; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      font-size: 12px; font-weight: 600; cursor: pointer; pointer-events: auto;
+      transition: transform 0.2s, box-shadow 0.2s;
+      animation: uc-slide-in 0.3s ease-out;
+    `;
+    btn.innerHTML = `🧠 Smart Fill (${emptyFields.length} fields)`;
+    btn.addEventListener("mouseenter", () => { btn.style.transform = "scale(1.05)"; });
+    btn.addEventListener("mouseleave", () => { btn.style.transform = "scale(1)"; });
+    btn.addEventListener("click", () => triggerFormPopulation(fields));
+    root.appendChild(btn);
+  }
+
+  async function triggerFormPopulation(fields) {
+    const root = ensureShadowHost();
+    const btn = root.querySelector(".glass-form-intel-btn");
+    if (btn) btn.innerHTML = "🧠 Analyzing...";
+
+    // Clear previous overlays
+    clearFormOverlays();
+
+    try {
+      const result = await new Promise((resolve, reject) => {
+        chrome.runtime.sendMessage({
+          type: "POPULATE_FORM",
+          payload: {
+            fields: fields.filter(f => !f.hasValue),
+            page_url: window.location.href,
+            page_title: document.title,
+            domain: window.location.hostname,
+          },
+        }, (resp) => {
+          if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
+          else if (resp?.error) reject(new Error(resp.error));
+          else resolve(resp);
+        });
+      });
+
+      if (btn) btn.innerHTML = `🧠 Smart Fill (${result.matched_count}/${result.field_count} matched)`;
+
+      // Show suggestion overlays on matched fields
+      renderFormSuggestions(result.suggestions, fields);
+
+    } catch (e) {
+      console.warn("[Glass AI Form Intel] Error:", e);
+      if (btn) btn.innerHTML = "🧠 Smart Fill — Error";
+      showGlassToast("⚠️ Form intelligence failed: " + e.message, "error");
+    }
+  }
+
+  function renderFormSuggestions(suggestions, allFields) {
+    const root = ensureShadowHost();
+    const inputs = document.querySelectorAll(
+      'input:not([type="hidden"]):not([type="submit"]):not([type="button"]):not([type="reset"]):not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="image"]), textarea, select'
+    );
+
+    suggestions.forEach((suggestion) => {
+      if (!suggestion.candidates || suggestion.candidates.length === 0) return;
+
+      // Find the matching input element
+      const fieldDesc = allFields.find(f => (f.id || f.name || f.label) === suggestion.field_id);
+      if (!fieldDesc) return;
+
+      // Find actual DOM element
+      let targetEl = null;
+      if (fieldDesc.id) targetEl = document.getElementById(fieldDesc.id);
+      if (!targetEl && fieldDesc.name) targetEl = document.querySelector(`[name="${fieldDesc.name}"]`);
+      if (!targetEl) return;
+
+      const rect = targetEl.getBoundingClientRect();
+      if (rect.width === 0) return;
+
+      // Create suggestion chip
+      const chip = document.createElement("div");
+      chip.className = "glass-form-suggestion";
+      chip.style.cssText = `
+        position: fixed;
+        top: ${rect.top + rect.height + 4}px;
+        left: ${rect.left}px;
+        z-index: 2147483646;
+        display: flex; flex-wrap: wrap; gap: 4px;
+        max-width: ${Math.max(rect.width, 200)}px;
+        pointer-events: auto;
+        animation: uc-msg-in 0.2s ease-out;
+      `;
+
+      suggestion.candidates.slice(0, 3).forEach((candidate) => {
+        const tag = document.createElement("button");
+        const sourceIcon = candidate.source === "entity" ? "🔗" : candidate.source === "entity_attribute" ? "🏷️" : "💾";
+        const confPct = Math.round((candidate.confidence || 0.5) * 100);
+        tag.style.cssText = `
+          padding: 4px 10px; border-radius: 8px; border: 1px solid rgba(99, 102, 241, 0.3);
+          background: rgba(15, 18, 25, 0.92); backdrop-filter: blur(12px);
+          color: #e5e7eb; font-size: 11px; font-weight: 500; cursor: pointer;
+          font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+          transition: all 0.15s; white-space: nowrap; max-width: 100%;
+          overflow: hidden; text-overflow: ellipsis; display: inline-flex; align-items: center; gap: 4px;
+          box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+        `;
+        tag.innerHTML = `${sourceIcon} <span style="color:#a5b4fc">${escapeHtml(candidate.value)}</span> <span style="color:#6b7280;font-size:9px">${confPct}%</span>`;
+        tag.title = `${candidate.label || candidate.type} · ${candidate.domain || candidate.source || "memory"}\nClick to fill`;
+
+        tag.addEventListener("mouseenter", () => {
+          tag.style.borderColor = "rgba(99, 102, 241, 0.7)";
+          tag.style.background = "rgba(99, 102, 241, 0.15)";
+        });
+        tag.addEventListener("mouseleave", () => {
+          tag.style.borderColor = "rgba(99, 102, 241, 0.3)";
+          tag.style.background = "rgba(15, 18, 25, 0.92)";
+        });
+
+        tag.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          // Set the value using native input setter to trigger React/Vue change detection
+          const nativeInputValueSetter = Object.getOwnPropertyDescriptor(
+            window.HTMLInputElement.prototype, "value"
+          )?.set || Object.getOwnPropertyDescriptor(
+            window.HTMLTextAreaElement.prototype, "value"
+          )?.set;
+          if (nativeInputValueSetter) {
+            nativeInputValueSetter.call(targetEl, candidate.value);
+          } else {
+            targetEl.value = candidate.value;
+          }
+          targetEl.dispatchEvent(new Event("input", { bubbles: true }));
+          targetEl.dispatchEvent(new Event("change", { bubbles: true }));
+
+          // Flash green to confirm
+          const origBorder = targetEl.style.border;
+          targetEl.style.border = "2px solid #10B981";
+          setTimeout(() => { targetEl.style.border = origBorder; }, 1000);
+
+          // Remove this suggestion chip
+          chip.remove();
+          formIntelOverlays = formIntelOverlays.filter(o => o !== chip);
+        });
+
+        chip.appendChild(tag);
+      });
+
+      root.appendChild(chip);
+      formIntelOverlays.push(chip);
+    });
+  }
+
+  function clearFormOverlays() {
+    formIntelOverlays.forEach(o => o.remove());
+    formIntelOverlays = [];
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // Auto-detect forms on page load and SPA navigation
+  function checkForForms() {
+    if (glassIndicatorPaused) return;
+    const fields = extractFormFields();
+    const emptyFields = fields.filter(f => !f.hasValue);
+    if (emptyFields.length >= 2) {
+      showFormIntelButton();
+    }
+  }
+
+  // Debounced form detection
+  function scheduleFormCheck() {
+    if (formIntelDebounce) clearTimeout(formIntelDebounce);
+    formIntelDebounce = setTimeout(checkForForms, 1500);
+  }
+
+  // Watch for dynamic forms
+  const formObserver = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.addedNodes.length > 0) {
+        for (const node of m.addedNodes) {
+          if (node.nodeType === 1 && (node.tagName === "FORM" || node.tagName === "INPUT" || node.querySelector?.("input, textarea, select"))) {
+            scheduleFormCheck();
+            return;
+          }
+        }
+      }
+    }
+  });
+
+  // Start form intelligence after short delay
+  setTimeout(() => {
+    checkForForms();
+    formObserver.observe(document.body, { childList: true, subtree: true });
+  }, 2000);
+
+  // Clear overlays on scroll/resize
+  window.addEventListener("scroll", clearFormOverlays, { passive: true });
+  window.addEventListener("resize", clearFormOverlays, { passive: true });
+
+  // Listen for form population trigger from background
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.type === "TRIGGER_FORM_INTEL") {
+      const fields = extractFormFields();
+      triggerFormPopulation(fields);
+      sendResponse({ ok: true });
+    }
+  });
+
 })();

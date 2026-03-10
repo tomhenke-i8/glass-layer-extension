@@ -62,3 +62,6 @@ verify_jwt = false
 
 [functions.extract-entities]
 verify_jwt = false
+
+[functions.populate-form]
+verify_jwt = false
