@@ -1,5 +1,6 @@
 // Glass AI — Desktop Coaching Panel
 // Uses native screen capture + active window detection + Vision AI
+// Projects guidance onto the native overlay window
 // Only renders inside the Tauri desktop app
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -18,8 +19,11 @@ import {
   Route,
   Save,
   CheckCircle2,
+  Layers,
+  X,
 } from "lucide-react";
 import { isDesktopApp, captureScreen, getActiveWindow, type ActiveWindowInfo } from "@/lib/desktop-bridge";
+import { showGuidanceBanner, hideOverlay } from "@/lib/desktop-overlay";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
