@@ -90,18 +90,32 @@ async function triggerAutoReauth() {
   setTimeout(() => { autoReauthInProgress = false; }, 120000);
 }
 
-// Authenticated fetch wrapper
-async function authFetch(url, options = {}) {
+// Authenticated fetch wrapper with automatic 401 retry
+async function authFetch(url, options = {}, _retried = false) {
   const token = await getAuthToken();
   if (!token) {
-    // Return a fake 401 response so callers handle it uniformly
     return new Response(JSON.stringify({ error: "Not authenticated. Please log in via the Glass AI extension popup." }), {
       status: 401,
       headers: { "Content-Type": "application/json" },
     });
   }
   const headers = { ...options.headers, "Authorization": `Bearer ${token}` };
-  return fetch(url, { ...options, headers });
+  const resp = await fetch(url, { ...options, headers });
+
+  // Auto-retry once on 401 by forcing a token refresh
+  if (resp.status === 401 && !_retried) {
+    console.log("[Glass AI] authFetch got 401, forcing token refresh and retrying...");
+    const stored = await chrome.storage.local.get("glassai_refresh_token");
+    if (stored.glassai_refresh_token) {
+      const refreshed = await doRefreshToken(stored.glassai_refresh_token);
+      if (refreshed) {
+        return authFetch(url, options, true);
+      }
+    }
+    // Refresh failed — trigger background re-auth
+    triggerAutoReauth();
+  }
+  return resp;
 }
 
 // ===== Scribe State =====
