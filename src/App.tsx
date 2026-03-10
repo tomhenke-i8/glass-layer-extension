@@ -27,6 +27,9 @@ import SessionDetailPage from "@/pages/SessionDetailPage";
 import NotFound from "./pages/NotFound";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CommandPalette from "@/components/CommandPalette";
+import BillingPage from "@/pages/BillingPage";
+import AdminAnalyticsPage from "@/pages/AdminAnalyticsPage";
+import OrgManagementPage from "@/pages/OrgManagementPage";
 
 const queryClient = new QueryClient();
 
@@ -60,6 +63,9 @@ const App = () => (
               <Route path="/sharing" element={<ProtectedRoute><AppShell><ErrorBoundary><SharingPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/extension" element={<ProtectedRoute><AppShell><ErrorBoundary><ExtensionPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/followups" element={<ProtectedRoute><AppShell><ErrorBoundary><FollowUpQueue /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/billing" element={<ProtectedRoute><AppShell><ErrorBoundary><BillingPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/analytics" element={<ProtectedRoute><AppShell><ErrorBoundary><AdminAnalyticsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/org" element={<ProtectedRoute><AppShell><ErrorBoundary><OrgManagementPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

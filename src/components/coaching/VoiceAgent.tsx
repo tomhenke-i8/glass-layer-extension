@@ -35,6 +35,12 @@ export default function VoiceAgent({ agentId, onTranscript }: VoiceAgentProps) {
     },
     onError: (error) => {
       console.error("Voice agent error:", error);
+      // Auto-reconnect on token expiry
+      if (error?.message?.includes("401") || error?.message?.includes("expired")) {
+        toast.info("Refreshing voice session…");
+        startConversation();
+        return;
+      }
       toast.error("Voice connection error — please try again.");
     },
   });
