@@ -26,6 +26,9 @@ const navItems = [
   { to: "/sharing", icon: Share2, label: "Sharing" },
   { to: "/followups", icon: Brain, label: "Follow-ups" },
   { to: "/settings", icon: Settings, label: "Settings" },
+  { to: "/billing", icon: CreditCard, label: "Billing" },
+  { to: "/analytics", icon: BarChart3, label: "Analytics" },
+  { to: "/org", icon: Building2, label: "Organization" },
   { to: "/extension", icon: Puzzle, label: "Extension" },
   { to: "/download", icon: Download, label: "Download" },
 ];
