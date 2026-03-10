@@ -298,10 +298,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "LOG_SESSION") {
+    // Auto-disable Scribe when session ends (if it was auto-started)
+    disableAutoScribe(sender?.tab?.id);
     logSession(message.data || message.payload)
       .then(sendResponse)
       .catch(err => sendResponse({ error: err.message }));
     return true;
+  }
+
+  // Explicit session end (stop button in guidance panel)
+  if (message.type === "END_SESSION" || message.type === "STOP_GUIDANCE") {
+    disableAutoScribe(sender?.tab?.id);
+    sendResponse({ ok: true });
+    return false;
   }
 
   if (message.type === "GENERATE_REPORT") {
