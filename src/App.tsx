@@ -31,6 +31,7 @@ import BillingPage from "@/pages/BillingPage";
 import AdminAnalyticsPage from "@/pages/AdminAnalyticsPage";
 import OrgManagementPage from "@/pages/OrgManagementPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
+import AgentPage from "@/pages/AgentPage";
 
 const queryClient = new QueryClient();
 
