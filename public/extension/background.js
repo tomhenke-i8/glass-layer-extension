@@ -445,6 +445,32 @@ chrome.storage.local.get("scribe_enabled", (result) => {
   if (result.scribe_enabled) startScribeFlushTimer();
 });
 
+// ===== On-demand injection: inject content script when Scribe is active and user switches tabs =====
+chrome.tabs.onActivated.addListener(async (activeInfo) => {
+  const { scribe_enabled } = await chrome.storage.local.get("scribe_enabled");
+  if (!scribe_enabled) return;
+  try {
+    const tab = await chrome.tabs.get(activeInfo.tabId);
+    if (tab.url && !tab.url.startsWith("chrome://") && !tab.url.startsWith("chrome-extension://")) {
+      await chrome.scripting.executeScript({ target: { tabId: activeInfo.tabId }, files: ["content.js"] });
+      await chrome.tabs.sendMessage(activeInfo.tabId, { type: "SCRIBE_MODE", enabled: true });
+    }
+  } catch (e) { /* restricted page */ }
+});
+
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+  if (changeInfo.status !== "complete") return;
+  const { scribe_enabled } = await chrome.storage.local.get("scribe_enabled");
+  if (!scribe_enabled) return;
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab.url && !tab.url.startsWith("chrome://") && !tab.url.startsWith("chrome-extension://")) {
+      await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+      await chrome.tabs.sendMessage(tabId, { type: "SCRIBE_MODE", enabled: true });
+    }
+  } catch (e) { /* restricted page */ }
+});
+
 // ===== External Message Listener =====
 chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => {
   console.log(`[Glass AI] External message from ${sender.id}:`, message.type);
