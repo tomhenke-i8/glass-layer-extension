@@ -1,8 +1,8 @@
 // Glass AI Background Service Worker
 // Handles context menus, message routing, API calls, auth, and passive scribe mode
 
-const API_BASE = "%%SUPABASE_URL%%/functions/v1";
-const API_KEY = "%%SUPABASE_ANON_KEY%%";
+const API_BASE = "https://nxksvhovnjgfuszekjdc.supabase.co/functions/v1";
+const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54a3N2aG92bmpnZnVzemVramRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MzQ3NTYsImV4cCI6MjA4ODAxMDc1Nn0.Q-wWU7xKa8UnL5lpgRAsid2bjeANt0ETwZgpbVS-Ihg";
 
 // ===== Auth Token Helper =====
 async function getAuthToken() {
@@ -83,7 +83,7 @@ async function triggerAutoReauth() {
   autoReauthInProgress = true;
   console.log("[Glass AI] Triggering auto re-auth via web app...");
   try {
-    await chrome.tabs.create({ url: "https://dom-navigator-buddy.lovable.app/auth?extension_login=true&auto_reauth=true", active: false });
+    await chrome.tabs.create({ url: "https://glassai.dev/auth?extension_login=true&auto_reauth=true", active: true });
   } catch (e) {
     console.warn("[Glass AI] Auto re-auth failed:", e);
   }
@@ -321,17 +321,22 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.local.set({ scribe_enabled: enabled });
     if (enabled) {
       startScribeFlushTimer();
-      chrome.tabs.query({}, (tabs) => {
+      // Inject content script into current active tab and enable scribe
+      chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
         for (const tab of tabs) {
-          if (tab.id) {
-            try { chrome.tabs.sendMessage(tab.id, { type: "SCRIBE_MODE", enabled: true }); } catch (e) {}
+          if (tab.id && tab.url && !tab.url.startsWith("chrome://")) {
+            try {
+              await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+            } catch (e) { /* already injected or restricted page */ }
+            try { await chrome.tabs.sendMessage(tab.id, { type: "SCRIBE_MODE", enabled: true }); } catch (e) {}
           }
         }
       });
     } else {
       flushScribeBuffer();
       stopScribeFlushTimer();
-      chrome.tabs.query({}, (tabs) => {
+      // Send disable to active tab only
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         for (const tab of tabs) {
           if (tab.id) {
             try { chrome.tabs.sendMessage(tab.id, { type: "SCRIBE_MODE", enabled: false }); } catch (e) {}
@@ -438,6 +443,32 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 // ===== Restore scribe timer on startup =====
 chrome.storage.local.get("scribe_enabled", (result) => {
   if (result.scribe_enabled) startScribeFlushTimer();
+});
+
+// ===== On-demand injection: inject content script when Scribe is active and user switches tabs =====
+chrome.tabs.onActivated.addListener(async (activeInfo) => {
+  const { scribe_enabled } = await chrome.storage.local.get("scribe_enabled");
+  if (!scribe_enabled) return;
+  try {
+    const tab = await chrome.tabs.get(activeInfo.tabId);
+    if (tab.url && !tab.url.startsWith("chrome://") && !tab.url.startsWith("chrome-extension://")) {
+      await chrome.scripting.executeScript({ target: { tabId: activeInfo.tabId }, files: ["content.js"] });
+      await chrome.tabs.sendMessage(activeInfo.tabId, { type: "SCRIBE_MODE", enabled: true });
+    }
+  } catch (e) { /* restricted page */ }
+});
+
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
+  if (changeInfo.status !== "complete") return;
+  const { scribe_enabled } = await chrome.storage.local.get("scribe_enabled");
+  if (!scribe_enabled) return;
+  try {
+    const tab = await chrome.tabs.get(tabId);
+    if (tab.url && !tab.url.startsWith("chrome://") && !tab.url.startsWith("chrome-extension://")) {
+      await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+      await chrome.tabs.sendMessage(tabId, { type: "SCRIBE_MODE", enabled: true });
+    }
+  } catch (e) { /* restricted page */ }
 });
 
 // ===== External Message Listener =====
