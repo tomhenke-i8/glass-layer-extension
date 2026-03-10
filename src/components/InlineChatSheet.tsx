@@ -79,7 +79,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
     return { title: document.title, url: window.location.href, navLinks: navLinks.slice(0, 10), buttons: buttons.slice(0, 10) };
   }, []);
 
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]) => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"] }> => {
     try {
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
@@ -87,11 +87,36 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
           pageContext: getPageContext(),
         },
       });
-      if (error) throw error;
-      return data.content || "I'm not sure how to help with that.";
+
+      if (error) {
+        const errBody = typeof error === 'object' && error !== null ? error : {};
+        if ((errBody as any).status === 402 || (data as any)?.error === 'credits_exhausted') {
+          toast.error("AI credits exhausted. Add credits in your Lovable workspace settings to continue.", { duration: 8000 });
+          return { content: "⚠️ AI credits exhausted. Please add credits to your workspace to continue using Glass AI.", highlights: [] };
+        }
+        if ((errBody as any).status === 429 || (data as any)?.error === 'rate_limit') {
+          toast.warning("Rate limit hit — please wait a moment and try again.");
+          return { content: "⏳ Rate limit reached. Please wait a few seconds and try again.", highlights: [] };
+        }
+        throw error;
+      }
+
+      if (data?.error === 'credits_exhausted') {
+        toast.error("AI credits exhausted. Add credits in your workspace settings.", { duration: 8000 });
+        return { content: "⚠️ AI credits exhausted. Please add credits to continue.", highlights: [] };
+      }
+      if (data?.error === 'rate_limit') {
+        toast.warning("Rate limit hit — wait a moment.");
+        return { content: "⏳ Rate limit reached. Please wait and try again.", highlights: [] };
+      }
+
+      return {
+        content: data.content || "I'm not sure how to help with that.",
+        highlights: data.highlights || [],
+      };
     } catch (err) {
       console.warn("AI chat error:", err);
-      return "Sorry, I had trouble processing that. Could you try rephrasing?";
+      return { content: "Sorry, I had trouble processing that. Could you try rephrasing?", highlights: [] };
     }
   }, [getPageContext]);
 
