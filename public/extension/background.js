@@ -282,6 +282,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 // ===== Message Listener =====
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "GET_COACHING_PLAN" || message.type === "PLAN_STEPS") {
+    const sessionId = "session_" + Date.now();
+    enableAutoScribe(sessionId, sender?.tab?.id);
     planSteps(message.goal || message.payload?.goal, message.payload?.domData || message.domData)
       .then(sendResponse)
       .catch(err => sendResponse({ error: err.message }));
