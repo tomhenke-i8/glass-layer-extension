@@ -30,6 +30,7 @@ import CommandPalette from "@/components/CommandPalette";
 import BillingPage from "@/pages/BillingPage";
 import AdminAnalyticsPage from "@/pages/AdminAnalyticsPage";
 import OrgManagementPage from "@/pages/OrgManagementPage";
+import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 
 const queryClient = new QueryClient();
 
@@ -49,6 +50,7 @@ const App = () => (
               <Route path="/reset-password" element={<ResetPasswordPage />} />
               <Route path="/download" element={<DownloadExtension />} />
               <Route path="/demo" element={<DemoPage />} />
+              <Route path="/privacy" element={<PrivacyPolicyPage />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
