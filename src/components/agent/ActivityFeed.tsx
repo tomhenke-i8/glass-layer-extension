@@ -14,7 +14,7 @@ interface ActivityFeedProps {
 }
 
 const STATUS_ICONS: Record<string, React.ReactNode> = {
-  completed: <CheckCircle2 className="h-4 w-4 text-green-500" />,
+  completed: <CheckCircle2 className="h-4 w-4 text-primary" />,
   failed: <XCircle className="h-4 w-4 text-destructive" />,
   pending: <Circle className="h-4 w-4 text-muted-foreground" />,
   executing: <Loader2 className="h-4 w-4 text-primary animate-spin" />,
