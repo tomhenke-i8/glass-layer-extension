@@ -335,7 +335,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     } else {
       flushScribeBuffer();
       stopScribeFlushTimer();
-      chrome.tabs.query({}, (tabs) => {
+      // Send disable to active tab only
+      chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
         for (const tab of tabs) {
           if (tab.id) {
             try { chrome.tabs.sendMessage(tab.id, { type: "SCRIBE_MODE", enabled: false }); } catch (e) {}
