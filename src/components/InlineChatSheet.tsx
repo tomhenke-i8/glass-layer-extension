@@ -136,8 +136,14 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
       setIsLoading(true);
       (async () => {
         try {
-          const content = await callAIChat([userMessage]);
-          setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content, timestamp: new Date() }]);
+          const result = await callAIChat([userMessage]);
+          setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights }]);
+          if (result.highlights && result.highlights.length > 0) {
+            setTimeout(() => {
+              const found = findPageElements(result.highlights!);
+              setHighlightTargets(found);
+            }, 300);
+          }
         } catch {
           setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: `I can help with "${initialQuery}". What would you like to know?`, timestamp: new Date() }]);
         } finally {
