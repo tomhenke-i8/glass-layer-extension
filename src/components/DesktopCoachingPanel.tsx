@@ -248,7 +248,7 @@ export default function DesktopCoachingPanel() {
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
         <button
           onClick={() => setAutoMode(!autoMode)}
           className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
@@ -259,6 +259,19 @@ export default function DesktopCoachingPanel() {
         >
           {autoMode ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
           {autoMode ? "Auto-Watch ON" : "Auto-Watch OFF"}
+        </button>
+
+        <button
+          onClick={toggleOverlay}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            overlayMode
+              ? "bg-primary/10 text-primary border border-primary/30"
+              : "bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary"
+          }`}
+        >
+          {overlayMode ? <X className="w-3.5 h-3.5" /> : <Layers className="w-3.5 h-3.5" />}
+          {overlayMode ? "Overlay ON" : "Overlay OFF"}
+        </button>
         </button>
 
         {activeWindow && (
