@@ -14,6 +14,119 @@ export type Database = {
   }
   public: {
     Tables: {
+      agent_actions: {
+        Row: {
+          action_type: string
+          consent_at: string | null
+          consent_given: boolean
+          consent_required: boolean
+          created_at: string
+          description: string
+          error_message: string | null
+          executed_at: string | null
+          id: string
+          result_data: Json | null
+          result_status: string
+          run_id: string
+          screenshot_url: string | null
+          step_index: number
+          target_url: string | null
+          user_id: string
+        }
+        Insert: {
+          action_type: string
+          consent_at?: string | null
+          consent_given?: boolean
+          consent_required?: boolean
+          created_at?: string
+          description: string
+          error_message?: string | null
+          executed_at?: string | null
+          id?: string
+          result_data?: Json | null
+          result_status?: string
+          run_id: string
+          screenshot_url?: string | null
+          step_index?: number
+          target_url?: string | null
+          user_id: string
+        }
+        Update: {
+          action_type?: string
+          consent_at?: string | null
+          consent_given?: boolean
+          consent_required?: boolean
+          created_at?: string
+          description?: string
+          error_message?: string | null
+          executed_at?: string | null
+          id?: string
+          result_data?: Json | null
+          result_status?: string
+          run_id?: string
+          screenshot_url?: string | null
+          step_index?: number
+          target_url?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_actions_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "agent_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_runs: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          current_step: number
+          error_message: string | null
+          execution_mode: string
+          goal: string
+          id: string
+          plan_json: Json
+          started_at: string
+          status: string
+          total_steps: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          current_step?: number
+          error_message?: string | null
+          execution_mode?: string
+          goal: string
+          id?: string
+          plan_json?: Json
+          started_at?: string
+          status?: string
+          total_steps?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          current_step?: number
+          error_message?: string | null
+          execution_mode?: string
+          goal?: string
+          id?: string
+          plan_json?: Json
+          started_at?: string
+          status?: string
+          total_steps?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       audit_logs: {
         Row: {
           action: string
@@ -346,6 +459,101 @@ export type Database = {
             columns: ["to_entity_id"]
             isOneToOne: false
             referencedRelation: "entities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      marketplace_agents: {
+        Row: {
+          category: string
+          created_at: string
+          creator_id: string
+          description: string
+          icon_url: string | null
+          id: string
+          install_count: number
+          is_published: boolean
+          is_verified: boolean
+          price_cents: number
+          rating_count: number
+          rating_sum: number
+          short_description: string | null
+          subcategory: string | null
+          tags: string[]
+          template_json: Json
+          title: string
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          creator_id: string
+          description: string
+          icon_url?: string | null
+          id?: string
+          install_count?: number
+          is_published?: boolean
+          is_verified?: boolean
+          price_cents?: number
+          rating_count?: number
+          rating_sum?: number
+          short_description?: string | null
+          subcategory?: string | null
+          tags?: string[]
+          template_json?: Json
+          title: string
+          updated_at?: string
+          version?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          creator_id?: string
+          description?: string
+          icon_url?: string | null
+          id?: string
+          install_count?: number
+          is_published?: boolean
+          is_verified?: boolean
+          price_cents?: number
+          rating_count?: number
+          rating_sum?: number
+          short_description?: string | null
+          subcategory?: string | null
+          tags?: string[]
+          template_json?: Json
+          title?: string
+          updated_at?: string
+          version?: string
+        }
+        Relationships: []
+      }
+      marketplace_installs: {
+        Row: {
+          agent_id: string
+          id: string
+          installed_at: string
+          user_id: string
+        }
+        Insert: {
+          agent_id: string
+          id?: string
+          installed_at?: string
+          user_id: string
+        }
+        Update: {
+          agent_id?: string
+          id?: string
+          installed_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "marketplace_installs_agent_id_fkey"
+            columns: ["agent_id"]
+            isOneToOne: false
+            referencedRelation: "marketplace_agents"
             referencedColumns: ["id"]
           },
         ]
