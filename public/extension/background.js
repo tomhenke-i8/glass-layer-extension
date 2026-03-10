@@ -321,10 +321,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     chrome.storage.local.set({ scribe_enabled: enabled });
     if (enabled) {
       startScribeFlushTimer();
-      chrome.tabs.query({}, (tabs) => {
+      // Inject content script into current active tab and enable scribe
+      chrome.tabs.query({ active: true, currentWindow: true }, async (tabs) => {
         for (const tab of tabs) {
-          if (tab.id) {
-            try { chrome.tabs.sendMessage(tab.id, { type: "SCRIBE_MODE", enabled: true }); } catch (e) {}
+          if (tab.id && tab.url && !tab.url.startsWith("chrome://")) {
+            try {
+              await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+            } catch (e) { /* already injected or restricted page */ }
+            try { await chrome.tabs.sendMessage(tab.id, { type: "SCRIBE_MODE", enabled: true }); } catch (e) {}
           }
         }
       });
