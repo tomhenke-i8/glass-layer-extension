@@ -693,10 +693,11 @@ export default function FloatingChatPanel({
                               {msg.highlights && msg.highlights.length > 0 && (
                                 <button
                                   onClick={() => showHighlights(msg)}
-                                  className="flex items-center gap-1.5 mt-2 px-2.5 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium hover:bg-primary/20 transition-colors"
+                                  className="flex items-center gap-2 mt-3 w-full px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
                                 >
-                                  <Eye className="w-3 h-3" />
-                                  Show on page ({msg.highlights.length})
+                                  <Eye className="w-4 h-4" />
+                                  Show me on page
+                                  <span className="ml-auto text-[10px] opacity-80 bg-primary-foreground/20 px-1.5 py-0.5 rounded-full">{msg.highlights.length} spot{msg.highlights.length > 1 ? 's' : ''}</span>
                                 </button>
                               )}
                             </div>
