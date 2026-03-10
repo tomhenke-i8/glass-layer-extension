@@ -31,6 +31,7 @@ import BillingPage from "@/pages/BillingPage";
 import AdminAnalyticsPage from "@/pages/AdminAnalyticsPage";
 import OrgManagementPage from "@/pages/OrgManagementPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
+import AgentPage from "@/pages/AgentPage";
 
 const queryClient = new QueryClient();
 
@@ -68,6 +69,7 @@ const App = () => (
               <Route path="/billing" element={<ProtectedRoute><AppShell><ErrorBoundary><BillingPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/analytics" element={<ProtectedRoute><AppShell><ErrorBoundary><AdminAnalyticsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/org" element={<ProtectedRoute><AppShell><ErrorBoundary><OrgManagementPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/agent" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
