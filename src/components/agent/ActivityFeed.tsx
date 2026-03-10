@@ -106,7 +106,7 @@ export function ActivityFeed({ run, actions, onPause, onResume, onCancel }: Acti
                   <div className="flex items-center gap-2 mt-1">
                     <Badge variant="outline" className="text-xs">{action.action_type}</Badge>
                     {action.consent_given && (
-                      <span className="flex items-center gap-1 text-xs text-green-600">
+                      <span className="flex items-center gap-1 text-xs text-primary">
                         <ShieldCheck className="h-3 w-3" /> Approved
                       </span>
                     )}
