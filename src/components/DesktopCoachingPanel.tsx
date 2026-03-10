@@ -41,6 +41,7 @@ export default function DesktopCoachingPanel() {
   const [guidance, setGuidance] = useState<GuidanceResult | null>(null);
   const [userGoal, setUserGoal] = useState("");
   const [autoMode, setAutoMode] = useState(false);
+  const [overlayMode, setOverlayMode] = useState(false);
   const [history, setHistory] = useState<GuidanceResult[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
