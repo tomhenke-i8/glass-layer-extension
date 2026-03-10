@@ -174,9 +174,23 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
 
     try {
       const allMessages = [...messages, userMessage];
-      const content = await callAIChat(allMessages);
-      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content, timestamp: new Date() };
+      const result = await callAIChat(allMessages);
+      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights };
       setMessages((prev) => [...prev, assistantMsg]);
+      // Auto-show highlights
+      if (result.highlights && result.highlights.length > 0) {
+        setTimeout(() => {
+          if (isChromeExtension()) {
+            showHighlightsViaExtension(result.highlights!).catch(() => {
+              const found = findPageElements(result.highlights!);
+              setHighlightTargets(found);
+            });
+          } else {
+            const found = findPageElements(result.highlights!);
+            setHighlightTargets(found);
+          }
+        }, 300);
+      }
     } catch {
       setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: "Sorry, I had trouble processing that. Could you try rephrasing?", timestamp: new Date() }]);
     } finally {

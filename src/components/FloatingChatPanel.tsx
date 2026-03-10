@@ -444,19 +444,21 @@ export default function FloatingChatPanel({
 
     try {
       const allMessages = [...messages, userMessage];
-      const content = await callAIChat(allMessages);
+      const result = await callAIChat(allMessages);
 
-      // Check if local highlight keywords match for visual cues
-      let highlights: ChatMessage["highlights"] = [];
-      try {
-        const localResult = generatePageAwareResponse(currentQuery);
-        highlights = localResult.highlights;
-      } catch { /* no highlights */ }
+      // Merge AI-returned highlights with local fallback highlights
+      let highlights = result.highlights || [];
+      if (highlights.length === 0) {
+        try {
+          const localResult = generatePageAwareResponse(currentQuery);
+          highlights = localResult.highlights || [];
+        } catch { /* no highlights */ }
+      }
 
       const assistantMsg: ChatMessage = {
         id: crypto.randomUUID(),
         role: "assistant",
-        content,
+        content: result.content,
         timestamp: new Date(),
         highlights,
       };
