@@ -4515,4 +4515,132 @@
     }
   });
 
+  // ===== AGENT ACTION HANDLERS =====
+  // Active DOM manipulation for the autonomous agent engine
+
+  function findElementBySelector(selector) {
+    try { return document.querySelector(selector); } catch { return null; }
+  }
+
+  function findElementByText(text, tag) {
+    const elements = document.querySelectorAll(tag || "*");
+    for (const el of elements) {
+      if (el.textContent?.trim().toLowerCase().includes(text.toLowerCase())) {
+        return el;
+      }
+    }
+    return null;
+  }
+
+  function findElement(params) {
+    if (params.selector) {
+      const el = findElementBySelector(params.selector);
+      if (el) return el;
+    }
+    if (params.text) {
+      return findElementByText(params.text, params.tag);
+    }
+    return null;
+  }
+
+  async function agentClick(params) {
+    const el = findElement(params);
+    if (!el) return { success: false, error: "Element not found" };
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    await new Promise(r => setTimeout(r, 300));
+    el.click();
+    return { success: true, clicked: el.tagName, text: el.textContent?.trim().slice(0, 100) };
+  }
+
+  async function agentType(params) {
+    const el = findElement(params);
+    if (!el) return { success: false, error: "Input element not found" };
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    await new Promise(r => setTimeout(r, 200));
+    el.focus();
+    // Clear existing value
+    if ("value" in el) {
+      el.value = "";
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    // Type character by character for realistic input
+    const text = params.value || "";
+    for (let i = 0; i < text.length; i++) {
+      const char = text[i];
+      el.dispatchEvent(new KeyboardEvent("keydown", { key: char, bubbles: true }));
+      if ("value" in el) {
+        el.value += char;
+      } else {
+        el.textContent = (el.textContent || "") + char;
+      }
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+      el.dispatchEvent(new KeyboardEvent("keyup", { key: char, bubbles: true }));
+      await new Promise(r => setTimeout(r, 30 + Math.random() * 50));
+    }
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+    return { success: true, typed: text.length + " characters" };
+  }
+
+  async function agentNavigate(params) {
+    const url = params.url;
+    if (!url) return { success: false, error: "No URL provided" };
+    window.location.href = url;
+    return { success: true, navigatedTo: url };
+  }
+
+  async function agentScreenshot() {
+    // Content scripts can't capture screenshots directly — delegate to background
+    return new Promise((resolve) => {
+      chrome.runtime.sendMessage({ type: "CAPTURE_SCREENSHOT" }, (response) => {
+        resolve(response || { success: false, error: "Screenshot failed" });
+      });
+    });
+  }
+
+  async function agentAssert(params) {
+    const el = findElement(params);
+    if (!el) return { success: false, error: "Assertion target not found" };
+    const text = el.textContent?.trim() || "";
+    if (params.contains && text.toLowerCase().includes(params.contains.toLowerCase())) {
+      return { success: true, found: text.slice(0, 200) };
+    }
+    if (params.exists) {
+      return { success: true, exists: true, text: text.slice(0, 200) };
+    }
+    return { success: false, error: "Assertion failed", actual: text.slice(0, 200) };
+  }
+
+  async function agentExtract(params) {
+    const el = findElement(params);
+    if (!el) return { success: false, error: "Element not found for extraction" };
+    return {
+      success: true,
+      text: el.textContent?.trim().slice(0, 2000),
+      html: el.innerHTML?.slice(0, 2000),
+      tag: el.tagName,
+    };
+  }
+
+  // Main agent action dispatcher
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.type === "AGENT_ACTION") {
+      const { action, params } = msg;
+      (async () => {
+        let result;
+        switch (action) {
+          case "click": result = await agentClick(params || {}); break;
+          case "type": result = await agentType(params || {}); break;
+          case "navigate": result = await agentNavigate(params || {}); break;
+          case "screenshot": result = await agentScreenshot(); break;
+          case "assert": result = await agentAssert(params || {}); break;
+          case "extract": result = await agentExtract(params || {}); break;
+          default: result = { success: false, error: `Unknown action: ${action}` };
+        }
+        sendResponse(result);
+      })();
+      return true; // async response
+    }
+  });
+
 })();
+

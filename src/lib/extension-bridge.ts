@@ -101,6 +101,16 @@ export async function clearHighlightsViaExtension(): Promise<{ ok: boolean }> {
   return sendToContentScript("CLEAR_HIGHLIGHTS");
 }
 
+// ===== Agent Action Dispatch =====
+// Send active DOM manipulation commands to the extension content script
+
+export async function agentAction(
+  action: "click" | "type" | "navigate" | "screenshot" | "assert" | "extract",
+  params?: Record<string, unknown>
+): Promise<{ success: boolean; error?: string; [key: string]: unknown }> {
+  return sendToContentScript("AGENT_ACTION", { action, params });
+}
+
 // Get session history from storage
 export async function getSessionHistory(): Promise<any[]> {
   if (!isChromeExtension()) return getMockSessions();
