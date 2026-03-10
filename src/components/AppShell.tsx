@@ -19,6 +19,8 @@ const EXTENSION_CURRENT_VERSION = "0.5.2";
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/agent", icon: Bot, label: "Agent" },
+  { to: "/templates", icon: LayoutTemplate, label: "Templates" },
+  { to: "/marketplace", icon: Package, label: "Marketplace" },
   { to: "/coach", icon: Compass, label: "Companion" },
   { to: "/chat", icon: MessageCircle, label: "Chat" },
   { to: "/sessions", icon: Activity, label: "Sessions" },
