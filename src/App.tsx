@@ -27,6 +27,9 @@ import SessionDetailPage from "@/pages/SessionDetailPage";
 import NotFound from "./pages/NotFound";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CommandPalette from "@/components/CommandPalette";
+import BillingPage from "@/pages/BillingPage";
+import AdminAnalyticsPage from "@/pages/AdminAnalyticsPage";
+import OrgManagementPage from "@/pages/OrgManagementPage";
 
 const queryClient = new QueryClient();
 
