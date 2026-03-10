@@ -357,6 +357,9 @@ fn main() {
             get_clipboard_monitoring_status,
             clear_clipboard_history,
             scan_directory,
+            show_overlay,
+            hide_overlay,
+            position_overlay,
         ])
         .run(tauri::generate_context!())
         .expect("Failed to launch Glass AI Desktop");
