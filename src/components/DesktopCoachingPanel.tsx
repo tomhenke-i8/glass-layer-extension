@@ -66,7 +66,7 @@ export default function DesktopCoachingPanel() {
       }
     };
 
-    intervalRef.current = setInterval(poll, 5000);
+    intervalRef.current = setInterval(poll, 30000); // 30s to conserve AI credits
     poll();
 
     return () => {
