@@ -99,7 +99,7 @@ async function authFetch(url, options = {}, _retried = false) {
       headers: { "Content-Type": "application/json" },
     });
   }
-  const headers = { ...options.headers, "Authorization": `Bearer ${token}` };
+  const headers = { ...options.headers, "Authorization": `Bearer ${token}`, "apikey": API_KEY };
   const resp = await fetch(url, { ...options, headers });
 
   // Auto-retry once on 401 by forcing a token refresh
