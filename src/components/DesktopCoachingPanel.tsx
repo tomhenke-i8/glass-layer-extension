@@ -40,7 +40,7 @@ export default function DesktopCoachingPanel() {
   const [activeWindow, setActiveWindow] = useState<ActiveWindowInfo | null>(null);
   const [guidance, setGuidance] = useState<GuidanceResult | null>(null);
   const [userGoal, setUserGoal] = useState("");
-  const [autoMode, setAutoMode] = useState(false);
+  const [autoMode, setAutoMode] = useState(false); // Off by default — user must enable per-site
   const [overlayMode, setOverlayMode] = useState(false);
   const [history, setHistory] = useState<GuidanceResult[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
@@ -66,7 +66,7 @@ export default function DesktopCoachingPanel() {
       }
     };
 
-    intervalRef.current = setInterval(poll, 5000);
+    intervalRef.current = setInterval(poll, 30000); // 30s to conserve AI credits
     poll();
 
     return () => {
