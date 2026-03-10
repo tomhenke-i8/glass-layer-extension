@@ -1,8 +1,8 @@
 // Glass AI Background Service Worker
 // Handles context menus, message routing, API calls, auth, and passive scribe mode
 
-const API_BASE = "%%SUPABASE_URL%%/functions/v1";
-const API_KEY = "%%SUPABASE_ANON_KEY%%";
+const API_BASE = "https://nxksvhovnjgfuszekjdc.supabase.co/functions/v1";
+const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54a3N2aG92bmpnZnVzemVramRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MzQ3NTYsImV4cCI6MjA4ODAxMDc1Nn0.Q-wWU7xKa8UnL5lpgRAsid2bjeANt0ETwZgpbVS-Ihg";
 
 // ===== Auth Token Helper =====
 async function getAuthToken() {
