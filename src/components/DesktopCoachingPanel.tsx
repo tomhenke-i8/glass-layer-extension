@@ -168,6 +168,11 @@ export default function DesktopCoachingPanel() {
         const result = data as GuidanceResult;
         setGuidance(result);
         setHistory((prev) => [result, ...prev].slice(0, 20));
+
+        // Project guidance onto native overlay if overlay mode is on
+        if (overlayMode && result.guidance) {
+          await showGuidanceBanner(result.guidance);
+        }
       } catch (err: any) {
         console.error("[Desktop Coaching] Analysis failed:", err);
         toast.error("Analysis failed: " + (err.message || "Unknown error"));
