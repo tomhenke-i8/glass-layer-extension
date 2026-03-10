@@ -123,6 +123,9 @@ let scribeBuffer = [];
 const SCRIBE_FLUSH_INTERVAL = 60000;
 let scribeFlushTimer = null;
 
+// Task-scoped auto-Scribe: tracks whether Scribe was auto-activated for a guidance session
+let autoScribeSessionId = null;  // non-null = Scribe was auto-started for this session
+
 let profilesCache = null;
 let profilesCacheTime = 0;
 
@@ -157,7 +160,65 @@ async function flushScribeBuffer() {
   }
 }
 
-// ===== Context Menu Setup =====
+// ===== Task-Scoped Auto-Scribe =====
+// Automatically enables Scribe when a guidance session starts, scoped to that session.
+// Sends a disclosure notice to the content script so the user sees an inline notification.
+async function enableAutoScribe(sessionId, tabId) {
+  // Don't override if user already has global Scribe enabled
+  const { scribe_enabled } = await chrome.storage.local.get("scribe_enabled");
+  if (scribe_enabled) {
+    console.log("[Auto-Scribe] Global Scribe already active, skipping auto-enable");
+    return;
+  }
+
+  autoScribeSessionId = sessionId;
+  startScribeFlushTimer();
+
+  // Inject + enable Scribe on the active tab with session tagging
+  const targetTabId = tabId || await getActiveTabId();
+  if (targetTabId) {
+    try {
+      await chrome.scripting.executeScript({ target: { tabId: targetTabId }, files: ["content.js"] });
+    } catch (e) { /* already injected */ }
+    try {
+      await chrome.tabs.sendMessage(targetTabId, {
+        type: "SCRIBE_MODE",
+        enabled: true,
+        autoScribe: true,
+        sessionId: sessionId,
+      });
+    } catch (e) {}
+  }
+  console.log(`[Auto-Scribe] Enabled for session ${sessionId}`);
+}
+
+async function disableAutoScribe(tabId) {
+  if (!autoScribeSessionId) return; // wasn't auto-started
+
+  const sessionId = autoScribeSessionId;
+  autoScribeSessionId = null;
+
+  // Flush remaining observations tagged to this session
+  await flushScribeBuffer();
+  stopScribeFlushTimer();
+
+  const targetTabId = tabId || await getActiveTabId();
+  if (targetTabId) {
+    try {
+      await chrome.tabs.sendMessage(targetTabId, {
+        type: "SCRIBE_MODE",
+        enabled: false,
+        autoScribe: false,
+      });
+    } catch (e) {}
+  }
+  console.log(`[Auto-Scribe] Disabled after session ${sessionId}`);
+}
+
+async function getActiveTabId() {
+  const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
+  return tabs[0]?.id || null;
+}
 chrome.runtime.onInstalled.addListener(() => {
   console.log("Glass AI installed");
   chrome.storage.local.set({ glassai_enabled: true });
@@ -279,6 +340,8 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 // ===== Message Listener =====
 chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message.type === "GET_COACHING_PLAN" || message.type === "PLAN_STEPS") {
+    const sessionId = "session_" + Date.now();
+    enableAutoScribe(sessionId, sender?.tab?.id);
     planSteps(message.goal || message.payload?.goal, message.payload?.domData || message.domData)
       .then(sendResponse)
       .catch(err => sendResponse({ error: err.message }));
@@ -293,10 +356,19 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "LOG_SESSION") {
+    // Auto-disable Scribe when session ends (if it was auto-started)
+    disableAutoScribe(sender?.tab?.id);
     logSession(message.data || message.payload)
       .then(sendResponse)
       .catch(err => sendResponse({ error: err.message }));
     return true;
+  }
+
+  // Explicit session end (stop button in guidance panel)
+  if (message.type === "END_SESSION" || message.type === "STOP_GUIDANCE") {
+    disableAutoScribe(sender?.tab?.id);
+    sendResponse({ ok: true });
+    return false;
   }
 
   if (message.type === "GENERATE_REPORT") {
