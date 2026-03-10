@@ -180,8 +180,31 @@ export default function DesktopCoachingPanel() {
         setIsAnalyzing(false);
       }
     },
-    [userGoal, guidance]
+    [userGoal, guidance, overlayMode]
   );
+
+  // Clean up overlay on unmount
+  useEffect(() => {
+    return () => {
+      if (overlayMode) hideOverlay();
+    };
+  }, [overlayMode]);
+
+  // Toggle overlay mode
+  const toggleOverlay = useCallback(async () => {
+    if (overlayMode) {
+      await hideOverlay();
+      setOverlayMode(false);
+      toast.info("Overlay dismissed");
+    } else {
+      setOverlayMode(true);
+      // If we have existing guidance, show it immediately
+      if (guidance?.guidance) {
+        await showGuidanceBanner(guidance.guidance);
+      }
+      toast.success("Overlay active — guidance will appear on top of other apps");
+    }
+  }, [overlayMode, guidance]);
 
   if (!isDesktop) return null;
 
