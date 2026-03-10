@@ -1,5 +1,6 @@
 // Glass AI — Desktop Coaching Panel
 // Uses native screen capture + active window detection + Vision AI
+// Projects guidance onto the native overlay window
 // Only renders inside the Tauri desktop app
 
 import { useState, useEffect, useCallback, useRef } from "react";
@@ -18,8 +19,11 @@ import {
   Route,
   Save,
   CheckCircle2,
+  Layers,
+  X,
 } from "lucide-react";
 import { isDesktopApp, captureScreen, getActiveWindow, type ActiveWindowInfo } from "@/lib/desktop-bridge";
+import { showGuidanceBanner, hideOverlay } from "@/lib/desktop-overlay";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
@@ -37,6 +41,7 @@ export default function DesktopCoachingPanel() {
   const [guidance, setGuidance] = useState<GuidanceResult | null>(null);
   const [userGoal, setUserGoal] = useState("");
   const [autoMode, setAutoMode] = useState(false);
+  const [overlayMode, setOverlayMode] = useState(false);
   const [history, setHistory] = useState<GuidanceResult[]>([]);
   const [sessionId, setSessionId] = useState<string | null>(null);
   const [isSaved, setIsSaved] = useState(false);
@@ -163,6 +168,11 @@ export default function DesktopCoachingPanel() {
         const result = data as GuidanceResult;
         setGuidance(result);
         setHistory((prev) => [result, ...prev].slice(0, 20));
+
+        // Project guidance onto native overlay if overlay mode is on
+        if (overlayMode && result.guidance) {
+          await showGuidanceBanner(result.guidance);
+        }
       } catch (err: any) {
         console.error("[Desktop Coaching] Analysis failed:", err);
         toast.error("Analysis failed: " + (err.message || "Unknown error"));
@@ -170,8 +180,31 @@ export default function DesktopCoachingPanel() {
         setIsAnalyzing(false);
       }
     },
-    [userGoal, guidance]
+    [userGoal, guidance, overlayMode]
   );
+
+  // Clean up overlay on unmount
+  useEffect(() => {
+    return () => {
+      if (overlayMode) hideOverlay();
+    };
+  }, [overlayMode]);
+
+  // Toggle overlay mode
+  const toggleOverlay = useCallback(async () => {
+    if (overlayMode) {
+      await hideOverlay();
+      setOverlayMode(false);
+      toast.info("Overlay dismissed");
+    } else {
+      setOverlayMode(true);
+      // If we have existing guidance, show it immediately
+      if (guidance?.guidance) {
+        await showGuidanceBanner(guidance.guidance);
+      }
+      toast.success("Overlay active — guidance will appear on top of other apps");
+    }
+  }, [overlayMode, guidance]);
 
   if (!isDesktop) return null;
 
@@ -215,7 +248,7 @@ export default function DesktopCoachingPanel() {
       </div>
 
       {/* Controls */}
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-3 flex-wrap">
         <button
           onClick={() => setAutoMode(!autoMode)}
           className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
@@ -226,6 +259,18 @@ export default function DesktopCoachingPanel() {
         >
           {autoMode ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
           {autoMode ? "Auto-Watch ON" : "Auto-Watch OFF"}
+        </button>
+
+        <button
+          onClick={toggleOverlay}
+          className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+            overlayMode
+              ? "bg-primary/10 text-primary border border-primary/30"
+              : "bg-secondary/60 text-muted-foreground border border-border/50 hover:bg-secondary"
+          }`}
+        >
+          {overlayMode ? <X className="w-3.5 h-3.5" /> : <Layers className="w-3.5 h-3.5" />}
+          {overlayMode ? "Overlay ON" : "Overlay OFF"}
         </button>
 
         {activeWindow && (

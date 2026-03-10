@@ -189,6 +189,37 @@ fn clear_clipboard_history(state: tauri::State<'_, ClipboardStore>) {
     store.history.clear();
 }
 
+/// Show the transparent overlay window.
+#[tauri::command]
+fn show_overlay(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("overlay") {
+        window.show().map_err(|e| e.to_string())?;
+        // Make it ignore mouse events (click-through)
+        window.set_ignore_cursor_events(true).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Hide the transparent overlay window.
+#[tauri::command]
+fn hide_overlay(app: tauri::AppHandle) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("overlay") {
+        window.hide().map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+/// Position the overlay window to match a specific monitor.
+#[tauri::command]
+fn position_overlay(app: tauri::AppHandle, x: i32, y: i32, width: u32, height: u32) -> Result<(), String> {
+    if let Some(window) = app.get_webview_window("overlay") {
+        use tauri::{LogicalPosition, LogicalSize};
+        window.set_position(LogicalPosition::new(x as f64, y as f64)).map_err(|e| e.to_string())?;
+        window.set_size(LogicalSize::new(width as f64, height as f64)).map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
 fn main() {
     // Initialize clipboard state
     let clipboard_state: ClipboardStore = Arc::new(Mutex::new(ClipboardState {
@@ -326,6 +357,9 @@ fn main() {
             get_clipboard_monitoring_status,
             clear_clipboard_history,
             scan_directory,
+            show_overlay,
+            hide_overlay,
+            position_overlay,
         ])
         .run(tauri::generate_context!())
         .expect("Failed to launch Glass AI Desktop");

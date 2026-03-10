@@ -14,6 +14,7 @@
     "windows": [
       {
         "title": "Glass AI",
+        "label": "main",
         "width": 1200,
         "height": 800,
         "minWidth": 800,
@@ -22,6 +23,20 @@
         "fullscreen": false,
         "transparent": false,
         "decorations": true
+      },
+      {
+        "title": "Glass AI Overlay",
+        "label": "overlay",
+        "url": "/overlay.html",
+        "width": 1920,
+        "height": 1080,
+        "resizable": false,
+        "fullscreen": true,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "visible": false
       }
     ],
     "security": {
