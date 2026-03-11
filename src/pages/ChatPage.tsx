@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import {
   Send,
   Sparkles,
