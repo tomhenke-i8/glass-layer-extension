@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useSearchParams } from "react-router-dom";
 import { fetchSessions } from "@/lib/api";
 import RecentSessions from "@/components/RecentSessions";
