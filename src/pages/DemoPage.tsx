@@ -295,13 +295,13 @@ const slides: DemoSlide[] = [
     tag: "Get Started",
     tagColor: "bg-primary/20 text-primary",
     title: "Ready to Try Glass AI?",
-    subtitle: "Install the Chrome extension or explore the dashboard to see your coaching sessions, reports, and achievements.",
+    subtitle: "Install the extension or explore the dashboard. 14-day free trial — full features, no credit card required.",
     icon: Download,
     bullets: [
-      "Install the Chrome extension in one click",
-      "Works on any website immediately",
-      "Free to start — no credit card required",
-      "Your data stays private and under your control",
+      "One download — works immediately",
+      "14-day free trial with full agent power",
+      "No credit card required to start",
+      "Per-action consent keeps you in control",
     ],
     visual: (
       <div className="rounded-xl border border-border overflow-hidden bg-card shadow-lg w-full max-w-md">
