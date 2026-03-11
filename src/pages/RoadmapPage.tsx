@@ -93,10 +93,10 @@ export default function RoadmapPage() {
 
     if (req.user_voted) {
       await supabase.from("feature_request_votes").delete().eq("request_id", req.id).eq("user_id", user.id);
-      await supabase.from("feature_requests").update({ votes: Math.max(0, req.votes - 1) }).eq("id", req.id);
+      await supabase.rpc("increment_votes", { p_request_id: req.id, p_delta: -1 });
     } else {
       await supabase.from("feature_request_votes").insert({ request_id: req.id, user_id: user.id });
-      await supabase.from("feature_requests").update({ votes: req.votes + 1 }).eq("id", req.id);
+      await supabase.rpc("increment_votes", { p_request_id: req.id, p_delta: 1 });
     }
 
     setVotingIds(prev => { const n = new Set(prev); n.delete(req.id); return n; });

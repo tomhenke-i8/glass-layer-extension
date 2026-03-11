@@ -35,7 +35,7 @@ export default function HelpButton() {
     <Popover>
       <PopoverTrigger asChild>
         <button
-          className="fixed top-4 right-4 z-[60] h-9 w-9 rounded-full bg-secondary/80 backdrop-blur border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors shadow-sm"
+          className="fixed top-20 right-4 z-[60] md:top-4 h-9 w-9 rounded-full bg-secondary/80 backdrop-blur border border-border/50 flex items-center justify-center text-muted-foreground hover:text-foreground hover:bg-secondary transition-colors shadow-sm"
           aria-label="Help"
         >
           <HelpCircle className="h-4 w-4" />
