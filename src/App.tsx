@@ -35,6 +35,8 @@ import AgentPage from "@/pages/AgentPage";
 import TaskTemplatesPage from "@/pages/TaskTemplatesPage";
 import MarketplacePage from "@/pages/MarketplacePage";
 import SupportPage from "@/pages/SupportPage";
+import RoadmapPage from "@/pages/RoadmapPage";
+import HelpButton from "@/components/HelpButton";
 
 const queryClient = new QueryClient();
 
