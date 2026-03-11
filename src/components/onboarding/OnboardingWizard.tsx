@@ -175,8 +175,8 @@ function MonitoringStep({ value, onChange }: { value: string; onChange: (v: "alw
       id: "always_on" as const,
       icon: Eye,
       title: "Always Watching",
-      description: "Glass AI passively observes your browsing, captures useful data, detects opportunities to help, and surfaces suggestions in real-time. This is the most powerful mode.",
-      benefits: ["Auto-captures names, emails, reference numbers", "Proactive suggestions when it detects a task", "Builds your Second Brain continuously", "Daily reports with full context"],
+      description: "Glass AI monitors your browsing context to proactively offer agent assistance, detect task opportunities, and surface relevant templates in real-time. This is the most powerful mode.",
+      benefits: ["Detects tasks and offers agent templates", "Proactive assistance when it spots an opportunity", "Richer context for more accurate agent actions", "Daily reports with full context"],
     },
     {
       id: "on_demand" as const,
