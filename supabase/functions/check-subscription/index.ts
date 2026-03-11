@@ -69,10 +69,17 @@ serve(async (req) => {
       });
     }
 
-    const subscriptionEnd = new Date(activeSub.current_period_end * 1000).toISOString();
-    const productId = activeSub.items.data[0].price.product as string;
+    // Safely convert Stripe timestamps (could be number or undefined)
+    const periodEnd = activeSub.current_period_end;
+    const subscriptionEnd = periodEnd && typeof periodEnd === "number"
+      ? new Date(periodEnd * 1000).toISOString()
+      : null;
+    const productId = activeSub.items.data[0]?.price?.product as string ?? null;
     const isTrial = activeSub.status === "trialing";
-    const trialEnd = activeSub.trial_end ? new Date(activeSub.trial_end * 1000).toISOString() : null;
+    const rawTrialEnd = activeSub.trial_end;
+    const trialEnd = rawTrialEnd && typeof rawTrialEnd === "number"
+      ? new Date(rawTrialEnd * 1000).toISOString()
+      : null;
 
     logStep("Active subscription found", { 
       subscriptionId: activeSub.id, 
