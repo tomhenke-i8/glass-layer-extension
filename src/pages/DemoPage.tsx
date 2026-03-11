@@ -170,8 +170,8 @@ const slides: DemoSlide[] = [
   {
     tag: "Live Example",
     tagColor: "bg-primary/20 text-primary",
-    title: "The Universal Task Engine",
-    subtitle: "Pick a real-world scenario and watch Glass AI guide a user step-by-step — from vague intent to task completion, on any website.",
+    title: "The Agent in Action",
+    subtitle: "Pick a real-world scenario and watch Glass AI execute a task — from plain-language request to completed action, with full consent controls.",
     icon: Monitor,
     fullWidth: <LiveWalkthrough />,
   },
