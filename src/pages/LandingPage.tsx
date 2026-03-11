@@ -15,6 +15,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 
 const LandingPage = () => {
   const [chatOpen, setChatOpen] = useState(false);
+  usePageTitle("Your Window into OpenClaw Power");
 
   return (
     <div className="min-h-screen bg-background">

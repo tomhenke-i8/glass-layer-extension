@@ -53,6 +53,7 @@ function useInstalledExtensionVersion() {
 
 const DownloadExtension = () => {
   const [downloading, setDownloading] = useState(false);
+  usePageTitle("Download Extension");
   const [downloaded, setDownloaded] = useState(false);
   const navigate = useNavigate();
   const { installedVersion, status, latestVersion } = useInstalledExtensionVersion();
