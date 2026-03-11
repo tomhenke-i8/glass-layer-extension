@@ -31,7 +31,7 @@ const SupportPage = () => {
             <ExternalLink className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div>
               <p className="font-medium text-foreground">Website</p>
-              <p className="text-sm text-muted-foreground">innov8.healthcare</p>
+              <p className="text-sm text-muted-foreground">glassai.dev</p>
             </div>
           </a>
         </div>
