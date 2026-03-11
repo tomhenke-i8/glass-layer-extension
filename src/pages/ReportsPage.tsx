@@ -32,6 +32,7 @@ function TipSection({ items, label, icon, colorClass }: TipSectionProps) {
 }
 
 export default function ReportsPage() {
+  usePageTitle("Reports");
   const { data: reports = [], isLoading } = useQuery({
     queryKey: ["reports"],
     queryFn: () => fetchReports(30),

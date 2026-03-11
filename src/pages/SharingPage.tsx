@@ -9,6 +9,7 @@ import QrCodeModal from "@/components/QrCodeModal";
 
 export default function SharingPage() {
   const { user } = useAuth();
+  usePageTitle("Sharing");
   const [inviteEmail, setInviteEmail] = useState("");
   const [qrTarget, setQrTarget] = useState<{ url: string; title?: string } | null>(null);
 

@@ -14,6 +14,7 @@ const tierList = Object.values(TIERS);
 
 export default function BillingPage() {
   const { user, subscription, refreshSubscription } = useAuth();
+  usePageTitle("Billing");
   const [checkingOut, setCheckingOut] = useState<string | null>(null);
   const [managingPortal, setManagingPortal] = useState(false);
   const [searchParams] = useSearchParams();

@@ -81,6 +81,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { tier, sessionCount } = useUserTier();
   useTierCelebration();
+  usePageTitle("Dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");

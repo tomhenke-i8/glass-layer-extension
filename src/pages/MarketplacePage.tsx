@@ -42,6 +42,7 @@ const CATEGORIES = ["All", "Sales", "Email", "Productivity", "Finance", "Social"
 
 export default function MarketplacePage() {
   const { user } = useAuth();
+  usePageTitle("Marketplace");
   const { startRun, activeRun, isLoading: agentLoading } = useAgentRun();
   const { canPublishToMarketplace, isFreeTier, canCreateCustomAgents } = useSubscriptionGating();
   const [agents, setAgents] = useState<MarketplaceAgent[]>([]);

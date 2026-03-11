@@ -24,6 +24,7 @@ type FilterStatus = "all" | "pending" | "resolved";
 
 const FollowUpQueue = () => {
   const [filter, setFilter] = useState<FilterStatus>("all");
+  usePageTitle("Follow-ups");
   const queryClient = useQueryClient();
 
   const { data: followups = [], isLoading } = useQuery({

@@ -67,6 +67,7 @@ function computePerfectDays(sessions: { created_at: string; result: string | nul
 
 export default function AchievementsPage() {
   const { user } = useAuth();
+  usePageTitle("Achievements");
 
   const { data: stats } = useQuery<Stats>({
     queryKey: ["achievement-stats", user?.id],

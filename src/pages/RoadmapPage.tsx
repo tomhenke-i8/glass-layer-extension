@@ -36,6 +36,7 @@ const CATEGORIES = ["Agents", "Connectors", "UI", "Safety", "Other"];
 export default function RoadmapPage() {
   const { user } = useAuth();
   const [requests, setRequests] = useState<FeatureRequest[]>([]);
+  usePageTitle("Roadmap");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Other");

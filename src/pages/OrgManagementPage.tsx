@@ -47,6 +47,7 @@ const roleColors: Record<OrgRole, string> = {
 
 export default function OrgManagementPage() {
   const { user } = useAuth();
+  usePageTitle("Organization");
   const [orgs, setOrgs] = useState<Org[]>([]);
   const [selectedOrg, setSelectedOrg] = useState<Org | null>(null);
   const [members, setMembers] = useState<OrgMember[]>([]);

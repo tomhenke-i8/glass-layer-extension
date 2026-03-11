@@ -32,6 +32,7 @@ interface ChatMessage {
 
 export default function ChatPage() {
   const navigate = useNavigate();
+  usePageTitle("Chat");
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);

@@ -1,7 +1,9 @@
 import { Download, Chrome, Code, Terminal } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 export default function ExtensionPage() {
+  usePageTitle("Extension");
   return (
     <div className="space-y-8 animate-slide-up">
       <div>

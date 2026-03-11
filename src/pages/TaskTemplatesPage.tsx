@@ -215,6 +215,7 @@ const RISK_BADGE: Record<string, { variant: "default" | "secondary" | "destructi
 
 export default function TaskTemplatesPage() {
   const [search, setSearch] = useState("");
+  usePageTitle("Templates");
   const [category, setCategory] = useState("All");
   const { startRun, activeRun, isLoading } = useAgentRun();
 

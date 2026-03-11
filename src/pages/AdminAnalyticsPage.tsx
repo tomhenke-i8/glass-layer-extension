@@ -23,6 +23,7 @@ const CHART_COLORS = [
 
 export default function AdminAnalyticsPage() {
   const { user } = useAuth();
+  usePageTitle("Analytics");
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     totalSessions: 0,

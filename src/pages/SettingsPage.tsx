@@ -179,6 +179,7 @@ function ReconfigureSection() {
 
 export default function SettingsPage() {
   const { preferences, savePreferences } = useUserPreferences();
+  usePageTitle("Settings");
   const [aiStyle, setAiStyle] = useState<AiStyle>("concise");
   const [privacyTier, setPrivacyTier] = useState<PrivacyTier>("encrypted");
   const [reportTime, setReportTime] = useState("18:00");

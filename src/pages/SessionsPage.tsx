@@ -9,6 +9,7 @@ import { SessionsSkeleton } from "@/components/PageSkeletons";
 
 export default function SessionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  usePageTitle("Sessions");
   const domainFilter = searchParams.get("domain") || undefined;
 
   const { data: sessions = [], isLoading } = useQuery({
