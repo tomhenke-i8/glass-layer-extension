@@ -36,7 +36,7 @@ function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
       <div>
         <h2 className="text-2xl font-bold text-foreground mb-2">Welcome to Glass AI</h2>
         <p className="text-muted-foreground max-w-md mx-auto">
-          Tell us what you need to accomplish on any website, and we'll guide you step-by-step. Try your first task to get started!
+          Your AI agent is ready. Tell it what you need done — email, calendar, LinkedIn, bill pay, and more. You approve every action.
         </p>
       </div>
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
