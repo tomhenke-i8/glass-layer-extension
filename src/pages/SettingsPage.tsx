@@ -8,6 +8,7 @@ import CrossProductBridge from "@/components/settings/CrossProductBridge";
 import DataExportSection from "@/components/settings/DataExportSection";
 import BehavioralMemoryViewer from "@/components/settings/BehavioralMemoryViewer";
 import CapturedValuesSection from "@/components/settings/CapturedValuesSection";
+import ConnectorWizards from "@/components/settings/ConnectorWizards";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
