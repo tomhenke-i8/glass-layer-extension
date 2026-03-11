@@ -82,14 +82,14 @@ const slides: DemoSlide[] = [
   {
     tag: "How It Works",
     tagColor: "bg-accent/20 text-accent",
-    title: "Tell It What You Want",
-    subtitle: "Just describe your goal in plain English. Glass AI's AI analyzes the page and creates a personalized action plan.",
+    title: "Just Tell It What You Need",
+    subtitle: "Describe your goal in plain English, or pick a one-click task template. Glass AI plans the steps and asks for your approval.",
     icon: Brain,
     bullets: [
-      '"Change my profile picture on LinkedIn"',
       '"Cancel my Netflix subscription"',
-      '"Set up email filters in Gmail"',
-      '"Find the cheapest flight to Tokyo"',
+      '"Send a LinkedIn connection request to Sarah"',
+      '"Pay my electric bill"',
+      '"Book an Uber to the airport"',
     ],
     visual: (
       <MockBrowser>
