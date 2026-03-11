@@ -50,14 +50,14 @@ const slides: DemoSlide[] = [
   {
     tag: "What is Glass AI?",
     tagColor: "bg-primary/20 text-primary",
-    title: "Your AI Web Coach",
-    subtitle: "Glass AI watches what you're trying to do on any website and guides you step-by-step — like having an expert looking over your shoulder.",
+    title: "Your AI Agent, Simplified",
+    subtitle: "Glass AI gives you the full power of OpenClaw — without the GitHub repos, API keys, or terminal commands. Just tell it what you need done.",
     icon: Compass,
     bullets: [
-      "Works as a Chrome extension on any website",
-      "Understands your goal and creates a step-by-step plan",
-      "Highlights exactly where to click, type, or scroll",
-      "Learns from your sessions to get smarter over time",
+      "Chat-first interface — describe your task in plain language",
+      "One-click task templates for common real-world actions",
+      "Per-action consent — you approve everything before it runs",
+      "Full audit log and live activity feed",
     ],
     visual: (
       <MockBrowser>
@@ -67,12 +67,12 @@ const slides: DemoSlide[] = [
           <div className="relative mt-4 p-3 rounded-lg border-2 border-primary bg-primary/5">
             <div className="flex items-center gap-2 mb-2">
               <Compass className="w-4 h-4 text-primary" />
-              <span className="text-xs font-semibold text-primary">Glass AI</span>
+              <span className="text-xs font-semibold text-primary">Glass AI Agent</span>
             </div>
-            <p className="text-xs text-muted-foreground">Click "Account Settings" in the top-right menu</p>
+            <p className="text-xs text-muted-foreground">I'll cancel your Hulu subscription. Approve to proceed.</p>
             <div className="mt-2 flex gap-2">
-              <div className="px-2 py-1 rounded bg-primary/20 text-[10px] text-primary font-medium">Step 1 of 4</div>
-              <div className="px-2 py-1 rounded bg-success/20 text-[10px] text-success font-medium">95% confident</div>
+              <div className="px-2 py-1 rounded bg-primary/20 text-[10px] text-primary font-medium">Step 1 of 3</div>
+              <div className="px-2 py-1 rounded bg-success/20 text-[10px] text-success font-medium">Awaiting approval</div>
             </div>
           </div>
         </div>
