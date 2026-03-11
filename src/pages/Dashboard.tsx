@@ -40,8 +40,8 @@ function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
         </p>
       </div>
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Button onClick={() => navigate("/coach")} size="lg" className="gap-2">
-          Try Your First Task
+        <Button onClick={() => navigate("/agent")} size="lg" className="gap-2">
+          Run Your First Agent
           <ArrowRight className="w-4 h-4" />
         </Button>
         <Button onClick={() => navigate("/download")} variant="outline" size="lg">
