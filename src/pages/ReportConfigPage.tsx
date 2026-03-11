@@ -52,6 +52,7 @@ interface ReportConfig {
 
 export default function ReportConfigPage() {
   const { user } = useAuth();
+  usePageTitle("Report Config");
   const queryClient = useQueryClient();
   const [showWizard, setShowWizard] = useState(false);
   const [wizardStep, setWizardStep] = useState(0);

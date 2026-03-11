@@ -25,6 +25,7 @@ function formatDuration(seconds?: number): string {
 
 export default function SessionDetailPage() {
   const { id } = useParams<{ id: string }>();
+  usePageTitle("Session Detail");
 
   const { data: session, isLoading } = useQuery({
     queryKey: ["session", id],

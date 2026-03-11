@@ -336,6 +336,7 @@ const slides: DemoSlide[] = [
 
 export default function DemoPage() {
   const [current, setCurrent] = useState(0);
+  usePageTitle("Demo");
   const slide = slides[current];
   const Icon = slide.icon;
 

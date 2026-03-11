@@ -49,6 +49,7 @@ function sendTokensToExtension(session: { access_token: string; refresh_token?: 
 
 export default function AuthPage() {
   const { user, session } = useAuth();
+  usePageTitle("Sign In");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [isSignUp, setIsSignUp] = useState(false);
