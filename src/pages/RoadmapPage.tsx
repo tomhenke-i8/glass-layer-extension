@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { motion } from "framer-motion";
 import { Sparkles, ChevronUp, Send, Rocket, Users, Globe, Eye, Zap, Mail, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
