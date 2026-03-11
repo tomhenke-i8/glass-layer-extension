@@ -30,8 +30,13 @@ const LandingPage = () => {
       <ErrorBoundary><SocialProof /></ErrorBoundary>
       <ErrorBoundary><CTA /></ErrorBoundary>
       <footer className="border-t border-border py-8">
-        <div className="container mx-auto px-6 text-center text-sm text-muted-foreground">
-          © 2026 Glass AI — Your window into OpenClaw power. Simple. Safe. Actually works.
+        <div className="container mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+          <span>© 2026 Glass AI — Your window into OpenClaw power.</span>
+          <div className="flex items-center gap-4">
+            <a href="/roadmap" className="hover:text-foreground transition-colors">Roadmap & Feature Requests</a>
+            <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
+            <a href="/support" className="hover:text-foreground transition-colors">Support</a>
+          </div>
         </div>
       </footer>
 

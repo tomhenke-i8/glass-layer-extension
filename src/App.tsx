@@ -35,6 +35,8 @@ import AgentPage from "@/pages/AgentPage";
 import TaskTemplatesPage from "@/pages/TaskTemplatesPage";
 import MarketplacePage from "@/pages/MarketplacePage";
 import SupportPage from "@/pages/SupportPage";
+import RoadmapPage from "@/pages/RoadmapPage";
+import HelpButton from "@/components/HelpButton";
 
 const queryClient = new QueryClient();
 
@@ -47,6 +49,7 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
             <CommandPalette />
+            <HelpButton />
             <Routes>
               {/* Public pages */}
               <Route path="/" element={<DesktopRedirect />} />
@@ -56,6 +59,7 @@ const App = () => (
               <Route path="/demo" element={<DemoPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/support" element={<SupportPage />} />
+              <Route path="/roadmap" element={<RoadmapPage />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
