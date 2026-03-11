@@ -14,7 +14,7 @@ import NotificationCenter from "@/components/NotificationCenter";
 import NotificationToast from "@/components/NotificationToast";
 import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 
-const EXTENSION_CURRENT_VERSION = "0.6.0";
+const EXTENSION_CURRENT_VERSION = "0.6.1";
 
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
