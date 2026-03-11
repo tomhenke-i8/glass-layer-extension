@@ -1,41 +1,41 @@
 import { motion } from "framer-motion";
-import { ShieldCheck, Globe, Navigation, Zap, Lock, Brain } from "lucide-react";
+import { MessageSquare, LayoutTemplate, Shield, Zap, FileText, Package } from "lucide-react";
 
 const features = [
   {
-    icon: ShieldCheck,
-    title: "Guidance You Can Trust",
-    description: "Every suggestion is independently verified by 3 AI checks before you see it — so you never click the wrong thing.",
+    icon: MessageSquare,
+    title: "Chat-First Interface",
+    description: "Tell Glass AI what you need in plain language. It plans the steps, then executes — with your approval at every stage.",
     accent: "primary",
   },
   {
-    icon: Globe,
-    title: "Works on Any Website",
-    description: "From government portals to banking apps to HR systems — no setup, no integrations, no pre-recording required.",
+    icon: LayoutTemplate,
+    title: "One-Click Task Templates",
+    description: "Pre-built agents for common tasks: cancel subscriptions, pay bills, send emails, schedule meetings — no setup needed.",
     accent: "primary",
   },
   {
-    icon: Navigation,
-    title: "Real-Time, Step-by-Step",
-    description: "See exactly where to click, what to type, and when to submit — highlighted right on the page as you go.",
+    icon: Shield,
+    title: "Per-Action Consent",
+    description: "You approve every single action before it happens. Nothing runs without your explicit OK. Safe Web Mode keeps you protected.",
     accent: "accent",
   },
   {
     icon: Zap,
-    title: "Instant Answers",
-    description: "Common tasks load guidance before you even ask. Feels like the website already knows what you need.",
+    title: "Real-World Actions",
+    description: "Email, calendar, LinkedIn, Uber, bill pay, government portals — Glass AI works across the real web, not just demos.",
     accent: "accent",
   },
   {
-    icon: Lock,
-    title: "Your Data Stays Yours",
-    description: "Local-first processing with HIPAA-grade auto-masking. Nothing leaves your device unless you explicitly allow it.",
+    icon: FileText,
+    title: "Full Audit Log",
+    description: "Every action is logged with timestamps, screenshots, and results. Review what your agent did at any time in the activity feed.",
     accent: "primary",
   },
   {
-    icon: Brain,
-    title: "Never Forget Anything",
-    description: "Ask 'What was that confirmation number?' and get answers instantly from your browsing history.",
+    icon: Package,
+    title: "Agent Marketplace",
+    description: "Discover agents built by others, or publish your own. Browse by category, install with one click, and start running immediately.",
     accent: "primary",
   },
 ];
@@ -52,12 +52,12 @@ const Features = () => {
         >
           <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">Why Glass AI</p>
           <h2 className="text-3xl md:text-5xl font-bold mb-4">
-            The web wasn't built for you.
+            Agent power,
             <br />
-            <span className="text-gradient-warm">We fixed that.</span>
+            <span className="text-gradient-warm">without the complexity.</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            Stop struggling with confusing websites. Get guided to the finish line — every time.
+            All the power of OpenClaw. None of the GitHub repos, API keys, or terminal commands.
           </p>
         </motion.div>
 
@@ -71,7 +71,6 @@ const Features = () => {
               viewport={{ once: true }}
               transition={{ delay: i * 0.08 }}
             >
-              {/* Subtle corner glow on hover */}
               <div className="absolute top-0 right-0 w-24 h-24 rounded-tr-2xl bg-primary/0 group-hover:bg-primary/5 blur-2xl transition-all duration-500" />
               
               <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-4 transition-colors ${

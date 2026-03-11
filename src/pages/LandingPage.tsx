@@ -31,7 +31,7 @@ const LandingPage = () => {
       <ErrorBoundary><CTA /></ErrorBoundary>
       <footer className="border-t border-border py-8">
         <div className="container mx-auto px-6 text-center text-sm text-muted-foreground">
-          © 2026 Glass AI — The Universal Task Engine for the Web.
+          © 2026 Glass AI — Your window into OpenClaw power. Simple. Safe. Actually works.
         </div>
       </footer>
 

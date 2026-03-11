@@ -1,35 +1,35 @@
 import { motion } from "framer-motion";
-import { DollarSign, Pill, Plane, FileText, XCircle } from "lucide-react";
+import { Mail, Calendar, Linkedin, Car, DollarSign } from "lucide-react";
 
 const useCases = [
   {
+    icon: Mail,
+    title: "Draft & send emails",
+    site: "Gmail, Outlook",
+    story: "Compose, reply, and follow up — all from a chat command",
+  },
+  {
+    icon: Calendar,
+    title: "Schedule meetings",
+    site: "Google Calendar",
+    story: "Find open slots and send invites automatically",
+  },
+  {
+    icon: Linkedin,
+    title: "LinkedIn outreach",
+    site: "LinkedIn",
+    story: "Connection requests, messages, and follow-ups at scale",
+  },
+  {
+    icon: Car,
+    title: "Book an Uber",
+    site: "Uber, Lyft",
+    story: "Request a ride with a single command",
+  },
+  {
     icon: DollarSign,
-    title: "Change 401(k) contributions",
-    site: "Benefits portals",
-    story: "What used to take 20 minutes of hunting through menus",
-  },
-  {
-    icon: Pill,
-    title: "Check medication coverage",
-    site: "Health plan portals",
-    story: "No more deciphering formulary PDFs",
-  },
-  {
-    icon: Plane,
-    title: "Enroll in TSA PreCheck",
-    site: "Government sites",
-    story: "Navigate DHS.gov like a pro",
-  },
-  {
-    icon: FileText,
-    title: "File unemployment claims",
-    site: "State portals",
-    story: "Step-by-step through the maze",
-  },
-  {
-    icon: XCircle,
-    title: "Cancel hidden subscriptions",
-    site: "SaaS & consumer apps",
+    title: "Pay bills & cancel subscriptions",
+    site: "Any billing portal",
     story: "Find the cancel button they hid from you",
   },
 ];
@@ -43,12 +43,12 @@ const UseCases = () => (
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
-        <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">Real tasks, real help</p>
+        <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">Real-world actions</p>
         <h2 className="text-3xl md:text-5xl font-bold mb-4">
-          The tasks <span className="text-gradient-warm">nobody wants to do.</span>
+          Things your agent <span className="text-gradient-warm">actually does.</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Frustrating, multi-step tasks on confusing websites — solved with guided navigation.
+          Not demos. Not simulations. Real actions on real websites — with your approval every step of the way.
         </p>
       </motion.div>
 

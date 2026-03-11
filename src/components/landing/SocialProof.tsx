@@ -1,10 +1,10 @@
 import { motion } from "framer-motion";
-import { Globe, Plug, ShieldCheck, Clock } from "lucide-react";
+import { Shield, Clock, Bot, Plug } from "lucide-react";
 
 const stats = [
-  { icon: Globe, value: "10,000+", label: "Websites supported" },
-  { icon: Clock, value: "<2 min", label: "Average task time" },
-  { icon: ShieldCheck, value: "HIPAA", label: "Compliant by default" },
+  { icon: Bot, value: "100+", label: "Agent templates" },
+  { icon: Clock, value: "14 days", label: "Free trial" },
+  { icon: Shield, value: "Per-action", label: "User consent" },
   { icon: Plug, value: "Zero", label: "Setup required" },
 ];
 
