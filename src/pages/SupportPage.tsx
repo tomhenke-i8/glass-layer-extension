@@ -23,7 +23,7 @@ const SupportPage = () => {
           </a>
 
           <a
-            href="https://innov8.healthcare"
+            href="https://glassai.dev"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-start gap-3 rounded-lg border border-border bg-card p-5 hover:border-primary/50 transition-colors"
