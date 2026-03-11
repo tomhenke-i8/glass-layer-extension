@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Glass AI – Easy OpenClaw",
-  "version": "0.6.0",
-  "description": "The simple, safe, one-click version of OpenClaw that actually works.",
+  "name": "Glass AI – Your Window into OpenClaw Power",
+  "version": "0.6.1",
+  "description": "Simple. Safe. Actually works.",
   "permissions": ["activeTab", "storage", "scripting", "contextMenus", "alarms"],
   "action": {
     "default_popup": "popup.html",
