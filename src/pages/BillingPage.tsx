@@ -1,107 +1,66 @@
 import { useState, useEffect } from "react";
-import { Check, Crown, Zap, Shield, Sparkles, Loader2 } from "lucide-react";
+import { Check, Sparkles, Loader2, ExternalLink, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
+import { TIERS, type TierId } from "@/lib/stripe-tiers";
+import { useSearchParams } from "react-router-dom";
 
-const plans = [
-  {
-    id: "free",
-    name: "Starter",
-    price: "$0",
-    period: "forever",
-    description: "Get started with AI-guided browsing",
-    icon: Zap,
-    features: [
-      "5 coaching sessions/day",
-      "Basic page analysis",
-      "Session history (7 days)",
-      "Community support",
-    ],
-    gated: [],
-  },
-  {
-    id: "pro",
-    name: "Pro",
-    price: "$19",
-    period: "/month",
-    description: "Unlock the full Glass AI experience",
-    icon: Crown,
-    popular: true,
-    features: [
-      "Unlimited coaching sessions",
-      "Voice Companion",
-      "Daily AI Reports",
-      "Behavioral Memory (90 days)",
-      "PII auto-redaction",
-      "Priority support",
-    ],
-    gated: ["voice", "daily-reports", "memory-90"],
-  },
-  {
-    id: "enterprise",
-    name: "Enterprise",
-    price: "Custom",
-    period: "",
-    description: "For teams and organizations",
-    icon: Shield,
-    features: [
-      "Everything in Pro",
-      "Organization management",
-      "SSO & SAML",
-      "HIPAA BAA available",
-      "Custom retention policies",
-      "Dedicated support",
-    ],
-    gated: ["org-management", "sso", "hipaa"],
-  },
-];
+const tierList = Object.values(TIERS);
 
 export default function BillingPage() {
-  const { user } = useAuth();
-  const [currentPlan, setCurrentPlan] = useState("free");
-  const [loading, setLoading] = useState(true);
-  const [upgrading, setUpgrading] = useState<string | null>(null);
+  const { user, subscription, refreshSubscription } = useAuth();
+  const [checkingOut, setCheckingOut] = useState<string | null>(null);
+  const [managingPortal, setManagingPortal] = useState(false);
+  const [searchParams] = useSearchParams();
 
+  // Handle success/cancel redirects
   useEffect(() => {
-    if (!user) return;
-    (async () => {
-      const { data } = await supabase
-        .from("subscriptions")
-        .select("plan")
-        .eq("user_id", user.id)
-        .maybeSingle();
-      setCurrentPlan(data?.plan || "free");
-      setLoading(false);
-    })();
-  }, [user]);
-
-  const handleUpgrade = async (planId: string) => {
-    if (planId === "enterprise") {
-      window.open("mailto:tom@innov8.healthcare?subject=Glass AI Enterprise", "_blank");
-      return;
+    if (searchParams.get("success") === "true") {
+      toast.success("Subscription activated! Welcome aboard 🎉");
+      refreshSubscription();
     }
+    if (searchParams.get("cancelled") === "true") {
+      toast.info("Checkout cancelled. No changes were made.");
+    }
+  }, [searchParams, refreshSubscription]);
 
-    setUpgrading(planId);
-    // Mock upgrade — will wire to Stripe later
+  const handleCheckout = async (priceId: string) => {
+    setCheckingOut(priceId);
     try {
-      const { error } = await supabase
-        .from("subscriptions")
-        .upsert({ user_id: user!.id, plan: planId, status: "active" }, { onConflict: "user_id" });
+      const { data, error } = await supabase.functions.invoke("create-checkout", {
+        body: { priceId },
+      });
       if (error) throw error;
-      setCurrentPlan(planId);
-      toast.success(`Upgraded to ${planId === "pro" ? "Pro" : "Starter"}!`);
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
     } catch (e: any) {
-      toast.error(e.message || "Upgrade failed");
+      toast.error(e.message || "Failed to start checkout");
     } finally {
-      setUpgrading(null);
+      setCheckingOut(null);
     }
   };
 
-  if (loading) {
+  const handleManageSubscription = async () => {
+    setManagingPortal(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("customer-portal");
+      if (error) throw error;
+      if (data?.url) {
+        window.open(data.url, "_blank");
+      }
+    } catch (e: any) {
+      toast.error(e.message || "Failed to open billing portal");
+    } finally {
+      setManagingPortal(false);
+    }
+  };
+
+  if (subscription.loading) {
     return (
       <div className="flex h-64 items-center justify-center">
         <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
@@ -111,31 +70,74 @@ export default function BillingPage() {
 
   return (
     <div className="space-y-8 p-6 max-w-5xl mx-auto">
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Billing & Plans</h2>
-        <p className="text-muted-foreground mt-1">
-          Choose the plan that fits your workflow. Upgrade or downgrade anytime.
-        </p>
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-2xl font-bold tracking-tight">Billing & Plans</h2>
+          <p className="text-muted-foreground mt-1">
+            {subscription.subscribed
+              ? subscription.isTrial
+                ? `You're on a 14-day free trial of the ${subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1)} plan.`
+                : `You're on the ${subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1)} plan.`
+              : "Start your 14-day free trial — full features, no credit card required."}
+          </p>
+        </div>
+        <Button variant="ghost" size="sm" onClick={refreshSubscription}>
+          <RefreshCw className="h-4 w-4 mr-1" />
+          Refresh
+        </Button>
       </div>
 
+      {/* Current plan status bar */}
+      {subscription.subscribed && (
+        <Card className="border-primary/30 bg-primary/5">
+          <CardContent className="p-4 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <Badge variant="default" className="bg-primary text-primary-foreground">
+                {subscription.isTrial ? "Trial" : "Active"}
+              </Badge>
+              <span className="text-sm text-foreground">
+                {subscription.tier.charAt(0).toUpperCase() + subscription.tier.slice(1)} plan
+                {subscription.isTrial && subscription.trialEnd
+                  ? ` — trial ends ${new Date(subscription.trialEnd).toLocaleDateString()}`
+                  : subscription.subscriptionEnd
+                  ? ` — renews ${new Date(subscription.subscriptionEnd).toLocaleDateString()}`
+                  : ""}
+              </span>
+            </div>
+            <Button variant="outline" size="sm" onClick={handleManageSubscription} disabled={managingPortal}>
+              {managingPortal ? <Loader2 className="h-4 w-4 animate-spin mr-1" /> : <ExternalLink className="h-4 w-4 mr-1" />}
+              Manage Subscription
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       <div className="grid gap-6 md:grid-cols-3">
-        {plans.map((plan) => {
-          const isCurrent = currentPlan === plan.id;
+        {tierList.map((plan) => {
+          const isCurrent = subscription.subscribed && subscription.tier === plan.id;
           const Icon = plan.icon;
+          const isPopular = "popular" in plan && plan.popular;
 
           return (
             <Card
               key={plan.id}
               className={`relative flex flex-col transition-all ${
-                plan.popular
+                isPopular
                   ? "border-primary shadow-lg shadow-primary/10 scale-[1.02]"
+                  : isCurrent
+                  ? "border-primary/50 shadow-md"
                   : "border-border"
               }`}
             >
-              {plan.popular && (
+              {isPopular && (
                 <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-xs px-3">
                   <Sparkles className="w-3 h-3 mr-1" />
                   Most Popular
+                </Badge>
+              )}
+              {isCurrent && !isPopular && (
+                <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-xs px-3">
+                  Your Plan
                 </Badge>
               )}
 
@@ -165,32 +167,49 @@ export default function BillingPage() {
               </CardContent>
 
               <CardFooter>
-                <Button
-                  className="w-full"
-                  variant={isCurrent ? "outline" : plan.popular ? "default" : "secondary"}
-                  disabled={isCurrent || upgrading !== null}
-                  onClick={() => handleUpgrade(plan.id)}
-                >
-                  {upgrading === plan.id ? (
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                  ) : null}
-                  {isCurrent
-                    ? "Current Plan"
-                    : plan.id === "enterprise"
-                    ? "Contact Sales"
-                    : `Upgrade to ${plan.name}`}
-                </Button>
+                {isCurrent ? (
+                  <Button className="w-full" variant="outline" disabled>
+                    Current Plan
+                  </Button>
+                ) : (
+                  <Button
+                    className="w-full"
+                    variant={isPopular ? "default" : "secondary"}
+                    disabled={checkingOut !== null}
+                    onClick={() => handleCheckout(plan.price_id)}
+                  >
+                    {checkingOut === plan.price_id ? (
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    ) : null}
+                    {subscription.subscribed ? `Switch to ${plan.name}` : `Start Free Trial`}
+                  </Button>
+                )}
               </CardFooter>
             </Card>
           );
         })}
       </div>
 
+      {/* Free tier info */}
+      {!subscription.subscribed && (
+        <Card className="border-border/50 bg-card/50">
+          <CardContent className="p-6 text-center space-y-2">
+            <p className="text-sm font-medium text-foreground">
+              All plans include a 14-day free trial with full features
+            </p>
+            <p className="text-xs text-muted-foreground">
+              After your trial, you'll be limited to 5 AI-guided tasks per day until you subscribe.
+              No credit card required to start.
+            </p>
+          </CardContent>
+        </Card>
+      )}
+
       <Card className="border-border/50 bg-card/50">
         <CardContent className="p-6">
           <p className="text-xs text-muted-foreground text-center">
             Billing is powered by Stripe. Your payment information is never stored on our servers.
-            When Stripe is connected, you'll be redirected to a secure checkout page.
+            7-day money-back guarantee on all plans.
           </p>
         </CardContent>
       </Card>
