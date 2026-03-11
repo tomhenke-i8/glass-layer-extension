@@ -387,7 +387,7 @@ function SuggestionsStep({ prefs, onChange }: { prefs: any; onChange: (u: any) =
         })}
       </div>
       <p className="text-xs text-muted-foreground text-center">
-        These are always non-interruptive — they appear as gentle nudges on the Glass Layer.
+        These are always non-interruptive — they appear as gentle suggestions in the chat.
       </p>
     </div>
   );

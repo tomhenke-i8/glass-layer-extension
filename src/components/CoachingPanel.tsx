@@ -150,7 +150,7 @@ export default function CoachingPanel() {
         {isExtension ? (
           <>
             <Wifi className="w-3.5 h-3.5 text-primary" />
-            <span className="text-primary font-medium">Extension mode — overlays active on page</span>
+             <span className="text-primary font-medium">Extension mode — agent active</span>
           </>
         ) : (
           <>

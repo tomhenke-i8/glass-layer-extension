@@ -50,7 +50,7 @@ function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
       </div>
       <div className="pt-4 border-t border-border flex flex-col items-center gap-2">
         <p className="text-xs text-muted-foreground">
-          Complete a few tasks to unlock more features like session history, reports, and achievements.
+          Run a few agent tasks to unlock more features like session history, reports, and achievements.
         </p>
         <div className="flex items-center gap-3">
           <Button
