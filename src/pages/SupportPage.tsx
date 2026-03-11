@@ -18,7 +18,7 @@ const SupportPage = () => {
             <Mail className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div>
               <p className="font-medium text-foreground">Email Support</p>
-              <p className="text-sm text-muted-foreground">support@innov8.healthcare</p>
+              <p className="text-sm text-muted-foreground">support@glassai.dev</p>
             </div>
           </a>
 
