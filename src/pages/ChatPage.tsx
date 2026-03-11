@@ -131,7 +131,7 @@ export default function ChatPage() {
             </div>
             <div>
               <div className="text-sm font-bold text-foreground">Glass AI</div>
-              <div className="text-[11px] text-muted-foreground">Visual AI Companion</div>
+              <div className="text-[11px] text-muted-foreground">AI Agent Assistant</div>
             </div>
           </div>
           <div className="flex items-center gap-1">
