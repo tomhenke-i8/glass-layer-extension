@@ -346,6 +346,11 @@ export default function SettingsPage() {
           </div>
         </TabsContent>
 
+        {/* ===== Connectors Tab ===== */}
+        <TabsContent value="connectors" className="space-y-6 mt-6">
+          <ConnectorWizards />
+        </TabsContent>
+
         {/* ===== Privacy Tab ===== */}
         <TabsContent value="privacy" className="space-y-6 mt-6">
           {/* Privacy Tiers */}

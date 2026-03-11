@@ -7,14 +7,15 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ScrollArea } from "@/components/ui/scroll-area";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAgentRun } from "@/hooks/useAgentRun";
+import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 import {
   Search, Download, Star, Shield, Plus, Upload, Package,
-  TrendingUp, Users, Loader2,
+  Lock, Loader2,
 } from "lucide-react";
 
 interface MarketplaceAgent {
@@ -41,6 +42,7 @@ const CATEGORIES = ["All", "Sales", "Email", "Productivity", "Finance", "Social"
 export default function MarketplacePage() {
   const { user } = useAuth();
   const { startRun, activeRun, isLoading: agentLoading } = useAgentRun();
+  const { canPublishToMarketplace, isFreeTier, canCreateCustomAgents } = useSubscriptionGating();
   const [agents, setAgents] = useState<MarketplaceAgent[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
@@ -82,6 +84,11 @@ export default function MarketplacePage() {
 
   const handleInstall = async (agent: MarketplaceAgent) => {
     if (!user) return;
+    // Free tier: only free agents
+    if (isFreeTier && agent.price_cents > 0) {
+      toast.error("Upgrade to install paid agents");
+      return;
+    }
     const { error } = await supabase
       .from("marketplace_installs")
       .insert({ user_id: user.id, agent_id: agent.id });
@@ -91,7 +98,6 @@ export default function MarketplacePage() {
       return;
     }
     setInstalledIds(prev => new Set(prev).add(agent.id));
-    // Increment install count (best-effort)
     await supabase
       .from("marketplace_agents")
       .update({ install_count: agent.install_count + 1 })
@@ -110,6 +116,10 @@ export default function MarketplacePage() {
 
   const handlePublish = async () => {
     if (!user || !pubTitle || !pubDesc) return;
+    if (!canPublishToMarketplace) {
+      toast.error("Publishing requires a Pro plan or higher");
+      return;
+    }
     setPublishing(true);
     try {
       let steps: any[] = [];
@@ -158,9 +168,16 @@ export default function MarketplacePage() {
           </h1>
           <p className="text-muted-foreground">Discover, install, and share autonomous agents.</p>
         </div>
-        <Button onClick={() => setShowPublish(true)}>
-          <Plus className="h-4 w-4 mr-1" /> Publish Agent
-        </Button>
+        {canPublishToMarketplace ? (
+          <Button onClick={() => setShowPublish(true)}>
+            <Plus className="h-4 w-4 mr-1" /> Publish Agent
+          </Button>
+        ) : (
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Lock className="h-4 w-4" />
+            <span>Publishing requires <Link to="/billing" className="text-primary underline">Pro+</Link></span>
+          </div>
+        )}
       </div>
 
       {/* Search + filters */}
