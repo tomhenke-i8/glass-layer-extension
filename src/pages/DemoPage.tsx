@@ -117,16 +117,16 @@ const slides: DemoSlide[] = [
     ),
   },
   {
-    tag: "Step-by-Step",
+    tag: "Per-Action Consent",
     tagColor: "bg-success/20 text-success",
-    title: "Follow the Guided Path",
-    subtitle: "Each step shows exactly what to do with highlighted elements, confidence scores, and the ability to skip, pause, or go back.",
+    title: "You Approve Every Action",
+    subtitle: "Glass AI shows you each step before it acts. Approve, deny, or modify — you're always in control with a full audit trail.",
     icon: Zap,
     bullets: [
-      "Visual highlights on the exact element to interact with",
-      "Confidence score so you know how sure the AI is",
-      "Skip steps you've already done",
-      "Pause & resume anytime — your progress is saved",
+      "Every action requires your explicit approval",
+      "Full audit log with timestamps and results",
+      "Live activity feed shows what your agent is doing",
+      "Pause, resume, or cancel at any time",
     ],
     visual: (
       <MockBrowser>
