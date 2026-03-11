@@ -117,6 +117,7 @@ export default function BillingPage() {
           const isCurrent = subscription.subscribed && subscription.tier === plan.id;
           const Icon = plan.icon;
           const isPopular = "popular" in plan && plan.popular;
+          const isPower = plan.id === "power";
 
           return (
             <Card
@@ -138,6 +139,11 @@ export default function BillingPage() {
               {isCurrent && !isPopular && (
                 <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-xs px-3">
                   Your Plan
+                </Badge>
+              )}
+              {isPower && (
+                <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-secondary text-secondary-foreground text-xs px-3">
+                  Coming Soon
                 </Badge>
               )}
 
@@ -167,7 +173,16 @@ export default function BillingPage() {
               </CardContent>
 
               <CardFooter>
-                {isCurrent ? (
+                {isPower ? (
+                  <div className="w-full text-center space-y-2">
+                    <Button className="w-full" variant="outline" disabled>
+                      Team & Enterprise — Coming Soon
+                    </Button>
+                    <p className="text-[10px] text-muted-foreground">
+                      Team seats, shared connectors, and audit exports are on the roadmap.
+                    </p>
+                  </div>
+                ) : isCurrent ? (
                   <Button className="w-full" variant="outline" disabled>
                     Current Plan
                   </Button>
