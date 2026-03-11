@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { fetchReports, generateDailyReport } from "@/lib/api";
 import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb, Settings2 } from "lucide-react";
 import ScribeActivity from "@/components/reports/ScribeActivity";
