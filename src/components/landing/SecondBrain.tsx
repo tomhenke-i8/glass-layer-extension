@@ -1,26 +1,26 @@
 import { motion } from "framer-motion";
-import { Database, Search, Brain, BarChart3, Lock } from "lucide-react";
+import { Package, Star, Shield, Download } from "lucide-react";
 
-const capabilities = [
+const highlights = [
   {
-    icon: Database,
-    title: "Passive Capture",
-    desc: "Silently captures URLs, interactions, and conversations as you browse — building your personal knowledge base.",
+    icon: Package,
+    title: "Browse by Category",
+    desc: "Sales, email, productivity, finance, social, research — find the right agent for any job.",
   },
   {
-    icon: Search,
-    title: "Semantic Search",
-    desc: '"What AI video did I watch last week?" — natural language queries across your entire browsing history.',
+    icon: Download,
+    title: "One-Click Install",
+    desc: "Install any agent and run it immediately. No configuration, no API keys, no coding required.",
   },
   {
-    icon: Brain,
-    title: "Daily AI Synthesis",
-    desc: "Multi-agent analysis compares the day's observations and produces strategic insights you'd never spot alone.",
+    icon: Star,
+    title: "Community Ratings",
+    desc: "See install counts, ratings, and verified badges so you know which agents deliver results.",
   },
   {
-    icon: BarChart3,
-    title: "Auto-CRM",
-    desc: "Extracts prospect info from LinkedIn and email to populate CRM records — automatically, in the background.",
+    icon: Shield,
+    title: "Publish Your Own",
+    desc: "Built a great workflow? Package it as an agent and share it with the Glass AI community.",
   },
 ];
 
@@ -36,52 +36,32 @@ const SecondBrain = () => (
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
-        <p className="text-sm font-medium text-accent mb-3 tracking-wide uppercase">Beyond task guidance</p>
+        <p className="text-sm font-medium text-accent mb-3 tracking-wide uppercase">Agent Marketplace</p>
         <h2 className="text-3xl md:text-5xl font-bold mb-4">
-          Your <span className="text-gradient-warm">Second Brain</span>
+          Discover & share <span className="text-gradient-warm">powerful agents</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-          Glass AI passively captures your digital activity and stores it as a 
-          searchable, queryable repository — your personal memory layer for the web.
+          Browse a growing library of community-built agents, or publish your own.
+          Every agent runs with full consent controls and audit logging.
         </p>
       </motion.div>
 
       <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 max-w-5xl mx-auto mb-12">
-        {capabilities.map((cap, i) => (
+        {highlights.map((item, i) => (
           <motion.div
-            key={cap.title}
+            key={item.title}
             className="p-5 rounded-2xl border border-border/50 bg-card/40 backdrop-blur-sm hover:border-primary/20 transition-all duration-500"
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ delay: i * 0.1 }}
           >
-            <cap.icon className="w-8 h-8 text-accent mb-3" />
-            <h3 className="text-sm font-semibold text-foreground mb-1">{cap.title}</h3>
-            <p className="text-xs text-muted-foreground leading-relaxed">{cap.desc}</p>
+            <item.icon className="w-8 h-8 text-accent mb-3" />
+            <h3 className="text-sm font-semibold text-foreground mb-1">{item.title}</h3>
+            <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
           </motion.div>
         ))}
       </div>
-
-      {/* Privacy card */}
-      <motion.div
-        className="max-w-2xl mx-auto rounded-2xl border border-border/50 bg-card/60 backdrop-blur-sm p-6 flex items-start gap-4"
-        initial={{ opacity: 0, y: 20 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-      >
-        <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
-          <Lock className="w-5 h-5 text-primary" />
-        </div>
-        <div>
-          <h4 className="text-sm font-semibold text-foreground mb-1">Privacy First — Always</h4>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            Local-first with 30-day rolling storage. Cloud sync is encrypted and opt-in.
-            HIPAA auto-masking detects and redacts sensitive data before it's ever processed.
-            You control exactly what's captured with configurable privacy tiers.
-          </p>
-        </div>
-      </motion.div>
     </div>
   </section>
 );

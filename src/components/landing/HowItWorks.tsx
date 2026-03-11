@@ -1,26 +1,26 @@
 import { motion } from "framer-motion";
-import { MessageSquare, MousePointerClick, CheckCircle2 } from "lucide-react";
+import { MessageSquare, Bot, CheckCircle2 } from "lucide-react";
 
 const steps = [
   {
     icon: MessageSquare,
     number: "1",
     title: "Tell it what you need",
-    description: "Type your goal in plain language — like asking a friend who knows every website.",
+    description: "Type your goal in plain language — or pick a one-click task template. No code, no config, no setup.",
     color: "primary",
   },
   {
-    icon: MousePointerClick,
+    icon: Bot,
     number: "2",
-    title: "Follow the arrows",
-    description: "Glass AI highlights exactly where to click, what to fill in, and what to submit — right on the page.",
+    title: "Approve each action",
+    description: "Glass AI plans the steps and asks for your OK before every action. You stay in full control the entire time.",
     color: "accent",
   },
   {
     icon: CheckCircle2,
     number: "3",
     title: "Done",
-    description: "Task complete. No guesswork, no searching through help articles, no calling support.",
+    description: "Task complete. Full audit log, activity feed, and email summary available. Real results, zero guesswork.",
     color: "success",
   },
 ];
@@ -39,13 +39,12 @@ const HowItWorks = () => (
           Three steps. <span className="text-gradient-primary">Any task.</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-          No tutorials to watch. No documentation to read. Just results.
+          No terminal. No API keys. No documentation. Just tell it what you want done.
         </p>
       </motion.div>
 
       <div className="max-w-4xl mx-auto">
         <div className="grid md:grid-cols-3 gap-8 relative">
-          {/* Connector line */}
           <div className="hidden md:block absolute top-16 left-[20%] right-[20%] h-px bg-gradient-to-r from-primary/30 via-accent/30 to-success/30" />
 
           {steps.map((step, i) => (

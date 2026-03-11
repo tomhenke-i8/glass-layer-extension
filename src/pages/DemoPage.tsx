@@ -50,14 +50,14 @@ const slides: DemoSlide[] = [
   {
     tag: "What is Glass AI?",
     tagColor: "bg-primary/20 text-primary",
-    title: "Your AI Web Coach",
-    subtitle: "Glass AI watches what you're trying to do on any website and guides you step-by-step — like having an expert looking over your shoulder.",
+    title: "Your AI Agent, Simplified",
+    subtitle: "Glass AI gives you the full power of OpenClaw — without the GitHub repos, API keys, or terminal commands. Just tell it what you need done.",
     icon: Compass,
     bullets: [
-      "Works as a Chrome extension on any website",
-      "Understands your goal and creates a step-by-step plan",
-      "Highlights exactly where to click, type, or scroll",
-      "Learns from your sessions to get smarter over time",
+      "Chat-first interface — describe your task in plain language",
+      "One-click task templates for common real-world actions",
+      "Per-action consent — you approve everything before it runs",
+      "Full audit log and live activity feed",
     ],
     visual: (
       <MockBrowser>
@@ -67,12 +67,12 @@ const slides: DemoSlide[] = [
           <div className="relative mt-4 p-3 rounded-lg border-2 border-primary bg-primary/5">
             <div className="flex items-center gap-2 mb-2">
               <Compass className="w-4 h-4 text-primary" />
-              <span className="text-xs font-semibold text-primary">Glass AI</span>
+              <span className="text-xs font-semibold text-primary">Glass AI Agent</span>
             </div>
-            <p className="text-xs text-muted-foreground">Click "Account Settings" in the top-right menu</p>
+            <p className="text-xs text-muted-foreground">I'll cancel your Hulu subscription. Approve to proceed.</p>
             <div className="mt-2 flex gap-2">
-              <div className="px-2 py-1 rounded bg-primary/20 text-[10px] text-primary font-medium">Step 1 of 4</div>
-              <div className="px-2 py-1 rounded bg-success/20 text-[10px] text-success font-medium">95% confident</div>
+              <div className="px-2 py-1 rounded bg-primary/20 text-[10px] text-primary font-medium">Step 1 of 3</div>
+              <div className="px-2 py-1 rounded bg-success/20 text-[10px] text-success font-medium">Awaiting approval</div>
             </div>
           </div>
         </div>
@@ -82,14 +82,14 @@ const slides: DemoSlide[] = [
   {
     tag: "How It Works",
     tagColor: "bg-accent/20 text-accent",
-    title: "Tell It What You Want",
-    subtitle: "Just describe your goal in plain English. Glass AI's AI analyzes the page and creates a personalized action plan.",
+    title: "Just Tell It What You Need",
+    subtitle: "Describe your goal in plain English, or pick a one-click task template. Glass AI plans the steps and asks for your approval.",
     icon: Brain,
     bullets: [
-      '"Change my profile picture on LinkedIn"',
       '"Cancel my Netflix subscription"',
-      '"Set up email filters in Gmail"',
-      '"Find the cheapest flight to Tokyo"',
+      '"Send a LinkedIn connection request to Sarah"',
+      '"Pay my electric bill"',
+      '"Book an Uber to the airport"',
     ],
     visual: (
       <MockBrowser>
@@ -117,16 +117,16 @@ const slides: DemoSlide[] = [
     ),
   },
   {
-    tag: "Step-by-Step",
+    tag: "Per-Action Consent",
     tagColor: "bg-success/20 text-success",
-    title: "Follow the Guided Path",
-    subtitle: "Each step shows exactly what to do with highlighted elements, confidence scores, and the ability to skip, pause, or go back.",
+    title: "You Approve Every Action",
+    subtitle: "Glass AI shows you each step before it acts. Approve, deny, or modify — you're always in control with a full audit trail.",
     icon: Zap,
     bullets: [
-      "Visual highlights on the exact element to interact with",
-      "Confidence score so you know how sure the AI is",
-      "Skip steps you've already done",
-      "Pause & resume anytime — your progress is saved",
+      "Every action requires your explicit approval",
+      "Full audit log with timestamps and results",
+      "Live activity feed shows what your agent is doing",
+      "Pause, resume, or cancel at any time",
     ],
     visual: (
       <MockBrowser>
@@ -170,8 +170,8 @@ const slides: DemoSlide[] = [
   {
     tag: "Live Example",
     tagColor: "bg-primary/20 text-primary",
-    title: "The Universal Task Engine",
-    subtitle: "Pick a real-world scenario and watch Glass AI guide a user step-by-step — from vague intent to task completion, on any website.",
+    title: "The Agent in Action",
+    subtitle: "Pick a real-world scenario and watch Glass AI execute a task — from plain-language request to completed action, with full consent controls.",
     icon: Monitor,
     fullWidth: <LiveWalkthrough />,
   },
@@ -295,13 +295,13 @@ const slides: DemoSlide[] = [
     tag: "Get Started",
     tagColor: "bg-primary/20 text-primary",
     title: "Ready to Try Glass AI?",
-    subtitle: "Install the Chrome extension or explore the dashboard to see your coaching sessions, reports, and achievements.",
+    subtitle: "Install the extension or explore the dashboard. 14-day free trial — full features, no credit card required.",
     icon: Download,
     bullets: [
-      "Install the Chrome extension in one click",
-      "Works on any website immediately",
-      "Free to start — no credit card required",
-      "Your data stays private and under your control",
+      "One download — works immediately",
+      "14-day free trial with full agent power",
+      "No credit card required to start",
+      "Per-action consent keeps you in control",
     ],
     visual: (
       <div className="rounded-xl border border-border overflow-hidden bg-card shadow-lg w-full max-w-md">

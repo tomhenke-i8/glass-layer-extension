@@ -131,7 +131,7 @@ export default function ChatPage() {
             </div>
             <div>
               <div className="text-sm font-bold text-foreground">Glass AI</div>
-              <div className="text-[11px] text-muted-foreground">Visual AI Companion</div>
+              <div className="text-[11px] text-muted-foreground">AI Agent Assistant</div>
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -173,9 +173,9 @@ export default function ChatPage() {
                 <Sparkles className="w-7 h-7 text-primary" />
               </div>
               <div>
-                <p className="text-base font-semibold text-foreground">Glass AI Companion</p>
+                <p className="text-base font-semibold text-foreground">Glass AI Agent</p>
                 <p className="text-sm text-muted-foreground mt-1.5 max-w-[320px]">
-                  Ask me anything or describe a task you need help with on any webpage.
+                  Tell me what you need done — I'll plan it, you approve it, and I'll handle the rest.
                 </p>
               </div>
             </div>

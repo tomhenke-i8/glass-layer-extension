@@ -36,12 +36,12 @@ function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
       <div>
         <h2 className="text-2xl font-bold text-foreground mb-2">Welcome to Glass AI</h2>
         <p className="text-muted-foreground max-w-md mx-auto">
-          Tell us what you need to accomplish on any website, and we'll guide you step-by-step. Try your first task to get started!
+          Your AI agent is ready. Tell it what you need done — email, calendar, LinkedIn, bill pay, and more. You approve every action.
         </p>
       </div>
       <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Button onClick={() => navigate("/coach")} size="lg" className="gap-2">
-          Try Your First Task
+        <Button onClick={() => navigate("/agent")} size="lg" className="gap-2">
+          Run Your First Agent
           <ArrowRight className="w-4 h-4" />
         </Button>
         <Button onClick={() => navigate("/download")} variant="outline" size="lg">
@@ -50,7 +50,7 @@ function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
       </div>
       <div className="pt-4 border-t border-border flex flex-col items-center gap-2">
         <p className="text-xs text-muted-foreground">
-          Complete a few tasks to unlock more features like session history, reports, and achievements.
+          Run a few agent tasks to unlock more features like session history, reports, and achievements.
         </p>
         <div className="flex items-center gap-3">
           <Button

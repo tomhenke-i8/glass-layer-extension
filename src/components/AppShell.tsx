@@ -63,7 +63,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <div>
               <h1 className="text-lg font-bold tracking-tight">Glass AI</h1>
-              <p className="text-xs text-muted-foreground">Visual AI Web Companion</p>
+              <p className="text-xs text-muted-foreground">Your Window into OpenClaw Power</p>
             </div>
           </Link>
 

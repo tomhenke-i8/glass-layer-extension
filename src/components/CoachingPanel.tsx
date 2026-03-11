@@ -150,7 +150,7 @@ export default function CoachingPanel() {
         {isExtension ? (
           <>
             <Wifi className="w-3.5 h-3.5 text-primary" />
-            <span className="text-primary font-medium">Extension mode — overlays active on page</span>
+             <span className="text-primary font-medium">Extension mode — agent active</span>
           </>
         ) : (
           <>
@@ -305,28 +305,12 @@ export default function CoachingPanel() {
         }}
       />
 
-      {/* Simulated Glass Layer preview */}
+      {/* Agent info */}
       <div className="rounded-xl border border-border bg-card p-5">
-        <h3 className="text-sm font-semibold text-foreground mb-3">Glass Layer Preview</h3>
-        <div className="relative bg-secondary/30 rounded-lg h-64 overflow-hidden border border-border/30">
-          <div className="p-4 space-y-3">
-            <div className="h-3 w-32 bg-muted-foreground/10 rounded" />
-            <div className="h-3 w-48 bg-muted-foreground/10 rounded" />
-            <div className="flex gap-3 mt-4">
-              <div className="h-8 w-20 bg-muted-foreground/10 rounded" />
-              <div className="h-8 w-20 bg-muted-foreground/10 rounded relative">
-                <div className="absolute inset-0 border-2 border-primary rounded animate-pulse" />
-                <div className="absolute -top-10 left-1/2 -translate-x-1/2 bg-primary text-primary-foreground text-[10px] font-semibold px-2.5 py-1 rounded-md whitespace-nowrap shadow-lg">
-                  Click here next
-                  <div className="absolute top-full left-1/2 -translate-x-1/2 border-4 border-transparent border-t-primary" />
-                </div>
-              </div>
-              <div className="h-8 w-20 bg-muted-foreground/10 rounded" />
-            </div>
-            <div className="h-3 w-64 bg-muted-foreground/10 rounded mt-4" />
-            <div className="h-3 w-40 bg-muted-foreground/10 rounded" />
-          </div>
-        </div>
+        <h3 className="text-sm font-semibold text-foreground mb-3">Agent Status</h3>
+        <p className="text-xs text-muted-foreground leading-relaxed">
+          Your agent is ready to execute tasks. Describe what you need above, approve the plan, and Glass AI will handle the rest with full audit logging.
+        </p>
       </div>
     </div>
   );

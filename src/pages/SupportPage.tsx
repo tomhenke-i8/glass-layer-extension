@@ -6,7 +6,7 @@ const SupportPage = () => {
       <div className="max-w-3xl mx-auto px-6 py-16">
         <h1 className="text-3xl font-bold mb-2">Support</h1>
         <p className="text-muted-foreground mb-10">
-          Get help with Glass AI — your AI browsing copilot.
+          Get help with Glass AI — real agent power with full user control.
         </p>
 
         {/* Quick links */}
@@ -58,11 +58,11 @@ const SupportPage = () => {
           </div>
 
           <div>
-            <h3 className="font-medium text-foreground mb-1">What does the Ecosystem Scribe feature do?</h3>
+            <h3 className="font-medium text-foreground mb-1">What can the agent do?</h3>
             <p>
-              Ecosystem Scribe passively captures page context (titles, URLs, content summaries) to
-              build your personal knowledge graph. It's off by default and requires explicit opt-in
-              each session.
+              Glass AI can handle real-world tasks like sending emails, scheduling meetings,
+              LinkedIn outreach, paying bills, and cancelling subscriptions. You approve every
+              action before it executes.
             </p>
           </div>
 

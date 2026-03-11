@@ -146,15 +146,15 @@ function WelcomeStep() {
       <div>
         <h2 className="text-2xl font-bold text-foreground">Welcome to Glass AI</h2>
         <p className="text-muted-foreground mt-2 max-w-md mx-auto text-sm leading-relaxed">
-          Your universal companion that makes every part of your digital life easier. 
+          Your AI agent that handles real-world tasks with full user control. 
           Let's take a moment to set things up the way you want them.
         </p>
       </div>
       <div className="grid grid-cols-3 gap-4 max-w-sm mx-auto text-center">
         {[
-          { icon: Eye, label: "Observe" },
-          { icon: Brain, label: "Remember" },
-          { icon: Zap, label: "Assist" },
+          { icon: Bot, label: "Act" },
+          { icon: Shield, label: "Consent" },
+          { icon: Zap, label: "Deliver" },
         ].map(({ icon: Icon, label }) => (
           <div key={label} className="p-3 rounded-xl bg-secondary/50">
             <Icon className="w-5 h-5 mx-auto text-primary mb-1" />
@@ -175,8 +175,8 @@ function MonitoringStep({ value, onChange }: { value: string; onChange: (v: "alw
       id: "always_on" as const,
       icon: Eye,
       title: "Always Watching",
-      description: "Glass AI passively observes your browsing, captures useful data, detects opportunities to help, and surfaces suggestions in real-time. This is the most powerful mode.",
-      benefits: ["Auto-captures names, emails, reference numbers", "Proactive suggestions when it detects a task", "Builds your Second Brain continuously", "Daily reports with full context"],
+      description: "Glass AI monitors your browsing context to proactively offer agent assistance, detect task opportunities, and surface relevant templates in real-time. This is the most powerful mode.",
+      benefits: ["Detects tasks and offers agent templates", "Proactive assistance when it spots an opportunity", "Richer context for more accurate agent actions", "Daily reports with full context"],
     },
     {
       id: "on_demand" as const,
@@ -387,7 +387,7 @@ function SuggestionsStep({ prefs, onChange }: { prefs: any; onChange: (u: any) =
         })}
       </div>
       <p className="text-xs text-muted-foreground text-center">
-        These are always non-interruptive — they appear as gentle nudges on the Glass Layer.
+        These are always non-interruptive — they appear as gentle suggestions in the chat.
       </p>
     </div>
   );
