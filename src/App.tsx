@@ -34,6 +34,7 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import AgentPage from "@/pages/AgentPage";
 import TaskTemplatesPage from "@/pages/TaskTemplatesPage";
 import MarketplacePage from "@/pages/MarketplacePage";
+import SupportPage from "@/pages/SupportPage";
 
 const queryClient = new QueryClient();
 
