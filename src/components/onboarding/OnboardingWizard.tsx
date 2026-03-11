@@ -152,9 +152,9 @@ function WelcomeStep() {
       </div>
       <div className="grid grid-cols-3 gap-4 max-w-sm mx-auto text-center">
         {[
-          { icon: Eye, label: "Observe" },
-          { icon: Brain, label: "Remember" },
-          { icon: Zap, label: "Assist" },
+          { icon: Bot, label: "Act" },
+          { icon: Shield, label: "Consent" },
+          { icon: Zap, label: "Deliver" },
         ].map(({ icon: Icon, label }) => (
           <div key={label} className="p-3 rounded-xl bg-secondary/50">
             <Icon className="w-5 h-5 mx-auto text-primary mb-1" />
