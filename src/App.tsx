@@ -58,6 +58,7 @@ const App = () => (
               <Route path="/demo" element={<DemoPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/support" element={<SupportPage />} />
+              <Route path="/roadmap" element={<RoadmapPage />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
