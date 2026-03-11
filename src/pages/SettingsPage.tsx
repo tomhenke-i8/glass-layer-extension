@@ -242,6 +242,7 @@ export default function SettingsPage() {
       <Tabs defaultValue="general" className="w-full">
         <TabsList className="w-full justify-start flex-wrap h-auto gap-1 bg-secondary/30 p-1">
           <TabsTrigger value="general" className="text-xs">General</TabsTrigger>
+          <TabsTrigger value="connectors" className="text-xs">Connectors</TabsTrigger>
           <TabsTrigger value="privacy" className="text-xs">Privacy</TabsTrigger>
           <TabsTrigger value="data" className="text-xs">Data & Memory</TabsTrigger>
           <TabsTrigger value="advanced" className="text-xs">Advanced</TabsTrigger>
