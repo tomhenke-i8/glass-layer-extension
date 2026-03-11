@@ -55,6 +55,7 @@ const App = () => (
               <Route path="/download" element={<DownloadExtension />} />
               <Route path="/demo" element={<DemoPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/support" element={<SupportPage />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
