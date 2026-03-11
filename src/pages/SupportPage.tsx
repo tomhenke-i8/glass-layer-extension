@@ -6,7 +6,7 @@ const SupportPage = () => {
       <div className="max-w-3xl mx-auto px-6 py-16">
         <h1 className="text-3xl font-bold mb-2">Support</h1>
         <p className="text-muted-foreground mb-10">
-          Get help with Glass AI — your AI browsing copilot.
+          Get help with Glass AI — real agent power with full user control.
         </p>
 
         {/* Quick links */}
