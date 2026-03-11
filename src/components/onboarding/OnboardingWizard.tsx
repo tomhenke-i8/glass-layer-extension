@@ -146,7 +146,7 @@ function WelcomeStep() {
       <div>
         <h2 className="text-2xl font-bold text-foreground">Welcome to Glass AI</h2>
         <p className="text-muted-foreground mt-2 max-w-md mx-auto text-sm leading-relaxed">
-          Your universal companion that makes every part of your digital life easier. 
+          Your AI agent that handles real-world tasks with full user control. 
           Let's take a moment to set things up the way you want them.
         </p>
       </div>
