@@ -1,6 +1,8 @@
 import { Mail, MessageCircle, BookOpen, ExternalLink } from "lucide-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const SupportPage = () => {
+  usePageTitle("Support");
   return (
     <div className="min-h-screen bg-background text-foreground">
       <div className="max-w-3xl mx-auto px-6 py-16">

@@ -1,4 +1,5 @@
 import { Trophy, Star, Flame, Zap, Target, Clock, Shield, Users } from "lucide-react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -66,6 +67,7 @@ function computePerfectDays(sessions: { created_at: string; result: string | nul
 
 export default function AchievementsPage() {
   const { user } = useAuth();
+  usePageTitle("Achievements");
 
   const { data: stats } = useQuery<Stats>({
     queryKey: ["achievement-stats", user?.id],

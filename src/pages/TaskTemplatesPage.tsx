@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -214,6 +215,7 @@ const RISK_BADGE: Record<string, { variant: "default" | "secondary" | "destructi
 
 export default function TaskTemplatesPage() {
   const [search, setSearch] = useState("");
+  usePageTitle("Templates");
   const [category, setCategory] = useState("All");
   const { startRun, activeRun, isLoading } = useAgentRun();
 

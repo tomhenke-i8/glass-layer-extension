@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { motion } from "framer-motion";
 import { Download, Chrome, FolderOpen, Puzzle, CheckCircle, ArrowLeft, RefreshCw, AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,7 @@ function useInstalledExtensionVersion() {
 
 const DownloadExtension = () => {
   const [downloading, setDownloading] = useState(false);
+  usePageTitle("Download Extension");
   const [downloaded, setDownloaded] = useState(false);
   const navigate = useNavigate();
   const { installedVersion, status, latestVersion } = useInstalledExtensionVersion();

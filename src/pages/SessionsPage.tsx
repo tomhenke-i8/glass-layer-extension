@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useSearchParams } from "react-router-dom";
 import { fetchSessions } from "@/lib/api";
 import RecentSessions from "@/components/RecentSessions";
@@ -8,6 +9,7 @@ import { SessionsSkeleton } from "@/components/PageSkeletons";
 
 export default function SessionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  usePageTitle("Sessions");
   const domainFilter = searchParams.get("domain") || undefined;
 
   const { data: sessions = [], isLoading } = useQuery({

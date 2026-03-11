@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SetPasswordSection from "@/components/settings/SetPasswordSection";
@@ -178,6 +179,7 @@ function ReconfigureSection() {
 
 export default function SettingsPage() {
   const { preferences, savePreferences } = useUserPreferences();
+  usePageTitle("Settings");
   const [aiStyle, setAiStyle] = useState<AiStyle>("concise");
   const [privacyTier, setPrivacyTier] = useState<PrivacyTier>("encrypted");
   const [reportTime, setReportTime] = useState("18:00");

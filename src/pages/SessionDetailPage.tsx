@@ -1,4 +1,5 @@
 import { useParams, Link } from "react-router-dom";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { ArrowLeft, ExternalLink, CheckCircle, XCircle, Clock, MessageCircle } from "lucide-react";
@@ -24,6 +25,7 @@ function formatDuration(seconds?: number): string {
 
 export default function SessionDetailPage() {
   const { id } = useParams<{ id: string }>();
+  usePageTitle("Session Detail");
 
   const { data: session, isLoading } = useQuery({
     queryKey: ["session", id],

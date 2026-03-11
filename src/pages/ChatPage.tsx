@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import {
   Send,
   Sparkles,
@@ -31,6 +32,7 @@ interface ChatMessage {
 
 export default function ChatPage() {
   const navigate = useNavigate();
+  usePageTitle("Chat");
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);

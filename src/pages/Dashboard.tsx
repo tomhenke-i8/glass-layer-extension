@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { fetchSessions, fetchReports, generateDailyReport } from "@/lib/api";
 import { Activity, FileText, Zap, TrendingUp, Sparkles, Search, ArrowRight, Compass, Play } from "lucide-react";
@@ -80,6 +81,7 @@ export default function Dashboard() {
   const { user } = useAuth();
   const { tier, sessionCount } = useUserTier();
   useTierCelebration();
+  usePageTitle("Dashboard");
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");

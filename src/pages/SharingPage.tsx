@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { Share2, Link2, QrCode, Copy, ExternalLink } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -8,6 +9,7 @@ import QrCodeModal from "@/components/QrCodeModal";
 
 export default function SharingPage() {
   const { user } = useAuth();
+  usePageTitle("Sharing");
   const [inviteEmail, setInviteEmail] = useState("");
   const [qrTarget, setQrTarget] = useState<{ url: string; title?: string } | null>(null);
 

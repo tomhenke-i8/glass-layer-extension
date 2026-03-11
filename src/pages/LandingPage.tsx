@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/landing/Navbar";
@@ -14,6 +15,7 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 
 const LandingPage = () => {
   const [chatOpen, setChatOpen] = useState(false);
+  usePageTitle("Your Window into OpenClaw Power");
 
   return (
     <div className="min-h-screen bg-background">

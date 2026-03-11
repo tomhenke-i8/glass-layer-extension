@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
@@ -335,6 +336,7 @@ const slides: DemoSlide[] = [
 
 export default function DemoPage() {
   const [current, setCurrent] = useState(0);
+  usePageTitle("Demo");
   const slide = slides[current];
   const Icon = slide.icon;
 

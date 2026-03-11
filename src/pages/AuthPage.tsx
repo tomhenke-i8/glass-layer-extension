@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { isDesktopApp } from "@/lib/desktop-bridge";
@@ -48,6 +49,7 @@ function sendTokensToExtension(session: { access_token: string; refresh_token?: 
 
 export default function AuthPage() {
   const { user, session } = useAuth();
+  usePageTitle("Sign In");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [isSignUp, setIsSignUp] = useState(false);

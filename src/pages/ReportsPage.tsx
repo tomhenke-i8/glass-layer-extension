@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { fetchReports, generateDailyReport } from "@/lib/api";
 import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb, Settings2 } from "lucide-react";
 import ScribeActivity from "@/components/reports/ScribeActivity";
@@ -31,6 +32,7 @@ function TipSection({ items, label, icon, colorClass }: TipSectionProps) {
 }
 
 export default function ReportsPage() {
+  usePageTitle("Reports");
   const { data: reports = [], isLoading } = useQuery({
     queryKey: ["reports"],
     queryFn: () => fetchReports(30),

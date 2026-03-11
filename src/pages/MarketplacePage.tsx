@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { usePageTitle } from "@/hooks/usePageTitle";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -41,6 +42,7 @@ const CATEGORIES = ["All", "Sales", "Email", "Productivity", "Finance", "Social"
 
 export default function MarketplacePage() {
   const { user } = useAuth();
+  usePageTitle("Marketplace");
   const { startRun, activeRun, isLoading: agentLoading } = useAgentRun();
   const { canPublishToMarketplace, isFreeTier, canCreateCustomAgents } = useSubscriptionGating();
   const [agents, setAgents] = useState<MarketplaceAgent[]>([]);
