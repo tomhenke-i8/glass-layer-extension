@@ -49,6 +49,7 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
             <CommandPalette />
+            <HelpButton />
             <Routes>
               {/* Public pages */}
               <Route path="/" element={<DesktopRedirect />} />

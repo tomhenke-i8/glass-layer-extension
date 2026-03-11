@@ -34,6 +34,7 @@ const navItems = [
   { to: "/org", icon: Building2, label: "Organization" },
   { to: "/extension", icon: Puzzle, label: "Extension" },
   { to: "/download", icon: Download, label: "Download" },
+  { to: "/roadmap", icon: Map, label: "Roadmap" },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
