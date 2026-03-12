@@ -19,8 +19,11 @@ const EXTENSION_CURRENT_VERSION = "0.6.1";
 const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/agent", icon: Bot, label: "Agent" },
+  { to: "/contacts", icon: Users, label: "Contacts" },
+  { to: "/deals", icon: Kanban, label: "Deals" },
   { to: "/campaigns", icon: Megaphone, label: "Campaigns" },
   { to: "/scheduling", icon: CalendarDays, label: "Scheduling" },
+  { to: "/documents", icon: FolderOpen, label: "Documents" },
   { to: "/templates", icon: LayoutTemplate, label: "Templates" },
   { to: "/marketplace", icon: Package, label: "Marketplace" },
   { to: "/coach", icon: Compass, label: "Companion" },

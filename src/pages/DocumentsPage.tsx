@@ -11,7 +11,7 @@ import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { Plus, FileText, Link2, Upload, Trash2, ExternalLink, Copy } from "lucide-react";
 import { format } from "date-fns";
-import usePageTitle from "@/hooks/usePageTitle";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const CATEGORIES = ["general", "proposal", "case_study", "pricing", "deck", "contract", "brochure"];
 

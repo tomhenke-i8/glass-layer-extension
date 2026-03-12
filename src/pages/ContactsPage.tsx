@@ -13,7 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Upload, Trash2, Pencil } from "lucide-react";
 import { format } from "date-fns";
-import usePageTitle from "@/hooks/usePageTitle";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const SOURCE_LABELS: Record<string, string> = {
   manual: "Manual",

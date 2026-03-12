@@ -12,7 +12,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Plus, DollarSign, Calendar, ArrowRight, GripVertical, Trophy, XCircle } from "lucide-react";
 import { format } from "date-fns";
-import usePageTitle from "@/hooks/usePageTitle";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const STAGES = [
   { key: "lead", label: "Lead", color: "bg-muted" },
