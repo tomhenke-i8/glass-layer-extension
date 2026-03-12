@@ -11,9 +11,14 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Upload, Trash2, Pencil } from "lucide-react";
+import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Trash2, UserPlus, FileSpreadsheet } from "lucide-react";
 import { format } from "date-fns";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import CompanyCombobox from "@/components/crm/CompanyCombobox";
+import NextBestActionWidget from "@/components/crm/NextBestActionWidget";
+import SmartTagsWidget from "@/components/crm/SmartTagsWidget";
+import CsvImportDialog from "@/components/crm/CsvImportDialog";
+import CampaignStagingView from "@/components/crm/CampaignStagingView";
 
 const SOURCE_LABELS: Record<string, string> = {
   manual: "Manual",
@@ -29,10 +34,9 @@ export default function ContactsPage() {
   const queryClient = useQueryClient();
   const [search, setSearch] = useState("");
   const [showAdd, setShowAdd] = useState(false);
-  const [editContact, setEditContact] = useState<any>(null);
   const [tab, setTab] = useState("contacts");
+  const [selectedContact, setSelectedContact] = useState<string | null>(null);
 
-  // Contacts query
   const { data: contacts = [], isLoading: loadingContacts } = useQuery({
     queryKey: ["contacts", user?.id],
     queryFn: async () => {
@@ -46,22 +50,16 @@ export default function ContactsPage() {
     enabled: !!user,
   });
 
-  // Companies query
   const { data: companies = [], isLoading: loadingCompanies } = useQuery({
     queryKey: ["companies", user?.id],
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("companies")
-        .select("*")
-        .order("name");
+      const { data, error } = await supabase.from("companies").select("*").order("name");
       if (error) throw error;
       return data;
     },
     enabled: !!user,
   });
 
-  // Activities for selected contact
-  const [selectedContact, setSelectedContact] = useState<string | null>(null);
   const { data: activities = [] } = useQuery({
     queryKey: ["contact_activities", selectedContact],
     queryFn: async () => {
@@ -77,7 +75,6 @@ export default function ContactsPage() {
     enabled: !!selectedContact,
   });
 
-  // Add contact mutation
   const addContact = useMutation({
     mutationFn: async (vals: any) => {
       const { error } = await supabase.from("contacts").insert({
@@ -102,7 +99,6 @@ export default function ContactsPage() {
     onError: (e) => toast.error(e.message),
   });
 
-  // Add company mutation
   const addCompany = useMutation({
     mutationFn: async (vals: any) => {
       const { error } = await supabase.from("companies").insert({
@@ -123,7 +119,6 @@ export default function ContactsPage() {
     onError: (e) => toast.error(e.message),
   });
 
-  // Delete contact
   const deleteContact = useMutation({
     mutationFn: async (id: string) => {
       const { error } = await supabase.from("contacts").delete().eq("id", id);
@@ -166,6 +161,9 @@ export default function ContactsPage() {
           <TabsTrigger value="companies">
             <Building2 className="h-4 w-4 mr-1" /> Companies ({companies.length})
           </TabsTrigger>
+          <TabsTrigger value="staging">
+            <UserPlus className="h-4 w-4 mr-1" /> Staging
+          </TabsTrigger>
         </TabsList>
 
         {/* CONTACTS TAB */}
@@ -175,17 +173,16 @@ export default function ContactsPage() {
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input placeholder="Search contacts..." value={search} onChange={(e) => setSearch(e.target.value)} className="pl-9" />
             </div>
+            <CsvImportDialog />
             <ContactFormDialog
               open={showAdd}
               onOpenChange={setShowAdd}
-              companies={companies}
               onSubmit={(vals: any) => addContact.mutate(vals)}
               isPending={addContact.isPending}
             />
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-            {/* Contact list */}
             <div className="lg:col-span-2 space-y-2">
               {loadingContacts ? (
                 <p className="text-muted-foreground text-sm py-8 text-center">Loading contacts...</p>
@@ -193,7 +190,7 @@ export default function ContactsPage() {
                 <Card>
                   <CardContent className="py-12 text-center">
                     <User className="h-12 w-12 mx-auto text-muted-foreground/30 mb-3" />
-                    <p className="text-muted-foreground">No contacts yet. Add your first contact or import from a campaign.</p>
+                    <p className="text-muted-foreground">No contacts yet. Add your first contact, import a CSV, or promote campaign leads.</p>
                   </CardContent>
                 </Card>
               ) : (
@@ -208,12 +205,9 @@ export default function ContactsPage() {
                         {(c.first_name?.[0] || "").toUpperCase()}{(c.last_name?.[0] || "").toUpperCase()}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="font-medium truncate">
-                          {c.first_name} {c.last_name}
-                        </p>
+                        <p className="font-medium truncate">{c.first_name} {c.last_name}</p>
                         <p className="text-xs text-muted-foreground truncate">
-                          {c.title && `${c.title} · `}
-                          {c.companies?.name || "No company"}
+                          {c.title && `${c.title} · `}{c.companies?.name || "No company"}
                         </p>
                       </div>
                       <div className="hidden sm:flex items-center gap-2">
@@ -228,7 +222,7 @@ export default function ContactsPage() {
               )}
             </div>
 
-            {/* Contact detail panel */}
+            {/* Contact detail panel with AI widgets */}
             <div>
               {selected ? (
                 <Card className="sticky top-20">
@@ -272,6 +266,21 @@ export default function ContactsPage() {
                       <p className="text-sm text-muted-foreground border-t pt-3">{selected.notes}</p>
                     )}
 
+                    {/* AI Widgets */}
+                    <div className="border-t pt-3 space-y-3">
+                      <NextBestActionWidget
+                        contact={selected}
+                        companyName={selected.companies?.name}
+                        recentActivities={activities}
+                      />
+                      <SmartTagsWidget
+                        contactId={selected.id}
+                        contact={selected}
+                        companyName={selected.companies?.name}
+                        recentActivities={activities}
+                      />
+                    </div>
+
                     {/* Activity timeline */}
                     <div className="border-t pt-3">
                       <h4 className="text-sm font-medium mb-2 flex items-center gap-1">
@@ -280,7 +289,7 @@ export default function ContactsPage() {
                       {activities.length === 0 ? (
                         <p className="text-xs text-muted-foreground">No activity recorded yet</p>
                       ) : (
-                        <div className="space-y-2 max-h-64 overflow-y-auto">
+                        <div className="space-y-2 max-h-48 overflow-y-auto">
                           {activities.map((a: any) => (
                             <div key={a.id} className="flex gap-2 text-xs">
                               <div className="w-1.5 h-1.5 rounded-full bg-primary mt-1.5 shrink-0" />
@@ -343,13 +352,18 @@ export default function ContactsPage() {
             </div>
           )}
         </TabsContent>
+
+        {/* STAGING TAB */}
+        <TabsContent value="staging" className="space-y-4">
+          <CampaignStagingView />
+        </TabsContent>
       </Tabs>
     </div>
   );
 }
 
-// Contact form dialog
-function ContactFormDialog({ open, onOpenChange, companies, onSubmit, isPending }: any) {
+// Contact form dialog with CompanyCombobox
+function ContactFormDialog({ open, onOpenChange, onSubmit, isPending }: any) {
   const [form, setForm] = useState({ first_name: "", last_name: "", email: "", phone: "", title: "", company_id: "", tags: "", notes: "" });
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -377,10 +391,7 @@ function ContactFormDialog({ open, onOpenChange, companies, onSubmit, isPending 
           <div><Label>Title</Label><Input value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} placeholder="e.g. VP of Sales" /></div>
           <div>
             <Label>Company</Label>
-            <select className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" value={form.company_id} onChange={(e) => setForm({ ...form, company_id: e.target.value })}>
-              <option value="">None</option>
-              {companies.map((co: any) => <option key={co.id} value={co.id}>{co.name}</option>)}
-            </select>
+            <CompanyCombobox value={form.company_id} onChange={(id) => setForm({ ...form, company_id: id })} />
           </div>
           <div><Label>Tags (comma separated)</Label><Input value={form.tags} onChange={(e) => setForm({ ...form, tags: e.target.value })} placeholder="prospect, healthcare" /></div>
           <div><Label>Notes</Label><Textarea value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} rows={2} /></div>
@@ -408,14 +419,14 @@ function CompanyForm({ onSubmit, isPending }: any) {
             setShow(false);
           }}
         >
-          <Input placeholder="Company Name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-          <Input placeholder="Domain (e.g. acme.com)" value={form.domain} onChange={(e) => setForm({ ...form, domain: e.target.value })} />
-          <Input placeholder="Industry" value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} />
-          <Input placeholder="Size (e.g. 50-200)" value={form.size} onChange={(e) => setForm({ ...form, size: e.target.value })} />
-          <Input placeholder="Website URL" value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} />
+          <Input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} placeholder="Company name" required />
+          <Input value={form.domain} onChange={(e) => setForm({ ...form, domain: e.target.value })} placeholder="Domain (e.g. acme.com)" />
+          <Input value={form.industry} onChange={(e) => setForm({ ...form, industry: e.target.value })} placeholder="Industry" />
+          <Input value={form.size} onChange={(e) => setForm({ ...form, size: e.target.value })} placeholder="Size (e.g. 50-200)" />
+          <Input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} placeholder="Website URL" />
           <div className="flex gap-2">
-            <Button type="submit" disabled={isPending} className="flex-1">{isPending ? "Saving..." : "Add"}</Button>
-            <Button type="button" variant="ghost" onClick={() => setShow(false)}>Cancel</Button>
+            <Button type="submit" disabled={isPending} className="flex-1">{isPending ? "Saving..." : "Save"}</Button>
+            <Button type="button" variant="outline" onClick={() => setShow(false)}>Cancel</Button>
           </div>
         </form>
       </CardContent>
