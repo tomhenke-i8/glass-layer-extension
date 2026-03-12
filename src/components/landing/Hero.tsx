@@ -185,13 +185,13 @@ const Hero = () => {
               transition={{ duration: 0.7, delay: 0.5 }}
             >
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-success" /> Per-action consent
+                <span className="w-1.5 h-1.5 rounded-full bg-success" /> Runs locally on your Mac
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary" /> Safe Web Mode
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" /> No exposed ports
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Full audit log
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Per-action consent
               </span>
             </motion.div>
           </div>

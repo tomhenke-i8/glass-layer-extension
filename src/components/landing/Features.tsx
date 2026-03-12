@@ -57,7 +57,7 @@ const Features = () => {
             <span className="text-gradient-warm">without the complexity.</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            All the power of OpenClaw. None of the GitHub repos, API keys, or terminal commands.
+            All the power of OpenClaw — running on your Mac, not a VPS. No GitHub repos, no API keys, no terminal commands.
           </p>
         </motion.div>
 
