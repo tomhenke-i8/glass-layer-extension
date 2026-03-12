@@ -16,8 +16,9 @@ import { toast } from "sonner";
 import { Link } from "react-router-dom";
 import {
   Search, Download, Star, Shield, Plus, Upload, Package,
-  Lock, Loader2,
+  Lock, Loader2, Sparkles,
 } from "lucide-react";
+import PublishAgentWizard from "@/components/marketplace/PublishAgentWizard";
 
 interface MarketplaceAgent {
   id: string;
