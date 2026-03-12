@@ -127,7 +127,7 @@ const Hero = () => {
             >
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 mb-8 bg-primary/5">
                 <Bot className="w-3.5 h-3.5 text-primary" />
-                <span className="text-sm text-primary font-medium">Your window into OpenClaw power</span>
+                <span className="text-sm text-primary font-medium">Runs on your Mac — no VPS, no risk</span>
               </div>
             </motion.div>
 
@@ -149,9 +149,9 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
             >
-              One download. No GitHub hell. Real agent power with full user control.
+              One download on your Mac. No GitHub repos, no Docker, no exposed ports.
               Tell Glass AI what you need — it handles email, calendar, LinkedIn, 
-              bill pay, and more. You approve every action.
+              bill pay, and more. Everything runs locally. You approve every action.
             </motion.p>
 
             <motion.div
@@ -185,13 +185,13 @@ const Hero = () => {
               transition={{ duration: 0.7, delay: 0.5 }}
             >
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-success" /> Per-action consent
+                <span className="w-1.5 h-1.5 rounded-full bg-success" /> Runs locally on your Mac
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary" /> Safe Web Mode
+                <span className="w-1.5 h-1.5 rounded-full bg-primary" /> No exposed ports
               </span>
               <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Full audit log
+                <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Per-action consent
               </span>
             </motion.div>
           </div>
