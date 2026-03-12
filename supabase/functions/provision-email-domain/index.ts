@@ -1,0 +1,249 @@
+import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+const corsHeaders = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Headers":
+    "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
+};
+
+/**
+ * Provision an email domain for a Glass AI user.
+ * 
+ * Flow:
+ * 1. Generate a lookalike domain from user's current domain
+ * 2. Call VTB's domain-setup to purchase + configure DNS
+ * 3. Call VTB's inframail-sync to provision mailboxes
+ * 4. Call VTB's warmup-factory to create identities
+ * 5. Register everything in Glass AI's local tables
+ * 
+ * This is the "one-click email" magic — user gets outbound email
+ * capabilities without any configuration.
+ */
+
+// Generate lookalike domain variants
+function generateLookalikes(domain: string): string[] {
+  const parts = domain.split(".");
+  const name = parts[0];
+  const tld = parts.slice(1).join(".");
+  
+  const variants: string[] = [];
+  
+  // Add dash variants
+  if (name.length > 4) {
+    const mid = Math.floor(name.length / 2);
+    variants.push(`${name.slice(0, mid)}-${name.slice(mid)}.${tld}`);
+  }
+  
+  // Add prefix/suffix variants
+  variants.push(`get${name}.${tld}`);
+  variants.push(`try${name}.${tld}`);
+  variants.push(`${name}hq.${tld}`);
+  variants.push(`${name}-mail.${tld}`);
+  variants.push(`hello${name}.${tld}`);
+  
+  // Alternative TLDs
+  variants.push(`${name}.co`);
+  variants.push(`${name}.io`);
+  variants.push(`${name}.help`);
+  variants.push(`${name}.email`);
+  
+  return variants;
+}
+
+const handler = async (req: Request): Promise<Response> => {
+  if (req.method === "OPTIONS") {
+    return new Response(null, { headers: corsHeaders });
+  }
+
+  try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseServiceKey);
+
+    const { user_id, source_domain, preferred_domain, mailbox_count = 3, action = "provision" } = await req.json();
+    if (!user_id) throw new Error("user_id required");
+
+    // ─── Tier check ───
+    const { data: sub } = await supabase
+      .from("subscriptions")
+      .select("plan")
+      .eq("user_id", user_id)
+      .maybeSingle();
+
+    const plan = sub?.plan || "starter";
+    if (plan === "starter" || plan === "free") {
+      return new Response(JSON.stringify({
+        success: false,
+        error: "Email provisioning requires Pro tier or higher",
+      }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    // Check domain limits
+    const maxDomains = plan === "power" ? 3 : 1;
+    const { count: existingDomains } = await supabase
+      .from("email_domains")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", user_id);
+
+    if ((existingDomains || 0) >= maxDomains) {
+      return new Response(JSON.stringify({
+        success: false,
+        error: `Domain limit reached (${maxDomains} on ${plan} plan)`,
+      }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    if (action === "suggest") {
+      // Just return lookalike suggestions
+      if (!source_domain) throw new Error("source_domain required for suggestions");
+      const suggestions = generateLookalikes(source_domain);
+      return new Response(JSON.stringify({ success: true, suggestions }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ─── Provision flow ───
+    const domainToProvision = preferred_domain || (source_domain ? generateLookalikes(source_domain)[0] : null);
+    if (!domainToProvision) throw new Error("Either source_domain or preferred_domain required");
+
+    // 1. Register in Glass AI's table
+    const { data: domainRecord, error: insertErr } = await supabase
+      .from("email_domains")
+      .insert({
+        user_id,
+        domain: domainToProvision,
+        source_domain: source_domain || null,
+        status: "provisioning",
+      })
+      .select()
+      .single();
+
+    if (insertErr) throw new Error(`Failed to create domain record: ${insertErr.message}`);
+
+    // 2. Call VTB's domain-setup to purchase + configure DNS
+    // This is the cross-project call to shared infrastructure
+    const vtbUrl = Deno.env.get("VTB_SUPABASE_URL");
+    const vtbKey = Deno.env.get("VTB_SERVICE_ROLE_KEY");
+
+    if (vtbUrl && vtbKey) {
+      try {
+        const setupResp = await fetch(`${vtbUrl}/functions/v1/domain-setup`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${vtbKey}`,
+          },
+          body: JSON.stringify({
+            domains: [{ domain: domainToProvision, registrar: "porkbun" }],
+            user_id,
+          }),
+        });
+
+        const setupResult = await setupResp.json();
+        
+        if (setupResult.results?.[0]?.status === "completed") {
+          await supabase.from("email_domains").update({
+            dns_verified: true,
+            dkim_verified: true,
+            status: "warming",
+          }).eq("id", domainRecord.id);
+
+          // 3. Provision mailboxes via inframail-sync
+          const inframailResp = await fetch(`${vtbUrl}/functions/v1/inframail-sync`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${vtbKey}`,
+            },
+            body: JSON.stringify({
+              action: "provision_domain",
+              domain: domainToProvision,
+              user_id,
+              mailbox_count,
+            }),
+          });
+
+          if (inframailResp.ok) {
+            await supabase.from("email_domains").update({
+              inframail_hosted: true,
+            }).eq("id", domainRecord.id);
+          }
+
+          // 4. Create identities via warmup-factory
+          const warmupResp = await fetch(`${vtbUrl}/functions/v1/warmup-factory`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${vtbKey}`,
+            },
+            body: JSON.stringify({
+              user_id,
+              count: mailbox_count,
+              domain_id: domainRecord.id,
+              start_warming: true,
+            }),
+          });
+
+          if (warmupResp.ok) {
+            const warmupResult = await warmupResp.json();
+            // Register identities in Glass AI's table
+            const identities = warmupResult.identities || [];
+            for (const identity of identities) {
+              await supabase.from("email_identities").insert({
+                user_id,
+                domain_id: domainRecord.id,
+                email_address: identity.email_address,
+                first_name: identity.first_name,
+                last_name: identity.last_name,
+                warming_status: "warming",
+              });
+            }
+          }
+        } else {
+          // Domain purchase may have failed — mark for manual review
+          await supabase.from("email_domains").update({
+            status: "provisioning",
+            notes: `Setup pending: ${setupResult.results?.[0]?.error || "in progress"}`,
+          }).eq("id", domainRecord.id);
+        }
+      } catch (vtbErr) {
+        console.error("VTB cross-project call failed:", vtbErr);
+        await supabase.from("email_domains").update({
+          notes: `VTB provisioning failed: ${vtbErr instanceof Error ? vtbErr.message : "unknown"}. Manual setup required.`,
+        }).eq("id", domainRecord.id);
+      }
+    } else {
+      // No VTB credentials — mark for manual provisioning
+      await supabase.from("email_domains").update({
+        notes: "VTB credentials not configured. Domain requires manual provisioning.",
+      }).eq("id", domainRecord.id);
+    }
+
+    // 5. Log audit event
+    await supabase.rpc("log_audit", {
+      _user_id: user_id,
+      _action: "email_domain_provisioned",
+      _resource_type: "email_domain",
+      _resource_id: domainRecord.id,
+      _metadata: { domain: domainToProvision, source_domain, plan },
+    });
+
+    return new Response(JSON.stringify({
+      success: true,
+      domain: domainRecord,
+      message: `Domain ${domainToProvision} is being provisioned. Warmup takes 7-14 days before sending is available.`,
+      estimated_ready: new Date(Date.now() + 10 * 86400000).toISOString().split("T")[0],
+    }), {
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  } catch (error: unknown) {
+    console.error("Error in provision-email-domain:", error);
+    const msg = error instanceof Error ? error.message : "Unknown error";
+    return new Response(JSON.stringify({ success: false, error: msg }), {
+      status: 500,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
+};
+
+serve(handler);
