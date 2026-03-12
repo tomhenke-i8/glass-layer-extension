@@ -26,6 +26,7 @@ const LandingPage = () => {
         <ErrorBoundary><Features /></ErrorBoundary>
       </div>
       <ErrorBoundary><HowItWorks /></ErrorBoundary>
+      <ErrorBoundary><Comparison /></ErrorBoundary>
       <div id="usecases">
         <ErrorBoundary><UseCases /></ErrorBoundary>
       </div>
