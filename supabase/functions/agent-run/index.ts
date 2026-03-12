@@ -254,6 +254,22 @@ const SKILL_DEFINITIONS: Record<string, SkillDefinition> = {
     type: "cognitive",
     produces: ["research_brief"],
   },
+  // === CAMPAIGN SKILLS — AI SDR pipeline ===
+  lead_search: {
+    name: "search_leads",
+    description: "Search for leads using Instantly Lead Finder. Find prospects by job title, location, industry, company size. Returns a list of contacts with emails.",
+    parameters: { job_title: "e.g. Marketing Director", location: "e.g. Austin, TX", company_industry: "e.g. SaaS", company_size: "e.g. 11-50", limit: "number of leads (max 100)" },
+    type: "action",
+    produces: ["lead_table"],
+  },
+  create_campaign: {
+    name: "create_outbound_campaign",
+    description: "Create an email outreach campaign with leads and a multi-step sequence. Generates personalized templates with {{variables}}.",
+    parameters: { campaign_name: "campaign name", leads: "array of leads from search", sequence_steps: "array of email steps" },
+    type: "action",
+    requires: ["lead_search", "drafting"],
+    consumes: ["lead_table", "email_draft"],
+  },
 };
 
 // Map AI-generated skill names back to our defined skill IDs
