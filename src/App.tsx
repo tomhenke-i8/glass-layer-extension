@@ -63,6 +63,7 @@ const App = () => (
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/support" element={<SupportPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
+              <Route path="/book/:slug" element={<PublicBookingPage />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
