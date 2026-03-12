@@ -284,6 +284,7 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "web_screenshot": "web_screenshot", "web_scrape": "web_scrape",
   "file_operation": "file_operation", "wait": "wait",
   "form_filler": "form_filler", "page_analyzer": "page_analyzer",
+  "lead_search": "lead_search", "create_campaign": "create_campaign",
   // AI-generated variations
   "analyze_data": "analysis", "draft_content": "drafting", "generate_report": "reporting",
   "research_and_analyze": "research", "score_and_rank_leads": "lead_scoring",
@@ -297,6 +298,8 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "analyze_page": "page_analyzer", "navigate": "web_navigate",
   "click": "web_click", "type_text": "web_type", "screenshot": "web_screenshot",
   "scrape": "web_scrape", "scrape_page": "web_scrape",
+  "search_leads": "lead_search", "find_leads": "lead_search", "prospect": "lead_search",
+  "create_outbound_campaign": "create_campaign", "launch_campaign": "create_campaign",
 };
 
 // Resolve skill dependencies and inject missing prerequisites
