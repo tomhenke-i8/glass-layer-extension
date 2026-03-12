@@ -250,7 +250,7 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
                           onChange={e => updateStep(idx, "consent_required", e.target.checked)}
                           className="rounded"
                         />
-                        <Shield className="h-3 w-3 text-amber-500" />
+                        <Shield className="h-3 w-3 text-destructive" />
                         Requires consent
                       </label>
                     </div>
