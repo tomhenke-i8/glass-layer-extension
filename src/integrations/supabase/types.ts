@@ -217,6 +217,161 @@ export type Database = {
         }
         Relationships: []
       }
+      booking_availability: {
+        Row: {
+          booking_page_id: string
+          created_at: string
+          day_of_week: number
+          end_time: string
+          id: string
+          start_time: string
+        }
+        Insert: {
+          booking_page_id: string
+          created_at?: string
+          day_of_week: number
+          end_time?: string
+          id?: string
+          start_time?: string
+        }
+        Update: {
+          booking_page_id?: string
+          created_at?: string
+          day_of_week?: number
+          end_time?: string
+          id?: string
+          start_time?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "booking_availability_booking_page_id_fkey"
+            columns: ["booking_page_id"]
+            isOneToOne: false
+            referencedRelation: "booking_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      booking_pages: {
+        Row: {
+          auto_create_deal: boolean
+          buffer_minutes: number
+          created_at: string
+          description: string | null
+          duration_minutes: number
+          email_reminders_enabled: boolean
+          embed_code: string | null
+          id: string
+          is_active: boolean
+          slug: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auto_create_deal?: boolean
+          buffer_minutes?: number
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number
+          email_reminders_enabled?: boolean
+          embed_code?: string | null
+          id?: string
+          is_active?: boolean
+          slug: string
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_create_deal?: boolean
+          buffer_minutes?: number
+          created_at?: string
+          description?: string | null
+          duration_minutes?: number
+          email_reminders_enabled?: boolean
+          embed_code?: string | null
+          id?: string
+          is_active?: boolean
+          slug?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      bookings: {
+        Row: {
+          booking_page_id: string | null
+          campaign_contact_id: string | null
+          client_company: string | null
+          client_email: string
+          client_name: string
+          client_phone: string | null
+          created_at: string
+          duration_minutes: number
+          id: string
+          meeting_provider: string | null
+          meeting_url: string | null
+          notes: string | null
+          scheduled_time: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          booking_page_id?: string | null
+          campaign_contact_id?: string | null
+          client_company?: string | null
+          client_email: string
+          client_name: string
+          client_phone?: string | null
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          meeting_provider?: string | null
+          meeting_url?: string | null
+          notes?: string | null
+          scheduled_time: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          booking_page_id?: string | null
+          campaign_contact_id?: string | null
+          client_company?: string | null
+          client_email?: string
+          client_name?: string
+          client_phone?: string | null
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          meeting_provider?: string | null
+          meeting_url?: string | null
+          notes?: string | null
+          scheduled_time?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "bookings_booking_page_id_fkey"
+            columns: ["booking_page_id"]
+            isOneToOne: false
+            referencedRelation: "booking_pages"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "bookings_campaign_contact_id_fkey"
+            columns: ["campaign_contact_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       browser_task_profiles: {
         Row: {
           content_patterns: string[] | null
@@ -987,6 +1142,62 @@ export type Database = {
             columns: ["agent_id"]
             isOneToOne: false
             referencedRelation: "marketplace_agents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      meeting_recordings: {
+        Row: {
+          action_items: Json
+          ai_summary: string | null
+          booking_id: string | null
+          created_at: string
+          follow_up_drafted: boolean
+          follow_up_sent: boolean
+          id: string
+          key_topics: Json
+          recording_url: string | null
+          sentiment: string | null
+          transcript: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          action_items?: Json
+          ai_summary?: string | null
+          booking_id?: string | null
+          created_at?: string
+          follow_up_drafted?: boolean
+          follow_up_sent?: boolean
+          id?: string
+          key_topics?: Json
+          recording_url?: string | null
+          sentiment?: string | null
+          transcript?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          action_items?: Json
+          ai_summary?: string | null
+          booking_id?: string | null
+          created_at?: string
+          follow_up_drafted?: boolean
+          follow_up_sent?: boolean
+          id?: string
+          key_topics?: Json
+          recording_url?: string | null
+          sentiment?: string | null
+          transcript?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meeting_recordings_booking_id_fkey"
+            columns: ["booking_id"]
+            isOneToOne: false
+            referencedRelation: "bookings"
             referencedColumns: ["id"]
           },
         ]
