@@ -53,12 +53,7 @@ export default function MarketplacePage() {
   const [showPublish, setShowPublish] = useState(false);
   const [installedIds, setInstalledIds] = useState<Set<string>>(new Set());
 
-  // Publish form state
-  const [pubTitle, setPubTitle] = useState("");
-  const [pubDesc, setPubDesc] = useState("");
-  const [pubCategory, setPubCategory] = useState("Productivity");
-  const [pubSteps, setPubSteps] = useState("");
-  const [publishing, setPublishing] = useState(false);
+  // Publish form state removed — now handled by PublishAgentWizard
 
   useEffect(() => {
     fetchAgents();
