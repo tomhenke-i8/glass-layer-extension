@@ -79,6 +79,8 @@ const OUTPUT_FORMAT_INSTRUCTIONS: Record<string, string> = {
   campaign_plan: `Outline a multi-step outreach sequence.`,
   report: `Identify key insights worth sharing. Prioritize surprising or mind-bending findings.`,
   trend_analysis: `Identify industry insights worth posting about: controversies, emerging tech, thought leader debates.`,
+  campaign_sequence: `Create a 3-step email outreach sequence. Each step has: subject (with {{first_name}}, {{company}} variables), body (personalized template), delay_days (0 for first, 3 for second, 7 for third). Return as JSON array.`,
+  lead_search_results: `Present leads in a structured format: Name, Title, Company, Location, Email. Highlight top prospects.`,
 };
 
 function getTier3FormatInstruction(action: { output_type?: string; skill: string; description: string }): string {
@@ -254,6 +256,22 @@ const SKILL_DEFINITIONS: Record<string, SkillDefinition> = {
     type: "cognitive",
     produces: ["research_brief"],
   },
+  // === CAMPAIGN SKILLS — AI SDR pipeline ===
+  lead_search: {
+    name: "search_leads",
+    description: "Search for leads using Instantly Lead Finder. Find prospects by job title, location, industry, company size. Returns a list of contacts with emails.",
+    parameters: { job_title: "e.g. Marketing Director", location: "e.g. Austin, TX", company_industry: "e.g. SaaS", company_size: "e.g. 11-50", limit: "number of leads (max 100)" },
+    type: "action",
+    produces: ["lead_table"],
+  },
+  create_campaign: {
+    name: "create_outbound_campaign",
+    description: "Create an email outreach campaign with leads and a multi-step sequence. Generates personalized templates with {{variables}}.",
+    parameters: { campaign_name: "campaign name", leads: "array of leads from search", sequence_steps: "array of email steps" },
+    type: "action",
+    requires: ["lead_search", "drafting"],
+    consumes: ["lead_table", "email_draft"],
+  },
 };
 
 // Map AI-generated skill names back to our defined skill IDs
@@ -268,6 +286,7 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "web_screenshot": "web_screenshot", "web_scrape": "web_scrape",
   "file_operation": "file_operation", "wait": "wait",
   "form_filler": "form_filler", "page_analyzer": "page_analyzer",
+  "lead_search": "lead_search", "create_campaign": "create_campaign",
   // AI-generated variations
   "analyze_data": "analysis", "draft_content": "drafting", "generate_report": "reporting",
   "research_and_analyze": "research", "score_and_rank_leads": "lead_scoring",
@@ -281,6 +300,8 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "analyze_page": "page_analyzer", "navigate": "web_navigate",
   "click": "web_click", "type_text": "web_type", "screenshot": "web_screenshot",
   "scrape": "web_scrape", "scrape_page": "web_scrape",
+  "search_leads": "lead_search", "find_leads": "lead_search", "prospect": "lead_search",
+  "create_outbound_campaign": "create_campaign", "launch_campaign": "create_campaign",
 };
 
 // Resolve skill dependencies and inject missing prerequisites

@@ -34,6 +34,7 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import AgentPage from "@/pages/AgentPage";
 import TaskTemplatesPage from "@/pages/TaskTemplatesPage";
 import MarketplacePage from "@/pages/MarketplacePage";
+import CampaignsPage from "@/pages/CampaignsPage";
 import SupportPage from "@/pages/SupportPage";
 import RoadmapPage from "@/pages/RoadmapPage";
 import HelpButton from "@/components/HelpButton";
@@ -80,6 +81,7 @@ const App = () => (
               <Route path="/agent" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/templates" element={<ProtectedRoute><AppShell><ErrorBoundary><TaskTemplatesPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/marketplace" element={<ProtectedRoute><AppShell><ErrorBoundary><MarketplacePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/campaigns" element={<ProtectedRoute><AppShell><ErrorBoundary><CampaignsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

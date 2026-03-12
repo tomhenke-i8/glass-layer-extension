@@ -282,60 +282,90 @@ export type Database = {
       }
       campaign_contacts: {
         Row: {
+          autonomy_mode: string
+          campaign_attempt: number
           campaign_id: string
           company_name: string | null
+          cooled_at: string | null
           created_at: string
           current_step: string | null
           email: string
           first_name: string | null
           id: string
+          instantly_lead_id: string | null
           last_contacted_at: string | null
           last_name: string | null
+          last_reply_at: string | null
+          lead_status: string
           location: string | null
+          meeting_booked_at: string | null
           metadata: Json | null
           next_action_at: string | null
           notes: string | null
+          nurture_count: number
           priority: number | null
+          re_engage_at: string | null
+          reply_classification: string | null
           status: string
           title: string | null
           updated_at: string
           user_id: string
         }
         Insert: {
+          autonomy_mode?: string
+          campaign_attempt?: number
           campaign_id: string
           company_name?: string | null
+          cooled_at?: string | null
           created_at?: string
           current_step?: string | null
           email: string
           first_name?: string | null
           id?: string
+          instantly_lead_id?: string | null
           last_contacted_at?: string | null
           last_name?: string | null
+          last_reply_at?: string | null
+          lead_status?: string
           location?: string | null
+          meeting_booked_at?: string | null
           metadata?: Json | null
           next_action_at?: string | null
           notes?: string | null
+          nurture_count?: number
           priority?: number | null
+          re_engage_at?: string | null
+          reply_classification?: string | null
           status?: string
           title?: string | null
           updated_at?: string
           user_id: string
         }
         Update: {
+          autonomy_mode?: string
+          campaign_attempt?: number
           campaign_id?: string
           company_name?: string | null
+          cooled_at?: string | null
           created_at?: string
           current_step?: string | null
           email?: string
           first_name?: string | null
           id?: string
+          instantly_lead_id?: string | null
           last_contacted_at?: string | null
           last_name?: string | null
+          last_reply_at?: string | null
+          lead_status?: string
           location?: string | null
+          meeting_booked_at?: string | null
           metadata?: Json | null
           next_action_at?: string | null
           notes?: string | null
+          nurture_count?: number
           priority?: number | null
+          re_engage_at?: string | null
+          reply_classification?: string | null
           status?: string
           title?: string | null
           updated_at?: string
@@ -435,46 +465,70 @@ export type Database = {
       email_campaigns: {
         Row: {
           agent_run_id: string | null
+          autonomy_mode: string
+          campaign_type: string
           created_at: string
           emails_bounced: number | null
           emails_opened: number | null
           emails_replied: number | null
           emails_sent: number | null
           id: string
+          lead_source: string
+          leads_booked: number
+          leads_cooled: number
           name: string
+          re_engage_months: number
+          re_engagement_enabled: boolean
           settings: Json
           status: string
           steps: Json
+          total_leads: number
           updated_at: string
           user_id: string
         }
         Insert: {
           agent_run_id?: string | null
+          autonomy_mode?: string
+          campaign_type?: string
           created_at?: string
           emails_bounced?: number | null
           emails_opened?: number | null
           emails_replied?: number | null
           emails_sent?: number | null
           id?: string
+          lead_source?: string
+          leads_booked?: number
+          leads_cooled?: number
           name: string
+          re_engage_months?: number
+          re_engagement_enabled?: boolean
           settings?: Json
           status?: string
           steps?: Json
+          total_leads?: number
           updated_at?: string
           user_id: string
         }
         Update: {
           agent_run_id?: string | null
+          autonomy_mode?: string
+          campaign_type?: string
           created_at?: string
           emails_bounced?: number | null
           emails_opened?: number | null
           emails_replied?: number | null
           emails_sent?: number | null
           id?: string
+          lead_source?: string
+          leads_booked?: number
+          leads_cooled?: number
           name?: string
+          re_engage_months?: number
+          re_engagement_enabled?: boolean
           settings?: Json
           status?: string
           steps?: Json
+          total_leads?: number
           updated_at?: string
           user_id?: string
         }
