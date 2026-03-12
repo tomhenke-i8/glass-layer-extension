@@ -71,3 +71,12 @@ verify_jwt = false
 
 [functions.agent-run]
 verify_jwt = false
+
+[functions.campaign-runner]
+verify_jwt = false
+
+[functions.validate-emails]
+verify_jwt = false
+
+[functions.provision-email-domain]
+verify_jwt = false
