@@ -308,7 +308,7 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
               </CardContent>
             </Card>
             <div className="bg-muted/50 rounded-lg p-3 text-xs text-muted-foreground flex items-start gap-2">
-              <Shield className="h-4 w-4 text-amber-500 flex-shrink-0 mt-0.5" />
+              <Shield className="h-4 w-4 text-destructive flex-shrink-0 mt-0.5" />
               <span>
                 Your agent will be reviewed by the Glass AI team before appearing in the marketplace. 
                 This typically takes 24-48 hours. You'll receive a notification when it's approved.
