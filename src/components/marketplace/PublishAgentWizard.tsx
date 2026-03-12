@@ -82,18 +82,18 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
     if (!user) return;
     setPublishing(true);
     try {
-      const { error } = await supabase.from("marketplace_agents").insert({
+      const { error } = await supabase.from("marketplace_agents").insert([{
         creator_id: user.id,
         title,
         description,
         short_description: description.slice(0, 100),
         category,
-        template_json: { steps: agentSteps },
-        is_published: false, // Pending review!
+        template_json: { steps: agentSteps } as any,
+        is_published: false,
         is_verified: false,
         price_cents: 0,
         tags,
-      });
+      }]);
       if (error) throw error;
       toast.success("Agent submitted for review! We'll notify you once it's approved.", { duration: 5000 });
       onOpenChange(false);
