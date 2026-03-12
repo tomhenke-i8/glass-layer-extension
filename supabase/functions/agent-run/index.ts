@@ -272,6 +272,31 @@ const SKILL_DEFINITIONS: Record<string, SkillDefinition> = {
     requires: ["lead_search", "drafting"],
     consumes: ["lead_table", "email_draft"],
   },
+  // === BOOKING & MEETING SKILLS — Full scheduling loop ===
+  insert_booking_link: {
+    name: "insert_booking_link",
+    description: "Generate and insert a Glass AI booking link into an email campaign or follow-up. Retrieves the user's active booking page slug and creates the full URL.",
+    parameters: { context: "where to insert the link (email body, follow-up, etc.)" },
+    type: "action",
+    produces: ["booking_url"],
+  },
+  summarize_meeting: {
+    name: "summarize_meeting",
+    description: "Process a meeting transcript: generate AI summary, extract action items, identify key topics, assess sentiment, and draft a follow-up email.",
+    parameters: { booking_id: "ID of the booking", transcript: "meeting transcript text", recording_url: "optional recording URL" },
+    type: "cognitive",
+    requires: [],
+    produces: ["meeting_summary", "follow_up_draft"],
+  },
+  draft_meeting_followup: {
+    name: "draft_meeting_followup",
+    description: "Draft a professional post-meeting follow-up email referencing specific discussion points and action items from the AI summary.",
+    parameters: { recording_id: "ID of the meeting recording" },
+    type: "cognitive",
+    requires: ["summarize_meeting"],
+    consumes: ["meeting_summary"],
+    produces: ["email_draft"],
+  },
 };
 
 // Map AI-generated skill names back to our defined skill IDs
@@ -287,6 +312,8 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "file_operation": "file_operation", "wait": "wait",
   "form_filler": "form_filler", "page_analyzer": "page_analyzer",
   "lead_search": "lead_search", "create_campaign": "create_campaign",
+  "insert_booking_link": "insert_booking_link", "summarize_meeting": "summarize_meeting",
+  "draft_meeting_followup": "draft_meeting_followup",
   // AI-generated variations
   "analyze_data": "analysis", "draft_content": "drafting", "generate_report": "reporting",
   "research_and_analyze": "research", "score_and_rank_leads": "lead_scoring",
@@ -302,6 +329,10 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "scrape": "web_scrape", "scrape_page": "web_scrape",
   "search_leads": "lead_search", "find_leads": "lead_search", "prospect": "lead_search",
   "create_outbound_campaign": "create_campaign", "launch_campaign": "create_campaign",
+  "add_booking_link": "insert_booking_link", "include_calendar": "insert_booking_link",
+  "schedule_meeting": "insert_booking_link", "book_meeting": "insert_booking_link",
+  "meeting_summary": "summarize_meeting", "process_recording": "summarize_meeting",
+  "followup_email": "draft_meeting_followup", "post_meeting_followup": "draft_meeting_followup",
 };
 
 // Resolve skill dependencies and inject missing prerequisites
@@ -1027,6 +1058,88 @@ async function executeAction(
         };
       } catch (e: any) {
         return { success: false, error: `Page analysis error: ${e.message}` };
+      }
+    }
+
+    case "insert_booking_link": {
+      try {
+        // Fetch user's active booking page
+        const { data: bookingPage } = await supabase
+          .from("booking_pages")
+          .select("slug, title")
+          .eq("user_id", userId)
+          .eq("is_active", true)
+          .limit(1)
+          .single();
+
+        if (!bookingPage) {
+          return { success: true, data: { booking_url: null, message: "No active booking page found. Create one at /scheduling first." } };
+        }
+
+        const bookingUrl = `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/book/${bookingPage.slug}`;
+        return {
+          success: true,
+          data: {
+            output_type: "booking_url",
+            booking_url: bookingUrl,
+            booking_slug: bookingPage.slug,
+            booking_title: bookingPage.title,
+            cognitive_output: `Booking link ready: ${bookingUrl}`,
+          },
+        };
+      } catch (e: any) {
+        return { success: false, error: `Booking link error: ${e.message}` };
+      }
+    }
+
+    case "summarize_meeting": {
+      try {
+        const summaryResp = await fetch(`${supabaseUrl}/functions/v1/meeting-summary`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({
+            action: "summarize",
+            booking_id: params.booking_id,
+            transcript: params.transcript,
+            recording_url: params.recording_url,
+          }),
+        });
+        const summaryData = await summaryResp.json();
+        return {
+          success: true,
+          data: {
+            output_type: "meeting_summary",
+            cognitive_output: summaryData.summary?.summary || JSON.stringify(summaryData),
+            recording_id: summaryData.recording?.id,
+            action_items: summaryData.summary?.action_items,
+            follow_up_draft: summaryData.summary?.follow_up_draft,
+          },
+        };
+      } catch (e: any) {
+        return { success: false, error: `Meeting summary error: ${e.message}` };
+      }
+    }
+
+    case "draft_meeting_followup": {
+      try {
+        const followupResp = await fetch(`${supabaseUrl}/functions/v1/meeting-summary`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({
+            action: "draft_followup",
+            recording_id: params.recording_id,
+          }),
+        });
+        const followupData = await followupResp.json();
+        return {
+          success: true,
+          data: {
+            output_type: "email_draft",
+            cognitive_output: followupData.draft || "Follow-up draft generated",
+          },
+        };
+      } catch (e: any) {
+        return { success: false, error: `Follow-up draft error: ${e.message}` };
       }
     }
 

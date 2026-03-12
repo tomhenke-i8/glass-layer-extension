@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download, LogOut, MessageCircle, Brain, Menu, X, CreditCard, BarChart3, Building2, Bot, LayoutTemplate, Package, Map, Megaphone } from "lucide-react";
+import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download, LogOut, MessageCircle, Brain, Menu, X, CreditCard, BarChart3, Building2, Bot, LayoutTemplate, Package, Map, Megaphone, CalendarDays } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ const navItems = [
   { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
   { to: "/agent", icon: Bot, label: "Agent" },
   { to: "/campaigns", icon: Megaphone, label: "Campaigns" },
+  { to: "/scheduling", icon: CalendarDays, label: "Scheduling" },
   { to: "/templates", icon: LayoutTemplate, label: "Templates" },
   { to: "/marketplace", icon: Package, label: "Marketplace" },
   { to: "/coach", icon: Compass, label: "Companion" },
