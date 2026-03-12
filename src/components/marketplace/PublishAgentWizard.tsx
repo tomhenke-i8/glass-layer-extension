@@ -300,7 +300,7 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
                       <li key={i} className="flex items-start gap-2 text-xs">
                         <span className="bg-muted rounded-full h-5 w-5 flex items-center justify-center flex-shrink-0 text-muted-foreground">{i + 1}</span>
                         <span className="flex-1">{s.description}</span>
-                        {s.consent_required && <Shield className="h-3 w-3 text-amber-500 flex-shrink-0 mt-0.5" />}
+                        {s.consent_required && <Shield className="h-3 w-3 text-destructive flex-shrink-0 mt-0.5" />}
                       </li>
                     ))}
                   </ol>
