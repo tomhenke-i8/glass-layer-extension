@@ -280,6 +280,77 @@ export type Database = {
         }
         Relationships: []
       }
+      campaign_contacts: {
+        Row: {
+          campaign_id: string
+          company_name: string | null
+          created_at: string
+          current_step: string | null
+          email: string
+          first_name: string | null
+          id: string
+          last_contacted_at: string | null
+          last_name: string | null
+          location: string | null
+          metadata: Json | null
+          next_action_at: string | null
+          notes: string | null
+          priority: number | null
+          status: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          campaign_id: string
+          company_name?: string | null
+          created_at?: string
+          current_step?: string | null
+          email: string
+          first_name?: string | null
+          id?: string
+          last_contacted_at?: string | null
+          last_name?: string | null
+          location?: string | null
+          metadata?: Json | null
+          next_action_at?: string | null
+          notes?: string | null
+          priority?: number | null
+          status?: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          campaign_id?: string
+          company_name?: string | null
+          created_at?: string
+          current_step?: string | null
+          email?: string
+          first_name?: string | null
+          id?: string
+          last_contacted_at?: string | null
+          last_name?: string | null
+          location?: string | null
+          metadata?: Json | null
+          next_action_at?: string | null
+          notes?: string | null
+          priority?: number | null
+          status?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_contacts_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "email_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coaching_sessions: {
         Row: {
           completed_steps: number | null
@@ -357,6 +428,255 @@ export type Database = {
           suggested_automations?: Json | null
           suggested_tools?: Json | null
           summary?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      email_campaigns: {
+        Row: {
+          agent_run_id: string | null
+          created_at: string
+          emails_bounced: number | null
+          emails_opened: number | null
+          emails_replied: number | null
+          emails_sent: number | null
+          id: string
+          name: string
+          settings: Json
+          status: string
+          steps: Json
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          agent_run_id?: string | null
+          created_at?: string
+          emails_bounced?: number | null
+          emails_opened?: number | null
+          emails_replied?: number | null
+          emails_sent?: number | null
+          id?: string
+          name: string
+          settings?: Json
+          status?: string
+          steps?: Json
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          agent_run_id?: string | null
+          created_at?: string
+          emails_bounced?: number | null
+          emails_opened?: number | null
+          emails_replied?: number | null
+          emails_sent?: number | null
+          id?: string
+          name?: string
+          settings?: Json
+          status?: string
+          steps?: Json
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_campaigns_agent_run_id_fkey"
+            columns: ["agent_run_id"]
+            isOneToOne: false
+            referencedRelation: "agent_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_domains: {
+        Row: {
+          created_at: string
+          dkim_verified: boolean | null
+          dmarc_verified: boolean | null
+          dns_verified: boolean | null
+          domain: string
+          id: string
+          inframail_hosted: boolean | null
+          notes: string | null
+          registrar: string | null
+          source_domain: string | null
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          dkim_verified?: boolean | null
+          dmarc_verified?: boolean | null
+          dns_verified?: boolean | null
+          domain: string
+          id?: string
+          inframail_hosted?: boolean | null
+          notes?: string | null
+          registrar?: string | null
+          source_domain?: string | null
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          dkim_verified?: boolean | null
+          dmarc_verified?: boolean | null
+          dns_verified?: boolean | null
+          domain?: string
+          id?: string
+          inframail_hosted?: boolean | null
+          notes?: string | null
+          registrar?: string | null
+          source_domain?: string | null
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      email_identities: {
+        Row: {
+          created_at: string
+          daily_send_limit: number | null
+          domain_id: string
+          email_address: string
+          first_name: string
+          id: string
+          last_name: string
+          promoted_at: string | null
+          total_sends: number | null
+          updated_at: string
+          user_id: string
+          warming_score: number | null
+          warming_status: string | null
+        }
+        Insert: {
+          created_at?: string
+          daily_send_limit?: number | null
+          domain_id: string
+          email_address: string
+          first_name: string
+          id?: string
+          last_name: string
+          promoted_at?: string | null
+          total_sends?: number | null
+          updated_at?: string
+          user_id: string
+          warming_score?: number | null
+          warming_status?: string | null
+        }
+        Update: {
+          created_at?: string
+          daily_send_limit?: number | null
+          domain_id?: string
+          email_address?: string
+          first_name?: string
+          id?: string
+          last_name?: string
+          promoted_at?: string | null
+          total_sends?: number | null
+          updated_at?: string
+          user_id?: string
+          warming_score?: number | null
+          warming_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_identities_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "email_domains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_tracking: {
+        Row: {
+          bounced_at: string | null
+          campaign_id: string | null
+          click_count: number | null
+          clicked_at: string | null
+          complained_at: string | null
+          delivered_at: string | null
+          from_email: string | null
+          id: string
+          message_id: string | null
+          metadata: Json | null
+          open_count: number | null
+          opened_at: string | null
+          recipient_email: string
+          sent_at: string | null
+          subject: string | null
+          user_id: string
+        }
+        Insert: {
+          bounced_at?: string | null
+          campaign_id?: string | null
+          click_count?: number | null
+          clicked_at?: string | null
+          complained_at?: string | null
+          delivered_at?: string | null
+          from_email?: string | null
+          id?: string
+          message_id?: string | null
+          metadata?: Json | null
+          open_count?: number | null
+          opened_at?: string | null
+          recipient_email: string
+          sent_at?: string | null
+          subject?: string | null
+          user_id: string
+        }
+        Update: {
+          bounced_at?: string | null
+          campaign_id?: string | null
+          click_count?: number | null
+          clicked_at?: string | null
+          complained_at?: string | null
+          delivered_at?: string | null
+          from_email?: string | null
+          id?: string
+          message_id?: string | null
+          metadata?: Json | null
+          open_count?: number | null
+          opened_at?: string | null
+          recipient_email?: string
+          sent_at?: string | null
+          subject?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_tracking_campaign_id_fkey"
+            columns: ["campaign_id"]
+            isOneToOne: false
+            referencedRelation: "email_campaigns"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_unsubscribes: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          reason: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          reason?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          reason?: string | null
           user_id?: string
         }
         Relationships: []
