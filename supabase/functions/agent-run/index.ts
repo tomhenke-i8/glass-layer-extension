@@ -1061,6 +1061,88 @@ async function executeAction(
       }
     }
 
+    case "insert_booking_link": {
+      try {
+        // Fetch user's active booking page
+        const { data: bookingPage } = await supabase
+          .from("booking_pages")
+          .select("slug, title")
+          .eq("user_id", userId)
+          .eq("is_active", true)
+          .limit(1)
+          .single();
+
+        if (!bookingPage) {
+          return { success: true, data: { booking_url: null, message: "No active booking page found. Create one at /scheduling first." } };
+        }
+
+        const bookingUrl = `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/book/${bookingPage.slug}`;
+        return {
+          success: true,
+          data: {
+            output_type: "booking_url",
+            booking_url: bookingUrl,
+            booking_slug: bookingPage.slug,
+            booking_title: bookingPage.title,
+            cognitive_output: `Booking link ready: ${bookingUrl}`,
+          },
+        };
+      } catch (e: any) {
+        return { success: false, error: `Booking link error: ${e.message}` };
+      }
+    }
+
+    case "summarize_meeting": {
+      try {
+        const summaryResp = await fetch(`${supabaseUrl}/functions/v1/meeting-summary`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({
+            action: "summarize",
+            booking_id: params.booking_id,
+            transcript: params.transcript,
+            recording_url: params.recording_url,
+          }),
+        });
+        const summaryData = await summaryResp.json();
+        return {
+          success: true,
+          data: {
+            output_type: "meeting_summary",
+            cognitive_output: summaryData.summary?.summary || JSON.stringify(summaryData),
+            recording_id: summaryData.recording?.id,
+            action_items: summaryData.summary?.action_items,
+            follow_up_draft: summaryData.summary?.follow_up_draft,
+          },
+        };
+      } catch (e: any) {
+        return { success: false, error: `Meeting summary error: ${e.message}` };
+      }
+    }
+
+    case "draft_meeting_followup": {
+      try {
+        const followupResp = await fetch(`${supabaseUrl}/functions/v1/meeting-summary`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({
+            action: "draft_followup",
+            recording_id: params.recording_id,
+          }),
+        });
+        const followupData = await followupResp.json();
+        return {
+          success: true,
+          data: {
+            output_type: "email_draft",
+            cognitive_output: followupData.draft || "Follow-up draft generated",
+          },
+        };
+      } catch (e: any) {
+        return { success: false, error: `Follow-up draft error: ${e.message}` };
+      }
+    }
+
     default:
       return { success: false, error: `Unknown skill: ${normalizedSkillId} (original: ${action.action_type})` };
   }
