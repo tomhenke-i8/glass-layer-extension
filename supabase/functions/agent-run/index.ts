@@ -79,6 +79,8 @@ const OUTPUT_FORMAT_INSTRUCTIONS: Record<string, string> = {
   campaign_plan: `Outline a multi-step outreach sequence.`,
   report: `Identify key insights worth sharing. Prioritize surprising or mind-bending findings.`,
   trend_analysis: `Identify industry insights worth posting about: controversies, emerging tech, thought leader debates.`,
+  campaign_sequence: `Create a 3-step email outreach sequence. Each step has: subject (with {{first_name}}, {{company}} variables), body (personalized template), delay_days (0 for first, 3 for second, 7 for third). Return as JSON array.`,
+  lead_search_results: `Present leads in a structured format: Name, Title, Company, Location, Email. Highlight top prospects.`,
 };
 
 function getTier3FormatInstruction(action: { output_type?: string; skill: string; description: string }): string {
