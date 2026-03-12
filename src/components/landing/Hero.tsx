@@ -127,7 +127,7 @@ const Hero = () => {
             >
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 mb-8 bg-primary/5">
                 <Bot className="w-3.5 h-3.5 text-primary" />
-                <span className="text-sm text-primary font-medium">Your window into OpenClaw power</span>
+                <span className="text-sm text-primary font-medium">Runs on your Mac — no VPS, no risk</span>
               </div>
             </motion.div>
 
