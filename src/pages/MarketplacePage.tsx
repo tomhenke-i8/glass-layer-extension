@@ -245,54 +245,8 @@ export default function MarketplacePage() {
         </TabsContent>
       </Tabs>
 
-      {/* Publish dialog */}
-      <Dialog open={showPublish} onOpenChange={setShowPublish}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Upload className="h-5 w-5" /> Publish an Agent
-            </DialogTitle>
-            <DialogDescription>Share your custom agent with the Glass AI community.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <label className="text-sm font-medium">Title</label>
-              <Input value={pubTitle} onChange={e => setPubTitle(e.target.value)} placeholder="My LinkedIn Outreach Bot" />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Description</label>
-              <Textarea value={pubDesc} onChange={e => setPubDesc(e.target.value)} placeholder="What does this agent do?" rows={3} />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Category</label>
-              <Select value={pubCategory} onValueChange={setPubCategory}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.filter(c => c !== "All").map(c => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-medium">Steps (JSON array)</label>
-              <Textarea
-                value={pubSteps}
-                onChange={e => setPubSteps(e.target.value)}
-                placeholder='[{"action_type":"web_navigate","description":"Open site","consent_required":true,"params":{}}]'
-                rows={4}
-                className="font-mono text-xs"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowPublish(false)}>Cancel</Button>
-            <Button onClick={handlePublish} disabled={publishing || !pubTitle || !pubDesc}>
-              {publishing ? "Publishing..." : "Publish"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Publish wizard */}
+      <PublishAgentWizard open={showPublish} onOpenChange={setShowPublish} onPublished={fetchAgents} />
     </div>
   );
 }
