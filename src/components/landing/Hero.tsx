@@ -149,9 +149,9 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
             >
-              One download. No GitHub hell. Real agent power with full user control.
+              One download on your Mac. No GitHub repos, no Docker, no exposed ports.
               Tell Glass AI what you need — it handles email, calendar, LinkedIn, 
-              bill pay, and more. You approve every action.
+              bill pay, and more. Everything runs locally. You approve every action.
             </motion.p>
 
             <motion.div
