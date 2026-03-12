@@ -117,39 +117,8 @@ export default function MarketplacePage() {
     await startRun(agent.title, agent.template_json as any);
   };
 
-  const handlePublish = async () => {
-    if (!user || !pubTitle || !pubDesc) return;
-    if (!canPublishToMarketplace) {
-      toast.error("Publishing requires a Pro plan or higher");
-      return;
-    }
-    setPublishing(true);
-    try {
-      let steps: any[] = [];
-      try { steps = JSON.parse(pubSteps); } catch { steps = []; }
-
-      const { error } = await supabase
-        .from("marketplace_agents")
-        .insert({
-          creator_id: user.id,
-          title: pubTitle,
-          description: pubDesc,
-          short_description: pubDesc.slice(0, 100),
-          category: pubCategory,
-          template_json: { steps },
-          is_published: true,
-          price_cents: 0,
-        });
-      if (error) throw error;
-      toast.success("Agent published to marketplace!");
-      setShowPublish(false);
-      setPubTitle(""); setPubDesc(""); setPubSteps("");
-      fetchAgents();
-    } catch (e: any) {
-      toast.error(e.message || "Publish failed");
-    } finally {
-      setPublishing(false);
-    }
+  const handlePublish = () => {
+    setShowPublish(true);
   };
 
   const filtered = agents.filter(a => {
