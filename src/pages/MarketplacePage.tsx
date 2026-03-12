@@ -5,19 +5,14 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
-import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAgentRun } from "@/hooks/useAgentRun";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
-import {
-  Search, Download, Star, Shield, Plus, Upload, Package,
-  Lock, Loader2,
-} from "lucide-react";
+import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2 } from "lucide-react";
+import PublishAgentWizard from "@/components/marketplace/PublishAgentWizard";
 
 interface MarketplaceAgent {
   id: string;
@@ -52,12 +47,7 @@ export default function MarketplacePage() {
   const [showPublish, setShowPublish] = useState(false);
   const [installedIds, setInstalledIds] = useState<Set<string>>(new Set());
 
-  // Publish form state
-  const [pubTitle, setPubTitle] = useState("");
-  const [pubDesc, setPubDesc] = useState("");
-  const [pubCategory, setPubCategory] = useState("Productivity");
-  const [pubSteps, setPubSteps] = useState("");
-  const [publishing, setPublishing] = useState(false);
+  // Publish form state removed — now handled by PublishAgentWizard
 
   useEffect(() => {
     fetchAgents();
@@ -116,39 +106,8 @@ export default function MarketplacePage() {
     await startRun(agent.title, agent.template_json as any);
   };
 
-  const handlePublish = async () => {
-    if (!user || !pubTitle || !pubDesc) return;
-    if (!canPublishToMarketplace) {
-      toast.error("Publishing requires a Pro plan or higher");
-      return;
-    }
-    setPublishing(true);
-    try {
-      let steps: any[] = [];
-      try { steps = JSON.parse(pubSteps); } catch { steps = []; }
-
-      const { error } = await supabase
-        .from("marketplace_agents")
-        .insert({
-          creator_id: user.id,
-          title: pubTitle,
-          description: pubDesc,
-          short_description: pubDesc.slice(0, 100),
-          category: pubCategory,
-          template_json: { steps },
-          is_published: true,
-          price_cents: 0,
-        });
-      if (error) throw error;
-      toast.success("Agent published to marketplace!");
-      setShowPublish(false);
-      setPubTitle(""); setPubDesc(""); setPubSteps("");
-      fetchAgents();
-    } catch (e: any) {
-      toast.error(e.message || "Publish failed");
-    } finally {
-      setPublishing(false);
-    }
+  const handlePublish = () => {
+    setShowPublish(true);
   };
 
   const filtered = agents.filter(a => {
@@ -280,54 +239,8 @@ export default function MarketplacePage() {
         </TabsContent>
       </Tabs>
 
-      {/* Publish dialog */}
-      <Dialog open={showPublish} onOpenChange={setShowPublish}>
-        <DialogContent className="sm:max-w-lg">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Upload className="h-5 w-5" /> Publish an Agent
-            </DialogTitle>
-            <DialogDescription>Share your custom agent with the Glass AI community.</DialogDescription>
-          </DialogHeader>
-          <div className="space-y-4 py-2">
-            <div>
-              <label className="text-sm font-medium">Title</label>
-              <Input value={pubTitle} onChange={e => setPubTitle(e.target.value)} placeholder="My LinkedIn Outreach Bot" />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Description</label>
-              <Textarea value={pubDesc} onChange={e => setPubDesc(e.target.value)} placeholder="What does this agent do?" rows={3} />
-            </div>
-            <div>
-              <label className="text-sm font-medium">Category</label>
-              <Select value={pubCategory} onValueChange={setPubCategory}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {CATEGORIES.filter(c => c !== "All").map(c => (
-                    <SelectItem key={c} value={c}>{c}</SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div>
-              <label className="text-sm font-medium">Steps (JSON array)</label>
-              <Textarea
-                value={pubSteps}
-                onChange={e => setPubSteps(e.target.value)}
-                placeholder='[{"action_type":"web_navigate","description":"Open site","consent_required":true,"params":{}}]'
-                rows={4}
-                className="font-mono text-xs"
-              />
-            </div>
-          </div>
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setShowPublish(false)}>Cancel</Button>
-            <Button onClick={handlePublish} disabled={publishing || !pubTitle || !pubDesc}>
-              {publishing ? "Publishing..." : "Publish"}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+      {/* Publish wizard */}
+      <PublishAgentWizard open={showPublish} onOpenChange={setShowPublish} onPublished={fetchAgents} />
     </div>
   );
 }
