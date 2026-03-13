@@ -144,23 +144,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* Core — always visible */}
         <div className="space-y-0.5">
           {consumerNav.map(item => (
-            <NavItem key={item.to} {...item} active={location.pathname === item.to} />
+            <NavItem key={item.to} {...item} active={location.pathname === item.to} isPersonal={isPersonal} />
           ))}
         </div>
 
         {/* Pro tools — toggled */}
         {proMode && (
           <>
-            <NavGroup title="Tools" items={proNav} pathname={location.pathname} defaultOpen />
-            <NavGroup title="Insights" items={insightsNav} pathname={location.pathname} />
-            <NavGroup title="Account" items={settingsNav} pathname={location.pathname} />
+            <NavGroup title="Tools" items={proNav} pathname={location.pathname} defaultOpen isPersonal={isPersonal} />
+            <NavGroup title="Insights" items={insightsNav} pathname={location.pathname} isPersonal={isPersonal} />
+            <NavGroup title="Account" items={settingsNav} pathname={location.pathname} isPersonal={isPersonal} />
           </>
         )}
 
         {/* Minimal settings when not pro */}
         {!proMode && (
           <div className="space-y-0.5">
-            <NavItem to="/settings" icon={Settings} label="Settings" active={location.pathname === "/settings"} />
+            <NavItem to="/settings" icon={Settings} label="Settings" active={location.pathname === "/settings"} isPersonal={isPersonal} />
           </div>
         )}
       </nav>
