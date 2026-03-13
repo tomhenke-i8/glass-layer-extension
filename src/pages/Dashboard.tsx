@@ -90,6 +90,7 @@ export default function Dashboard() {
   useTierCelebration();
   usePageTitle("Dashboard");
   const { preferences, needsOnboarding } = useUserPreferences();
+  const { persona, config, setPersona, isLoading: personaLoading } = usePersona();
   const { progress } = useOnboardingProgress();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
