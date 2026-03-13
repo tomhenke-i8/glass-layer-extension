@@ -135,7 +135,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
   const { persona, config } = usePersona();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [proMode, setProMode] = useState(() => localStorage.getItem("glass-pro-mode") === "true");
+  const [proMode, setProMode] = useState(() => localStorage.getItem("glass-advanced-mode") === "true");
   useAchievementCelebration();
   const isBrowsing = useIsBrowsing();
 
