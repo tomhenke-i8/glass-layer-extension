@@ -521,30 +521,42 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                   )}
                   {messages.map((msg) => (
                     <div key={msg.id} className={cn("flex", msg.role === "user" ? "justify-end" : "justify-start")}>
-                      <div className={cn(
-                        "max-w-[85%] rounded-lg px-3 py-2 text-sm",
-                        msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground border border-border/50"
-                      )}>
-                        {msg.role === "assistant" ? (
-                          <div className="space-y-1">
-                            <div className="prose prose-sm prose-invert max-w-none [&_p]:mb-2 [&_p:last-child]:mb-0">
-                              <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      {msg.plan ? (
+                        <div className="w-full">
+                          <TaskPlanCard
+                            plan={msg.plan}
+                            onApprove={handleApprovePlan}
+                            onEdit={handleEditPlan}
+                            onCancel={handleCancelPlan}
+                            isExecuting={isExecutingPlan}
+                          />
+                        </div>
+                      ) : (
+                        <div className={cn(
+                          "max-w-[85%] rounded-lg px-3 py-2 text-sm",
+                          msg.role === "user" ? "bg-primary text-primary-foreground" : "bg-secondary/60 text-foreground border border-border/50"
+                        )}>
+                          {msg.role === "assistant" ? (
+                            <div className="space-y-1">
+                              <div className="prose prose-sm prose-invert max-w-none [&_p]:mb-2 [&_p:last-child]:mb-0">
+                                <ReactMarkdown>{msg.content}</ReactMarkdown>
+                              </div>
+                              {msg.highlights && msg.highlights.length > 0 && (
+                                <button
+                                  onClick={() => showHighlights(msg)}
+                                  className="flex items-center gap-2 mt-3 w-full px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
+                                >
+                                  <Eye className="w-4 h-4" />
+                                  Show me on page
+                                  <span className="ml-auto text-[10px] opacity-80 bg-primary-foreground/20 px-1.5 py-0.5 rounded-full">{msg.highlights.length} spot{msg.highlights.length > 1 ? 's' : ''}</span>
+                                </button>
+                              )}
                             </div>
-                            {msg.highlights && msg.highlights.length > 0 && (
-                              <button
-                                onClick={() => showHighlights(msg)}
-                                className="flex items-center gap-2 mt-3 w-full px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
-                              >
-                                <Eye className="w-4 h-4" />
-                                Show me on page
-                                <span className="ml-auto text-[10px] opacity-80 bg-primary-foreground/20 px-1.5 py-0.5 rounded-full">{msg.highlights.length} spot{msg.highlights.length > 1 ? 's' : ''}</span>
-                              </button>
-                            )}
-                          </div>
-                        ) : (
-                          msg.content
-                        )}
-                      </div>
+                          ) : (
+                            msg.content
+                          )}
+                        </div>
+                      )}
                     </div>
                   ))}
                   {isLoading && (
