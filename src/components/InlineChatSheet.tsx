@@ -463,11 +463,14 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                 <Sparkles className="w-4 h-4 text-primary" />
               </div>
               <div>
-                <SheetTitle className="text-base">Glass AI</SheetTitle>
-                <SheetDescription className="text-xs">Your in-app assistant</SheetDescription>
+                <SheetTitle className="text-base">{taskMode ? "Task Co-Creator" : "Glass AI"}</SheetTitle>
+                <SheetDescription className="text-xs">{taskMode ? "Plan → Build → Execute" : "Your in-app assistant"}</SheetDescription>
               </div>
             </div>
           </SheetHeader>
+
+          {/* Agent phase indicator */}
+          <AgentPhaseIndicator phase={agentPhase} />
 
           {/* Tabs */}
           <div className="flex items-center border-b border-border shrink-0 px-2">
