@@ -13,7 +13,7 @@ import { Upload, ChevronRight, ChevronLeft, Eye, Sparkles, Shield, Check, X, Plu
 
 const CATEGORIES = ["Sales", "Email", "Productivity", "Finance", "Social", "Research", "Maintenance"];
 
-const STEP_LABELS = ["Details", "Agent Steps", "Preview & Submit"];
+const STEP_LABELS = ["Details", "Agent Steps", "Pricing", "Preview & Submit"];
 
 interface Step {
   action_type: string;
@@ -43,6 +43,11 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
   const [agentSteps, setAgentSteps] = useState<Step[]>([
     { action_type: "research", description: "", consent_required: false },
   ]);
+
+  // Step 3: Pricing
+  const [priceCents, setPriceCents] = useState(0);
+  const [features, setFeatures] = useState("");
+  const [targetAudience, setTargetAudience] = useState("");
 
   const addTag = () => {
     const t = tagInput.trim().toLowerCase();
@@ -75,6 +80,7 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
   const canProceed = () => {
     if (step === 0) return title.length >= 3 && description.length >= 10;
     if (step === 1) return agentSteps.every(s => s.description.length >= 5);
+    if (step === 2) return true; // pricing is optional
     return true;
   };
 
@@ -88,10 +94,10 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
         description,
         short_description: description.slice(0, 100),
         category,
-        template_json: { steps: agentSteps } as any,
+        template_json: { steps: agentSteps, features: features.split("\n").filter(Boolean), target_audience: targetAudience } as any,
         is_published: false,
         is_verified: false,
-        price_cents: 0,
+        price_cents: priceCents,
         tags,
       }]);
       if (error) throw error;
@@ -114,6 +120,9 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
     setTags([]);
     setTagInput("");
     setAgentSteps([{ action_type: "research", description: "", consent_required: false }]);
+    setPriceCents(0);
+    setFeatures("");
+    setTargetAudience("");
   };
 
   const ACTION_TYPES = [
@@ -270,8 +279,56 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
           </div>
         )}
 
-        {/* Step 3: Preview */}
+        {/* Step 3: Pricing */}
         {step === 2 && (
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-muted-foreground">
+              Set your price and describe what makes your agent valuable. Free agents get more installs, but great agents earn great creators money.
+            </p>
+            <div>
+              <label className="text-sm font-medium">Price (USD)</label>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-sm text-muted-foreground">$</span>
+                <Input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={priceCents === 0 ? "" : (priceCents / 100).toFixed(2)}
+                  onChange={e => setPriceCents(Math.round(parseFloat(e.target.value || "0") * 100))}
+                  placeholder="0.00 (free)"
+                  className="max-w-[140px]"
+                />
+                {priceCents === 0 && <Badge variant="secondary" className="text-xs">Free</Badge>}
+              </div>
+              {priceCents > 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  You earn ${((priceCents * 0.75) / 100).toFixed(2)} per install (75% revenue share)
+                </p>
+              )}
+            </div>
+            <div>
+              <label className="text-sm font-medium">Key Features & Benefits</label>
+              <Textarea
+                value={features}
+                onChange={e => setFeatures(e.target.value)}
+                placeholder={"One feature per line, e.g.:\nAutomates LinkedIn outreach\nPersonalizes every message\nTracks response rates"}
+                rows={4}
+              />
+              <p className="text-xs text-muted-foreground mt-1">These appear on your agent's listing page</p>
+            </div>
+            <div>
+              <label className="text-sm font-medium">Who is this for?</label>
+              <Input
+                value={targetAudience}
+                onChange={e => setTargetAudience(e.target.value)}
+                placeholder="e.g. Sales teams, solopreneurs, parents..."
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Preview */}
+        {step === 3 && (
           <div className="space-y-4 py-2">
             <div className="flex items-center gap-2 text-sm font-medium text-primary">
               <Eye className="h-4 w-4" /> Preview — this is how your agent will appear
@@ -288,6 +345,21 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">{description}</p>
+                {priceCents > 0 && (
+                  <div className="border-t pt-2 mt-2">
+                    <p className="text-xs font-medium">Price: ${(priceCents / 100).toFixed(2)}</p>
+                    {targetAudience && <p className="text-xs text-muted-foreground">For: {targetAudience}</p>}
+                    {features && (
+                      <ul className="mt-1 space-y-0.5">
+                        {features.split("\n").filter(Boolean).map((f, i) => (
+                          <li key={i} className="text-xs text-muted-foreground flex items-center gap-1">
+                            <Check className="h-2.5 w-2.5 text-primary" /> {f}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
                 {tags.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {tags.map(t => <Badge key={t} variant="outline" className="text-xs">{t}</Badge>)}
@@ -327,7 +399,7 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
           </div>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={() => { resetForm(); onOpenChange(false); }}>Cancel</Button>
-            {step < 2 ? (
+            {step < 3 ? (
               <Button onClick={() => setStep(step + 1)} disabled={!canProceed()}>
                 Next <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
