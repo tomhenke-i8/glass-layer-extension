@@ -716,6 +716,8 @@ function TemplateCard({
   disabled,
   featured,
   devMode,
+  onTrack,
+  smartBadge,
 }: {
   template: TaskTemplate;
   index: number;
@@ -723,6 +725,8 @@ function TemplateCard({
   disabled: boolean;
   featured?: boolean;
   devMode?: boolean;
+  onTrack?: (templateId: string, type: "run" | "fork" | "export") => void;
+  smartBadge?: { label: string; type: "trending" | "community" | "count" } | null;
 }) {
   const style = getCategoryStyle(template.category);
   const badgeInfo = template.badge ? BADGE_CONFIG[template.badge] : null;
