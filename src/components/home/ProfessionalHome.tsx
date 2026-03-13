@@ -4,8 +4,9 @@ import {
   TrendingUp, Users, Mail, Calendar, Target, ArrowRight,
   BarChart3, Clock, Search, MessageCircle,
   FileText, Sparkles, Phone, DollarSign, Zap, Globe,
-  Shield, Rocket, RefreshCw
+  Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale
 } from "lucide-react";
+import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
