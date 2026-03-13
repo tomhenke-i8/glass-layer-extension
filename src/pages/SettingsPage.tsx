@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone } from "lucide-react";
+import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone, Heart, Briefcase, Terminal } from "lucide-react";
+import { usePersona, type Persona } from "@/hooks/usePersona";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SetPasswordSection from "@/components/settings/SetPasswordSection";
 import TaskProfileManager from "@/components/settings/TaskProfileManager";
@@ -177,6 +178,55 @@ function ReconfigureSection() {
   );
 }
 
+// ===== Persona Switcher =====
+function PersonaSwitcher() {
+  const { persona, setPersona } = usePersona();
+
+  const personas: { id: Persona; icon: React.ElementType; label: string; desc: string; color: string }[] = [
+    { id: "personal", icon: Heart, label: "Personal", desc: "Discovery-first, life-oriented", color: "text-purple-400" },
+    { id: "professional", icon: Briefcase, label: "Professional", desc: "Mission control for work", color: "text-primary" },
+    { id: "openclaw", icon: Terminal, label: "OpenClaw Mode", desc: "Full agent controls, raw config", color: "text-red-400" },
+  ];
+
+  return (
+    <div className="rounded-xl border border-border bg-card p-5">
+      <div className="flex items-center gap-2 mb-4">
+        <Palette className="w-4 h-4 text-primary" />
+        <h3 className="text-sm font-semibold text-foreground">App Persona</h3>
+      </div>
+      <p className="text-xs text-muted-foreground mb-3">
+        Same engine underneath — this changes how Glass looks and feels.
+      </p>
+      <div className="space-y-2">
+        {personas.map((p) => {
+          const Icon = p.icon;
+          const active = persona === p.id;
+          return (
+            <button
+              key={p.id}
+              onClick={() => setPersona(p.id)}
+              className={`w-full text-left p-3 rounded-lg border transition-all ${
+                active ? "border-primary bg-primary/5" : "border-border bg-secondary/20 hover:border-border/80"
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                <Icon className={`w-4 h-4 ${active ? p.color : "text-muted-foreground"}`} />
+                <div className="flex-1">
+                  <p className={`text-sm font-medium ${active ? "text-foreground" : "text-foreground"}`}>{p.label}</p>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">{p.desc}</p>
+                </div>
+                <div className={`w-4 h-4 rounded-full border-2 shrink-0 ${active ? "border-primary bg-primary" : "border-muted-foreground/40"}`}>
+                  {active && <div className="w-full h-full flex items-center justify-center text-primary-foreground text-[8px]">✓</div>}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 export default function SettingsPage() {
   const { preferences, savePreferences } = useUserPreferences();
   usePageTitle("Settings");
@@ -252,6 +302,8 @@ export default function SettingsPage() {
 
         {/* ===== General Tab ===== */}
         <TabsContent value="general" className="space-y-6 mt-6">
+          {/* Persona Switcher */}
+          <PersonaSwitcher />
           {/* AI Style */}
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center gap-2 mb-4">

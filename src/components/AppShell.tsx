@@ -10,6 +10,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { usePersona } from "@/hooks/usePersona";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -18,6 +19,7 @@ import NotificationCenter from "@/components/NotificationCenter";
 import NotificationToast from "@/components/NotificationToast";
 import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 import { cn } from "@/lib/utils";
+import glassIcon from "@/assets/glass-ai-icon-purple.png";
 
 // Consumer-first navigation — simple, clear, outcome-oriented
 const consumerNav = [
@@ -56,7 +58,7 @@ const settingsNav = [
   { to: "/roadmap", icon: Map, label: "Roadmap" },
 ];
 
-function NavItem({ to, icon: Icon, label, active }: { to: string; icon: any; label: string; active: boolean }) {
+function NavItem({ to, icon: Icon, label, active, isPersonal = false }: { to: string; icon: any; label: string; active: boolean; isPersonal?: boolean }) {
   return (
     <Link
       to={to}
@@ -64,7 +66,9 @@ function NavItem({ to, icon: Icon, label, active }: { to: string; icon: any; lab
       className={cn(
         "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
         active
-          ? "bg-primary/10 text-primary"
+          ? isPersonal
+            ? "bg-purple-500/10 text-purple-400"
+            : "bg-primary/10 text-primary"
           : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
       )}
     >
@@ -74,7 +78,7 @@ function NavItem({ to, icon: Icon, label, active }: { to: string; icon: any; lab
   );
 }
 
-function NavGroup({ title, items, pathname, defaultOpen = false }: { title: string; items: typeof consumerNav; pathname: string; defaultOpen?: boolean }) {
+function NavGroup({ title, items, pathname, defaultOpen = false, isPersonal = false }: { title: string; items: typeof consumerNav; pathname: string; defaultOpen?: boolean; isPersonal?: boolean }) {
   const hasActive = items.some(i => pathname === i.to);
   const [open, setOpen] = useState(defaultOpen || hasActive);
 
@@ -90,7 +94,7 @@ function NavGroup({ title, items, pathname, defaultOpen = false }: { title: stri
       {open && (
         <div className="space-y-0.5 mt-1">
           {items.map(item => (
-            <NavItem key={item.to} {...item} active={pathname === item.to} />
+            <NavItem key={item.to} {...item} active={pathname === item.to} isPersonal={isPersonal} />
           ))}
         </div>
       )}
@@ -102,9 +106,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
+  const { persona, config } = usePersona();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [proMode, setProMode] = useState(() => localStorage.getItem("glass-pro-mode") === "true");
   useAchievementCelebration();
+
+  const isPersonal = persona === "personal";
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
@@ -117,12 +124,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Logo */}
       <div className="p-4 pb-2">
         <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
-            <span className="text-lg font-bold text-primary">G</span>
+          <div className={cn(
+            "flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden",
+            isPersonal ? "bg-purple-500/10" : "bg-primary/10"
+          )}>
+            <img src={glassIcon} alt="Glass AI" className="h-7 w-7 object-contain" />
           </div>
           <div>
             <h1 className="text-base font-bold tracking-tight text-foreground">Glass AI</h1>
-            <p className="text-[10px] text-muted-foreground">Your AI assistant</p>
+            <p className={cn("text-[10px]", isPersonal ? "text-purple-400/70" : "text-muted-foreground")}>
+              {config.tagline}
+            </p>
           </div>
         </Link>
       </div>
@@ -132,23 +144,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* Core — always visible */}
         <div className="space-y-0.5">
           {consumerNav.map(item => (
-            <NavItem key={item.to} {...item} active={location.pathname === item.to} />
+            <NavItem key={item.to} {...item} active={location.pathname === item.to} isPersonal={isPersonal} />
           ))}
         </div>
 
         {/* Pro tools — toggled */}
         {proMode && (
           <>
-            <NavGroup title="Tools" items={proNav} pathname={location.pathname} defaultOpen />
-            <NavGroup title="Insights" items={insightsNav} pathname={location.pathname} />
-            <NavGroup title="Account" items={settingsNav} pathname={location.pathname} />
+            <NavGroup title="Tools" items={proNav} pathname={location.pathname} defaultOpen isPersonal={isPersonal} />
+            <NavGroup title="Insights" items={insightsNav} pathname={location.pathname} isPersonal={isPersonal} />
+            <NavGroup title="Account" items={settingsNav} pathname={location.pathname} isPersonal={isPersonal} />
           </>
         )}
 
         {/* Minimal settings when not pro */}
         {!proMode && (
           <div className="space-y-0.5">
-            <NavItem to="/settings" icon={Settings} label="Settings" active={location.pathname === "/settings"} />
+            <NavItem to="/settings" icon={Settings} label="Settings" active={location.pathname === "/settings"} isPersonal={isPersonal} />
           </div>
         )}
       </nav>
@@ -194,8 +206,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl md:hidden">
           <div className="flex h-14 items-center justify-between px-4">
             <Link to="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                <span className="text-base font-bold text-primary">G</span>
+              <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden", isPersonal ? "bg-purple-500/10" : "bg-primary/10")}>
+                <img src={glassIcon} alt="Glass AI" className="h-6 w-6 object-contain" />
               </div>
               <span className="text-base font-bold">Glass AI</span>
             </Link>
