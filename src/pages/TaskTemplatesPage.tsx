@@ -7,12 +7,15 @@ import { Input } from "@/components/ui/input";
 import { useAgentRun } from "@/hooks/useAgentRun";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   Linkedin, Mail, Calendar, HardDrive, Clock, FileText,
   Globe, MessageSquare, Search, Zap, Phone, ShoppingCart,
   MapPin, Heart, Sparkles, Music, Gift, PenTool,
   BookOpen, TrendingUp, Shield, Newspaper, Utensils,
-  Plane, Laugh, Star, Flame, Award,
+  Plane, Laugh, Star, Flame, Award, Code2, GitFork,
+  Download, ExternalLink, Package, FileCode,
 } from "lucide-react";
 
 // ─── Category Color System ────────────────────────────────────────
