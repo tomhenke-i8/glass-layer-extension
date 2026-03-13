@@ -63,9 +63,40 @@ const statusIcon = (status: string) => {
   }
 };
 
+async function fetchMarkdown(path: string): Promise<string> {
+  const res = await fetch(path);
+  return res.text();
+}
+
+async function copyMarkdown(path: string, title: string) {
+  const md = await fetchMarkdown(path);
+  await navigator.clipboard.writeText(md);
+  toast.success(`${title} copied to clipboard`);
+}
+
+async function downloadPdf(path: string, title: string) {
+  const md = await fetchMarkdown(path);
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) return;
+  printWindow.document.write(`
+    <html><head><title>${title}</title>
+    <style>body{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;line-height:1.6;white-space:pre-wrap;}</style>
+    </head><body>${md}</body></html>
+  `);
+  printWindow.document.close();
+  setTimeout(() => { printWindow.print(); }, 300);
+}
+
 export default function LaunchCommandPage() {
   usePageTitle("Launch Command");
   const doneCount = launchChecklist.filter(i => i.done).length;
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const handleCopy = async (path: string, title: string) => {
+    await copyMarkdown(path, title);
+    setCopied(path);
+    setTimeout(() => setCopied(null), 2000);
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-slide-up">
