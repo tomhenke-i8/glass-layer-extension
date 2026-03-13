@@ -120,6 +120,9 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
     setTags([]);
     setTagInput("");
     setAgentSteps([{ action_type: "research", description: "", consent_required: false }]);
+    setPriceCents(0);
+    setFeatures("");
+    setTargetAudience("");
   };
 
   const ACTION_TYPES = [
