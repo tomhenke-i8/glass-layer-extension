@@ -201,22 +201,30 @@ function PersonaSwitcher() {
         {personas.map((p) => {
           const Icon = p.icon;
           const active = persona === p.id;
+          const borderColor = active
+            ? p.id === "personal" ? "border-purple-500 bg-purple-500/5"
+            : p.id === "professional" ? "border-blue-500 bg-blue-500/5"
+            : "border-red-500 bg-red-500/5"
+            : "border-border bg-secondary/20 hover:border-border/80";
+          const radioColor = active
+            ? p.id === "personal" ? "border-purple-500 bg-purple-500"
+            : p.id === "professional" ? "border-blue-500 bg-blue-500"
+            : "border-red-500 bg-red-500"
+            : "border-muted-foreground/40";
           return (
             <button
               key={p.id}
               onClick={() => setPersona(p.id)}
-              className={`w-full text-left p-3 rounded-lg border transition-all ${
-                active ? "border-primary bg-primary/5" : "border-border bg-secondary/20 hover:border-border/80"
-              }`}
+              className={`w-full text-left p-3 rounded-lg border transition-all ${borderColor}`}
             >
               <div className="flex items-center gap-3">
                 <Icon className={`w-4 h-4 ${active ? p.color : "text-muted-foreground"}`} />
                 <div className="flex-1">
-                  <p className={`text-sm font-medium ${active ? "text-foreground" : "text-foreground"}`}>{p.label}</p>
+                  <p className="text-sm font-medium text-foreground">{p.label}</p>
                   <p className="text-[11px] text-muted-foreground mt-0.5">{p.desc}</p>
                 </div>
-                <div className={`w-4 h-4 rounded-full border-2 shrink-0 ${active ? "border-primary bg-primary" : "border-muted-foreground/40"}`}>
-                  {active && <div className="w-full h-full flex items-center justify-center text-primary-foreground text-[8px]">✓</div>}
+                <div className={`w-4 h-4 rounded-full border-2 shrink-0 ${radioColor}`}>
+                  {active && <div className="w-full h-full flex items-center justify-center text-white text-[8px]">✓</div>}
                 </div>
               </div>
             </button>
