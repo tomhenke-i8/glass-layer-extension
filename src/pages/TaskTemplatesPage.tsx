@@ -635,6 +635,7 @@ export default function TaskTemplatesPage() {
                 index={i}
                 onStart={handleStart}
                 disabled={isLoading || !!activeRun}
+                devMode={devMode}
                 featured
               />
             ))}
