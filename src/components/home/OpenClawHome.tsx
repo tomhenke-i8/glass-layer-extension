@@ -44,30 +44,77 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
     }
   };
 
+  // Modern theme class overrides
+  const cx = modernTheme ? {
+    bg: "bg-background min-h-screen -mt-4 pt-4",
+    card: "border border-border/50 rounded-2xl bg-card/60 backdrop-blur-sm",
+    surface: "border border-border/50 bg-card/40 backdrop-blur-sm rounded-xl",
+    heading: "text-primary",
+    muted: "text-muted-foreground",
+    accent: "text-primary",
+    accentDim: "text-muted-foreground",
+    input: "bg-card/60 backdrop-blur-sm",
+    teal: "text-primary",
+    glow: "",
+    font: "font-sans",
+    statusBg: "border border-border/50 bg-card/40 backdrop-blur-sm p-3 rounded-xl",
+  } : {
+    bg: "bg-oc-radial min-h-screen -mt-4 pt-4",
+    card: "border border-oc-border rounded-lg bg-oc-bg/80 oc-glow-coral",
+    surface: "border border-oc-border bg-oc-surface/40 rounded-md",
+    heading: "text-oc-coral",
+    muted: "text-oc-muted",
+    accent: "text-oc-coral",
+    accentDim: "text-oc-coral-dim",
+    input: "bg-oc-bg/90",
+    teal: "text-oc-teal",
+    glow: "oc-glow-coral",
+    font: "font-mono",
+    statusBg: "border border-oc-border bg-oc-surface/60 p-3 rounded-md",
+  };
+
   return (
-    <div className="space-y-6 animate-slide-up max-w-5xl mx-auto bg-oc-radial min-h-screen -mt-4 pt-4">
-      {/* ── Header — matches openclaw.ai hero block ── */}
+    <div className={`space-y-6 animate-slide-up max-w-5xl mx-auto ${cx.bg}`}>
+      {/* ── Header ── */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        className="border border-oc-border rounded-lg bg-oc-bg/80 p-5 oc-glow-coral"
+        className={`p-5 ${cx.card}`}
       >
         <div className="flex items-center gap-3 mb-3">
-          {/* Lobster emoji as brand stand-in — honest representation */}
-          <span className="text-2xl">🦞</span>
-          <span className="text-gradient-oc font-bold text-lg tracking-tight" style={{ fontFamily: "'Space Grotesk', system-ui" }}>
-            OpenClaw
+          {modernTheme ? (
+            <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
+              <Terminal className="w-4 h-4 text-primary-foreground" />
+            </div>
+          ) : (
+            <span className="text-2xl">🦞</span>
+          )}
+          <span className={`font-bold text-lg tracking-tight ${modernTheme ? "text-foreground" : "text-gradient-oc"}`} 
+            style={modernTheme ? {} : { fontFamily: "'Space Grotesk', system-ui" }}>
+            {modernTheme ? "Glass AI — Developer Mode" : "OpenClaw"}
           </span>
-          <span className="text-oc-muted text-xs ml-auto font-mono">
-            via Glass AI safety layer
-          </span>
+          
+          {/* Theme toggle */}
+          <button
+            onClick={toggleTheme}
+            className={`ml-auto flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors ${
+              modernTheme 
+                ? "bg-primary/10 text-primary hover:bg-primary/20"
+                : "bg-oc-teal/10 text-oc-teal hover:bg-oc-teal/20"
+            }`}
+          >
+            <Paintbrush className="w-3 h-3" />
+            {modernTheme ? "Classic" : "Modern"}
+          </button>
         </div>
-        <p className="text-oc-coral font-bold text-sm uppercase tracking-wider mb-2">
-          The AI that actually does things.
+        <p className={`font-bold text-sm uppercase tracking-wider mb-2 ${cx.heading}`}>
+          {modernTheme ? "Full power. Clean interface." : "The AI that actually does things."}
         </p>
-        <p className="text-sm text-oc-muted leading-relaxed">
-          You're looking at the raw engine. Same power as the terminal — per-action consent, 
-          audit logging, and PII redaction still active. Glass wraps OpenClaw, it doesn't water it down.
+        <p className={`text-sm leading-relaxed ${cx.muted}`}>
+          {modernTheme 
+            ? "Same OpenClaw engine with glassmorphism UI. Per-action consent, audit logging, and PII redaction all active."
+            : "You're looking at the raw engine. Same power as the terminal — per-action consent, audit logging, and PII redaction still active. Glass wraps OpenClaw, it doesn't water it down."
+          }
         </p>
       </motion.div>
 
