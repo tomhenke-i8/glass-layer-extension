@@ -98,6 +98,7 @@ const App = () => (
               <Route path="/contacts" element={<ProtectedRoute><AppShell><ErrorBoundary><ContactsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/deals" element={<ProtectedRoute><AppShell><ErrorBoundary><DealsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/documents" element={<ProtectedRoute><AppShell><ErrorBoundary><DocumentsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/launch-command" element={<ProtectedRoute><AppShell><ErrorBoundary><LaunchCommandPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
