@@ -89,9 +89,15 @@ const QUICK_NAV = [
 
 export default function ProfessionalHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
+  const { professionalFlavor } = usePersona();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
+
+  const isBenefitsBroker = professionalFlavor === "benefits-broker";
+  const agentTasks = isBenefitsBroker
+    ? [...BENEFITS_BROKER_TASKS, ...FLAGSHIP_AGENT_TASKS]
+    : FLAGSHIP_AGENT_TASKS;
 
   const openChat = (query: string) => {
     setChatInitialQuery(query);
