@@ -5,13 +5,15 @@ import {
   Gift, Plane, DollarSign, Sparkles,
   Search, ArrowRight, Star, Clock, Zap, MessageCircle,
   BookOpen, Home as HomeIcon, Car, Stethoscope, Globe,
-  Camera, Rocket, Share2, Link2, PartyPopper
+  Camera, Rocket, Share2, Link2, PartyPopper, Library
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
 import InlineChatSheet from "@/components/InlineChatSheet";
+import ConsumerTaskLibrary from "@/components/home/ConsumerTaskLibrary";
+import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 
 interface DiscoveryCard {
   icon: React.ElementType;
@@ -50,18 +52,11 @@ const FLAGSHIP_AGENT_TASKS = [
   {
     icon: Share2,
     title: "Share Something",
-    description: "Create a shareable page in seconds — reunion invites, event RSVPs, photo albums, team updates. Send a link, done.",
+    description: "Create a shareable page in seconds — reunion invites, event RSVPs, photo albums, team updates.",
     action: "Create a shareable page for something I want to share with people",
     tag: "Agent Task",
     gradient: "from-primary/25 to-accent/15",
-  },
-  {
-    icon: Calendar,
-    title: "Family Calendar",
-    description: "A shared calendar for everyone. Syncs to video meetings. Birthdays auto-added. No more 'I forgot.'",
-    action: "Set up a shared family calendar with birthday tracking and video meeting links",
-    tag: "Coming Soon",
-    gradient: "from-primary/20 to-success/10",
+    coCreationTemplateId: "announcement",
   },
   {
     icon: PartyPopper,
@@ -70,36 +65,16 @@ const FLAGSHIP_AGENT_TASKS = [
     action: "Help me plan an event with invitations and RSVP tracking",
     tag: "Agent Task",
     gradient: "from-primary/15 to-primary/5",
-  },
-];
-
-const THINGS_GLASS_CAN_DO: { category: string; items: { icon: React.ElementType; label: string; prompt: string }[] }[] = [
-  {
-    category: "Stay in Touch",
-    items: [
-      { icon: Heart, label: "Remember birthdays & anniversaries", prompt: "Help me track important dates for my friends and family" },
-      { icon: MessageCircle, label: "Draft a thoughtful message", prompt: "Help me write a message to someone I care about" },
-      { icon: Gift, label: "Find the perfect gift", prompt: "Help me find a gift for someone special" },
-      { icon: Users, label: "Plan a get-together", prompt: "Help me plan a gathering with friends" },
-    ],
+    coCreationTemplateId: "event",
   },
   {
-    category: "Save Me Time",
-    items: [
-      { icon: ShoppingCart, label: "Build a grocery list", prompt: "Help me create a grocery list for the week" },
-      { icon: DollarSign, label: "Find a better deal", prompt: "Help me find a better price on something I'm buying" },
-      { icon: Car, label: "Book a service appointment", prompt: "Help me schedule a car service or repair" },
-      { icon: Stethoscope, label: "Prep for a doctor visit", prompt: "Help me prepare questions for my doctor appointment" },
-    ],
-  },
-  {
-    category: "Life Admin",
-    items: [
-      { icon: HomeIcon, label: "Handle a bill or renewal", prompt: "Help me manage a bill or subscription renewal" },
-      { icon: BookOpen, label: "Research something", prompt: "Help me research a topic I'm curious about" },
-      { icon: Plane, label: "Plan a trip", prompt: "Help me plan an upcoming trip" },
-      { icon: Star, label: "Set a personal goal", prompt: "Help me define and track a personal goal" },
-    ],
+    icon: Camera,
+    title: "Photo Album",
+    description: "Create a shareable photo gallery for any occasion. Upload, arrange, share a link.",
+    action: "Create a photo album page I can share with family and friends",
+    tag: "Agent Task",
+    gradient: "from-primary/20 to-success/10",
+    coCreationTemplateId: "gallery",
   },
 ];
 
@@ -108,6 +83,8 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [coCreationTemplate, setCoCreationTemplate] = useState<typeof CO_CREATION_TEMPLATES[number] | null>(null);
 
   const openChat = (query: string) => {
     setChatInitialQuery(query);
@@ -121,6 +98,56 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
       setSearchQuery("");
     }
   };
+
+  const handleFlagshipClick = (task: typeof FLAGSHIP_AGENT_TASKS[number]) => {
+    if (task.coCreationTemplateId) {
+      const template = CO_CREATION_TEMPLATES.find(t => t.id === task.coCreationTemplateId);
+      if (template) {
+        setCoCreationTemplate(template);
+        return;
+      }
+    }
+    openChat(task.action);
+  };
+
+  const handleCoCreationComplete = (preview: CoCreationPreview, answers: Record<string, string>) => {
+    // Launch the result into the chat with full context
+    const prompt = `I just designed a "${preview.title}" (${preview.subtitle}) page using the co-creation flow. Here are my answers: ${JSON.stringify(answers)}. Please create this shareable page for me with the style "${preview.style}" and colors "${preview.suggestedColors}".`;
+    setCoCreationTemplate(null);
+    openChat(prompt);
+  };
+
+  // If co-creation flow is active, show it
+  if (coCreationTemplate) {
+    return (
+      <div className="max-w-xl mx-auto py-8 px-4">
+        <CoCreationFlow
+          template={coCreationTemplate}
+          onComplete={handleCoCreationComplete}
+          onCancel={() => setCoCreationTemplate(null)}
+        />
+      </div>
+    );
+  }
+
+  // If full library is showing
+  if (showLibrary) {
+    return (
+      <div className="max-w-4xl mx-auto py-4 px-4">
+        <div className="mb-4">
+          <Button variant="ghost" size="sm" onClick={() => setShowLibrary(false)} className="text-xs text-muted-foreground">
+            ← Back to Home
+          </Button>
+        </div>
+        <ConsumerTaskLibrary onSelectTask={openChat} />
+        <InlineChatSheet
+          isOpen={chatOpen}
+          onClose={() => setChatOpen(false)}
+          initialQuery={chatInitialQuery}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-10 animate-slide-up max-w-4xl mx-auto">
@@ -164,8 +191,8 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
       >
         <div className="flex items-center gap-2 mb-4">
           <Rocket className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-semibold text-foreground">One-Click Agent Tasks</h2>
-          <span className="text-xs text-muted-foreground ml-auto">Powered by Glass Agent</span>
+          <h2 className="text-lg font-semibold text-foreground">Create & Share</h2>
+          <span className="text-xs text-muted-foreground ml-auto">Guided by Glass</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
           {FLAGSHIP_AGENT_TASKS.map((task, i) => (
@@ -174,11 +201,11 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.2 + i * 0.08 }}
-              onClick={() => openChat(task.action)}
+              onClick={() => handleFlagshipClick(task)}
               className={`relative text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${task.gradient} hover:border-primary/40 transition-all group overflow-hidden`}
             >
               <div className="absolute top-3 right-3">
-                <Badge variant={task.tag === "Agent Task" ? "default" : "secondary"} className="text-[10px] px-2 py-0">
+                <Badge variant="default" className="text-[10px] px-2 py-0">
                   <Zap className="w-2.5 h-2.5 mr-1" />
                   {task.tag}
                 </Badge>
@@ -191,15 +218,10 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
                 {task.description}
               </p>
               <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
-                {task.tag === "Coming Soon" ? "Notify me" : "Run this task"} <ArrowRight className="w-3 h-3" />
+                Get started <ArrowRight className="w-3 h-3" />
               </span>
             </motion.button>
           ))}
-        </div>
-        <div className="mt-3 text-center">
-          <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground gap-1" onClick={() => navigate("/marketplace")}>
-            Browse all agent tasks <ArrowRight className="w-3 h-3" />
-          </Button>
         </div>
       </motion.section>
 
@@ -234,39 +256,32 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         </div>
       </motion.section>
 
-      {/* Things Glass Can Do */}
-      {THINGS_GLASS_CAN_DO.map((section, si) => (
-        <motion.section
-          key={section.category}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.45 + si * 0.1 }}
+      {/* Browse Full Library CTA */}
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.45 }}
+      >
+        <button
+          onClick={() => setShowLibrary(true)}
+          className="w-full p-6 rounded-2xl border border-dashed border-border hover:border-primary/30 bg-gradient-to-br from-primary/5 to-transparent transition-all group text-center"
         >
-          <h2 className="text-lg font-semibold text-foreground mb-4">{section.category}</h2>
-          <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
-            {section.items.map((item) => (
-              <button
-                key={item.label}
-                onClick={() => openChat(item.prompt)}
-                className="flex flex-col items-center gap-2 p-4 rounded-xl border border-border bg-card hover:bg-secondary/50 hover:border-primary/20 transition-all group text-center"
-              >
-                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
-                  <item.icon className="w-5 h-5 text-primary" />
-                </div>
-                <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors leading-tight">
-                  {item.label}
-                </span>
-              </button>
-            ))}
-          </div>
-        </motion.section>
-      ))}
+          <Library className="w-8 h-8 text-primary mx-auto mb-3" />
+          <h3 className="font-semibold text-foreground mb-1">Browse the Full Task Library</h3>
+          <p className="text-xs text-muted-foreground mb-2">
+            120+ pre-built tasks across announcements, events, planning, health, money, and more
+          </p>
+          <span className="text-xs text-primary flex items-center justify-center gap-1 group-hover:gap-2 transition-all">
+            Explore all tasks <ArrowRight className="w-3 h-3" />
+          </span>
+        </button>
+      </motion.section>
 
       {/* Quick stats row */}
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.7 }}
+        transition={{ delay: 0.55 }}
         className="flex items-center justify-center gap-6 py-6 border-t border-border text-center"
       >
         {[
