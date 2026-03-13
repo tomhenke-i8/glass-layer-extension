@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import ProtectedRoute from "@/components/ProtectedRoute";
+import BrowsableRoute from "@/components/BrowsableRoute";
 import AppShell from "@/components/AppShell";
 import DesktopRedirect from "@/components/DesktopRedirect";
 import AuthPage from "@/pages/AuthPage";
