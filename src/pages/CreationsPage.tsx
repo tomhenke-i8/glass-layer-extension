@@ -1,8 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   FolderHeart, Plus, Share2, ExternalLink, Eye, MoreHorizontal,
-  Image, FileText, Film, Globe, Calendar, Search, Filter,
+  Image, FileText, Film, Globe, Calendar, Search,
   ArrowRight, Sparkles, Clock
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -12,9 +12,13 @@ import { Card, CardContent } from "@/components/ui/card";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 
 // Type icons by creation category
 const TYPE_ICONS: Record<string, React.ElementType> = {
@@ -25,52 +29,30 @@ const TYPE_ICONS: Record<string, React.ElementType> = {
   "video": Film,
 };
 
-// Mock data for the gallery — will be replaced with real DB data
-const MOCK_CREATIONS = [
-  {
-    id: "1",
-    title: "Jake's 30th Birthday Bash",
-    type: "event",
-    status: "published" as const,
-    createdAt: "2026-03-10T14:30:00Z",
-    thumbnail: null,
-    shareUrl: "/s/jakes-30th",
-    views: 47,
-    rsvps: 12,
-  },
-  {
-    id: "2",
-    title: "Family Reunion 2026",
-    type: "micro-site",
-    status: "draft" as const,
-    createdAt: "2026-03-08T09:15:00Z",
-    thumbnail: null,
-    shareUrl: null,
-    views: 0,
-    rsvps: 0,
-  },
-  {
-    id: "3",
-    title: "Last Will & Testament",
-    type: "document",
-    status: "draft" as const,
-    createdAt: "2026-03-05T16:00:00Z",
-    thumbnail: null,
-    shareUrl: null,
-    views: 0,
-    rsvps: 0,
-  },
-];
-
 type CreationStatus = "all" | "published" | "draft";
 
 export default function CreationsPage() {
   usePageTitle("My Creations");
   const navigate = useNavigate();
+  const { user } = useAuth();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<CreationStatus>("all");
 
-  const filtered = MOCK_CREATIONS.filter(c => {
+  const { data: creations = [], isLoading } = useQuery({
+    queryKey: ["user-creations", user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("user_creations")
+        .select("*")
+        .eq("user_id", user!.id)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data || [];
+    },
+    enabled: !!user,
+  });
+
+  const filtered = creations.filter(c => {
     if (statusFilter !== "all" && c.status !== statusFilter) return false;
     if (search && !c.title.toLowerCase().includes(search.toLowerCase())) return false;
     return true;
@@ -136,8 +118,21 @@ export default function CreationsPage() {
         </Tabs>
       </motion.div>
 
-      {/* Creations Grid */}
-      {filtered.length > 0 ? (
+      {/* Loading state */}
+      {isLoading ? (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map(i => (
+            <Card key={i}>
+              <Skeleton className="h-32 rounded-b-none" />
+              <CardContent className="p-4 space-y-3">
+                <Skeleton className="h-4 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+                <Skeleton className="h-5 w-16" />
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      ) : filtered.length > 0 ? (
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -145,7 +140,7 @@ export default function CreationsPage() {
           className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
         >
           {filtered.map((creation, i) => {
-            const TypeIcon = TYPE_ICONS[creation.type] || Globe;
+            const TypeIcon = TYPE_ICONS[creation.creation_type] || Globe;
             return (
               <motion.div
                 key={creation.id}
@@ -156,7 +151,11 @@ export default function CreationsPage() {
                 <Card className="group hover:border-primary/30 transition-all overflow-hidden">
                   {/* Thumbnail / Placeholder */}
                   <div className="h-32 bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center border-b border-border">
-                    <TypeIcon className="h-10 w-10 text-primary/40" />
+                    {creation.thumbnail_url ? (
+                      <img src={creation.thumbnail_url} alt={creation.title} className="w-full h-full object-cover" />
+                    ) : (
+                      <TypeIcon className="h-10 w-10 text-primary/40" />
+                    )}
                   </div>
                   <CardContent className="p-4 space-y-3">
                     <div className="flex items-start justify-between gap-2">
@@ -166,7 +165,7 @@ export default function CreationsPage() {
                         </h3>
                         <p className="text-xs text-muted-foreground flex items-center gap-1 mt-0.5">
                           <Clock className="h-3 w-3" />
-                          {formatDate(creation.createdAt)}
+                          {formatDate(creation.created_at)}
                         </p>
                       </div>
                       <DropdownMenu>
@@ -182,7 +181,7 @@ export default function CreationsPage() {
                           <DropdownMenuItem className="gap-2 text-xs">
                             <Share2 className="h-3.5 w-3.5" /> Share
                           </DropdownMenuItem>
-                          {creation.shareUrl && (
+                          {creation.share_url && (
                             <DropdownMenuItem className="gap-2 text-xs">
                               <ExternalLink className="h-3.5 w-3.5" /> Open Link
                             </DropdownMenuItem>
@@ -200,7 +199,7 @@ export default function CreationsPage() {
                       </Badge>
                       {creation.status === "published" && (
                         <span className="text-[10px] text-muted-foreground">
-                          {creation.views} views · {creation.rsvps} RSVPs
+                          {creation.view_count} views
                         </span>
                       )}
                     </div>

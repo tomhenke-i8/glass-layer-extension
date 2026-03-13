@@ -7,18 +7,101 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import InlineChatSheet from "@/components/InlineChatSheet";
 
-const SYSTEM_STATUS = [
-  { label: "AGENT STATUS", value: "IDLE", ok: true },
-  { label: "SKILLS LOADED", value: "0", ok: false },
-  { label: "HEARTBEAT", value: "—", ok: false },
-  { label: "MEMORY", value: "0 entries", ok: false },
-];
+function useSystemStatus() {
+  const { user } = useAuth();
 
-const RECENT_RUNS = [
-  { status: "No agent runs yet", time: "—", goal: "Run your first agent task to see history here" },
-];
+  const { data: latestRun } = useQuery({
+    queryKey: ["oc-latest-run", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("agent_runs")
+        .select("id, status, updated_at")
+        .eq("user_id", user!.id)
+        .order("updated_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+      return data;
+    },
+    enabled: !!user,
+  });
+
+  const { data: templateCount } = useQuery({
+    queryKey: ["oc-skills"],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("task_templates")
+        .select("id", { count: "exact", head: true })
+        .eq("is_active", true);
+      return count || 0;
+    },
+  });
+
+  const { data: memoryCount } = useQuery({
+    queryKey: ["oc-memory", user?.id],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("behavioral_memory")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user!.id);
+      return count || 0;
+    },
+    enabled: !!user,
+  });
+
+  const { data: recentRuns } = useQuery({
+    queryKey: ["oc-recent-runs", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("agent_runs")
+        .select("id, goal, status, updated_at")
+        .eq("user_id", user!.id)
+        .order("updated_at", { ascending: false })
+        .limit(5);
+      return data || [];
+    },
+    enabled: !!user,
+  });
+
+  const agentStatus = latestRun
+    ? latestRun.status === "running" ? "RUNNING" : "IDLE"
+    : "IDLE";
+
+  const heartbeat = latestRun
+    ? formatTimeAgo(latestRun.updated_at)
+    : "—";
+
+  return {
+    status: [
+      { label: "AGENT STATUS", value: agentStatus, ok: agentStatus !== "IDLE" || !!latestRun },
+      { label: "SKILLS LOADED", value: String(templateCount || 0), ok: (templateCount || 0) > 0 },
+      { label: "HEARTBEAT", value: heartbeat, ok: !!latestRun },
+      { label: "MEMORY", value: `${memoryCount || 0} entries`, ok: (memoryCount || 0) > 0 },
+    ],
+    recentRuns: recentRuns && recentRuns.length > 0
+      ? recentRuns.map(r => ({
+          status: r.status === "completed" ? "✓ Completed" : r.status === "running" ? "⟳ Running" : r.status === "failed" ? "✗ Failed" : r.status,
+          time: formatTimeAgo(r.updated_at),
+          goal: r.goal,
+        }))
+      : [{ status: "No agent runs yet", time: "—", goal: "Run your first agent task to see history here" }],
+  };
+}
+
+function formatTimeAgo(iso: string) {
+  const diff = Date.now() - new Date(iso).getTime();
+  const mins = Math.floor(diff / 60000);
+  if (mins < 1) return "just now";
+  if (mins < 60) return `${mins}m ago`;
+  const hrs = Math.floor(mins / 60);
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return `${days}d ago`;
+}
 
 export default function OpenClawHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
@@ -28,6 +111,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
   const [modernTheme, setModernTheme] = useState(() => 
     localStorage.getItem("oc-modern-theme") === "true"
   );
+  const { status: SYSTEM_STATUS, recentRuns: RECENT_RUNS } = useSystemStatus();
 
   const toggleTheme = () => {
     const next = !modernTheme;
@@ -198,10 +282,15 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
           <div className={`divide-y ${modernTheme ? "divide-border/30" : "divide-oc-border"} ${cx.surface}`}>
             {RECENT_RUNS.map((run, i) => (
               <div key={i} className="p-3 flex items-start gap-3">
-                <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${modernTheme ? "bg-muted-foreground" : "bg-oc-coral-dim"}`} />
+                <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
+                  run.status.includes("✓") ? (modernTheme ? "bg-primary" : "bg-oc-teal") :
+                  run.status.includes("⟳") ? "bg-amber-400" :
+                  run.status.includes("✗") ? "bg-destructive" :
+                  (modernTheme ? "bg-muted-foreground" : "bg-oc-coral-dim")
+                }`} />
                 <div className="flex-1 min-w-0">
                   <p className={`text-xs font-medium ${cx.font} text-foreground/80`}>{run.status}</p>
-                  <p className={`text-[11px] mt-0.5 ${cx.muted}`}>{run.goal}</p>
+                  <p className={`text-[11px] mt-0.5 ${cx.muted} truncate`}>{run.goal}</p>
                 </div>
                 <span className={`text-[10px] shrink-0 ${cx.font} ${cx.muted}`}>{run.time}</span>
               </div>

@@ -12,14 +12,10 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
+import { useQuery } from "@tanstack/react-query";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
 import InlineChatSheet from "@/components/InlineChatSheet";
-
-const KPI_CARDS = [
-  { label: "Pipeline", value: "$0", sub: "0 active deals", icon: DollarSign, color: "text-success" },
-  { label: "This Week", value: "0", sub: "meetings scheduled", icon: Calendar, color: "text-primary" },
-  { label: "Outreach", value: "0", sub: "emails sent", icon: Mail, color: "text-accent" },
-  { label: "Contacts", value: "0", sub: "in your CRM", icon: Users, color: "text-primary" },
-];
 
 // Flagship AGENT TASKS — pre-configured, run through the same agent engine
 const FLAGSHIP_AGENT_TASKS = [
@@ -87,17 +83,99 @@ const QUICK_NAV = [
   { label: "Calendar", to: "/scheduling", icon: Calendar },
 ];
 
+function useKpiData() {
+  const { user } = useAuth();
+
+  const { data: deals } = useQuery({
+    queryKey: ["kpi-deals", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("deals")
+        .select("id, value_cents, stage")
+        .eq("user_id", user!.id)
+        .not("stage", "in", "(\"won\",\"lost\")");
+      return data || [];
+    },
+    enabled: !!user,
+  });
+
+  const { data: bookings } = useQuery({
+    queryKey: ["kpi-bookings-week", user?.id],
+    queryFn: async () => {
+      const now = new Date();
+      const weekEnd = new Date(now);
+      weekEnd.setDate(weekEnd.getDate() + 7);
+      const { data } = await supabase
+        .from("bookings")
+        .select("id")
+        .eq("user_id", user!.id)
+        .eq("status", "confirmed")
+        .gte("scheduled_time", now.toISOString())
+        .lte("scheduled_time", weekEnd.toISOString());
+      return data || [];
+    },
+    enabled: !!user,
+  });
+
+  const { data: emailsSent } = useQuery({
+    queryKey: ["kpi-emails", user?.id],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("email_tracking")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user!.id);
+      return count || 0;
+    },
+    enabled: !!user,
+  });
+
+  const { data: contactCount } = useQuery({
+    queryKey: ["kpi-contacts", user?.id],
+    queryFn: async () => {
+      const { count } = await supabase
+        .from("contacts")
+        .select("id", { count: "exact", head: true })
+        .eq("user_id", user!.id);
+      return count || 0;
+    },
+    enabled: !!user,
+  });
+
+  const pipelineValue = (deals || []).reduce((sum, d) => sum + (d.value_cents || 0), 0);
+  const activeDeals = (deals || []).length;
+  const meetingsThisWeek = (bookings || []).length;
+
+  return {
+    pipeline: pipelineValue > 0 ? `$${(pipelineValue / 100).toLocaleString()}` : "$0",
+    pipelineSub: `${activeDeals} active deal${activeDeals !== 1 ? "s" : ""}`,
+    meetings: String(meetingsThisWeek),
+    meetingsSub: `meeting${meetingsThisWeek !== 1 ? "s" : ""} this week`,
+    emails: String(emailsSent || 0),
+    emailsSub: "emails sent",
+    contacts: String(contactCount || 0),
+    contactsSub: "in your CRM",
+  };
+}
+
 export default function ProfessionalHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
   const { professionalFlavor } = usePersona();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
+  const kpi = useKpiData();
 
   const isBenefitsBroker = professionalFlavor === "benefits-broker";
   const agentTasks = isBenefitsBroker
     ? [...BENEFITS_BROKER_TASKS, ...FLAGSHIP_AGENT_TASKS]
     : FLAGSHIP_AGENT_TASKS;
+
+  const KPI_CARDS = [
+    { label: "Pipeline", value: kpi.pipeline, sub: kpi.pipelineSub, icon: DollarSign, color: "text-success" },
+    { label: "This Week", value: kpi.meetings, sub: kpi.meetingsSub, icon: Calendar, color: "text-primary" },
+    { label: "Outreach", value: kpi.emails, sub: kpi.emailsSub, icon: Mail, color: "text-accent" },
+    { label: "Contacts", value: kpi.contacts, sub: kpi.contactsSub, icon: Users, color: "text-primary" },
+  ];
 
   const openChat = (query: string) => {
     setChatInitialQuery(query);
@@ -111,6 +189,9 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
       setSearchQuery("");
     }
   };
+
+  // Check if user has any data for the "Needs Attention" section
+  const hasData = kpi.contacts !== "0" || kpi.emails !== "0";
 
   return (
     <div className="space-y-8 animate-slide-up max-w-5xl mx-auto">
@@ -236,7 +317,9 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
             <CardContent className="p-6 text-center">
               <Clock className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
               <p className="text-sm text-muted-foreground">
-                No urgent items right now. Run your first campaign or add contacts to get started.
+                {hasData
+                  ? "You're all caught up! No urgent items right now."
+                  : "No urgent items right now. Run your first campaign or add contacts to get started."}
               </p>
               <div className="flex gap-2 justify-center mt-4">
                 <Button size="sm" variant="outline" onClick={() => navigate("/contacts")} className="gap-1.5">
