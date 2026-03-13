@@ -145,10 +145,28 @@ export default function Dashboard() {
   // Show progressive onboarding for brand-new users who haven't completed it
   const showProgressiveOnboarding = needsOnboarding && !progress.welcome_done && !welcomeDismissed;
 
+  // Show persona selector if user has completed onboarding but hasn't picked a persona
+  const showPersonaSelector = !personaLoading && preferences && preferences.onboarding_completed && !preferences.persona;
+
+  // Personal persona gets the Netflix-style home
+  if (persona === "personal" && !showProgressiveOnboarding && welcomeDismissed) {
+    return (
+      <>
+        {showPersonaSelector && (
+          <PersonaSelector onSelect={setPersona} isSaving={false} />
+        )}
+        <PersonalHome displayName={profile?.display_name || undefined} />
+      </>
+    );
+  }
+
   // New users see the welcome card (unless dismissed)
   if (tier === "new" && !welcomeDismissed && !showProgressiveOnboarding) {
     return (
       <div className="space-y-8 animate-slide-up max-w-2xl mx-auto">
+        {showPersonaSelector && (
+          <PersonaSelector onSelect={setPersona} isSaving={false} />
+        )}
         <WelcomeCard onDismiss={dismissWelcome} />
 
         {/* Setup checklist nudges */}
