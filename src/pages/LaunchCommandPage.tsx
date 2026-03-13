@@ -1,0 +1,143 @@
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock } from "lucide-react";
+
+const artifacts = [
+  {
+    title: "Product Brief",
+    path: "/docs/product-brief.md",
+    description: "Comprehensive product overview, architecture, and positioning",
+    icon: BookOpen,
+    status: "complete" as const,
+  },
+  {
+    title: "Patent Draft",
+    path: "/docs/patent-draft.md",
+    description: "Utility patent application draft — 3 independent claims, 6 figures described",
+    icon: Shield,
+    status: "draft" as const,
+  },
+  {
+    title: "AI Cost Audit",
+    path: "/docs/ai-cost-audit.md",
+    description: "Model cost analysis and optimization recommendations",
+    icon: FileText,
+    status: "complete" as const,
+  },
+];
+
+const launchChecklist = [
+  { task: "Product brief finalized", done: true },
+  { task: "Patent draft sent to attorney", done: false },
+  { task: "Prior art search completed", done: false },
+  { task: "Chrome Extension store listing submitted", done: false },
+  { task: "Waitlist email sequence configured", done: false },
+  { task: "Stripe billing plans activated", done: false },
+  { task: "Custom domain (innov8.healthcare) verified", done: false },
+  { task: "Privacy policy & ToS reviewed by counsel", done: false },
+  { task: "Onboarding flow user-tested", done: false },
+  { task: "Edge functions load-tested", done: false },
+  { task: "RLS policies security-audited", done: false },
+  { task: "OG meta tags / social previews verified", done: false },
+  { task: "Desktop app (Tauri) signed & notarized", done: false },
+  { task: "Analytics & error tracking live", done: false },
+  { task: "Beta invite codes generated", done: false },
+];
+
+const statusIcon = (status: string) => {
+  switch (status) {
+    case "complete": return <Badge variant="default" className="bg-emerald-600 text-white">Complete</Badge>;
+    case "draft": return <Badge variant="secondary">Draft</Badge>;
+    default: return <Badge variant="outline">Planned</Badge>;
+  }
+};
+
+export default function LaunchCommandPage() {
+  usePageTitle("Launch Command");
+  const doneCount = launchChecklist.filter(i => i.done).length;
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8 animate-slide-up">
+      <div className="space-y-2">
+        <div className="flex items-center gap-3">
+          <Rocket className="w-8 h-8 text-primary" />
+          <h1 className="text-3xl font-bold text-foreground">Launch Command Center</h1>
+        </div>
+        <p className="text-muted-foreground">Private launch management dashboard — not linked in navigation.</p>
+      </div>
+
+      {/* Artifacts */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold text-foreground">Artifacts & Documentation</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {artifacts.map((a) => (
+            <Card key={a.path} className="p-5 space-y-3 flex flex-col">
+              <div className="flex items-start justify-between">
+                <a.icon className="w-5 h-5 text-primary" />
+                {statusIcon(a.status)}
+              </div>
+              <div className="flex-1">
+                <h3 className="font-semibold text-foreground">{a.title}</h3>
+                <p className="text-sm text-muted-foreground mt-1">{a.description}</p>
+              </div>
+              <Button variant="outline" size="sm" className="gap-2 w-full" asChild>
+                <a href={a.path} target="_blank" rel="noopener noreferrer">
+                  <ExternalLink className="w-3.5 h-3.5" />
+                  View Document
+                </a>
+              </Button>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Launch Checklist */}
+      <section className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xl font-semibold text-foreground">Launch Checklist</h2>
+          <span className="text-sm text-muted-foreground">{doneCount}/{launchChecklist.length} complete</span>
+        </div>
+        <Card className="p-5">
+          <div className="space-y-3">
+            {launchChecklist.map((item, i) => (
+              <div key={i} className="flex items-center gap-3">
+                {item.done
+                  ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                  : <Circle className="w-5 h-5 text-muted-foreground/40 shrink-0" />
+                }
+                <span className={`text-sm ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                  {item.task}
+                </span>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </section>
+
+      {/* Quick Stats */}
+      <section className="space-y-4">
+        <h2 className="text-xl font-semibold text-foreground">Platform Stats</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {[
+            { label: "DB Tables", value: "32" },
+            { label: "Edge Functions", value: "30+" },
+            { label: "Task Templates", value: "80+" },
+            { label: "Agent Skills", value: "42+" },
+          ].map((s) => (
+            <Card key={s.label} className="p-4 text-center">
+              <div className="text-2xl font-bold text-primary">{s.value}</div>
+              <div className="text-xs text-muted-foreground mt-1">{s.label}</div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      <p className="text-xs text-muted-foreground/50 text-center pb-8">
+        <Clock className="w-3 h-3 inline mr-1" />
+        This page is only accessible via direct URL. It is not linked in the sidebar or any navigation.
+      </p>
+    </div>
+  );
+}
