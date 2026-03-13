@@ -1,6 +1,6 @@
 import type { SessionLog } from "@/types/glassai";
-import { ExternalLink, CheckCircle, XCircle, Clock, MessageCircle } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ExternalLink, CheckCircle, XCircle, Clock, MessageCircle, Bot, ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 const statusIcons = {
   completed: <CheckCircle className="h-4 w-4 text-success" />,
