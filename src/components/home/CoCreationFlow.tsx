@@ -164,6 +164,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showPreview, setShowPreview] = useState(false);
   const [launching, setLaunching] = useState(false);
+  const [launchResult, setLaunchResult] = useState<{ slug: string } | null>(null);
 
   const questions = template.questions;
   const q = questions[currentQ];
