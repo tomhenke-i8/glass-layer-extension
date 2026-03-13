@@ -97,6 +97,29 @@ Glass AI differentiator: Outreach is one capability inside a full AI agent platf
 
 ## Revenue Model & Unit Economics
 
+### AI Model Routing by Tier
+
+| Tier | Available Models | Cost/Task (est.) |
+|---|---|---|
+| **Free** | Gemini Flash Lite only | ~$0.01 |
+| **Starter** | Flash + Flash Lite | ~$0.01-0.03 |
+| **Pro** | All (Flash Lite, Flash, Pro, GPT-5) | ~$0.01-0.15 |
+| **Power** | All (Flash Lite, Flash, Pro, GPT-5) | ~$0.01-0.15 |
+
+Routing is enforced at the edge function level. Free/Starter requests to premium models return a 403 with upgrade prompt.
+
+### Progressive Degradation (Free Tier UX)
+
+| Tasks Used | Behavior |
+|---|---|
+| 0–699 | Normal experience |
+| 700 | "Running low" banner appears: "You've used 700 of 1,000 tasks this month" |
+| 900 | Persistent warning + "Upgrade to Unlimited" CTA |
+| 950 | Countdown: "50 tasks remaining" in header |
+| 1,000 | Soft block: "You've reached your monthly limit. Upgrade or wait until [reset date]" |
+
+Reset is calendar-monthly (1st of each month).
+
 ### COGS per Email Infrastructure user:
 - Porkbun domain: ~$10/yr ($0.83/mo)
 - InfraMail 3 mailboxes: ~$15/mo
@@ -104,6 +127,21 @@ Glass AI differentiator: Outreach is one capability inside a full AI agent platf
 - Reoon validation: ~$2/mo (usage-based)
 - **Total COGS: ~$28/mo**
 - **Gross margin on $79 add-on: ~65%**
+
+### Free User Unit Economics
+
+| Metric | Value |
+|---|---|
+| Avg tasks/mo (free user) | 100-300 |
+| Cost/task (Flash Lite) | ~$0.01 |
+| **Avg cost/free user** | **$1-3/mo** |
+| Break-even conversion rate | ~7-8% |
+| Target conversion rate | 10%+ |
+
+At 10% conversion with $63 ARPU:
+- 90 free users × $2/mo = $180/mo cost
+- 10 paid users × $63 = $630/mo revenue
+- **Net: +$450/mo per 100-user cohort**
 
 ### Blended ARPU Target:
 - 60% Starter/Pro base: ~$44 avg
