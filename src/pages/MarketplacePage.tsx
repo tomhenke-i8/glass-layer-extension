@@ -44,15 +44,18 @@ const PERSONA_CATEGORIES: Record<string, string[]> = {
 
 export default function MarketplacePage() {
   const { user } = useAuth();
-  usePageTitle("Marketplace");
+  usePageTitle("Agent Tasks");
   const { startRun, activeRun, isLoading: agentLoading } = useAgentRun();
   const { canPublishToMarketplace, isFreeTier, canCreateCustomAgents } = useSubscriptionGating();
+  const { persona } = usePersona();
   const [agents, setAgents] = useState<MarketplaceAgent[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showPublish, setShowPublish] = useState(false);
   const [installedIds, setInstalledIds] = useState<Set<string>>(new Set());
+  
+  const visibleCategories = PERSONA_CATEGORIES[persona] || CATEGORIES;
 
   // Publish form state removed — now handled by PublishAgentWizard
 
