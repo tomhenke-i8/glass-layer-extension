@@ -28,6 +28,8 @@ import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { usePersona } from "@/hooks/usePersona";
 import PersonaSelector from "@/components/onboarding/PersonaSelector";
 import PersonalHome from "@/components/home/PersonalHome";
+import ProfessionalHome from "@/components/home/ProfessionalHome";
+import OpenClawHome from "@/components/home/OpenClawHome";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
