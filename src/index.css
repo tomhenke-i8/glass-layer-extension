@@ -39,12 +39,12 @@
 
     --sidebar-background: 220 18% 9%;
     --sidebar-foreground: 210 20% 85%;
-    --sidebar-primary: 174 72% 50%;
+    --sidebar-primary: 270 60% 58%;
     --sidebar-primary-foreground: 220 20% 7%;
     --sidebar-accent: 220 14% 14%;
     --sidebar-accent-foreground: 210 20% 85%;
     --sidebar-border: 220 14% 18%;
-    --sidebar-ring: 174 72% 50%;
+    --sidebar-ring: 270 60% 58%;
 
     /* Custom tokens */
     --success: 152 60% 48%;
