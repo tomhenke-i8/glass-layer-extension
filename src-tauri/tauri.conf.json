@@ -46,7 +46,7 @@
     "updater": {
       "pubkey": "",
       "endpoints": [
-        "https://glassai.dev/api/update/{{target}}/{{current_version}}"
+        "https://innov8.healthcare/api/update/{{target}}/{{current_version}}"
       ],
       "dialog": true
     }
