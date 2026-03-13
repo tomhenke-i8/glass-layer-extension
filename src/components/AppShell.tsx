@@ -2,7 +2,7 @@ import { useState, useEffect, useMemo } from "react";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation } from "react-router-dom";
 import {
-  Home, Sparkles, Users, CalendarDays, Settings, LogOut, Menu,
+  Home, Sparkles, Users, CalendarDays, Settings, LogOut, LogIn, Menu,
   ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen,
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
