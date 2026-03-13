@@ -1843,6 +1843,30 @@ export type Database = {
         }
         Relationships: []
       }
+      template_activity: {
+        Row: {
+          activity_type: string
+          created_at: string
+          id: string
+          template_id: string
+          user_id: string
+        }
+        Insert: {
+          activity_type?: string
+          created_at?: string
+          id?: string
+          template_id: string
+          user_id: string
+        }
+        Update: {
+          activity_type?: string
+          created_at?: string
+          id?: string
+          template_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       tour_definitions: {
         Row: {
           branding: Json

@@ -1,10 +1,11 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useCallback } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useAgentRun } from "@/hooks/useAgentRun";
+import { useTemplateActivity } from "@/hooks/useTemplateActivity";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
@@ -564,6 +565,7 @@ export default function TaskTemplatesPage() {
   const [category, setCategory] = useState("All");
   const [devMode, setDevMode] = useState(false);
   const { startRun, activeRun, isLoading } = useAgentRun();
+  const { trackActivity, getSmartBadge } = useTemplateActivity();
 
   const filtered = useMemo(() => TEMPLATES.filter(t => {
     const matchesSearch = t.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -572,13 +574,14 @@ export default function TaskTemplatesPage() {
     return matchesSearch && matchesCategory;
   }), [search, category]);
 
-  const handleStart = async (template: TaskTemplate) => {
+  const handleStart = useCallback(async (template: TaskTemplate) => {
     if (activeRun) {
       toast.error("An agent is already running. Cancel it first.");
       return;
     }
+    await trackActivity(template.id, "run");
     await startRun(template.title, template.template_json);
-  };
+  }, [activeRun, startRun, trackActivity]);
 
   // Suggested row: staff picks + popular
   const suggestedTemplates = useMemo(
@@ -636,6 +639,8 @@ export default function TaskTemplatesPage() {
                 onStart={handleStart}
                 disabled={isLoading || !!activeRun}
                 devMode={devMode}
+                onTrack={trackActivity}
+                smartBadge={getSmartBadge(template.id)}
                 featured
               />
             ))}
@@ -688,6 +693,8 @@ export default function TaskTemplatesPage() {
             onStart={handleStart}
             disabled={isLoading || !!activeRun}
             devMode={devMode}
+            onTrack={trackActivity}
+            smartBadge={getSmartBadge(template.id)}
           />
         ))}
       </div>
@@ -709,6 +716,8 @@ function TemplateCard({
   disabled,
   featured,
   devMode,
+  onTrack,
+  smartBadge,
 }: {
   template: TaskTemplate;
   index: number;
@@ -716,6 +725,8 @@ function TemplateCard({
   disabled: boolean;
   featured?: boolean;
   devMode?: boolean;
+  onTrack?: (templateId: string, type: "run" | "fork" | "export") => void;
+  smartBadge?: { label: string; type: "trending" | "community" | "count" } | null;
 }) {
   const style = getCategoryStyle(template.category);
   const badgeInfo = template.badge ? BADGE_CONFIG[template.badge] : null;
@@ -729,17 +740,24 @@ function TemplateCard({
     a.download = `${template.id}-template.json`;
     a.click();
     URL.revokeObjectURL(url);
+    onTrack?.(template.id, "export");
     toast.success("Template JSON downloaded");
   };
 
   const handleForkToGitHub = () => {
-    const gistContent = encodeURIComponent(JSON.stringify(template.template_json, null, 2));
     const description = encodeURIComponent(`Glass AI Template: ${template.title} — ${template.description}`);
     window.open(
       `https://gist.github.com/?description=${description}&filename=${template.id}.json`,
       "_blank"
     );
+    onTrack?.(template.id, "fork");
     toast.info("Opening GitHub Gist — paste your template to share it");
+  };
+
+  const SMART_BADGE_STYLES = {
+    trending: "bg-[hsl(15,85%,55%,0.15)] text-[hsl(15,85%,60%)] border-[hsl(15,85%,55%,0.3)]",
+    community: "bg-[hsl(38,92%,55%,0.15)] text-[hsl(38,92%,55%)] border-[hsl(38,92%,55%,0.3)]",
+    count: "bg-primary/10 text-primary border-primary/30",
   };
 
   return (
@@ -777,6 +795,12 @@ function TemplateCard({
               <Badge variant="outline" className={`text-[10px] ${RISK_COLORS[template.riskLevel]}`}>
                 {template.riskLevel} risk
               </Badge>
+              {smartBadge && (
+                <Badge variant="outline" className={`text-[10px] gap-1 ${SMART_BADGE_STYLES[smartBadge.type]}`}>
+                  {smartBadge.type === "trending" ? <Flame className="h-3 w-3" /> : smartBadge.type === "community" ? <Star className="h-3 w-3" /> : <Zap className="h-3 w-3" />}
+                  {smartBadge.label}
+                </Badge>
+              )}
             </div>
           </div>
 
