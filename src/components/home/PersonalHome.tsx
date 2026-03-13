@@ -15,6 +15,7 @@ import { useNavigate } from "react-router-dom";
 import InlineChatSheet from "@/components/InlineChatSheet";
 import ConsumerTaskLibrary from "@/components/home/ConsumerTaskLibrary";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
+import CoCreateHub from "@/components/home/CoCreateHub";
 
 interface DiscoveryCard {
   icon: React.ElementType;
