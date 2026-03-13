@@ -23,11 +23,12 @@ const LandingPage = () => {
     <div className="min-h-screen bg-background">
       <ErrorBoundary><Navbar /></ErrorBoundary>
       <ErrorBoundary><Hero /></ErrorBoundary>
+      <ErrorBoundary><ThreeViews /></ErrorBoundary>
+      <ErrorBoundary><HowItWorks /></ErrorBoundary>
+      <ErrorBoundary><Comparison /></ErrorBoundary>
       <div id="features">
         <ErrorBoundary><Features /></ErrorBoundary>
       </div>
-      <ErrorBoundary><HowItWorks /></ErrorBoundary>
-      <ErrorBoundary><Comparison /></ErrorBoundary>
       <div id="usecases">
         <ErrorBoundary><UseCases /></ErrorBoundary>
       </div>

@@ -8,7 +8,7 @@ const rows = [
   { feature: "Audit trail", glass: "Full log with screenshots", raw: "DIY logging (if you remember)" },
   { feature: "Kill switch", glass: "One-click pause all agents", raw: "Kill the process and hope" },
   { feature: "Banking / PII detection", glass: "Auto-pause on sensitive sites", raw: "No built-in protection" },
-  { feature: "Task templates", glass: "42+ ready to go", raw: "Write your own from scratch" },
+  { feature: "Task templates", glass: "120+ ready to go", raw: "Write your own from scratch" },
   { feature: "Updates", glass: "Auto-update, no downtime", raw: "git pull, rebuild, redeploy" },
 ];
 
