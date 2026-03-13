@@ -7,7 +7,8 @@ import {
   CalendarDays, Utensils, Shirt, Music, Tent, Palette,
   FileText, DollarSign, Car, Home, Stethoscope, BookOpen,
   ShoppingCart, Plane, Phone, MessageCircle, Gift, Mail,
-  Dog, TreePine, Dumbbell, Sparkles, Share2, Rocket
+  Dog, TreePine, Dumbbell, Sparkles, Share2, Rocket,
+  Plus, Bot, ChevronRight, Settings2, Wand2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -21,109 +22,257 @@ export interface ConsumerTask {
   category: string;
   subcategory?: string;
   popular?: boolean;
+  /** One-paragraph explainer shown on the detail screen */
+  description?: string;
+  /** Bullet points of what the agent can do / change */
+  capabilities?: string[];
 }
 
 // ────────────────────────────────────
 // The deep consumer task library
-// Organized: ~15 categories × 5-10 variants ≈ 120+ tasks
-// Internally many share the same blueprint; labels differ.
 // ────────────────────────────────────
 
 export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
   // ── Announcements ──
-  { icon: Baby, label: "Baby Announcement", prompt: "Create a beautiful baby announcement page I can share with family and friends", category: "Announcements", popular: true },
-  { icon: Heart, label: "Engagement Announcement", prompt: "Create an engagement announcement page with our story and photos", category: "Announcements" },
-  { icon: Church, label: "Wedding Announcement", prompt: "Create a wedding announcement page with date, venue, and RSVP", category: "Announcements", popular: true },
-  { icon: GraduationCap, label: "Graduation Announcement", prompt: "Create a graduation announcement page to celebrate this milestone", category: "Announcements" },
-  { icon: Flower2, label: "Memorial / In Memoriam", prompt: "Create a memorial page to honor someone's life and share memories", category: "Announcements", popular: true },
-  { icon: Trophy, label: "Retirement Announcement", prompt: "Create a retirement celebration page with career highlights and well-wishes", category: "Announcements" },
-  { icon: Megaphone, label: "We Moved!", prompt: "Create a 'we moved' announcement with our new address and housewarming details", category: "Announcements" },
-  { icon: Dog, label: "New Pet Announcement", prompt: "Create a fun new pet announcement page with photos", category: "Announcements" },
-  { icon: Sparkles, label: "Gender Reveal", prompt: "Create a gender reveal page for friends and family", category: "Announcements" },
+  { icon: Baby, label: "Baby Announcement", prompt: "Create a beautiful baby announcement page I can share with family and friends", category: "Announcements", popular: true,
+    description: "This agent creates a gorgeous, shareable baby announcement page. It walks you through the details — name, date, weight, a photo — then builds a page you can text or email to everyone. No design skills needed.",
+    capabilities: ["Customize colors, fonts, and layout", "Add multiple photos or a gallery", "Include a message from the parents", "Generate a shareable link instantly"] },
+  { icon: Heart, label: "Engagement Announcement", prompt: "Create an engagement announcement page with our story and photos", category: "Announcements",
+    description: "Share the big news with a beautiful page that tells your story. The agent helps you write it, pick a look, and launch a link you can send to everyone.",
+    capabilities: ["Tell your 'how we met' story", "Photo gallery support", "Countdown to the wedding", "Guestbook or well-wishes section"] },
+  { icon: Church, label: "Wedding Announcement", prompt: "Create a wedding announcement page with date, venue, and RSVP", category: "Announcements", popular: true,
+    description: "A full wedding announcement page with everything your guests need — date, venue, RSVP, registry links. The agent builds it conversationally so it feels like you, not a template.",
+    capabilities: ["RSVP tracking with guest counts", "Registry links", "Map and directions", "Photo slideshow"] },
+  { icon: GraduationCap, label: "Graduation Announcement", prompt: "Create a graduation announcement page to celebrate this milestone", category: "Announcements",
+    description: "Celebrate the graduate with a shareable page featuring their photo, school, degree, and a personal message. Perfect for sharing with extended family.",
+    capabilities: ["School and degree details", "Photo upload", "Personal message section", "Share via link or social"] },
+  { icon: Flower2, label: "Memorial / In Memoriam", prompt: "Create a memorial page to honor someone's life and share memories", category: "Announcements", popular: true,
+    description: "A dignified, heartfelt memorial page where family and friends can read about someone's life and leave their own memories or messages.",
+    capabilities: ["Life story and timeline", "Photo gallery", "Guest memory submissions", "Donation link option"] },
+  { icon: Trophy, label: "Retirement Announcement", prompt: "Create a retirement celebration page with career highlights and well-wishes", category: "Announcements",
+    description: "Honor a career well-lived. The agent helps you highlight key milestones and create a page where colleagues and friends can leave well-wishes.",
+    capabilities: ["Career timeline", "Photo gallery", "Well-wishes section", "Event details if applicable"] },
+  { icon: Megaphone, label: "We Moved!", prompt: "Create a 'we moved' announcement with our new address and housewarming details", category: "Announcements",
+    description: "Let everyone know you've moved with a fun shareable page. Include your new address, housewarming details, and a map.",
+    capabilities: ["New address with map", "Housewarming event RSVP", "Before & after photos", "Gift registry link"] },
+  { icon: Dog, label: "New Pet Announcement", prompt: "Create a fun new pet announcement page with photos", category: "Announcements",
+    description: "Introduce your new furry (or scaly) family member with a playful announcement page. Because your pet deserves a proper introduction.",
+    capabilities: ["Pet photos and fun facts", "Name reveal", "Breed and personality", "Social sharing"] },
+  { icon: Sparkles, label: "Gender Reveal", prompt: "Create a gender reveal page for friends and family", category: "Announcements",
+    description: "Build a beautiful gender reveal page with an interactive reveal moment. Share the link and let everyone experience the surprise remotely.",
+    capabilities: ["Interactive reveal animation", "Photo gallery", "Guest guesses", "Due date countdown"] },
 
   // ── Events & RSVPs ──
-  { icon: PartyPopper, label: "Birthday Party", prompt: "Create a birthday party invitation with RSVP tracking", category: "Events & RSVPs", popular: true },
-  { icon: Cake, label: "Kids' Birthday Party", prompt: "Create a fun kids' birthday party page with themes and RSVP", category: "Events & RSVPs", popular: true },
-  { icon: Users, label: "Family Reunion", prompt: "Create a family reunion page with schedule, location, and who's coming", category: "Events & RSVPs", popular: true },
-  { icon: Utensils, label: "Dinner Party", prompt: "Create a dinner party invitation with menu and RSVP", category: "Events & RSVPs" },
-  { icon: PartyPopper, label: "Holiday Party", prompt: "Create a holiday party invitation page with details and RSVP", category: "Events & RSVPs" },
-  { icon: Music, label: "Concert / Music Event", prompt: "Create an event page for a concert or music gathering", category: "Events & RSVPs" },
-  { icon: Tent, label: "Camping / Outdoor Trip", prompt: "Create a group camping trip page with packing list and sign-up", category: "Events & RSVPs" },
-  { icon: Trophy, label: "Watch Party", prompt: "Create a game day watch party page with food sign-ups and RSVP", category: "Events & RSVPs" },
-  { icon: Church, label: "Religious Celebration", prompt: "Create an event page for a baptism, bar mitzvah, or other celebration", category: "Events & RSVPs" },
-  { icon: GraduationCap, label: "Graduation Party", prompt: "Create a graduation party page with photos and RSVP", category: "Events & RSVPs" },
+  { icon: PartyPopper, label: "Birthday Party", prompt: "Create a birthday party invitation with RSVP tracking", category: "Events & RSVPs", popular: true,
+    description: "A complete birthday party page with all the details guests need plus built-in RSVP tracking. No more group texts asking 'are you coming?'",
+    capabilities: ["RSVP with +1 support", "Food/drink sign-up", "Gift suggestions", "Location map and directions"] },
+  { icon: Cake, label: "Kids' Birthday Party", prompt: "Create a fun kids' birthday party page with themes and RSVP", category: "Events & RSVPs", popular: true,
+    description: "A themed party page designed for kids' birthdays — pick a theme, add the details, and parents can RSVP and sign up for snacks in one place.",
+    capabilities: ["Fun themed design", "Parent RSVP with kid names", "Snack sign-up", "Allergy notes section"] },
+  { icon: Users, label: "Family Reunion", prompt: "Create a family reunion page with schedule, location, and who's coming", category: "Events & RSVPs", popular: true,
+    description: "Organize the whole family in one place. Schedule, location, who's bringing what, and a running headcount — all shareable via a single link.",
+    capabilities: ["Multi-day schedule", "Potluck sign-up", "Attendee list", "Accommodation suggestions"] },
+  { icon: Utensils, label: "Dinner Party", prompt: "Create a dinner party invitation with menu and RSVP", category: "Events & RSVPs",
+    description: "An elegant dinner party invitation with your menu, dietary preference collection, and RSVP — all in a page that sets the tone before guests arrive.",
+    capabilities: ["Menu preview", "Dietary preference collection", "RSVP tracking", "Dress code and details"] },
+  { icon: PartyPopper, label: "Holiday Party", prompt: "Create a holiday party invitation page with details and RSVP", category: "Events & RSVPs",
+    description: "Festive holiday party page with themed design, RSVP, and optional gift exchange coordination. Works for any holiday.",
+    capabilities: ["Holiday-themed design", "Gift exchange organizer", "Food sign-up", "RSVP with +1"] },
+  { icon: Music, label: "Concert / Music Event", prompt: "Create an event page for a concert or music gathering", category: "Events & RSVPs",
+    description: "Promote a local show, recital, or house concert with a sharp event page. Ticket info, lineup, and location all in one link.",
+    capabilities: ["Artist/performer lineup", "Ticket or entry info", "Venue map", "Set times"] },
+  { icon: Tent, label: "Camping / Outdoor Trip", prompt: "Create a group camping trip page with packing list and sign-up", category: "Events & RSVPs",
+    description: "Coordinate a group outdoor adventure. Shared packing list, gear assignments, and carpool sign-up — everyone stays on the same page.",
+    capabilities: ["Shared packing list", "Gear assignments", "Carpool coordination", "Itinerary and maps"] },
+  { icon: Trophy, label: "Watch Party", prompt: "Create a game day watch party page with food sign-ups and RSVP", category: "Events & RSVPs",
+    description: "Game day watch party page with food sign-up, RSVP, and all the details. Just share the link and let the crew coordinate.",
+    capabilities: ["Food & drink sign-up", "RSVP tracking", "Game time countdown", "Parking and directions"] },
+  { icon: Church, label: "Religious Celebration", prompt: "Create an event page for a baptism, bar mitzvah, or other celebration", category: "Events & RSVPs",
+    description: "A respectful, beautiful page for religious milestones — baptisms, bar/bat mitzvahs, first communions, and more. RSVP and details included.",
+    capabilities: ["Ceremony and reception details", "RSVP tracking", "Photo gallery", "Gift registry link"] },
+  { icon: GraduationCap, label: "Graduation Party", prompt: "Create a graduation party page with photos and RSVP", category: "Events & RSVPs",
+    description: "Celebrate the grad with a party page that captures their journey. Photos, party details, and RSVP all in one shareable link.",
+    capabilities: ["School photos and highlights", "Party RSVP", "Gift suggestions", "Guest messages"] },
 
   // ── Teams & Groups ──
-  { icon: Trophy, label: "Sports Team Roster", prompt: "Create a team roster page with player info and contact details", category: "Teams & Groups", popular: true },
-  { icon: Utensils, label: "Snack Sign-Up", prompt: "Create a snack/food sign-up sheet for team games or events", category: "Teams & Groups", popular: true },
-  { icon: CalendarDays, label: "Practice Schedule", prompt: "Create a team practice schedule page parents can check", category: "Teams & Groups" },
-  { icon: Car, label: "Carpool Coordinator", prompt: "Create a carpool sign-up page for team events or school", category: "Teams & Groups" },
-  { icon: Users, label: "Club or Group Page", prompt: "Create a page for a club, hobby group, or community organization", category: "Teams & Groups" },
-  { icon: DollarSign, label: "Team Fundraiser", prompt: "Create a fundraiser page with goal tracker and how to contribute", category: "Teams & Groups" },
-  { icon: Shirt, label: "Uniform / Merch Order", prompt: "Create a team uniform or merch order page with sizes and payment", category: "Teams & Groups" },
+  { icon: Trophy, label: "Sports Team Roster", prompt: "Create a team roster page with player info and contact details", category: "Teams & Groups", popular: true,
+    description: "A clean team roster page with player info, jersey numbers, and parent contact details. Perfect for coaches to share at the start of the season.",
+    capabilities: ["Player profiles with photos", "Parent contact info", "Jersey number assignments", "Season schedule link"] },
+  { icon: Utensils, label: "Snack Sign-Up", prompt: "Create a snack/food sign-up sheet for team games or events", category: "Teams & Groups", popular: true,
+    description: "No more group text chaos. A sign-up page where parents can claim dates and items for game-day snacks, end-of-season parties, and more.",
+    capabilities: ["Date-by-date sign-up slots", "Item suggestions", "Allergy awareness", "Automatic reminders"] },
+  { icon: CalendarDays, label: "Practice Schedule", prompt: "Create a team practice schedule page parents can check", category: "Teams & Groups",
+    description: "A living schedule page that parents can bookmark. Practice times, locations, and any changes — all in one place.",
+    capabilities: ["Weekly schedule view", "Location maps", "Rain-out updates", "Coach contact info"] },
+  { icon: Car, label: "Carpool Coordinator", prompt: "Create a carpool sign-up page for team events or school", category: "Teams & Groups",
+    description: "Coordinate rides to practices, games, or school. Parents sign up for driving days and everyone can see who's covered.",
+    capabilities: ["Driver sign-up by date", "Seat availability", "Pickup/drop-off details", "Contact sharing"] },
+  { icon: Users, label: "Club or Group Page", prompt: "Create a page for a club, hobby group, or community organization", category: "Teams & Groups",
+    description: "A home base for your club or community group. Meeting schedule, member directory, and announcements — all shareable via one link.",
+    capabilities: ["Meeting schedule", "Member directory", "Announcements board", "Join request form"] },
+  { icon: DollarSign, label: "Team Fundraiser", prompt: "Create a fundraiser page with goal tracker and how to contribute", category: "Teams & Groups",
+    description: "Raise money for the team with a fundraiser page that tracks progress toward your goal. Share the link and watch the thermometer rise.",
+    capabilities: ["Goal thermometer", "Contribution tracking", "Donor wall", "Payment link integration"] },
+  { icon: Shirt, label: "Uniform / Merch Order", prompt: "Create a team uniform or merch order page with sizes and payment", category: "Teams & Groups",
+    description: "Collect uniform or merch orders from the team. Sizes, quantities, and payment — all organized in one page instead of a spreadsheet.",
+    capabilities: ["Size selection per item", "Quantity tracking", "Payment collection", "Order deadline countdown"] },
 
   // ── Photo & Memory Sharing ──
-  { icon: Camera, label: "Photo Album", prompt: "Create a shared photo album page for an event or trip", category: "Photo & Memories", popular: true },
-  { icon: Camera, label: "Vacation Photos", prompt: "Create a vacation photo gallery to share with friends and family", category: "Photo & Memories" },
-  { icon: Baby, label: "Baby's First Year", prompt: "Create a milestone photo gallery for baby's first year", category: "Photo & Memories" },
-  { icon: Heart, label: "Bridal Gallery", prompt: "Create a bridal or wedding photo gallery page", category: "Photo & Memories", popular: true },
-  { icon: Palette, label: "Art Portfolio", prompt: "Create a simple portfolio page to showcase artwork or crafts", category: "Photo & Memories" },
-  { icon: Camera, label: "Pet Gallery", prompt: "Create a fun photo gallery page for your pet", category: "Photo & Memories" },
+  { icon: Camera, label: "Photo Album", prompt: "Create a shared photo album page for an event or trip", category: "Photo & Memories", popular: true,
+    description: "A shareable photo album page for any occasion. Upload your photos, arrange them, and send one link to everyone. No app downloads required.",
+    capabilities: ["Drag-and-drop upload", "Multiple layout options", "Caption support", "Guest photo submissions"] },
+  { icon: Camera, label: "Vacation Photos", prompt: "Create a vacation photo gallery to share with friends and family", category: "Photo & Memories",
+    description: "Turn your vacation photos into a beautiful gallery page. Add captions, organize by day, and share the adventure with one link.",
+    capabilities: ["Day-by-day organization", "Photo captions", "Map of locations", "Slideshow mode"] },
+  { icon: Baby, label: "Baby's First Year", prompt: "Create a milestone photo gallery for baby's first year", category: "Photo & Memories",
+    description: "Document baby's first year with a milestone gallery. Monthly photos, first words, first steps — all in a keepsake page you'll treasure.",
+    capabilities: ["Monthly milestone photos", "Milestone tracker", "Growth stats", "Family sharing"] },
+  { icon: Heart, label: "Bridal Gallery", prompt: "Create a bridal or wedding photo gallery page", category: "Photo & Memories", popular: true,
+    description: "A stunning gallery for wedding or bridal photos. Share with guests, family, and the wedding party. No watermarks, no fees.",
+    capabilities: ["Gallery with multiple albums", "Guest downloads", "Password protection option", "Video support"] },
+  { icon: Palette, label: "Art Portfolio", prompt: "Create a simple portfolio page to showcase artwork or crafts", category: "Photo & Memories",
+    description: "Showcase your art, crafts, or creative work in a clean portfolio page. Perfect for sharing with galleries, clients, or just friends.",
+    capabilities: ["Grid and detail views", "Project descriptions", "Contact form", "Social links"] },
+  { icon: Camera, label: "Pet Gallery", prompt: "Create a fun photo gallery page for your pet", category: "Photo & Memories",
+    description: "Because your pet deserves a photo page. Upload your best shots, add fun captions, and share the cuteness.",
+    capabilities: ["Photo gallery", "Fun captions", "Pet bio section", "Social sharing"] },
 
   // ── Planning & Organizing ──
-  { icon: Plane, label: "Trip Planner", prompt: "Help me plan an upcoming trip with itinerary and packing list", category: "Plan & Organize", popular: true },
-  { icon: CalendarDays, label: "Family Calendar", prompt: "Set up a shared family calendar with birthday tracking", category: "Plan & Organize", popular: true },
-  { icon: ShoppingCart, label: "Grocery List", prompt: "Help me create a grocery list for the week", category: "Plan & Organize" },
-  { icon: Utensils, label: "Meal Planner", prompt: "Help me plan meals for the week with a shopping list", category: "Plan & Organize" },
-  { icon: Home, label: "Home Project Tracker", prompt: "Help me plan and track a home improvement project", category: "Plan & Organize" },
-  { icon: CalendarDays, label: "Weekly Planner", prompt: "Help me plan my week with priorities and time blocks", category: "Plan & Organize" },
-  { icon: FileText, label: "Packing List", prompt: "Create a smart packing list for my upcoming trip", category: "Plan & Organize" },
-  { icon: TreePine, label: "Holiday Gift List", prompt: "Help me organize my holiday gift list with budget tracking", category: "Plan & Organize" },
+  { icon: Plane, label: "Trip Planner", prompt: "Help me plan an upcoming trip with itinerary and packing list", category: "Plan & Organize", popular: true,
+    description: "Your AI travel assistant. Tell it where you're going and it builds an itinerary, packing list, and budget breakdown. Then you tweak it until it's perfect.",
+    capabilities: ["Day-by-day itinerary", "Smart packing list", "Budget tracker", "Booking reminders"] },
+  { icon: CalendarDays, label: "Family Calendar", prompt: "Set up a shared family calendar with birthday tracking", category: "Plan & Organize", popular: true,
+    description: "A shared family calendar that tracks birthdays, appointments, school events, and more. Everyone in the family gets one link to stay in sync.",
+    capabilities: ["Birthday tracking", "Event categories", "Shared access", "Reminder notifications"] },
+  { icon: ShoppingCart, label: "Grocery List", prompt: "Help me create a grocery list for the week", category: "Plan & Organize",
+    description: "Tell the agent what meals you're planning (or let it suggest) and it generates an organized grocery list sorted by aisle.",
+    capabilities: ["Meal-based generation", "Aisle organization", "Quantity estimates", "Budget tracking"] },
+  { icon: Utensils, label: "Meal Planner", prompt: "Help me plan meals for the week with a shopping list", category: "Plan & Organize",
+    description: "Plan your meals for the week with AI help. It suggests recipes based on your preferences, then generates the shopping list automatically.",
+    capabilities: ["Dietary preference support", "Recipe suggestions", "Auto shopping list", "Leftover optimization"] },
+  { icon: Home, label: "Home Project Tracker", prompt: "Help me plan and track a home improvement project", category: "Plan & Organize",
+    description: "Planning a renovation, deck build, or home repair? The agent helps you scope the project, estimate materials, and track progress.",
+    capabilities: ["Project scope definition", "Material estimates", "Budget tracking", "Progress milestones"] },
+  { icon: CalendarDays, label: "Weekly Planner", prompt: "Help me plan my week with priorities and time blocks", category: "Plan & Organize",
+    description: "Start your week with a plan. The agent helps you identify priorities, block time, and create a realistic schedule you'll actually follow.",
+    capabilities: ["Priority ranking", "Time blocking", "Buffer time", "Review and adjust"] },
+  { icon: FileText, label: "Packing List", prompt: "Create a smart packing list for my upcoming trip", category: "Plan & Organize",
+    description: "Tell it where you're going, how long, and what activities — it generates a complete packing list with nothing forgotten.",
+    capabilities: ["Weather-aware suggestions", "Activity-based items", "Toiletry checklist", "Shareable with travel partners"] },
+  { icon: TreePine, label: "Holiday Gift List", prompt: "Help me organize my holiday gift list with budget tracking", category: "Plan & Organize",
+    description: "Organize your holiday gift list with budget tracking per person. Never overspend or forget someone again.",
+    capabilities: ["Per-person budgets", "Gift ideas", "Purchase tracking", "Total budget view"] },
 
   // ── Money & Deals ──
-  { icon: DollarSign, label: "Budget Tracker", prompt: "Help me set up a simple budget tracker for the month", category: "Money & Deals", popular: true },
-  { icon: ShoppingCart, label: "Find a Better Deal", prompt: "Help me find a better price on something I'm buying", category: "Money & Deals" },
-  { icon: FileText, label: "Bill Reminder", prompt: "Set up bill reminders so I never miss a payment", category: "Money & Deals" },
-  { icon: DollarSign, label: "Subscription Audit", prompt: "Help me audit my subscriptions and find ones to cancel", category: "Money & Deals" },
-  { icon: Car, label: "Insurance Comparison", prompt: "Help me compare insurance quotes for the best deal", category: "Money & Deals" },
-  { icon: DollarSign, label: "Savings Goal", prompt: "Help me set up and track a savings goal", category: "Money & Deals" },
+  { icon: DollarSign, label: "Budget Tracker", prompt: "Help me set up a simple budget tracker for the month", category: "Money & Deals", popular: true,
+    description: "A simple monthly budget the agent sets up based on your income and priorities. Track spending categories and see where your money goes.",
+    capabilities: ["Income-based setup", "Category tracking", "Spending alerts", "Monthly comparison"] },
+  { icon: ShoppingCart, label: "Find a Better Deal", prompt: "Help me find a better price on something I'm buying", category: "Money & Deals",
+    description: "Tell the agent what you're buying and it searches for better prices, coupon codes, and alternative products that save you money.",
+    capabilities: ["Price comparison", "Coupon code search", "Alternative suggestions", "Price history"] },
+  { icon: FileText, label: "Bill Reminder", prompt: "Set up bill reminders so I never miss a payment", category: "Money & Deals",
+    description: "Enter your bills once and the agent sets up reminders so you never miss a payment or get hit with a late fee again.",
+    capabilities: ["Recurring reminders", "Due date tracking", "Payment confirmation", "Annual overview"] },
+  { icon: DollarSign, label: "Subscription Audit", prompt: "Help me audit my subscriptions and find ones to cancel", category: "Money & Deals",
+    description: "List your subscriptions and the agent helps you identify ones you're not using, calculates annual savings, and suggests what to cut.",
+    capabilities: ["Subscription inventory", "Usage assessment", "Annual cost calculation", "Cancel recommendations"] },
+  { icon: Car, label: "Insurance Comparison", prompt: "Help me compare insurance quotes for the best deal", category: "Money & Deals",
+    description: "Organize insurance quotes side-by-side so you can compare coverage, deductibles, and premiums. The agent highlights the best value.",
+    capabilities: ["Side-by-side comparison", "Coverage analysis", "Deductible calculator", "Recommendation summary"] },
+  { icon: DollarSign, label: "Savings Goal", prompt: "Help me set up and track a savings goal", category: "Money & Deals",
+    description: "Set a savings goal with a target date and the agent calculates how much to save per week or month. Track your progress visually.",
+    capabilities: ["Goal calculator", "Weekly/monthly targets", "Progress tracking", "Milestone celebrations"] },
 
   // ── Health & Wellness ──
-  { icon: Stethoscope, label: "Doctor Visit Prep", prompt: "Help me prepare questions for my doctor appointment", category: "Health & Wellness", popular: true },
-  { icon: Dumbbell, label: "Fitness Plan", prompt: "Help me create a simple weekly fitness routine", category: "Health & Wellness" },
-  { icon: Utensils, label: "Healthy Eating Plan", prompt: "Help me plan healthier meals this week", category: "Health & Wellness" },
-  { icon: FileText, label: "Medication Tracker", prompt: "Help me set up medication reminders and tracking", category: "Health & Wellness" },
-  { icon: Stethoscope, label: "Symptom Journal", prompt: "Help me track symptoms to discuss with my doctor", category: "Health & Wellness" },
+  { icon: Stethoscope, label: "Doctor Visit Prep", prompt: "Help me prepare questions for my doctor appointment", category: "Health & Wellness", popular: true,
+    description: "Prepare for your doctor's appointment with organized questions, symptom notes, and medication lists. Walk in confident, walk out informed.",
+    capabilities: ["Question organizer", "Symptom timeline", "Medication list", "Follow-up tracker"] },
+  { icon: Dumbbell, label: "Fitness Plan", prompt: "Help me create a simple weekly fitness routine", category: "Health & Wellness",
+    description: "Tell the agent your fitness level and goals, and it creates a realistic weekly routine you can actually stick to.",
+    capabilities: ["Personalized to fitness level", "Progressive difficulty", "Rest day scheduling", "Exercise descriptions"] },
+  { icon: Utensils, label: "Healthy Eating Plan", prompt: "Help me plan healthier meals this week", category: "Health & Wellness",
+    description: "Get a week of healthy meal ideas based on your preferences and dietary needs. Includes a shopping list so there's no excuse.",
+    capabilities: ["Dietary preference support", "Calorie-aware options", "Shopping list", "Prep time estimates"] },
+  { icon: FileText, label: "Medication Tracker", prompt: "Help me set up medication reminders and tracking", category: "Health & Wellness",
+    description: "Track medications, dosages, and schedules in one place. The agent sets up reminders so you never miss a dose.",
+    capabilities: ["Medication schedule", "Dosage tracking", "Refill reminders", "Side effect notes"] },
+  { icon: Stethoscope, label: "Symptom Journal", prompt: "Help me track symptoms to discuss with my doctor", category: "Health & Wellness",
+    description: "Log symptoms over time with severity, triggers, and notes. Bring a clear picture to your next doctor's appointment.",
+    capabilities: ["Daily symptom logging", "Severity tracking", "Trigger identification", "Printable summary"] },
 
   // ── Stay in Touch ──
-  { icon: Heart, label: "Remember Birthdays", prompt: "Help me track important dates for friends and family", category: "Stay in Touch", popular: true },
-  { icon: MessageCircle, label: "Draft a Thoughtful Message", prompt: "Help me write a message to someone I care about", category: "Stay in Touch" },
-  { icon: Gift, label: "Find the Perfect Gift", prompt: "Help me find a gift for someone special", category: "Stay in Touch" },
-  { icon: Phone, label: "Catch Up Call Reminder", prompt: "Glass, remind me to call people I haven't talked to in a while", category: "Stay in Touch" },
-  { icon: Mail, label: "Thank You Notes", prompt: "Help me write thank you notes for recent gifts or kindnesses", category: "Stay in Touch" },
-  { icon: Heart, label: "Anniversary Planner", prompt: "Help me plan something special for an anniversary", category: "Stay in Touch" },
+  { icon: Heart, label: "Remember Birthdays", prompt: "Help me track important dates for friends and family", category: "Stay in Touch", popular: true,
+    description: "Never forget a birthday, anniversary, or important date again. The agent tracks them all and reminds you with gift suggestions.",
+    capabilities: ["Date tracking", "Advance reminders", "Gift suggestions", "Relationship notes"] },
+  { icon: MessageCircle, label: "Draft a Thoughtful Message", prompt: "Help me write a message to someone I care about", category: "Stay in Touch",
+    description: "Sometimes you know you should reach out but don't know what to say. The agent helps you draft something genuine — not generic.",
+    capabilities: ["Tone matching", "Context-aware drafts", "Multiple versions", "Send reminders"] },
+  { icon: Gift, label: "Find the Perfect Gift", prompt: "Help me find a gift for someone special", category: "Stay in Touch",
+    description: "Tell the agent about the person and occasion and it suggests thoughtful, personalized gift ideas within your budget.",
+    capabilities: ["Personality-based suggestions", "Budget filtering", "Occasion matching", "Purchase links"] },
+  { icon: Phone, label: "Catch Up Call Reminder", prompt: "Glass, remind me to call people I haven't talked to in a while", category: "Stay in Touch",
+    description: "The agent tracks who you haven't connected with recently and nudges you to reach out. Because relationships need maintenance.",
+    capabilities: ["Contact frequency tracking", "Gentle reminders", "Talking point suggestions", "Call log notes"] },
+  { icon: Mail, label: "Thank You Notes", prompt: "Help me write thank you notes for recent gifts or kindnesses", category: "Stay in Touch",
+    description: "The agent helps you write genuine thank-you notes — personalized, not cookie-cutter. Track who you've thanked and who's still on the list.",
+    capabilities: ["Personalized drafts", "Tracking list", "Multiple formats", "Batch mode"] },
+  { icon: Heart, label: "Anniversary Planner", prompt: "Help me plan something special for an anniversary", category: "Stay in Touch",
+    description: "Plan something memorable. The agent suggests ideas based on your budget, interests, and how much time you have to prepare.",
+    capabilities: ["Budget-aware ideas", "Reservation help", "Gift suggestions", "Timeline planning"] },
 
   // ── Learning & Research ──
-  { icon: BookOpen, label: "Research a Topic", prompt: "Help me research a topic I'm curious about", category: "Learn & Research", popular: true },
-  { icon: BookOpen, label: "School Finder", prompt: "Help me research and compare schools in my area", category: "Learn & Research" },
-  { icon: ShoppingCart, label: "Product Comparison", prompt: "Help me compare products before I buy", category: "Learn & Research" },
-  { icon: Home, label: "Neighborhood Research", prompt: "Help me research a neighborhood I'm thinking about moving to", category: "Learn & Research" },
-  { icon: BookOpen, label: "Book Recommendations", prompt: "Help me find books I'd enjoy based on what I've liked", category: "Learn & Research" },
-  { icon: Car, label: "Car Research", prompt: "Help me research and compare cars I'm considering", category: "Learn & Research" },
+  { icon: BookOpen, label: "Research a Topic", prompt: "Help me research a topic I'm curious about", category: "Learn & Research", popular: true,
+    description: "Curious about something? The agent does deep research, summarizes findings, and gives you a clear overview with sources.",
+    capabilities: ["Web research", "Source citations", "Summary report", "Follow-up questions"] },
+  { icon: BookOpen, label: "School Finder", prompt: "Help me research and compare schools in my area", category: "Learn & Research",
+    description: "Compare schools by ratings, programs, distance, and reviews. The agent organizes everything so you can make an informed choice.",
+    capabilities: ["Side-by-side comparison", "Rating aggregation", "Distance calculation", "Program details"] },
+  { icon: ShoppingCart, label: "Product Comparison", prompt: "Help me compare products before I buy", category: "Learn & Research",
+    description: "Before you buy, let the agent compare products on price, features, and reviews. Make the smart choice without hours of research.",
+    capabilities: ["Feature comparison", "Price tracking", "Review synthesis", "Winner recommendation"] },
+  { icon: Home, label: "Neighborhood Research", prompt: "Help me research a neighborhood I'm thinking about moving to", category: "Learn & Research",
+    description: "Thinking about a move? The agent researches the neighborhood — schools, safety, amenities, commute times — and gives you the full picture.",
+    capabilities: ["Safety data", "School ratings", "Commute analysis", "Amenity mapping"] },
+  { icon: BookOpen, label: "Book Recommendations", prompt: "Help me find books I'd enjoy based on what I've liked", category: "Learn & Research",
+    description: "Tell the agent what you've enjoyed reading and it finds your next great read. Better than scrolling bestseller lists.",
+    capabilities: ["Taste matching", "Genre exploration", "Reading list builder", "Review summaries"] },
+  { icon: Car, label: "Car Research", prompt: "Help me research and compare cars I'm considering", category: "Learn & Research",
+    description: "Compare cars on price, reliability, features, and ownership costs. The agent does the homework so you can focus on test drives.",
+    capabilities: ["Model comparison", "Reliability data", "Cost of ownership", "Best deals nearby"] },
 
   // ── Create & Share ──
-  { icon: Share2, label: "Share a Link Page", prompt: "Create a simple shareable page with links and info", category: "Create & Share", popular: true },
-  { icon: Globe, label: "Personal Landing Page", prompt: "Create a simple personal landing page with my bio and links", category: "Create & Share" },
-  { icon: FileText, label: "Resume / CV Page", prompt: "Create a simple online resume page I can share", category: "Create & Share" },
-  { icon: Rocket, label: "Side Project Page", prompt: "Create a page to showcase a side project or idea", category: "Create & Share" },
-  { icon: Palette, label: "Portfolio Page", prompt: "Create a simple portfolio to showcase my work", category: "Create & Share" },
+  { icon: Share2, label: "Share a Link Page", prompt: "Create a simple shareable page with links and info", category: "Create & Share", popular: true,
+    description: "A simple page with your links, info, and whatever you want to share. Think Linktree, but made by you in 60 seconds.",
+    capabilities: ["Custom link list", "Bio section", "Social links", "Custom design"] },
+  { icon: Globe, label: "Personal Landing Page", prompt: "Create a simple personal landing page with my bio and links", category: "Create & Share",
+    description: "Your personal corner of the internet. A clean landing page with your bio, links, and whatever you want the world to see.",
+    capabilities: ["Bio and photo", "Social links", "Portfolio section", "Contact form"] },
+  { icon: FileText, label: "Resume / CV Page", prompt: "Create a simple online resume page I can share", category: "Create & Share",
+    description: "Turn your resume into a shareable web page. Clean, professional, and always up to date. Share a link instead of a PDF.",
+    capabilities: ["Professional layout", "Experience timeline", "Skills section", "Download as PDF option"] },
+  { icon: Rocket, label: "Side Project Page", prompt: "Create a page to showcase a side project or idea", category: "Create & Share",
+    description: "Got a side project? Give it a proper page. The agent helps you describe it, show screenshots, and share it with the world.",
+    capabilities: ["Project description", "Screenshot gallery", "Tech stack / details", "Call to action"] },
+  { icon: Palette, label: "Portfolio Page", prompt: "Create a simple portfolio to showcase my work", category: "Create & Share",
+    description: "A portfolio page that makes your work shine. Upload projects, add descriptions, and share one link with clients or employers.",
+    capabilities: ["Project showcase", "Categorization", "Client testimonials", "Contact info"] },
 
   // ── Life Admin ──
-  { icon: Home, label: "Handle a Bill", prompt: "Help me manage a bill or subscription renewal", category: "Life Admin" },
-  { icon: Car, label: "Book a Service", prompt: "Help me schedule a car service or repair appointment", category: "Life Admin" },
-  { icon: FileText, label: "Organize Documents", prompt: "Help me organize important documents and know where everything is", category: "Life Admin" },
-  { icon: Star, label: "Set a Personal Goal", prompt: "Help me define and track a personal goal", category: "Life Admin" },
-  { icon: Mail, label: "Catch Up on Messages", prompt: "Help me draft replies to people waiting on me", category: "Life Admin" },
+  { icon: Home, label: "Handle a Bill", prompt: "Help me manage a bill or subscription renewal", category: "Life Admin",
+    description: "Deal with that bill you've been avoiding. The agent helps you understand it, find better options, and take action.",
+    capabilities: ["Bill breakdown", "Alternative suggestions", "Payment scheduling", "Dispute drafting"] },
+  { icon: Car, label: "Book a Service", prompt: "Help me schedule a car service or repair appointment", category: "Life Admin",
+    description: "The agent helps you find service providers, compare prices, and schedule appointments. Less phone tag, more done.",
+    capabilities: ["Provider search", "Price comparison", "Appointment scheduling", "Reminder setup"] },
+  { icon: FileText, label: "Organize Documents", prompt: "Help me organize important documents and know where everything is", category: "Life Admin",
+    description: "Finally get your important documents organized. The agent creates a system and checklist so you always know where everything is.",
+    capabilities: ["Document checklist", "Category system", "Location tracking", "Digital backup plan"] },
+  { icon: Star, label: "Set a Personal Goal", prompt: "Help me define and track a personal goal", category: "Life Admin",
+    description: "Turn a vague intention into a concrete plan. The agent helps you define the goal, set milestones, and track progress.",
+    capabilities: ["SMART goal framework", "Milestone planning", "Progress tracking", "Accountability check-ins"] },
+  { icon: Mail, label: "Catch Up on Messages", prompt: "Help me draft replies to people waiting on me", category: "Life Admin",
+    description: "Got a pile of messages you haven't replied to? The agent helps you draft thoughtful replies so you can clear the backlog.",
+    capabilities: ["Priority sorting", "Draft suggestions", "Tone matching", "Batch processing"] },
 ];
 
 // Extract unique categories
@@ -136,6 +285,7 @@ interface ConsumerTaskLibraryProps {
 export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibraryProps) {
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [selectedTask, setSelectedTask] = useState<ConsumerTask | null>(null);
 
   const filtered = useMemo(() => {
     let tasks = CONSUMER_TASK_LIBRARY;
@@ -145,14 +295,15 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
       tasks = tasks.filter(t =>
         t.label.toLowerCase().includes(q) ||
         t.category.toLowerCase().includes(q) ||
-        t.prompt.toLowerCase().includes(q)
+        t.prompt.toLowerCase().includes(q) ||
+        (t.description || "").toLowerCase().includes(q)
       );
     }
     return tasks;
   }, [search, activeCategory]);
 
   const grouped = useMemo(() => {
-    if (activeCategory || search.trim()) return null; // flat view when filtered
+    if (activeCategory || search.trim()) return null;
     const map = new Map<string, ConsumerTask[]>();
     for (const t of filtered) {
       const arr = map.get(t.category) || [];
@@ -161,6 +312,103 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
     }
     return map;
   }, [filtered, activeCategory, search]);
+
+  // ── Task Detail / Explainer View ──
+  if (selectedTask) {
+    return (
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="space-y-6"
+      >
+        <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" onClick={() => setSelectedTask(null)}>
+          <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Back to library
+        </Button>
+
+        {/* Agent card */}
+        <div className="rounded-2xl border border-border bg-gradient-to-br from-primary/5 to-accent/5 overflow-hidden">
+          {/* Header */}
+          <div className="p-6 pb-4">
+            <div className="flex items-start gap-4">
+              <div className="w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
+                <selectedTask.icon className="w-7 h-7 text-primary" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2 mb-1">
+                  <h2 className="text-xl font-bold text-foreground">{selectedTask.label}</h2>
+                  {selectedTask.popular && (
+                    <Badge variant="secondary" className="text-[10px]">
+                      <Star className="w-2.5 h-2.5 mr-0.5 fill-primary/50 text-primary" /> Popular
+                    </Badge>
+                  )}
+                </div>
+                <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                  {selectedTask.category}
+                </Badge>
+              </div>
+            </div>
+          </div>
+
+          {/* Explainer paragraph */}
+          <div className="px-6 pb-4">
+            <p className="text-sm text-foreground/80 leading-relaxed">
+              {selectedTask.description || selectedTask.prompt}
+            </p>
+          </div>
+
+          {/* What this agent can do */}
+          {selectedTask.capabilities && selectedTask.capabilities.length > 0 && (
+            <div className="px-6 pb-5">
+              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                What this agent can do
+              </h3>
+              <div className="grid grid-cols-2 gap-2">
+                {selectedTask.capabilities.map((cap, i) => (
+                  <div key={i} className="flex items-start gap-2 text-xs text-foreground/70">
+                    <ChevronRight className="w-3 h-3 text-primary mt-0.5 shrink-0" />
+                    <span>{cap}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Customization note */}
+          <div className="px-6 pb-5">
+            <div className="rounded-xl bg-muted/50 border border-border p-3">
+              <div className="flex items-start gap-2">
+                <Wand2 className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  <strong className="text-foreground">Everything is customizable.</strong>{" "}
+                  Once you activate this agent, you co-create the result together. Change the design, 
+                  add sections, tweak the copy — the agent adapts to what you want.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* Activate button */}
+          <div className="px-6 pb-6">
+            <Button
+              size="lg"
+              className="w-full gap-2 h-12 text-sm font-semibold"
+              onClick={() => {
+                onSelectTask(selectedTask.prompt);
+                setSelectedTask(null);
+              }}
+            >
+              <Bot className="w-4.5 h-4.5" />
+              Activate Agent
+              <ArrowRight className="w-4 h-4 ml-1" />
+            </Button>
+            <p className="text-[10px] text-muted-foreground text-center mt-2">
+              You'll co-create the result with AI — answer a few questions, preview, then launch.
+            </p>
+          </div>
+        </div>
+      </motion.div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -197,7 +445,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
         )}
       </div>
 
-      {/* Category pills (when no category active) */}
+      {/* Category pills */}
       {!activeCategory && !search.trim() && (
         <div className="flex flex-wrap gap-2">
           {ALL_CATEGORIES.map(cat => {
@@ -218,7 +466,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
         </div>
       )}
 
-      {/* Grouped view */}
+      {/* Task grid */}
       <ScrollArea className="max-h-[60vh]">
         {grouped ? (
           <div className="space-y-8">
@@ -241,7 +489,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                   {tasks.slice(0, 4).map(task => (
-                    <TaskCard key={task.label} task={task} onClick={() => onSelectTask(task.prompt)} />
+                    <TaskCard key={task.label} task={task} onClick={() => setSelectedTask(task)} />
                   ))}
                 </div>
               </motion.section>
@@ -258,19 +506,58 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                   exit={{ opacity: 0, scale: 0.95 }}
                   layout
                 >
-                  <TaskCard task={task} onClick={() => onSelectTask(task.prompt)} />
+                  <TaskCard task={task} onClick={() => setSelectedTask(task)} />
                 </motion.div>
               ))}
             </AnimatePresence>
           </div>
         )}
 
+        {/* Empty state + Create your own */}
         {filtered.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
-            <Search className="h-8 w-8 mx-auto mb-3 opacity-40" />
-            <p className="text-sm">No tasks match "{search}"</p>
-            <p className="text-xs mt-1">Try different keywords or browse categories</p>
+          <div className="text-center py-12">
+            <Search className="h-8 w-8 mx-auto mb-3 text-muted-foreground opacity-40" />
+            <p className="text-sm text-muted-foreground">No tasks match "{search}"</p>
+            <p className="text-xs text-muted-foreground mt-1 mb-4">Try different keywords or browse categories</p>
+            <Button
+              variant="default"
+              size="sm"
+              className="gap-2"
+              onClick={() => onSelectTask(`Help me with: ${search}`)}
+            >
+              <Plus className="w-3.5 h-3.5" />
+              Create a custom task for "{search}"
+            </Button>
           </div>
+        )}
+
+        {/* "Create your own" CTA — always visible at bottom */}
+        {filtered.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.3 }}
+            className="mt-8 pt-6 border-t border-border"
+          >
+            <div className="text-center">
+              <div className="inline-flex items-center gap-2 rounded-full bg-muted/50 border border-border px-4 py-2 mb-3">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <span className="text-sm text-foreground font-medium">Not seeing what you need?</span>
+              </div>
+              <p className="text-xs text-muted-foreground mb-3">
+                Describe what you're trying to do and Glass will create a custom agent for you.
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="gap-2 border-primary/30 hover:bg-primary/5"
+                onClick={() => onSelectTask("I want to create a custom task. Here's what I need help with:")}
+              >
+                <Plus className="w-3.5 h-3.5" />
+                Create Your Own Task
+              </Button>
+            </div>
+          </motion.div>
         )}
       </ScrollArea>
     </div>
