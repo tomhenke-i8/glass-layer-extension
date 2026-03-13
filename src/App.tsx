@@ -26,6 +26,7 @@ import DemoPage from "@/pages/DemoPage";
 import FollowUpQueue from "@/pages/FollowUpQueue";
 import SessionDetailPage from "@/pages/SessionDetailPage";
 import NotFound from "./pages/NotFound";
+import SharedPageView from "@/pages/SharedPageView";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CommandPalette from "@/components/CommandPalette";
 import BillingPage from "@/pages/BillingPage";
