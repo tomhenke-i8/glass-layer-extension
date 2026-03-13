@@ -187,8 +187,8 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">One-Click Agent Tasks</h2>
           <span className="text-xs text-muted-foreground ml-auto">Powered by Glass Agent</span>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {FLAGSHIP_AGENT_TASKS.map((task, i) => (
+        <div className={`grid gap-4 ${agentTasks.length > 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-3'}`}>
+          {agentTasks.map((task, i) => (
             <motion.button
               key={task.title}
               initial={{ opacity: 0, y: 10 }}
