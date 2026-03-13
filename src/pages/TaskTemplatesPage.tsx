@@ -740,17 +740,24 @@ function TemplateCard({
     a.download = `${template.id}-template.json`;
     a.click();
     URL.revokeObjectURL(url);
+    onTrack?.(template.id, "export");
     toast.success("Template JSON downloaded");
   };
 
   const handleForkToGitHub = () => {
-    const gistContent = encodeURIComponent(JSON.stringify(template.template_json, null, 2));
     const description = encodeURIComponent(`Glass AI Template: ${template.title} — ${template.description}`);
     window.open(
       `https://gist.github.com/?description=${description}&filename=${template.id}.json`,
       "_blank"
     );
+    onTrack?.(template.id, "fork");
     toast.info("Opening GitHub Gist — paste your template to share it");
+  };
+
+  const SMART_BADGE_STYLES = {
+    trending: "bg-[hsl(15,85%,55%,0.15)] text-[hsl(15,85%,60%)] border-[hsl(15,85%,55%,0.3)]",
+    community: "bg-[hsl(38,92%,55%,0.15)] text-[hsl(38,92%,55%)] border-[hsl(38,92%,55%,0.3)]",
+    count: "bg-primary/10 text-primary border-primary/30",
   };
 
   return (
