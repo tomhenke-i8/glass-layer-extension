@@ -253,6 +253,8 @@ export default function SettingsPage() {
 
         {/* ===== General Tab ===== */}
         <TabsContent value="general" className="space-y-6 mt-6">
+          {/* Persona Switcher */}
+          <PersonaSwitcher />
           {/* AI Style */}
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center gap-2 mb-4">
