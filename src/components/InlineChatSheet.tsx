@@ -33,6 +33,7 @@ interface ChatMessage {
   content: string;
   timestamp: Date;
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
+  plan?: TaskPlan;
 }
 
 interface Step {
@@ -46,6 +47,8 @@ interface InlineChatSheetProps {
   isOpen: boolean;
   onClose: () => void;
   initialQuery?: string;
+  /** When true, treat the initial query as a task goal and show plan-first flow */
+  taskMode?: boolean;
 }
 
 type GuidancePhase = "idle" | "researching" | "preview" | "active";
