@@ -16,6 +16,9 @@ import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import PageHighlights, { findPageElements, type HighlightTarget } from "./PageHighlights";
 import PlanPreview, { type PreviewStep } from "./coaching/PlanPreview";
+import TaskPlanCard, { type TaskPlan } from "./agent/TaskPlanCard";
+import AgentPhaseIndicator, { type AgentPhase } from "./agent/AgentPhaseIndicator";
+import { useAgentRun } from "@/hooks/useAgentRun";
 import {
   Sheet,
   SheetContent,
