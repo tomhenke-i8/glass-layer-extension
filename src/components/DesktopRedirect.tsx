@@ -12,8 +12,6 @@ import LandingPage from "@/pages/LandingPage";
 export default function DesktopRedirect() {
   const { user, loading } = useAuth();
 
-  if (!isDesktopApp()) return <LandingPage />;
-
   if (loading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
@@ -22,11 +20,17 @@ export default function DesktopRedirect() {
             <span className="text-2xl font-bold text-primary">G</span>
           </div>
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-          <p className="text-sm text-muted-foreground">Loading Glass AI Desktop…</p>
+          <p className="text-sm text-muted-foreground">Loading Glass AI…</p>
         </div>
       </div>
     );
   }
 
-  return <Navigate to={user ? "/dashboard" : "/auth"} replace />;
+  // Authenticated users go straight to dashboard (web + desktop)
+  if (user) return <Navigate to="/dashboard" replace />;
+
+  // Unauthenticated: desktop goes to auth, web shows landing
+  if (isDesktopApp()) return <Navigate to="/auth" replace />;
+
+  return <LandingPage />;
 }
