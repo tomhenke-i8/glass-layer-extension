@@ -5,8 +5,10 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, Bot, User, Loader2, Zap } from "lucide-react";
 import { useAgentRun } from "@/hooks/useAgentRun";
+import { useEarnedTrust } from "@/hooks/useEarnedTrust";
 import { ConsentModal } from "./ConsentModal";
 import { ActivityFeed } from "./ActivityFeed";
+import { TrustPromotionBanner } from "./TrustPromotionBanner";
 
 interface ChatMessage {
   id: string;
