@@ -384,7 +384,7 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
           </div>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={() => { resetForm(); onOpenChange(false); }}>Cancel</Button>
-            {step < 2 ? (
+            {step < 3 ? (
               <Button onClick={() => setStep(step + 1)} disabled={!canProceed()}>
                 Next <ChevronRight className="h-4 w-4 ml-1" />
               </Button>
