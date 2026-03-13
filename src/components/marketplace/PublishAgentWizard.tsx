@@ -94,10 +94,10 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
         description,
         short_description: description.slice(0, 100),
         category,
-        template_json: { steps: agentSteps } as any,
+        template_json: { steps: agentSteps, features: features.split("\n").filter(Boolean), target_audience: targetAudience } as any,
         is_published: false,
         is_verified: false,
-        price_cents: 0,
+        price_cents: priceCents,
         tags,
       }]);
       if (error) throw error;
