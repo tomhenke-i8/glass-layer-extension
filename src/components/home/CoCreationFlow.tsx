@@ -185,14 +185,29 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
     }
   };
 
-  const handleLaunch = () => {
+  const handleLaunch = async () => {
     setLaunching(true);
     const preview = template.previewGenerator(answers);
-    // Simulate brief processing
-    setTimeout(() => {
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-micro-site", {
+        body: {
+          template_id: template.id,
+          template_name: template.name,
+          answers,
+          preview,
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      
+      setLaunchResult({ slug: data.slug });
+      toast.success("Your page is live! 🚀");
       onComplete(preview, answers);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to generate. Try again!");
+    } finally {
       setLaunching(false);
-    }, 1500);
+    }
   };
 
   const preview = showPreview ? template.previewGenerator(answers) : null;
