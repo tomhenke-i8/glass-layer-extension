@@ -137,10 +137,10 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
             >
-              <span className="text-foreground">OpenClaw that</span>
+              <span className="text-foreground">Your AI agent.</span>
               <br />
-              <span className="text-foreground">actually </span>
-              <span className="text-gradient-warm">works for you.</span>
+              <span className="text-foreground">One click. </span>
+              <span className="text-gradient-warm">Safe by default.</span>
             </motion.h1>
 
             <motion.p
@@ -149,9 +149,9 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
             >
-              One download on your Mac. No GitHub repos, no Docker, no exposed ports.
-              Tell Glass AI what you need — it handles email, calendar, LinkedIn, 
-              bill pay, and more. Everything runs locally. You approve every action.
+              Glass AI brings autonomous agent power to everyone — no GitHub, no Docker, no setup.
+              Cancel subscriptions, manage email, book travel, run outreach.
+              You stay in control. Every action needs your approval.
             </motion.p>
 
             <motion.div

@@ -1,6 +1,6 @@
 import type { SessionLog } from "@/types/glassai";
-import { ExternalLink, CheckCircle, XCircle, Clock, MessageCircle } from "lucide-react";
-import { Link } from "react-router-dom";
+import { ExternalLink, CheckCircle, XCircle, Clock, MessageCircle, Bot, ArrowRight } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
 
 const statusIcons = {
   completed: <CheckCircle className="h-4 w-4 text-success" />,
@@ -12,10 +12,27 @@ const statusIcons = {
 };
 
 export default function RecentSessions({ sessions }: { sessions: SessionLog[] }) {
+  const navigate = useNavigate();
+
   if (sessions.length === 0) {
     return (
-      <div className="rounded-xl border border-border/50 bg-card p-8 text-center">
-        <p className="text-muted-foreground">No sessions yet. Install the extension to get started!</p>
+      <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center space-y-4">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+          <Bot className="w-7 h-7 text-primary" />
+        </div>
+        <div>
+          <h3 className="text-lg font-semibold">No sessions yet</h3>
+          <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-1">
+            Sessions are created when you run an agent task or use the browser extension. Try running your first agent!
+          </p>
+        </div>
+        <button
+          onClick={() => navigate("/agent")}
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-medium text-sm hover:opacity-90 transition-opacity"
+        >
+          Run Your First Agent
+          <ArrowRight className="w-4 h-4" />
+        </button>
       </div>
     );
   }
