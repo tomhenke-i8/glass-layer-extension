@@ -26,6 +26,7 @@ import DemoPage from "@/pages/DemoPage";
 import FollowUpQueue from "@/pages/FollowUpQueue";
 import SessionDetailPage from "@/pages/SessionDetailPage";
 import NotFound from "./pages/NotFound";
+import SharedPageView from "@/pages/SharedPageView";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CommandPalette from "@/components/CommandPalette";
 import BillingPage from "@/pages/BillingPage";
@@ -69,6 +70,7 @@ const App = () => (
               <Route path="/support" element={<SupportPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
               <Route path="/book/:slug" element={<PublicBookingPage />} />
+              <Route path="/s/:slug" element={<SharedPageView />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<BrowsableRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></BrowsableRoute>} />

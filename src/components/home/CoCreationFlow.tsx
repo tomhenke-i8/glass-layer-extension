@@ -12,13 +12,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
   Palette, Type, Image, Layout, Check, Loader2, MessageCircle,
-  Video, Film
+  Video, Film, ExternalLink, Copy, Share2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export interface CoCreationQuestion {
   id: string;
@@ -162,6 +164,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [showPreview, setShowPreview] = useState(false);
   const [launching, setLaunching] = useState(false);
+  const [launchResult, setLaunchResult] = useState<{ slug: string } | null>(null);
 
   const questions = template.questions;
   const q = questions[currentQ];
@@ -182,14 +185,29 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
     }
   };
 
-  const handleLaunch = () => {
+  const handleLaunch = async () => {
     setLaunching(true);
     const preview = template.previewGenerator(answers);
-    // Simulate brief processing
-    setTimeout(() => {
+    try {
+      const { data, error } = await supabase.functions.invoke("generate-micro-site", {
+        body: {
+          template_id: template.id,
+          template_name: template.name,
+          answers,
+          preview,
+        },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      
+      setLaunchResult({ slug: data.slug });
+      toast.success("Your page is live! 🚀");
       onComplete(preview, answers);
+    } catch (err: any) {
+      toast.error(err.message || "Failed to generate. Try again!");
+    } finally {
       setLaunching(false);
-    }, 1500);
+    }
   };
 
   const preview = showPreview ? template.previewGenerator(answers) : null;
@@ -318,27 +336,75 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
               </CardContent>
             </Card>
 
-            <p className="text-xs text-muted-foreground text-center">
-              This is a storyboard preview. After launching, you can customize the design, add photos, and share the link.
-            </p>
-
-            {/* Actions */}
-            <div className="flex items-center justify-between pt-2">
-              <Button variant="ghost" size="sm" onClick={() => setShowPreview(false)}>
-                <ChevronLeft className="h-4 w-4 mr-1" /> Edit answers
-              </Button>
-              <Button size="sm" onClick={handleLaunch} disabled={launching}>
-                {launching ? (
-                  <>
-                    <Loader2 className="h-4 w-4 mr-1 animate-spin" /> Creating...
-                  </>
-                ) : (
-                  <>
-                    <Rocket className="h-4 w-4 mr-1" /> Launch it!
-                  </>
-                )}
-              </Button>
-            </div>
+            {launchResult ? (
+              <div className="space-y-3">
+                <div className="flex items-center gap-2 text-sm font-medium text-primary">
+                  <Check className="h-4 w-4" /> Your page is live!
+                </div>
+                <div className="flex items-center gap-2 bg-muted/50 rounded-lg p-3 border border-border">
+                  <code className="text-xs flex-1 truncate text-foreground">
+                    {window.location.origin}/s/{launchResult.slug}
+                  </code>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
+                      toast.success("Link copied!");
+                    }}
+                  >
+                    <Copy className="h-3.5 w-3.5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => window.open(`/s/${launchResult.slug}`, "_blank")}
+                  >
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </Button>
+                </div>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => {
+                    if (navigator.share) {
+                      navigator.share({
+                        title: preview?.title,
+                        url: `${window.location.origin}/s/${launchResult.slug}`,
+                      }).catch(() => {});
+                    } else {
+                      navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
+                      toast.success("Link copied!");
+                    }
+                  }}
+                >
+                  <Share2 className="h-4 w-4 mr-1" /> Share this
+                </Button>
+              </div>
+            ) : (
+              <>
+                <p className="text-xs text-muted-foreground text-center">
+                  Glass AI will generate a beautiful, shareable page from your answers.
+                </p>
+                <div className="flex items-center justify-between pt-2">
+                  <Button variant="ghost" size="sm" onClick={() => setShowPreview(false)}>
+                    <ChevronLeft className="h-4 w-4 mr-1" /> Edit answers
+                  </Button>
+                  <Button size="sm" onClick={handleLaunch} disabled={launching}>
+                    {launching ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-1 animate-spin" /> Creating with AI...
+                      </>
+                    ) : (
+                      <>
+                        <Rocket className="h-4 w-4 mr-1" /> Launch it!
+                      </>
+                    )}
+                  </Button>
+                </div>
+              </>
+            )}
           </motion.div>
         ) : null}
       </AnimatePresence>

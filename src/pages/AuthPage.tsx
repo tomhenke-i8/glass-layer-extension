@@ -56,6 +56,7 @@ export default function AuthPage() {
   const [isForgot, setIsForgot] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [inviteCode, setInviteCode] = useState(searchParams.get("invite") || "");
   const [loading, setLoading] = useState(false);
   const isDesktop = isDesktopApp();
   const isExtensionLogin = searchParams.get("extension_login") === "true";
@@ -101,12 +102,38 @@ export default function AuthPage() {
         toast.success("Check your email for a reset link");
         setIsForgot(false);
       } else if (isSignUp) {
+        // Validate invite code for private release
+        if (!inviteCode.trim()) {
+          toast.error("An invite code is required to sign up during private beta");
+          setLoading(false);
+          return;
+        }
+        const { data: invite, error: invErr } = await supabase
+          .from("waitlist")
+          .select("id, is_approved, used_at")
+          .eq("invite_code", inviteCode.trim().toLowerCase())
+          .maybeSingle();
+        if (invErr || !invite) {
+          toast.error("Invalid invite code");
+          setLoading(false);
+          return;
+        }
+        if (invite.used_at) {
+          toast.error("This invite code has already been used");
+          setLoading(false);
+          return;
+        }
         const { error } = await supabase.auth.signUp({
           email,
           password,
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
+        // Mark invite as used
+        await supabase
+          .from("waitlist")
+          .update({ used_at: new Date().toISOString() })
+          .eq("id", invite.id);
         toast.success("Check your email to confirm your account");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -194,6 +221,23 @@ export default function AuthPage() {
                 className="mt-1"
               />
             </div>
+
+            {isSignUp && !isForgot && (
+              <div>
+                <Label htmlFor="invite">Invite Code</Label>
+                <Input
+                  id="invite"
+                  type="text"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="Enter your invite code"
+                  required
+                  className="mt-1 font-mono"
+                />
+                <p className="text-[10px] text-muted-foreground mt-1">Private beta — invite code required</p>
+              </div>
+            )}
+
 
             {!isForgot && (
               <div>
