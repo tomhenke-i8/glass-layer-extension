@@ -43,6 +43,7 @@ import PublicBookingPage from "@/pages/PublicBookingPage";
 import ContactsPage from "@/pages/ContactsPage";
 import DealsPage from "@/pages/DealsPage";
 import DocumentsPage from "@/pages/DocumentsPage";
+import LaunchCommandPage from "@/pages/LaunchCommandPage";
 import SupportPage from "@/pages/SupportPage";
 import RoadmapPage from "@/pages/RoadmapPage";
 import HelpButton from "@/components/HelpButton";
