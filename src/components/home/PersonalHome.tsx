@@ -77,6 +77,15 @@ const FLAGSHIP_AGENT_TASKS = [
     gradient: "from-primary/20 to-success/10",
     coCreationTemplateId: "gallery",
   },
+  {
+    icon: Film,
+    title: "Create a Video",
+    description: "Storyboard a short video — YouTube, Reel, explainer, or montage. AI builds the scenes, you launch it.",
+    action: "Help me create a short video with AI-generated scenes",
+    tag: "Creator",
+    gradient: "from-primary/20 to-destructive/10",
+    coCreationTemplateId: "video",
+  },
 ];
 
 export default function PersonalHome({ displayName }: { displayName?: string }) {
