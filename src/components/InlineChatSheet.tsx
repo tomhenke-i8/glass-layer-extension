@@ -132,7 +132,122 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     }
   }, [getPageContext]);
 
-  // Auto-send initial query
+  // ── Task plan generation ──
+  const generateTaskPlan = useCallback(async (goal: string): Promise<TaskPlan> => {
+    try {
+      const { data, error } = await supabase.functions.invoke("plan-steps", {
+        body: { mode: "coach", goal },
+      });
+      if (error) throw error;
+
+      const rawSteps = data?.steps || data?.plan?.steps || [];
+      const skillSet = new Set<string>();
+      const planSteps: TaskPlan["steps"] = rawSteps.map((s: any) => {
+        const skill = s.skill || inferSkill(s.instruction || s.description || "");
+        skillSet.add(skill);
+        return {
+          action: s.instruction || s.description || "Step",
+          skill,
+          description: s.expectedOutcome || "",
+          riskLevel: s.confidence >= 90 ? "low" as const : s.confidence >= 70 ? "medium" as const : "high" as const,
+          expectedOutcome: s.expectedOutcome,
+        };
+      });
+
+      return {
+        title: goal.length > 60 ? goal.slice(0, 57) + "…" : goal,
+        summary: data?.message || data?.plan?.notes || `I'll execute ${planSteps.length} steps to accomplish this task. Review the plan below and approve when ready.`,
+        steps: planSteps,
+        skills: Array.from(skillSet),
+        estimatedTime: `~${Math.max(1, planSteps.length * 2)} min`,
+        requiresConsent: true,
+      };
+    } catch {
+      return {
+        title: goal,
+        summary: "I'll work on this task step by step. Approve to get started.",
+        steps: [{ action: goal, skill: "analysis", description: "Analyze and execute the request", riskLevel: "low" }],
+        skills: ["analysis"],
+        estimatedTime: "~2 min",
+        requiresConsent: true,
+      };
+    }
+  }, []);
+
+  // Infer a skill name from step description
+  const inferSkill = (text: string): string => {
+    const t = text.toLowerCase();
+    if (t.includes("email") || t.includes("send")) return "email_send";
+    if (t.includes("scrape") || t.includes("browse") || t.includes("visit")) return "web_scrape";
+    if (t.includes("search") || t.includes("find") || t.includes("research")) return "research";
+    if (t.includes("analyze") || t.includes("review") || t.includes("evaluate")) return "analysis";
+    if (t.includes("post") || t.includes("linkedin") || t.includes("social")) return "social_post";
+    if (t.includes("call") || t.includes("voice")) return "voice_call";
+    if (t.includes("document") || t.includes("write") || t.includes("draft")) return "document";
+    return "analysis";
+  };
+
+  // ── Handle task plan approval ──
+  const handleApprovePlan = useCallback(async () => {
+    if (!activePlan) return;
+    setIsExecutingPlan(true);
+    setAgentPhase("building");
+
+    // Add a building message
+    setMessages(prev => [...prev, {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content: "🔨 Building your skill and preparing execution environment…",
+      timestamp: new Date(),
+    }]);
+
+    try {
+      await startRun(activePlan.title);
+      setAgentPhase("executing");
+      setMessages(prev => [...prev, {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: "✅ Agent launched! I'll execute each step with your consent. You can monitor progress on the **Agent** page or stay here.\n\nWhat else can I help with?",
+        timestamp: new Date(),
+      }]);
+      setTimeout(() => setAgentPhase("complete"), 2000);
+    } catch (e: any) {
+      setAgentPhase("error");
+      setMessages(prev => [...prev, {
+        id: crypto.randomUUID(),
+        role: "assistant",
+        content: `❌ Failed to start: ${e.message || "Unknown error"}. Would you like to try again?`,
+        timestamp: new Date(),
+      }]);
+    } finally {
+      setIsExecutingPlan(false);
+      setActivePlan(null);
+    }
+  }, [activePlan, startRun]);
+
+  const handleEditPlan = useCallback(() => {
+    setMessages(prev => [...prev, {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content: "Sure! Tell me what you'd like to change — add steps, remove steps, or adjust the approach. I'll update the plan.",
+      timestamp: new Date(),
+    }]);
+    setActivePlan(null);
+    setAgentPhase("idle");
+  }, []);
+
+  const handleCancelPlan = useCallback(() => {
+    setActivePlan(null);
+    setAgentPhase("idle");
+    setMessages(prev => [...prev, {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content: "No problem — plan cancelled. What would you like to do instead?",
+      timestamp: new Date(),
+    }]);
+  }, []);
+
+  // Auto-send initial query (with task mode support)
   const initialQuerySentRef = useRef("");
   useEffect(() => {
     if (initialQuery && isOpen && initialQuery !== initialQuerySentRef.current) {
@@ -145,25 +260,57 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         timestamp: new Date(),
       };
       setMessages((prev) => [...prev, userMessage]);
-      setIsLoading(true);
-      (async () => {
-        try {
-          const result = await callAIChat([userMessage]);
-          setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights }]);
-          if (result.highlights && result.highlights.length > 0) {
-            setTimeout(() => {
-              const found = findPageElements(result.highlights!);
-              setHighlightTargets(found);
-            }, 300);
+
+      if (taskMode) {
+        // Task co-creation: generate a plan instead of plain chat
+        setAgentPhase("planning");
+        setIsLoading(true);
+        (async () => {
+          try {
+            const plan = await generateTaskPlan(initialQuery.trim());
+            setActivePlan(plan);
+            setAgentPhase("idle");
+            setMessages(prev => [...prev, {
+              id: crypto.randomUUID(),
+              role: "assistant",
+              content: "",
+              timestamp: new Date(),
+              plan,
+            }]);
+          } catch {
+            setAgentPhase("error");
+            setMessages(prev => [...prev, {
+              id: crypto.randomUUID(),
+              role: "assistant",
+              content: "I had trouble creating a plan. Could you rephrase your goal?",
+              timestamp: new Date(),
+            }]);
+          } finally {
+            setIsLoading(false);
           }
-        } catch {
-          setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: `I can help with "${initialQuery}". What would you like to know?`, timestamp: new Date() }]);
-        } finally {
-          setIsLoading(false);
-        }
-      })();
+        })();
+      } else {
+        // Regular chat
+        setIsLoading(true);
+        (async () => {
+          try {
+            const result = await callAIChat([userMessage]);
+            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights }]);
+            if (result.highlights && result.highlights.length > 0) {
+              setTimeout(() => {
+                const found = findPageElements(result.highlights!);
+                setHighlightTargets(found);
+              }, 300);
+            }
+          } catch {
+            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: `I can help with "${initialQuery}". What would you like to know?`, timestamp: new Date() }]);
+          } finally {
+            setIsLoading(false);
+          }
+        })();
+      }
     }
-  }, [initialQuery, isOpen, callAIChat]);
+  }, [initialQuery, isOpen, callAIChat, taskMode, generateTaskPlan]);
 
   const showHighlights = useCallback(async (msg: ChatMessage) => {
     if (!msg.highlights || msg.highlights.length === 0) return;
