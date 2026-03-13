@@ -287,6 +287,64 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         </button>
       </motion.section>
 
+      {/* Discovery Module — "Not a lite version" */}
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+      >
+        <div className="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-5">
+          <div className="flex items-start gap-4">
+            <div className="rounded-xl bg-primary/10 p-2.5 shrink-0">
+              <Layers className="w-5 h-5 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-foreground text-sm mb-1">
+                Full power. Reconfigured for you.
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+                Everything the OpenClaw engine can do — agent runs, browser automation, entity graphs, skill libraries — is available here. 
+                This isn't a lite version. It's the same engine, presented the way you actually use it.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => navigate("/agent")}
+                >
+                  <Zap className="w-3 h-3 mr-1" /> Agent Engine
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => navigate("/contacts")}
+                >
+                  <Globe className="w-3 h-3 mr-1" /> Entity Graph
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => navigate("/marketplace")}
+                >
+                  <Rocket className="w-3 h-3 mr-1" /> Marketplace
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs h-7 text-muted-foreground"
+                  onClick={() => navigate("/settings")}
+                >
+                  Switch to OpenClaw view →
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </motion.section>
+
       {/* Quick stats row */}
       <motion.div
         initial={{ opacity: 0 }}
