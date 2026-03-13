@@ -48,6 +48,14 @@ export function AgentChatInterface() {
     cancelRun,
   } = useAgentRun();
 
+  const {
+    pendingPromotion,
+    recordRun,
+    acceptPromotion,
+    dismissPromotion,
+    getConsentTier,
+  } = useEarnedTrust();
+
   // Auto-scroll
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
