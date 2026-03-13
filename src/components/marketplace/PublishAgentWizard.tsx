@@ -80,6 +80,7 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
   const canProceed = () => {
     if (step === 0) return title.length >= 3 && description.length >= 10;
     if (step === 1) return agentSteps.every(s => s.description.length >= 5);
+    if (step === 2) return true; // pricing is optional
     return true;
   };
 
