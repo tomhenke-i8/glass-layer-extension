@@ -161,7 +161,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
   useEffect(() => {
-    localStorage.setItem("glass-pro-mode", String(proMode));
+    localStorage.setItem("glass-advanced-mode", String(proMode));
   }, [proMode]);
 
   // OpenClaw uses monospace font for sidebar
