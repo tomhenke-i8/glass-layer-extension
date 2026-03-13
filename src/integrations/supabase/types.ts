@@ -2156,16 +2156,28 @@ export type Database = {
           created_at: string
           email: string
           id: string
+          invite_code: string | null
+          is_approved: boolean
+          used_at: string | null
+          used_by: string | null
         }
         Insert: {
           created_at?: string
           email: string
           id?: string
+          invite_code?: string | null
+          is_approved?: boolean
+          used_at?: string | null
+          used_by?: string | null
         }
         Update: {
           created_at?: string
           email?: string
           id?: string
+          invite_code?: string | null
+          is_approved?: boolean
+          used_at?: string | null
+          used_by?: string | null
         }
         Relationships: []
       }
