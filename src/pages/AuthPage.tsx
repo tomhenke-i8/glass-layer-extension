@@ -222,6 +222,22 @@ export default function AuthPage() {
               />
             </div>
 
+            {isSignUp && !isForgot && (
+              <div>
+                <Label htmlFor="invite">Invite Code</Label>
+                <Input
+                  id="invite"
+                  type="text"
+                  value={inviteCode}
+                  onChange={(e) => setInviteCode(e.target.value)}
+                  placeholder="Enter your invite code"
+                  required
+                  className="mt-1 font-mono"
+                />
+                <p className="text-[10px] text-muted-foreground mt-1">Private beta — invite code required</p>
+              </div>
+            )
+
             {!isForgot && (
               <div>
                 <Label htmlFor="password">Password</Label>

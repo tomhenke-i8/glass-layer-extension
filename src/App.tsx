@@ -70,6 +70,7 @@ const App = () => (
               <Route path="/support" element={<SupportPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
               <Route path="/book/:slug" element={<PublicBookingPage />} />
+              <Route path="/s/:slug" element={<SharedPageView />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<BrowsableRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></BrowsableRoute>} />
