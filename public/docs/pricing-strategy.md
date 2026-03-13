@@ -245,3 +245,8 @@ Requires Pro or Power base tier.
 | Promo cap | First 1,000 users OR 90 days, whichever first |
 | Contact validation | Required (Reoon) before campaign activation |
 | Contact limits | Unlimited with Email add-on; 250 without |
+| Free tier tasks | 1,000/mo pooled (not daily) — binge-then-upsell model |
+| Free tier models | Gemini Flash Lite only (~$0.01/task, $1-3/mo avg cost) |
+| Paid tier models | Starter: Flash + Lite; Pro/Power: All models incl. Pro & GPT-5 |
+| Progressive degradation | Banners at 700, 900, 950 tasks; soft block at 1,000 |
+| Early Adopter perk | Unlimited tasks for 6 months on Starter tier |
