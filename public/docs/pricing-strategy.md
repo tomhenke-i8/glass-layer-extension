@@ -135,14 +135,74 @@ Glass AI differentiator: Outreach is one capability inside a full AI agent platf
 - Base tier features: enforced via `useSubscriptionGating.ts` hook
 - Add-on features: check `subscriptions.plan` + add-on product IDs
 - Email outreach: blocked unless Email Infrastructure add-on active
-- Contact storage: always unlimited (no gate)
+- Contact storage: 250 on all tiers; unlimited when Email Infrastructure add-on active
 - Send limits: enforced at campaign-runner level via mailbox count × daily limit
 
 ---
 
-## Open Questions
+## Sales Suite Bundle — $129/mo
 
-1. Should Free tier users be able to import contacts (for future upsell) even without outreach?
-2. Annual discount on add-ons? (Currently only on base tiers)
-3. Enterprise tier ($249+/mo) with custom mailbox counts and SLA?
-4. Bundled "Sales Suite" (Email + API + Creator Pro) at a discount?
+**"Everything you need for outbound"**
+
+Includes:
+- Email Infrastructure ($79)
+- API Access ($49)
+- Creator Pro ($19)
+
+**À la carte total: $147/mo → Bundle: $129/mo (save $18/mo / $216/yr)**
+
+Requires Pro or Power base tier.
+
+---
+
+## Launch Promotion Strategy
+
+### "Early Adopter" Program
+
+**Annual plans:**
+- **25% off first year** on any annual plan (base tiers + add-ons + Sales Suite)
+- Applied via Stripe coupon code (single-use, auto-expires)
+- Discount applies to Year 1 only; renews at full price
+
+**Monthly plans:**
+- **25% off monthly** for the first 12 months (then full price)
+- Applied via Stripe coupon with `duration: "repeating"`, `duration_in_months: 12`
+
+### Scarcity Constraints (pick one or both):
+- **Time-limited**: Promo open for first 90 days post-launch
+- **Quantity-limited**: First 1,000 subscribers (creates urgency + manageable cohort)
+
+**Recommendation**: Use both — "First 1,000 users OR 90 days, whichever comes first." This creates dual urgency.
+
+### Implementation:
+- [ ] Create Stripe coupon: `EARLY_ADOPTER_ANNUAL` — 25% off, once, applies to first invoice
+- [ ] Create Stripe coupon: `EARLY_ADOPTER_MONTHLY` — 25% off, repeating, 12 months
+- [ ] Add redemption counter (track against 1,000 cap via `subscriptions` table count)
+- [ ] Add promo banner to pricing page with live counter: "X of 1,000 spots remaining"
+- [ ] Auto-disable coupon codes when cap reached or 90 days elapsed
+- [ ] Tag early adopter users in profiles for future loyalty perks
+
+### Effective Pricing During Promo:
+
+| Plan | Regular | Early Adopter (Monthly) | Early Adopter (Annual) |
+|---|---|---|---|
+| Starter | $29/mo | $21.75/mo | $217/yr ($18/mo) |
+| Pro | $59/mo | $44.25/mo | $442/yr ($37/mo) |
+| Power | $99/mo | $74.25/mo | $742/yr ($62/mo) |
+| Email Add-on | $79/mo | $59.25/mo | $592/yr ($49/mo) |
+| Sales Suite | $129/mo | $96.75/mo | $966/yr ($81/mo) |
+
+---
+
+## Decisions Log
+
+| Decision | Resolution |
+|---|---|
+| Free tier contacts | 250 contacts (same for Personal & Professional personas) |
+| Annual add-on discount | Yes, same 17% as base tiers |
+| Enterprise tier | Skip for V1 — Power tier covers teams of 5 |
+| Sales Suite bundle | Yes — $129/mo (Email + API + Creator Pro, save $18) |
+| Launch promo | 25% off Year 1 (annual) or first 12 months (monthly) |
+| Promo cap | First 1,000 users OR 90 days, whichever first |
+| Contact validation | Required (Reoon) before campaign activation |
+| Contact limits | Unlimited with Email add-on; 250 without |
