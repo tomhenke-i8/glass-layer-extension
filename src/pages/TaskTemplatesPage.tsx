@@ -589,12 +589,37 @@ export default function TaskTemplatesPage() {
   return (
     <div className="container mx-auto p-4 space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold">Task Templates</h1>
-        <p className="text-muted-foreground">
-          {TEMPLATES.length} one-click agents ready to work for you. Every action requires your approval.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Task Templates</h1>
+          <p className="text-muted-foreground">
+            {TEMPLATES.length} one-click agents ready to work for you. Every action requires your approval.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0 pt-1">
+          <Label htmlFor="dev-mode" className="text-xs text-muted-foreground flex items-center gap-1.5 cursor-pointer">
+            <Code2 className="h-3.5 w-3.5" />
+            Dev Mode
+          </Label>
+          <Switch id="dev-mode" checked={devMode} onCheckedChange={setDevMode} />
+        </div>
       </div>
+
+      {/* Dev Mode Banner */}
+      {devMode && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          className="rounded-lg border border-[hsl(142,60%,45%,0.3)] bg-[hsl(142,60%,45%,0.06)] p-3 flex items-center gap-3"
+        >
+          <Code2 className="h-5 w-5 text-[hsl(142,60%,45%)] shrink-0" />
+          <div className="text-xs">
+            <span className="font-semibold text-[hsl(142,60%,45%)]">Developer Mode Active</span>
+            <span className="text-muted-foreground"> — Export template JSON or fork to your own project. All templates are open and forkable.</span>
+          </div>
+        </motion.div>
+      )}
 
       {/* Suggested For You */}
       {category === "All" && !search && (
