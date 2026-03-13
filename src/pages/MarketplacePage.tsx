@@ -135,9 +135,13 @@ export default function MarketplacePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Package className="h-6 w-6" /> Agent Marketplace
+            <Zap className="h-6 w-6 text-primary" /> Agent Tasks
           </h1>
-          <p className="text-muted-foreground">Discover, install, and share autonomous agents.</p>
+          <p className="text-muted-foreground">
+            {persona === "personal" 
+              ? "Pre-configured tasks that just work. One click, Glass handles the rest."
+              : "Discover, install, and run autonomous agent tasks."}
+          </p>
         </div>
         {canPublishToMarketplace ? (
           <Button onClick={() => setShowPublish(true)}>
