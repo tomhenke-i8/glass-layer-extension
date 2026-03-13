@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "identifier": "ai.glassai.desktop",
   "build": {
-    "frontendDist": "https://glassai.dev",
+    "frontendDist": "https://innov8.healthcare",
     "devUrl": "http://localhost:8080",
     "beforeDevCommand": "npm run dev",
     "beforeBuildCommand": ""
