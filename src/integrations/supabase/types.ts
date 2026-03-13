@@ -166,6 +166,7 @@ export type Database = {
       behavioral_memory: {
         Row: {
           captured_at: string
+          context: string
           created_at: string
           domain: string | null
           embedding_text: string | null
@@ -183,6 +184,7 @@ export type Database = {
         }
         Insert: {
           captured_at?: string
+          context?: string
           created_at?: string
           domain?: string | null
           embedding_text?: string | null
@@ -200,6 +202,7 @@ export type Database = {
         }
         Update: {
           captured_at?: string
+          context?: string
           created_at?: string
           domain?: string | null
           embedding_text?: string | null
@@ -539,6 +542,7 @@ export type Database = {
       coaching_sessions: {
         Row: {
           completed_steps: number | null
+          context: string
           created_at: string
           duration_seconds: number | null
           goal: string
@@ -553,6 +557,7 @@ export type Database = {
         }
         Insert: {
           completed_steps?: number | null
+          context?: string
           created_at?: string
           duration_seconds?: number | null
           goal: string
@@ -567,6 +572,7 @@ export type Database = {
         }
         Update: {
           completed_steps?: number | null
+          context?: string
           created_at?: string
           duration_seconds?: number | null
           goal?: string
@@ -680,6 +686,7 @@ export type Database = {
       contacts: {
         Row: {
           company_id: string | null
+          context: string
           created_at: string
           email: string | null
           first_name: string | null
@@ -698,6 +705,7 @@ export type Database = {
         }
         Insert: {
           company_id?: string | null
+          context?: string
           created_at?: string
           email?: string | null
           first_name?: string | null
@@ -716,6 +724,7 @@ export type Database = {
         }
         Update: {
           company_id?: string | null
+          context?: string
           created_at?: string
           email?: string | null
           first_name?: string | null
@@ -1938,6 +1947,7 @@ export type Database = {
       }
       user_preferences: {
         Row: {
+          active_context: string
           ai_coaching_style: string
           consent_tier: string
           created_at: string
@@ -1948,6 +1958,7 @@ export type Database = {
           onboarding_completed: boolean
           onboarding_completed_at: string | null
           onboarding_progress: Json
+          persona: string
           pii_masking: boolean
           privacy_mode: string
           report_dimensions: Json
@@ -1958,6 +1969,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          active_context?: string
           ai_coaching_style?: string
           consent_tier?: string
           created_at?: string
@@ -1968,6 +1980,7 @@ export type Database = {
           onboarding_completed?: boolean
           onboarding_completed_at?: string | null
           onboarding_progress?: Json
+          persona?: string
           pii_masking?: boolean
           privacy_mode?: string
           report_dimensions?: Json
@@ -1978,6 +1991,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          active_context?: string
           ai_coaching_style?: string
           consent_tier?: string
           created_at?: string
@@ -1988,6 +2002,7 @@ export type Database = {
           onboarding_completed?: boolean
           onboarding_completed_at?: string | null
           onboarding_progress?: Json
+          persona?: string
           pii_masking?: boolean
           privacy_mode?: string
           report_dimensions?: Json

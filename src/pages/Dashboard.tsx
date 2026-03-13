@@ -25,6 +25,9 @@ import SetupChecklist from "@/components/onboarding/SetupChecklist";
 import ProgressiveOnboarding from "@/components/onboarding/ProgressiveOnboarding";
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { usePersona } from "@/hooks/usePersona";
+import PersonaSelector from "@/components/onboarding/PersonaSelector";
+import PersonalHome from "@/components/home/PersonalHome";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
@@ -87,6 +90,7 @@ export default function Dashboard() {
   useTierCelebration();
   usePageTitle("Dashboard");
   const { preferences, needsOnboarding } = useUserPreferences();
+  const { persona, config, setPersona, isLoading: personaLoading } = usePersona();
   const { progress } = useOnboardingProgress();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
@@ -141,10 +145,28 @@ export default function Dashboard() {
   // Show progressive onboarding for brand-new users who haven't completed it
   const showProgressiveOnboarding = needsOnboarding && !progress.welcome_done && !welcomeDismissed;
 
+  // Show persona selector if user has completed onboarding but hasn't picked a persona
+  const showPersonaSelector = !personaLoading && preferences && preferences.onboarding_completed && !preferences.persona;
+
+  // Personal persona gets the Netflix-style home
+  if (persona === "personal" && !showProgressiveOnboarding && welcomeDismissed) {
+    return (
+      <>
+        {showPersonaSelector && (
+          <PersonaSelector onSelect={setPersona} isSaving={false} />
+        )}
+        <PersonalHome displayName={profile?.display_name || undefined} />
+      </>
+    );
+  }
+
   // New users see the welcome card (unless dismissed)
   if (tier === "new" && !welcomeDismissed && !showProgressiveOnboarding) {
     return (
       <div className="space-y-8 animate-slide-up max-w-2xl mx-auto">
+        {showPersonaSelector && (
+          <PersonaSelector onSelect={setPersona} isSaving={false} />
+        )}
         <WelcomeCard onDismiss={dismissWelcome} />
 
         {/* Setup checklist nudges */}
@@ -182,6 +204,9 @@ export default function Dashboard() {
 
   return (
     <>
+      {showPersonaSelector && (
+        <PersonaSelector onSelect={setPersona} isSaving={false} />
+      )}
       {showProgressiveOnboarding && (
         <ProgressiveOnboarding
           onComplete={() => dismissWelcome()}

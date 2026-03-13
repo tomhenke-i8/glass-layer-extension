@@ -18,6 +18,8 @@ export interface UserPreferences {
   onboarding_completed_at: string | null;
   ai_coaching_style: string;
   retention_days: number;
+  persona: string;
+  active_context: string;
 }
 
 export function useUserPreferences() {
