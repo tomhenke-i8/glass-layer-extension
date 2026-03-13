@@ -56,6 +56,15 @@ const launchChecklist = [
   { task: "Beta invite codes generated", done: false },
 ];
 
+const devResources = [
+  {
+    title: "Launch Readiness Audit Prompt",
+    icon: Terminal,
+    description: "Comprehensive audit prompt for any Lovable/AI-built app — paste into any project's chat to get a full P0/P1/P2 audit.",
+    content: `Please do a detailed launch-readiness audit of this entire application. Analyze every major module/mode and cover: (1) Code quality — stubs, hardcoded mock data, dead-end functions, TODO comments, unused imports; (2) Security — RLS policies, auth gating, exposed keys, client-side role checks; (3) UI/UX — broken flows, empty states, missing loading/error states, accessibility gaps, non-semantic color classes; (4) Architecture — component duplication, God components, missing data fetching, prop drilling, performance bottlenecks (unvirtualized lists, unnecessary re-renders); (5) Process flows — can a user complete every advertised flow end-to-end without hitting a dead end or placeholder? (6) Data integration — which components show real DB data vs hardcoded values? Categorize findings as P0 (blocks launch), P1 (degrades launch), P2 (post-launch). Propose a fix plan.`,
+  },
+];
+
 const statusIcon = (status: string) => {
   switch (status) {
     case "complete": return <Badge variant="default" className="bg-emerald-600 text-white">Complete</Badge>;
