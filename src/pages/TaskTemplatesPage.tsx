@@ -7,12 +7,15 @@ import { Input } from "@/components/ui/input";
 import { useAgentRun } from "@/hooks/useAgentRun";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
+import { Switch } from "@/components/ui/switch";
+import { Label } from "@/components/ui/label";
 import {
   Linkedin, Mail, Calendar, HardDrive, Clock, FileText,
   Globe, MessageSquare, Search, Zap, Phone, ShoppingCart,
   MapPin, Heart, Sparkles, Music, Gift, PenTool,
   BookOpen, TrendingUp, Shield, Newspaper, Utensils,
-  Plane, Laugh, Star, Flame, Award,
+  Plane, Laugh, Star, Flame, Award, Code2, GitFork,
+  Download, ExternalLink, Package, FileCode,
 } from "lucide-react";
 
 // ─── Category Color System ────────────────────────────────────────
@@ -26,6 +29,8 @@ const CATEGORY_COLORS: Record<string, { border: string; bg: string; glow: string
   Life:         { border: "border-l-[hsl(15,85%,60%)]",    bg: "bg-[hsl(15,85%,60%,0.08)]",   glow: "hover:shadow-[0_0_24px_hsl(15,85%,60%,0.2)]",   text: "text-[hsl(15,85%,60%)]" },
   Creative:     { border: "border-l-[hsl(280,80%,65%)]",   bg: "bg-[hsl(280,80%,65%,0.08)]",  glow: "hover:shadow-[0_0_24px_hsl(280,80%,65%,0.2)]",  text: "text-[hsl(280,80%,65%)]" },
   Maintenance:  { border: "border-l-[hsl(200,50%,50%)]",   bg: "bg-[hsl(200,50%,50%,0.08)]",  glow: "hover:shadow-[0_0_24px_hsl(200,50%,50%,0.2)]",  text: "text-[hsl(200,50%,50%)]" },
+  Developer:    { border: "border-l-[hsl(142,60%,45%)]",   bg: "bg-[hsl(142,60%,45%,0.08)]",  glow: "hover:shadow-[0_0_24px_hsl(142,60%,45%,0.2)]",  text: "text-[hsl(142,60%,45%)]" },
+  Creator:      { border: "border-l-[hsl(340,75%,55%)]",   bg: "bg-[hsl(340,75%,55%,0.08)]",  glow: "hover:shadow-[0_0_24px_hsl(340,75%,55%,0.2)]",  text: "text-[hsl(340,75%,55%)]" },
 };
 
 const getCategoryStyle = (cat: string) =>
@@ -445,7 +450,66 @@ const TEMPLATES: TaskTemplate[] = [
     ] },
   },
 
-  // ── Maintenance ──
+  // ── Developer ──
+  {
+    id: "document-repo",
+    title: "Document My Repo",
+    description: "Read your GitHub codebase, understand the architecture, and generate a comprehensive README with install instructions, API docs, and architecture overview — then open a PR.",
+    category: "Developer",
+    icon: <FileCode className="h-5 w-5" />,
+    estimatedSteps: 6,
+    riskLevel: "medium",
+    badge: "new",
+    template_json: { steps: [
+      { action_type: "web_navigate", description: "Navigate to your GitHub repository", consent_required: true, params: { url: "https://github.com" } },
+      { action_type: "web_screenshot", description: "Read project structure and key files (package.json, src/)", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Analyze codebase architecture, dependencies, and patterns", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Generate README with install steps, usage, API reference, and architecture overview", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Create new branch 'docs/auto-readme'", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Open Pull Request with generated documentation", consent_required: true, params: {} },
+    ] },
+  },
+  {
+    id: "audit-dependencies",
+    title: "Audit & Fix My Dependencies",
+    description: "Read your package manifest, check for outdated packages and known CVEs — then create a prioritized update PR explaining WHY each change matters.",
+    category: "Developer",
+    icon: <Package className="h-5 w-5" />,
+    estimatedSteps: 6,
+    riskLevel: "medium",
+    badge: "new",
+    template_json: { steps: [
+      { action_type: "web_navigate", description: "Navigate to your GitHub repository", consent_required: true, params: { url: "https://github.com" } },
+      { action_type: "web_screenshot", description: "Read package.json / requirements.txt / Cargo.toml", consent_required: false, params: {} },
+      { action_type: "web_navigate", description: "Check CVE databases and advisories for vulnerabilities", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Generate prioritized update plan — critical security fixes first, then maintenance", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Create branch 'chore/dependency-audit' with safe updates", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Open Pull Request with per-package explanations", consent_required: true, params: {} },
+    ] },
+  },
+
+  // ── Creator ──
+  {
+    id: "repurpose-everywhere",
+    title: "Repurpose & Cross-Post Everywhere",
+    description: "Take one piece of content and adapt it for X, LinkedIn, and Instagram — then navigate to each platform and post via browser.",
+    category: "Creator",
+    icon: <Globe className="h-5 w-5" />,
+    estimatedSteps: 7,
+    riskLevel: "high",
+    badge: "new",
+    template_json: { steps: [
+      { action_type: "web_navigate", description: "Open your source content (blog post, video, or thread)", consent_required: true, params: {} },
+      { action_type: "web_screenshot", description: "Capture content for analysis", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Adapt content into platform-specific formats (thread, caption, post)", consent_required: true, params: {} },
+      { action_type: "web_navigate", description: "Navigate to X and compose thread", consent_required: true, params: {} },
+      { action_type: "web_navigate", description: "Navigate to LinkedIn and paste adapted post", consent_required: true, params: {} },
+      { action_type: "web_navigate", description: "Navigate to Instagram and prepare caption", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Post to each platform with your approval", consent_required: true, params: {} },
+    ] },
+  },
+
+
   {
     id: "weekly-backup",
     title: "Weekly Data Backup",
@@ -498,6 +562,7 @@ export default function TaskTemplatesPage() {
   const [search, setSearch] = useState("");
   usePageTitle("Templates");
   const [category, setCategory] = useState("All");
+  const [devMode, setDevMode] = useState(false);
   const { startRun, activeRun, isLoading } = useAgentRun();
 
   const filtered = useMemo(() => TEMPLATES.filter(t => {
@@ -524,12 +589,37 @@ export default function TaskTemplatesPage() {
   return (
     <div className="container mx-auto p-4 space-y-8">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold">Task Templates</h1>
-        <p className="text-muted-foreground">
-          {TEMPLATES.length} one-click agents ready to work for you. Every action requires your approval.
-        </p>
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold">Task Templates</h1>
+          <p className="text-muted-foreground">
+            {TEMPLATES.length} one-click agents ready to work for you. Every action requires your approval.
+          </p>
+        </div>
+        <div className="flex items-center gap-2 shrink-0 pt-1">
+          <Label htmlFor="dev-mode" className="text-xs text-muted-foreground flex items-center gap-1.5 cursor-pointer">
+            <Code2 className="h-3.5 w-3.5" />
+            Dev Mode
+          </Label>
+          <Switch id="dev-mode" checked={devMode} onCheckedChange={setDevMode} />
+        </div>
       </div>
+
+      {/* Dev Mode Banner */}
+      {devMode && (
+        <motion.div
+          initial={{ opacity: 0, height: 0 }}
+          animate={{ opacity: 1, height: "auto" }}
+          exit={{ opacity: 0, height: 0 }}
+          className="rounded-lg border border-[hsl(142,60%,45%,0.3)] bg-[hsl(142,60%,45%,0.06)] p-3 flex items-center gap-3"
+        >
+          <Code2 className="h-5 w-5 text-[hsl(142,60%,45%)] shrink-0" />
+          <div className="text-xs">
+            <span className="font-semibold text-[hsl(142,60%,45%)]">Developer Mode Active</span>
+            <span className="text-muted-foreground"> — Export template JSON or fork to your own project. All templates are open and forkable.</span>
+          </div>
+        </motion.div>
+      )}
 
       {/* Suggested For You */}
       {category === "All" && !search && (
@@ -545,6 +635,7 @@ export default function TaskTemplatesPage() {
                 index={i}
                 onStart={handleStart}
                 disabled={isLoading || !!activeRun}
+                devMode={devMode}
                 featured
               />
             ))}
@@ -596,6 +687,7 @@ export default function TaskTemplatesPage() {
             index={index}
             onStart={handleStart}
             disabled={isLoading || !!activeRun}
+            devMode={devMode}
           />
         ))}
       </div>
@@ -616,15 +708,39 @@ function TemplateCard({
   onStart,
   disabled,
   featured,
+  devMode,
 }: {
   template: TaskTemplate;
   index: number;
   onStart: (t: TaskTemplate) => void;
   disabled: boolean;
   featured?: boolean;
+  devMode?: boolean;
 }) {
   const style = getCategoryStyle(template.category);
   const badgeInfo = template.badge ? BADGE_CONFIG[template.badge] : null;
+
+  const handleExportJSON = () => {
+    const json = JSON.stringify(template.template_json, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${template.id}-template.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Template JSON downloaded");
+  };
+
+  const handleForkToGitHub = () => {
+    const gistContent = encodeURIComponent(JSON.stringify(template.template_json, null, 2));
+    const description = encodeURIComponent(`Glass AI Template: ${template.title} — ${template.description}`);
+    window.open(
+      `https://gist.github.com/?description=${description}&filename=${template.id}.json`,
+      "_blank"
+    );
+    toast.info("Opening GitHub Gist — paste your template to share it");
+  };
 
   return (
     <motion.div
@@ -668,6 +784,34 @@ function TemplateCard({
           <p className="text-xs text-muted-foreground leading-relaxed flex-1">
             {template.description}
           </p>
+
+          {/* Dev Mode: Export/Fork buttons */}
+          {devMode && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              className="flex gap-2 pt-1"
+            >
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-[10px] px-2 gap-1 flex-1 border-[hsl(142,60%,45%,0.3)] text-[hsl(142,60%,45%)] hover:bg-[hsl(142,60%,45%,0.08)]"
+                onClick={handleExportJSON}
+              >
+                <Download className="h-3 w-3" />
+                Export JSON
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-[10px] px-2 gap-1 flex-1 border-[hsl(142,60%,45%,0.3)] text-[hsl(142,60%,45%)] hover:bg-[hsl(142,60%,45%,0.08)]"
+                onClick={handleForkToGitHub}
+              >
+                <GitFork className="h-3 w-3" />
+                Fork to GitHub
+              </Button>
+            </motion.div>
+          )}
 
           {/* Footer */}
           <div className="flex items-center justify-between pt-1 border-t border-border/50">
