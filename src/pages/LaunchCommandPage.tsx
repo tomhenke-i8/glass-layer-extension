@@ -122,12 +122,20 @@ export default function LaunchCommandPage() {
                 <h3 className="font-semibold text-foreground">{a.title}</h3>
                 <p className="text-sm text-muted-foreground mt-1">{a.description}</p>
               </div>
-              <Button variant="outline" size="sm" className="gap-2 w-full" asChild>
-                <a href={a.path} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  View Document
-                </a>
-              </Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="gap-1.5 flex-1" asChild>
+                  <a href={a.path} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    View
+                  </a>
+                </Button>
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleCopy(a.path, a.title)}>
+                  {copied === a.path ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                </Button>
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadPdf(a.path, a.title)}>
+                  <Download className="w-3.5 h-3.5" />
+                </Button>
+              </div>
             </Card>
           ))}
         </div>
