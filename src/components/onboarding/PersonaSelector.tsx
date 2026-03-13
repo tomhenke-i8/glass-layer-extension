@@ -41,9 +41,9 @@ const PERSONAS = [
     subtitle: "Show me the engine",
     description:
       "Full agent controls, raw config, technical dashboard. See everything Glass does under the hood — the same power, no abstraction.",
-    color: "from-red-500/20 to-orange-600/20",
-    borderColor: "border-red-500/50",
-    iconColor: "text-red-400",
+    color: "from-destructive/20 to-destructive/10",
+    borderColor: "border-destructive/50",
+    iconColor: "text-destructive",
     tag: "Power User",
   },
 ];

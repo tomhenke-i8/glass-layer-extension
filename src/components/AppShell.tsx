@@ -62,27 +62,27 @@ function getAccentClasses(persona: Persona) {
   switch (persona) {
     case "personal":
       return {
-        activeBg: "bg-purple-500/10",
-        activeText: "text-purple-400",
-        iconBg: "bg-purple-500/10",
-        tagline: "text-purple-400/70",
-        ring: "focus-visible:ring-purple-500",
+        activeBg: "bg-primary/10",
+        activeText: "text-primary",
+        iconBg: "bg-primary/10",
+        tagline: "text-primary/70",
+        ring: "focus-visible:ring-primary",
       };
     case "professional":
       return {
-        activeBg: "bg-blue-500/10",
-        activeText: "text-blue-400",
-        iconBg: "bg-blue-500/10",
-        tagline: "text-blue-400/70",
-        ring: "focus-visible:ring-blue-500",
+        activeBg: "bg-accent/10",
+        activeText: "text-accent",
+        iconBg: "bg-accent/10",
+        tagline: "text-accent/70",
+        ring: "focus-visible:ring-accent",
       };
     case "openclaw":
       return {
-        activeBg: "bg-red-500/10",
-        activeText: "text-red-400",
-        iconBg: "bg-red-500/10",
-        tagline: "text-red-400/70",
-        ring: "focus-visible:ring-red-500",
+        activeBg: "bg-destructive/10",
+        activeText: "text-destructive",
+        iconBg: "bg-destructive/10",
+        tagline: "text-destructive/70",
+        ring: "focus-visible:ring-destructive",
       };
   }
 }

@@ -300,9 +300,7 @@ export default function CoachingPanel() {
       {/* Voice Companion */}
       <VoiceAgent
         agentId="placeholder-agent-id"
-        onTranscript={(text, role) => {
-          console.log(`[Voice ${role}]:`, text);
-        }}
+        onTranscript={() => {}}
       />
 
       {/* Agent info */}

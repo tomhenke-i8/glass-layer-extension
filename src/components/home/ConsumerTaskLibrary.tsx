@@ -556,6 +556,17 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [selectedTask, setSelectedTask] = useState<ConsumerTask | null>(null);
   const [showShareFlow, setShowShareFlow] = useState(false);
+  const [visibleCount, setVisibleCount] = useState(20);
+
+  const loadMore = useCallback(() => {
+    setVisibleCount(prev => prev + 20);
+  }, []);
+
+  // Reset visible count when filters change
+  const visibleFiltered = useMemo(() => {
+    setVisibleCount(20);
+    return filtered.slice(0, visibleCount);
+  }, [filtered, visibleCount]);
 
   const filtered = useMemo(() => {
     let tasks = CONSUMER_TASK_LIBRARY;
