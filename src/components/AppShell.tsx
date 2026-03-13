@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation } from "react-router-dom";
 import {
   Home, Sparkles, Users, CalendarDays, Settings, LogOut, Menu,
