@@ -1,7 +1,7 @@
 # Glass AI — Project Plan & Roadmap
 
 ## Product Identity
-Glass AI — Universal Visual AI Browser Extension + Desktop App that provides real-time AI-driven coaching overlays on any interface.
+Glass AI — Consumer-friendly autonomous AI agent that turns "what you're trying to do" into immediate outcomes. The "Easy OpenClaw" — outcome-driven search meets Lovable-as-a-service.
 
 ---
 
@@ -38,86 +38,134 @@ Glass AI — Universal Visual AI Browser Extension + Desktop App that provides r
 - `DesktopStatusPanel` with live window tracking, capture display
 
 ### ✅ Phase 5: Integration & Polish
+- Retry/Alternative Path in coaching panel
+- Proactive intent prediction with IndexedDB cache
+- Multi-agent watchdog with 3-agent consensus
+- Second Brain semantic search across behavioral_memory + memory_summaries
+- Daily synthesis with 4-agent intelligence briefing
+- Context ingestion: email, calendar, local files
 
-#### 5a: End-to-End Desktop Coaching Flow
-- Retry ("Didn't Work") and Alternative Path buttons wired in coaching panel
-- Previous guidance context injected into retry/alternative prompts
-- Guidance persistence to `coaching_sessions` table with Save Session button
-- Session timing, step history, and desktop tags
+### ✅ Phase 6: Agent Execution Engine
+- Goal → Plan → Execute → Verify loop
+- 42+ skill graph (cognitive + action skills)
+- Consent-gated execution with audit logs
+- Tier-based concurrency limits
+- Agent marketplace with PublishAgentWizard
 
-#### 5b: Proactive Preprocessing
-- `predict-intents` edge function predicts top 5 user intents per window context
-- Uses Gemini Flash Lite for fast, cheap predictions (~$0.001/call)
-- `intent-cache.ts` IndexedDB cache with 10-minute TTL for sub-100ms response
-- Cache hit avoids network call entirely
-
-#### 5c: Multi-Agent Watchdog
-- `validate-guidance` edge function with 3 parallel validation agents
-- Logic Verifier: checks actionability, specificity, contradictions
-- Safety Agent: checks for data loss, security, privacy risks
-- Domain Expert: checks terminology, best practices, suggests improvements
-- 2/3 consensus required to approve guidance
-- Fail-open on agent errors (preserves UX)
-
-### ✅ Phase 6: Second Brain / Perpetual Observer
-- Semantic search enhanced to query BOTH `behavioral_memory` AND `memory_summaries`
-- Long-term historical data (monthly summaries) now searchable alongside active data
-- `daily-synthesis` edge function: multi-agent intelligence briefing
-  - Analyst Agent: patterns, anomalies, cross-domain connections
-  - Strategist Agent: recommendations, tools, automation opportunities
-  - Wellness Coach Agent: digital wellbeing assessment
-  - Chairman Agent: synthesizes all 3 into unified daily briefing
-- Summarize-then-purge data retention: monthly cron compresses expired data into summaries
+### ✅ Phase 7: Consumer Task Library & Outcome-Driven Search
+- 80+ curated consumer tasks across 10 categories
+- Two-step Explain → Activate flow (detail view + co-creation)
+- "Instant Apps" category (expense splitter, chore chart, pet sitter sheet)
+- Superpower discovery banners (email, SMS, voice, instant apps)
+- Power-up badges on tasks showing channel capabilities
+- "Create Your Own" + community sharing CTA
+- Co-Creation Flow (StoryCoPilot pattern) with storyboard preview
 
 ---
 
-### ✅ Phase 6b: Context Ingestion Expansion
+## Current Phase: Phase 8 — The iPhone Moment
 
-#### Forward-to-Glass Email Ingestion
-- `ingest-email` edge function receives forwarded emails
-- AI parsing (Gemini Flash) extracts contacts, decisions, action items, deadlines, key facts
-- Stored in `behavioral_memory` with 90-day retention, searchable via Second Brain
-
-#### Calendar Integration
-- `calendar-context` edge function processes calendar events
-- AI generates meeting prep notes with priorities, key attendees, suggested actions
-- Stored as short-lived (7-day) behavioral memory for just-in-time prep
-
-#### Local File Indexing (Tauri)
-- Rust-side `scan_directory` command with recursive walk (max depth 5, 50 files, 50KB cap)
-- Supports text formats: md, txt, csv, json, py, rs, ts, sql, yaml, etc.
-- `index-files` edge function summarizes files with AI, extracts entities
-- Desktop bridge `scanDirectory()` exposes to React frontend
-- 60-day retention in behavioral_memory
+### Goal: Make the first 60 seconds magical enough that users share the output
 
 ---
 
-## Current Phase: Phase 7 — Enterprise Features
+### Sprint 8A: Real AI Generation (the "60-second magic trick")
+**Status: 🔲 Next up**
 
-### 🔲 Team Management
-- Organization accounts, team invites
-- Shared coaching sessions and reports
+The Co-Creation flow currently collects answers and shows a storyboard preview.
+It needs to produce a REAL, functional, shareable output using AI generation.
 
-### 🔲 SSO / Custom Branding
-- SAML/OIDC enterprise SSO
-- White-label overlay branding
+- [ ] **Wire Co-Creation → Lovable AI backend**
+  - New edge function `generate-micro-site` that takes Co-Creation answers + template type
+  - Uses Gemini 2.5 Pro to generate complete HTML/CSS for the micro-site
+  - Returns rendered output that can be previewed in-app
+  - Storyboard remains as fast preview; "Launch" triggers real generation
 
-### 🔲 Analytics Dashboard
-- Org-wide usage metrics
-- Adoption and engagement tracking
+- [ ] **Tiered generation quality**
+  - Free tier: Gemini Flash (fast, good enough for most tasks)
+  - Pro tier: Gemini Pro (higher quality, more polish)
+  - Premium: GPT-5 (best quality, especially for text-heavy outputs)
+  - User sees "Upgrade for higher quality" nudge, not a paywall
+
+- [ ] **Video creation for the influencer angle**
+  - Co-Creation → storyboard → WebM render (existing videoRenderer.ts)
+  - AI writes the script, picks transitions, generates captions
+  - Free: basic templates. Pro: custom styles. Premium: photo-realistic
+  - Target audience: young creators who want YouTube/TikTok content
+
+- [ ] **"Wait, what?" capability suggestions during co-creation**
+  - After user answers questions, AI proactively suggests power-ups:
+    - "Want me to text guests the invite link?" (SMS)
+    - "Should I email this to your family?" (email)
+    - "You can call me to update this anytime" (voice)
+  - Contextual — only suggests relevant channels for the task type
+
+---
+
+### Sprint 8B: The Shareable Link (the viral object)
+**Status: 🔲 Planned**
+
+Every output needs a real, live URL that recipients can open.
+
+- [ ] **Micro-site hosting**
+  - Store generated HTML in Supabase Storage
+  - Serve via edge function at `/s/{short-id}` or subdomain
+  - Recipient sees the page, with "Made with Glass AI" footer
+  - Footer links to Glass AI → viral loop
+
+- [ ] **Share flow**
+  - After generation: "Share this" → copy link, text, email, QR code
+  - Social meta tags (OG image, title, description) auto-generated
+  - Optional password protection for private pages
+
+- [ ] **"How did you make this?" moment**
+  - Recipients see a subtle "Create yours in 60 seconds" CTA
+  - One-click remix: recipient can create their own version
+  - This IS the viral loop — output → recipient → new user → new output
+
+---
+
+### Sprint 8C: The Capability Cascade (the "oh, it does THAT too?" moment)
+**Status: 🔲 Planned**
+
+Users discover depth through use, not upfront feature lists.
+
+- [ ] **In-flow capability reveals**
+  - Mid co-creation, agent says: "I can also send text reminders to guests 24 hours before — want me to set that up?"
+  - First time this happens = the iPhone moment
+  - Capability suggestions are contextual and non-intrusive
+
+- [ ] **Post-creation upsell cascade**
+  - After creating a birthday party page: "Want me to track RSVPs and text you updates?"
+  - After creating a budget tracker: "I can text you a daily spending summary"
+  - After creating a medication tracker: "Call me if you need to update your meds"
+
+- [ ] **Community sharing + licensing**
+  - Post-creation: "Want to share this with the community?"
+  - Options: Free (share template) or Paid (set price, platform takes 25%)
+  - Platform terms: all created agents are licensable by Glass AI
+  - Creator dashboard showing installs, revenue, ratings
 
 ---
 
 ## Future Phases
 
-### Phase 7: Enterprise Features (Batched)
-- Team management, SSO, custom branding
-- Analytics dashboard for org-wide usage
-- B2B2C embedded SDK
+### Phase 9: Closed-Loop Delivery
+- Persistent agent runtime via desktop app (Tauri) or browser extension
+- Agent doesn't just create — it runs continuously (reminders, monitoring, updates)
+- "Set it and forget it" experience for recurring tasks
 
-### Phase 8: Cross-Browser (On Hold)
-- Firefox extension port
-- Safari extension (separate build pipeline, demand-driven)
+### Phase 10: Network Effects
+- Community-created task library grows organically
+- Discovery algorithm surfaces trending/popular templates
+- Creator economy with ratings, reviews, revenue tracking
+- Cross-pollination: "People who used Birthday Party also used..."
+
+### Phase 11: Enterprise
+- Organization accounts, team management, SSO
+- Shared agent libraries within orgs
+- Analytics dashboard for org-wide usage
+- White-label + API access (Scale tier)
 
 ---
 
