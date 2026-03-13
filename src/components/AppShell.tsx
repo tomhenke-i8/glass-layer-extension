@@ -78,7 +78,7 @@ function NavItem({ to, icon: Icon, label, active, isPersonal = false }: { to: st
   );
 }
 
-function NavGroup({ title, items, pathname, defaultOpen = false }: { title: string; items: typeof consumerNav; pathname: string; defaultOpen?: boolean }) {
+function NavGroup({ title, items, pathname, defaultOpen = false, isPersonal = false }: { title: string; items: typeof consumerNav; pathname: string; defaultOpen?: boolean; isPersonal?: boolean }) {
   const hasActive = items.some(i => pathname === i.to);
   const [open, setOpen] = useState(defaultOpen || hasActive);
 
@@ -94,7 +94,7 @@ function NavGroup({ title, items, pathname, defaultOpen = false }: { title: stri
       {open && (
         <div className="space-y-0.5 mt-1">
           {items.map(item => (
-            <NavItem key={item.to} {...item} active={pathname === item.to} />
+            <NavItem key={item.to} {...item} active={pathname === item.to} isPersonal={isPersonal} />
           ))}
         </div>
       )}
