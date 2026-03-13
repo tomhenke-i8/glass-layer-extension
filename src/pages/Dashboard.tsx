@@ -3,25 +3,24 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useQuery } from "@tanstack/react-query";
 import { Search, ArrowRight, Compass, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { toast } from "sonner"; // keep for potential future use
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserTier } from "@/hooks/useUserTier";
 import { useTierCelebration } from "@/hooks/useTierCelebration";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
+import InlineChatSheet from "@/components/InlineChatSheet";
 import SetupChecklist from "@/components/onboarding/SetupChecklist";
 import ProgressiveOnboarding from "@/components/onboarding/ProgressiveOnboarding";
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { usePersona } from "@/hooks/usePersona";
+import type { Persona } from "@/hooks/usePersona";
 import PersonaSelector from "@/components/onboarding/PersonaSelector";
 import PersonalHome from "@/components/home/PersonalHome";
 import ProfessionalHome from "@/components/home/ProfessionalHome";
 import OpenClawHome from "@/components/home/OpenClawHome";
-import type { Persona } from "@/hooks/usePersona";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
@@ -80,11 +79,11 @@ function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { tier, sessionCount } = useUserTier();
+  const { tier } = useUserTier();
   useTierCelebration();
   usePageTitle("Dashboard");
   const { preferences, needsOnboarding } = useUserPreferences();
-  const { persona, config, setPersona, isLoading: personaLoading } = usePersona();
+  const { persona, setPersona, isLoading: personaLoading } = usePersona();
   const { progress } = useOnboardingProgress();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
@@ -104,29 +103,6 @@ export default function Dashboard() {
     enabled: !!user,
   });
 
-  const { data: sessions = [] } = useQuery({
-    queryKey: ["sessions"],
-    queryFn: () => fetchSessions(20),
-  });
-
-  const { data: reports = [] } = useQuery({
-    queryKey: ["reports"],
-    queryFn: () => fetchReports(5),
-  });
-
-  const queryClient = useQueryClient();
-  const reportMutation = useMutation({
-    mutationFn: () => generateDailyReport(),
-    onSuccess: () => {
-      toast.success("Daily report generated!");
-      queryClient.invalidateQueries({ queryKey: ["reports"] });
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
-
-  const completedSessions = sessions.filter((s) => s.result === "completed").length;
-  const completionRate = sessions.length > 0 ? Math.round((completedSessions / sessions.length) * 100) : 0;
-
   const [welcomeDismissed, setWelcomeDismissed] = useState(() => {
     return localStorage.getItem("glass-welcome-dismissed") === "true";
   });
@@ -136,10 +112,8 @@ export default function Dashboard() {
     setWelcomeDismissed(true);
   };
 
-  // Show progressive onboarding for brand-new users who haven't completed it
   const showProgressiveOnboarding = needsOnboarding && !progress.welcome_done && !welcomeDismissed;
 
-  // Show persona selector if user has completed onboarding but hasn't picked a persona
   const [personaSaving, setPersonaSaving] = useState(false);
   const showPersonaSelector = !personaLoading && preferences && preferences.onboarding_completed && !preferences.persona;
 
@@ -167,7 +141,7 @@ export default function Dashboard() {
     );
   }
 
-  // Persona selector overlay (shown before any home screen)
+  // Persona selector overlay — blocks until user picks
   if (showPersonaSelector) {
     return <PersonaSelector onSelect={handlePersonaSelect} isSaving={personaSaving} />;
   }
@@ -209,7 +183,6 @@ export default function Dashboard() {
     return <PersonalHome displayName={profile?.display_name || undefined} />;
   }
 
-  // Fallback: default personal home
+  // Fallback
   return <PersonalHome displayName={profile?.display_name || undefined} />;
 }
-
