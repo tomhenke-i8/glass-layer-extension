@@ -36,6 +36,12 @@ interface MarketplaceAgent {
 
 const CATEGORIES = ["All", "Sales", "Email", "Productivity", "Finance", "Social", "Research", "Maintenance"];
 
+const PERSONA_CATEGORIES: Record<string, string[]> = {
+  personal: ["All", "Productivity", "Social", "Finance", "Research"],
+  professional: ["All", "Sales", "Email", "Productivity", "Finance", "Research", "Maintenance"],
+  openclaw: ["All", "Sales", "Email", "Productivity", "Finance", "Social", "Research", "Maintenance"],
+};
+
 export default function MarketplacePage() {
   const { user } = useAuth();
   usePageTitle("Marketplace");
