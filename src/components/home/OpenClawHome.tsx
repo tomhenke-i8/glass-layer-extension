@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   Terminal, Activity, Cpu, Zap, ChevronRight, Clock,
   Shield, AlertTriangle, Server, Code2, Play, Eye,
-  Cog, Database, Globe, Lock
+  Cog, Database, Globe, Lock, Paintbrush
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -25,6 +25,15 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
   const [cmdInput, setCmdInput] = useState("");
+  const [modernTheme, setModernTheme] = useState(() => 
+    localStorage.getItem("oc-modern-theme") === "true"
+  );
+
+  const toggleTheme = () => {
+    const next = !modernTheme;
+    setModernTheme(next);
+    localStorage.setItem("oc-modern-theme", next ? "true" : "false");
+  };
 
   const handleCmd = (e: React.FormEvent) => {
     e.preventDefault();
