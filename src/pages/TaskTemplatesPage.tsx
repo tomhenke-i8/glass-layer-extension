@@ -29,6 +29,8 @@ const CATEGORY_COLORS: Record<string, { border: string; bg: string; glow: string
   Life:         { border: "border-l-[hsl(15,85%,60%)]",    bg: "bg-[hsl(15,85%,60%,0.08)]",   glow: "hover:shadow-[0_0_24px_hsl(15,85%,60%,0.2)]",   text: "text-[hsl(15,85%,60%)]" },
   Creative:     { border: "border-l-[hsl(280,80%,65%)]",   bg: "bg-[hsl(280,80%,65%,0.08)]",  glow: "hover:shadow-[0_0_24px_hsl(280,80%,65%,0.2)]",  text: "text-[hsl(280,80%,65%)]" },
   Maintenance:  { border: "border-l-[hsl(200,50%,50%)]",   bg: "bg-[hsl(200,50%,50%,0.08)]",  glow: "hover:shadow-[0_0_24px_hsl(200,50%,50%,0.2)]",  text: "text-[hsl(200,50%,50%)]" },
+  Developer:    { border: "border-l-[hsl(142,60%,45%)]",   bg: "bg-[hsl(142,60%,45%,0.08)]",  glow: "hover:shadow-[0_0_24px_hsl(142,60%,45%,0.2)]",  text: "text-[hsl(142,60%,45%)]" },
+  Creator:      { border: "border-l-[hsl(340,75%,55%)]",   bg: "bg-[hsl(340,75%,55%,0.08)]",  glow: "hover:shadow-[0_0_24px_hsl(340,75%,55%,0.2)]",  text: "text-[hsl(340,75%,55%)]" },
 };
 
 const getCategoryStyle = (cat: string) =>
