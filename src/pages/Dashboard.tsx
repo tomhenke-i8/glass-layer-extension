@@ -25,6 +25,9 @@ import SetupChecklist from "@/components/onboarding/SetupChecklist";
 import ProgressiveOnboarding from "@/components/onboarding/ProgressiveOnboarding";
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { usePersona } from "@/hooks/usePersona";
+import PersonaSelector from "@/components/onboarding/PersonaSelector";
+import PersonalHome from "@/components/home/PersonalHome";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
