@@ -122,12 +122,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Logo */}
       <div className="p-4 pb-2">
         <Link to="/" className="flex items-center gap-3">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
-            <span className="text-lg font-bold text-primary">G</span>
+          <div className={cn(
+            "flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden",
+            isPersonal ? "bg-purple-500/10" : "bg-primary/10"
+          )}>
+            <img src={glassIcon} alt="Glass AI" className="h-7 w-7 object-contain" />
           </div>
           <div>
             <h1 className="text-base font-bold tracking-tight text-foreground">Glass AI</h1>
-            <p className="text-[10px] text-muted-foreground">Your AI assistant</p>
+            <p className={cn("text-[10px]", isPersonal ? "text-purple-400/70" : "text-muted-foreground")}>
+              {config.tagline}
+            </p>
           </div>
         </Link>
       </div>
