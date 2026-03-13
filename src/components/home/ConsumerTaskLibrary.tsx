@@ -562,12 +562,6 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
     setVisibleCount(prev => prev + 20);
   }, []);
 
-  // Reset visible count when filters change
-  const visibleFiltered = useMemo(() => {
-    setVisibleCount(20);
-    return filtered.slice(0, visibleCount);
-  }, [filtered, visibleCount]);
-
   const filtered = useMemo(() => {
     let tasks = CONSUMER_TASK_LIBRARY;
     if (activeCategory) tasks = tasks.filter(t => t.category === activeCategory);
@@ -582,6 +576,13 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
     }
     return tasks;
   }, [search, activeCategory]);
+
+  const visibleFiltered = useMemo(() => {
+    return filtered.slice(0, visibleCount);
+  }, [filtered, visibleCount]);
+
+  // Reset visible count when search/category changes
+  useMemo(() => { setVisibleCount(20); }, [search, activeCategory]);
 
   const grouped = useMemo(() => {
     if (activeCategory || search.trim()) return null;
