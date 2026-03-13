@@ -8,12 +8,15 @@ import {
   FileText, DollarSign, Car, Home, Stethoscope, BookOpen,
   ShoppingCart, Plane, Phone, MessageCircle, Gift, Mail,
   Dog, TreePine, Dumbbell, Sparkles, Share2, Rocket,
-  Plus, Bot, ChevronRight, Settings2, Wand2
+  Plus, Bot, ChevronRight, Settings2, Wand2,
+  Smartphone, PhoneCall, MailPlus, Calculator, Upload,
+  Shield, Crown
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 
 export interface ConsumerTask {
   icon: React.ElementType;
@@ -26,7 +29,72 @@ export interface ConsumerTask {
   description?: string;
   /** Bullet points of what the agent can do / change */
   capabilities?: string[];
+  /** Channel power-ups this task can leverage */
+  powerUps?: ("email" | "sms" | "voice" | "app")[];
 }
+
+// ── Superpower Discovery Cards ──
+// These appear between category sections so users "bump into" capabilities
+
+interface SuperpowerCard {
+  id: string;
+  icon: React.ElementType;
+  accentColor: string;
+  title: string;
+  subtitle: string;
+  description: string;
+  cta: string;
+  ctaPrompt: string;
+  /** Show after this category index */
+  afterCategoryIndex: number;
+}
+
+const SUPERPOWER_CARDS: SuperpowerCard[] = [
+  {
+    id: "email",
+    icon: MailPlus,
+    accentColor: "from-blue-500/10 to-cyan-500/10 border-blue-500/20",
+    title: "Your Agent Can Email",
+    subtitle: "Give your agents their own email address",
+    description: "Agents can send emails on your behalf — follow-ups, thank-you notes, reminders. Set up a custom email domain and your agents become your personal outreach team.",
+    cta: "Set Up Agent Email",
+    ctaPrompt: "I want to set up a custom email for my agents so they can send messages on my behalf",
+    afterCategoryIndex: 1,
+  },
+  {
+    id: "sms",
+    icon: Smartphone,
+    accentColor: "from-green-500/10 to-emerald-500/10 border-green-500/20",
+    title: "Text Your Agent",
+    subtitle: "Talk to your agent via SMS",
+    description: "Send a text message to tell your agent what to do. 'Hey, remind Sarah about dinner Thursday.' It just works. Your agent gets a phone number you can text anytime.",
+    cta: "Enable SMS",
+    ctaPrompt: "I want my agent to have a phone number so I can text it instructions and it can text me back",
+    afterCategoryIndex: 3,
+  },
+  {
+    id: "voice",
+    icon: PhoneCall,
+    accentColor: "from-purple-500/10 to-violet-500/10 border-purple-500/20",
+    title: "Call Your Agent",
+    subtitle: "Voice-powered AI that listens and acts",
+    description: "Call your agent like calling a friend. Describe what you need and it gets to work. Driving? Just call and say 'cancel my 3pm and text John I'm running late.'",
+    cta: "Enable Voice",
+    ctaPrompt: "I want to be able to call my agent by phone and give it voice instructions",
+    afterCategoryIndex: 5,
+  },
+  {
+    id: "app",
+    icon: Calculator,
+    accentColor: "from-orange-500/10 to-amber-500/10 border-orange-500/20",
+    title: "Instant Custom Apps",
+    subtitle: "Describe it. Glass builds it. You use it.",
+    description: "Need a trip expense splitter? A chore chart? A pet-sitter info sheet? Just describe what you want and Glass creates a working mini-app in seconds. No searching app stores, no learning curves.",
+    cta: "Build Something",
+    ctaPrompt: "I want to build a custom mini-app. Here's what I need:",
+    afterCategoryIndex: 7,
+  },
+];
 
 // ────────────────────────────────────
 // The deep consumer task library
@@ -36,19 +104,23 @@ export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
   // ── Announcements ──
   { icon: Baby, label: "Baby Announcement", prompt: "Create a beautiful baby announcement page I can share with family and friends", category: "Announcements", popular: true,
     description: "This agent creates a gorgeous, shareable baby announcement page. It walks you through the details — name, date, weight, a photo — then builds a page you can text or email to everyone. No design skills needed.",
-    capabilities: ["Customize colors, fonts, and layout", "Add multiple photos or a gallery", "Include a message from the parents", "Generate a shareable link instantly"] },
+    capabilities: ["Customize colors, fonts, and layout", "Add multiple photos or a gallery", "Include a message from the parents", "Generate a shareable link instantly"],
+    powerUps: ["email", "sms"] },
   { icon: Heart, label: "Engagement Announcement", prompt: "Create an engagement announcement page with our story and photos", category: "Announcements",
     description: "Share the big news with a beautiful page that tells your story. The agent helps you write it, pick a look, and launch a link you can send to everyone.",
-    capabilities: ["Tell your 'how we met' story", "Photo gallery support", "Countdown to the wedding", "Guestbook or well-wishes section"] },
+    capabilities: ["Tell your 'how we met' story", "Photo gallery support", "Countdown to the wedding", "Guestbook or well-wishes section"],
+    powerUps: ["email"] },
   { icon: Church, label: "Wedding Announcement", prompt: "Create a wedding announcement page with date, venue, and RSVP", category: "Announcements", popular: true,
     description: "A full wedding announcement page with everything your guests need — date, venue, RSVP, registry links. The agent builds it conversationally so it feels like you, not a template.",
-    capabilities: ["RSVP tracking with guest counts", "Registry links", "Map and directions", "Photo slideshow"] },
+    capabilities: ["RSVP tracking with guest counts", "Registry links", "Map and directions", "Photo slideshow"],
+    powerUps: ["email", "sms"] },
   { icon: GraduationCap, label: "Graduation Announcement", prompt: "Create a graduation announcement page to celebrate this milestone", category: "Announcements",
     description: "Celebrate the graduate with a shareable page featuring their photo, school, degree, and a personal message. Perfect for sharing with extended family.",
     capabilities: ["School and degree details", "Photo upload", "Personal message section", "Share via link or social"] },
   { icon: Flower2, label: "Memorial / In Memoriam", prompt: "Create a memorial page to honor someone's life and share memories", category: "Announcements", popular: true,
     description: "A dignified, heartfelt memorial page where family and friends can read about someone's life and leave their own memories or messages.",
-    capabilities: ["Life story and timeline", "Photo gallery", "Guest memory submissions", "Donation link option"] },
+    capabilities: ["Life story and timeline", "Photo gallery", "Guest memory submissions", "Donation link option"],
+    powerUps: ["email"] },
   { icon: Trophy, label: "Retirement Announcement", prompt: "Create a retirement celebration page with career highlights and well-wishes", category: "Announcements",
     description: "Honor a career well-lived. The agent helps you highlight key milestones and create a page where colleagues and friends can leave well-wishes.",
     capabilities: ["Career timeline", "Photo gallery", "Well-wishes section", "Event details if applicable"] },
@@ -60,24 +132,29 @@ export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
     capabilities: ["Pet photos and fun facts", "Name reveal", "Breed and personality", "Social sharing"] },
   { icon: Sparkles, label: "Gender Reveal", prompt: "Create a gender reveal page for friends and family", category: "Announcements",
     description: "Build a beautiful gender reveal page with an interactive reveal moment. Share the link and let everyone experience the surprise remotely.",
-    capabilities: ["Interactive reveal animation", "Photo gallery", "Guest guesses", "Due date countdown"] },
+    capabilities: ["Interactive reveal animation", "Photo gallery", "Guest guesses", "Due date countdown"],
+    powerUps: ["sms"] },
 
   // ── Events & RSVPs ──
   { icon: PartyPopper, label: "Birthday Party", prompt: "Create a birthday party invitation with RSVP tracking", category: "Events & RSVPs", popular: true,
     description: "A complete birthday party page with all the details guests need plus built-in RSVP tracking. No more group texts asking 'are you coming?'",
-    capabilities: ["RSVP with +1 support", "Food/drink sign-up", "Gift suggestions", "Location map and directions"] },
+    capabilities: ["RSVP with +1 support", "Food/drink sign-up", "Gift suggestions", "Location map and directions"],
+    powerUps: ["email", "sms"] },
   { icon: Cake, label: "Kids' Birthday Party", prompt: "Create a fun kids' birthday party page with themes and RSVP", category: "Events & RSVPs", popular: true,
     description: "A themed party page designed for kids' birthdays — pick a theme, add the details, and parents can RSVP and sign up for snacks in one place.",
-    capabilities: ["Fun themed design", "Parent RSVP with kid names", "Snack sign-up", "Allergy notes section"] },
+    capabilities: ["Fun themed design", "Parent RSVP with kid names", "Snack sign-up", "Allergy notes section"],
+    powerUps: ["email", "sms"] },
   { icon: Users, label: "Family Reunion", prompt: "Create a family reunion page with schedule, location, and who's coming", category: "Events & RSVPs", popular: true,
     description: "Organize the whole family in one place. Schedule, location, who's bringing what, and a running headcount — all shareable via a single link.",
-    capabilities: ["Multi-day schedule", "Potluck sign-up", "Attendee list", "Accommodation suggestions"] },
+    capabilities: ["Multi-day schedule", "Potluck sign-up", "Attendee list", "Accommodation suggestions"],
+    powerUps: ["email"] },
   { icon: Utensils, label: "Dinner Party", prompt: "Create a dinner party invitation with menu and RSVP", category: "Events & RSVPs",
     description: "An elegant dinner party invitation with your menu, dietary preference collection, and RSVP — all in a page that sets the tone before guests arrive.",
     capabilities: ["Menu preview", "Dietary preference collection", "RSVP tracking", "Dress code and details"] },
   { icon: PartyPopper, label: "Holiday Party", prompt: "Create a holiday party invitation page with details and RSVP", category: "Events & RSVPs",
     description: "Festive holiday party page with themed design, RSVP, and optional gift exchange coordination. Works for any holiday.",
-    capabilities: ["Holiday-themed design", "Gift exchange organizer", "Food sign-up", "RSVP with +1"] },
+    capabilities: ["Holiday-themed design", "Gift exchange organizer", "Food sign-up", "RSVP with +1"],
+    powerUps: ["email"] },
   { icon: Music, label: "Concert / Music Event", prompt: "Create an event page for a concert or music gathering", category: "Events & RSVPs",
     description: "Promote a local show, recital, or house concert with a sharp event page. Ticket info, lineup, and location all in one link.",
     capabilities: ["Artist/performer lineup", "Ticket or entry info", "Venue map", "Set times"] },
@@ -97,22 +174,27 @@ export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
   // ── Teams & Groups ──
   { icon: Trophy, label: "Sports Team Roster", prompt: "Create a team roster page with player info and contact details", category: "Teams & Groups", popular: true,
     description: "A clean team roster page with player info, jersey numbers, and parent contact details. Perfect for coaches to share at the start of the season.",
-    capabilities: ["Player profiles with photos", "Parent contact info", "Jersey number assignments", "Season schedule link"] },
+    capabilities: ["Player profiles with photos", "Parent contact info", "Jersey number assignments", "Season schedule link"],
+    powerUps: ["email", "sms"] },
   { icon: Utensils, label: "Snack Sign-Up", prompt: "Create a snack/food sign-up sheet for team games or events", category: "Teams & Groups", popular: true,
     description: "No more group text chaos. A sign-up page where parents can claim dates and items for game-day snacks, end-of-season parties, and more.",
-    capabilities: ["Date-by-date sign-up slots", "Item suggestions", "Allergy awareness", "Automatic reminders"] },
+    capabilities: ["Date-by-date sign-up slots", "Item suggestions", "Allergy awareness", "Automatic reminders"],
+    powerUps: ["sms"] },
   { icon: CalendarDays, label: "Practice Schedule", prompt: "Create a team practice schedule page parents can check", category: "Teams & Groups",
     description: "A living schedule page that parents can bookmark. Practice times, locations, and any changes — all in one place.",
-    capabilities: ["Weekly schedule view", "Location maps", "Rain-out updates", "Coach contact info"] },
+    capabilities: ["Weekly schedule view", "Location maps", "Rain-out updates", "Coach contact info"],
+    powerUps: ["sms"] },
   { icon: Car, label: "Carpool Coordinator", prompt: "Create a carpool sign-up page for team events or school", category: "Teams & Groups",
     description: "Coordinate rides to practices, games, or school. Parents sign up for driving days and everyone can see who's covered.",
     capabilities: ["Driver sign-up by date", "Seat availability", "Pickup/drop-off details", "Contact sharing"] },
   { icon: Users, label: "Club or Group Page", prompt: "Create a page for a club, hobby group, or community organization", category: "Teams & Groups",
     description: "A home base for your club or community group. Meeting schedule, member directory, and announcements — all shareable via one link.",
-    capabilities: ["Meeting schedule", "Member directory", "Announcements board", "Join request form"] },
+    capabilities: ["Meeting schedule", "Member directory", "Announcements board", "Join request form"],
+    powerUps: ["email"] },
   { icon: DollarSign, label: "Team Fundraiser", prompt: "Create a fundraiser page with goal tracker and how to contribute", category: "Teams & Groups",
     description: "Raise money for the team with a fundraiser page that tracks progress toward your goal. Share the link and watch the thermometer rise.",
-    capabilities: ["Goal thermometer", "Contribution tracking", "Donor wall", "Payment link integration"] },
+    capabilities: ["Goal thermometer", "Contribution tracking", "Donor wall", "Payment link integration"],
+    powerUps: ["email"] },
   { icon: Shirt, label: "Uniform / Merch Order", prompt: "Create a team uniform or merch order page with sizes and payment", category: "Teams & Groups",
     description: "Collect uniform or merch orders from the team. Sizes, quantities, and payment — all organized in one page instead of a spreadsheet.",
     capabilities: ["Size selection per item", "Quantity tracking", "Payment collection", "Order deadline countdown"] },
@@ -140,19 +222,23 @@ export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
   // ── Planning & Organizing ──
   { icon: Plane, label: "Trip Planner", prompt: "Help me plan an upcoming trip with itinerary and packing list", category: "Plan & Organize", popular: true,
     description: "Your AI travel assistant. Tell it where you're going and it builds an itinerary, packing list, and budget breakdown. Then you tweak it until it's perfect.",
-    capabilities: ["Day-by-day itinerary", "Smart packing list", "Budget tracker", "Booking reminders"] },
+    capabilities: ["Day-by-day itinerary", "Smart packing list", "Budget tracker", "Booking reminders"],
+    powerUps: ["app"] },
   { icon: CalendarDays, label: "Family Calendar", prompt: "Set up a shared family calendar with birthday tracking", category: "Plan & Organize", popular: true,
     description: "A shared family calendar that tracks birthdays, appointments, school events, and more. Everyone in the family gets one link to stay in sync.",
-    capabilities: ["Birthday tracking", "Event categories", "Shared access", "Reminder notifications"] },
+    capabilities: ["Birthday tracking", "Event categories", "Shared access", "Reminder notifications"],
+    powerUps: ["sms", "app"] },
   { icon: ShoppingCart, label: "Grocery List", prompt: "Help me create a grocery list for the week", category: "Plan & Organize",
     description: "Tell the agent what meals you're planning (or let it suggest) and it generates an organized grocery list sorted by aisle.",
     capabilities: ["Meal-based generation", "Aisle organization", "Quantity estimates", "Budget tracking"] },
   { icon: Utensils, label: "Meal Planner", prompt: "Help me plan meals for the week with a shopping list", category: "Plan & Organize",
     description: "Plan your meals for the week with AI help. It suggests recipes based on your preferences, then generates the shopping list automatically.",
-    capabilities: ["Dietary preference support", "Recipe suggestions", "Auto shopping list", "Leftover optimization"] },
+    capabilities: ["Dietary preference support", "Recipe suggestions", "Auto shopping list", "Leftover optimization"],
+    powerUps: ["app"] },
   { icon: Home, label: "Home Project Tracker", prompt: "Help me plan and track a home improvement project", category: "Plan & Organize",
     description: "Planning a renovation, deck build, or home repair? The agent helps you scope the project, estimate materials, and track progress.",
-    capabilities: ["Project scope definition", "Material estimates", "Budget tracking", "Progress milestones"] },
+    capabilities: ["Project scope definition", "Material estimates", "Budget tracking", "Progress milestones"],
+    powerUps: ["app"] },
   { icon: CalendarDays, label: "Weekly Planner", prompt: "Help me plan my week with priorities and time blocks", category: "Plan & Organize",
     description: "Start your week with a plan. The agent helps you identify priorities, block time, and create a realistic schedule you'll actually follow.",
     capabilities: ["Priority ranking", "Time blocking", "Buffer time", "Review and adjust"] },
@@ -166,56 +252,68 @@ export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
   // ── Money & Deals ──
   { icon: DollarSign, label: "Budget Tracker", prompt: "Help me set up a simple budget tracker for the month", category: "Money & Deals", popular: true,
     description: "A simple monthly budget the agent sets up based on your income and priorities. Track spending categories and see where your money goes.",
-    capabilities: ["Income-based setup", "Category tracking", "Spending alerts", "Monthly comparison"] },
+    capabilities: ["Income-based setup", "Category tracking", "Spending alerts", "Monthly comparison"],
+    powerUps: ["app"] },
   { icon: ShoppingCart, label: "Find a Better Deal", prompt: "Help me find a better price on something I'm buying", category: "Money & Deals",
     description: "Tell the agent what you're buying and it searches for better prices, coupon codes, and alternative products that save you money.",
     capabilities: ["Price comparison", "Coupon code search", "Alternative suggestions", "Price history"] },
   { icon: FileText, label: "Bill Reminder", prompt: "Set up bill reminders so I never miss a payment", category: "Money & Deals",
     description: "Enter your bills once and the agent sets up reminders so you never miss a payment or get hit with a late fee again.",
-    capabilities: ["Recurring reminders", "Due date tracking", "Payment confirmation", "Annual overview"] },
+    capabilities: ["Recurring reminders", "Due date tracking", "Payment confirmation", "Annual overview"],
+    powerUps: ["sms", "email"] },
   { icon: DollarSign, label: "Subscription Audit", prompt: "Help me audit my subscriptions and find ones to cancel", category: "Money & Deals",
     description: "List your subscriptions and the agent helps you identify ones you're not using, calculates annual savings, and suggests what to cut.",
     capabilities: ["Subscription inventory", "Usage assessment", "Annual cost calculation", "Cancel recommendations"] },
   { icon: Car, label: "Insurance Comparison", prompt: "Help me compare insurance quotes for the best deal", category: "Money & Deals",
     description: "Organize insurance quotes side-by-side so you can compare coverage, deductibles, and premiums. The agent highlights the best value.",
-    capabilities: ["Side-by-side comparison", "Coverage analysis", "Deductible calculator", "Recommendation summary"] },
+    capabilities: ["Side-by-side comparison", "Coverage analysis", "Deductible calculator", "Recommendation summary"],
+    powerUps: ["app"] },
   { icon: DollarSign, label: "Savings Goal", prompt: "Help me set up and track a savings goal", category: "Money & Deals",
     description: "Set a savings goal with a target date and the agent calculates how much to save per week or month. Track your progress visually.",
-    capabilities: ["Goal calculator", "Weekly/monthly targets", "Progress tracking", "Milestone celebrations"] },
+    capabilities: ["Goal calculator", "Weekly/monthly targets", "Progress tracking", "Milestone celebrations"],
+    powerUps: ["app"] },
 
   // ── Health & Wellness ──
   { icon: Stethoscope, label: "Doctor Visit Prep", prompt: "Help me prepare questions for my doctor appointment", category: "Health & Wellness", popular: true,
     description: "Prepare for your doctor's appointment with organized questions, symptom notes, and medication lists. Walk in confident, walk out informed.",
-    capabilities: ["Question organizer", "Symptom timeline", "Medication list", "Follow-up tracker"] },
+    capabilities: ["Question organizer", "Symptom timeline", "Medication list", "Follow-up tracker"],
+    powerUps: ["app"] },
   { icon: Dumbbell, label: "Fitness Plan", prompt: "Help me create a simple weekly fitness routine", category: "Health & Wellness",
     description: "Tell the agent your fitness level and goals, and it creates a realistic weekly routine you can actually stick to.",
-    capabilities: ["Personalized to fitness level", "Progressive difficulty", "Rest day scheduling", "Exercise descriptions"] },
+    capabilities: ["Personalized to fitness level", "Progressive difficulty", "Rest day scheduling", "Exercise descriptions"],
+    powerUps: ["sms"] },
   { icon: Utensils, label: "Healthy Eating Plan", prompt: "Help me plan healthier meals this week", category: "Health & Wellness",
     description: "Get a week of healthy meal ideas based on your preferences and dietary needs. Includes a shopping list so there's no excuse.",
     capabilities: ["Dietary preference support", "Calorie-aware options", "Shopping list", "Prep time estimates"] },
   { icon: FileText, label: "Medication Tracker", prompt: "Help me set up medication reminders and tracking", category: "Health & Wellness",
     description: "Track medications, dosages, and schedules in one place. The agent sets up reminders so you never miss a dose.",
-    capabilities: ["Medication schedule", "Dosage tracking", "Refill reminders", "Side effect notes"] },
+    capabilities: ["Medication schedule", "Dosage tracking", "Refill reminders", "Side effect notes"],
+    powerUps: ["sms", "voice", "app"] },
   { icon: Stethoscope, label: "Symptom Journal", prompt: "Help me track symptoms to discuss with my doctor", category: "Health & Wellness",
     description: "Log symptoms over time with severity, triggers, and notes. Bring a clear picture to your next doctor's appointment.",
-    capabilities: ["Daily symptom logging", "Severity tracking", "Trigger identification", "Printable summary"] },
+    capabilities: ["Daily symptom logging", "Severity tracking", "Trigger identification", "Printable summary"],
+    powerUps: ["app"] },
 
   // ── Stay in Touch ──
   { icon: Heart, label: "Remember Birthdays", prompt: "Help me track important dates for friends and family", category: "Stay in Touch", popular: true,
     description: "Never forget a birthday, anniversary, or important date again. The agent tracks them all and reminds you with gift suggestions.",
-    capabilities: ["Date tracking", "Advance reminders", "Gift suggestions", "Relationship notes"] },
+    capabilities: ["Date tracking", "Advance reminders", "Gift suggestions", "Relationship notes"],
+    powerUps: ["sms", "email"] },
   { icon: MessageCircle, label: "Draft a Thoughtful Message", prompt: "Help me write a message to someone I care about", category: "Stay in Touch",
     description: "Sometimes you know you should reach out but don't know what to say. The agent helps you draft something genuine — not generic.",
-    capabilities: ["Tone matching", "Context-aware drafts", "Multiple versions", "Send reminders"] },
+    capabilities: ["Tone matching", "Context-aware drafts", "Multiple versions", "Send reminders"],
+    powerUps: ["email"] },
   { icon: Gift, label: "Find the Perfect Gift", prompt: "Help me find a gift for someone special", category: "Stay in Touch",
     description: "Tell the agent about the person and occasion and it suggests thoughtful, personalized gift ideas within your budget.",
     capabilities: ["Personality-based suggestions", "Budget filtering", "Occasion matching", "Purchase links"] },
   { icon: Phone, label: "Catch Up Call Reminder", prompt: "Glass, remind me to call people I haven't talked to in a while", category: "Stay in Touch",
     description: "The agent tracks who you haven't connected with recently and nudges you to reach out. Because relationships need maintenance.",
-    capabilities: ["Contact frequency tracking", "Gentle reminders", "Talking point suggestions", "Call log notes"] },
+    capabilities: ["Contact frequency tracking", "Gentle reminders", "Talking point suggestions", "Call log notes"],
+    powerUps: ["sms", "voice"] },
   { icon: Mail, label: "Thank You Notes", prompt: "Help me write thank you notes for recent gifts or kindnesses", category: "Stay in Touch",
     description: "The agent helps you write genuine thank-you notes — personalized, not cookie-cutter. Track who you've thanked and who's still on the list.",
-    capabilities: ["Personalized drafts", "Tracking list", "Multiple formats", "Batch mode"] },
+    capabilities: ["Personalized drafts", "Tracking list", "Multiple formats", "Batch mode"],
+    powerUps: ["email"] },
   { icon: Heart, label: "Anniversary Planner", prompt: "Help me plan something special for an anniversary", category: "Stay in Touch",
     description: "Plan something memorable. The agent suggests ideas based on your budget, interests, and how much time you have to prepare.",
     capabilities: ["Budget-aware ideas", "Reservation help", "Gift suggestions", "Timeline planning"] },
@@ -226,10 +324,12 @@ export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
     capabilities: ["Web research", "Source citations", "Summary report", "Follow-up questions"] },
   { icon: BookOpen, label: "School Finder", prompt: "Help me research and compare schools in my area", category: "Learn & Research",
     description: "Compare schools by ratings, programs, distance, and reviews. The agent organizes everything so you can make an informed choice.",
-    capabilities: ["Side-by-side comparison", "Rating aggregation", "Distance calculation", "Program details"] },
+    capabilities: ["Side-by-side comparison", "Rating aggregation", "Distance calculation", "Program details"],
+    powerUps: ["app"] },
   { icon: ShoppingCart, label: "Product Comparison", prompt: "Help me compare products before I buy", category: "Learn & Research",
     description: "Before you buy, let the agent compare products on price, features, and reviews. Make the smart choice without hours of research.",
-    capabilities: ["Feature comparison", "Price tracking", "Review synthesis", "Winner recommendation"] },
+    capabilities: ["Feature comparison", "Price tracking", "Review synthesis", "Winner recommendation"],
+    powerUps: ["app"] },
   { icon: Home, label: "Neighborhood Research", prompt: "Help me research a neighborhood I'm thinking about moving to", category: "Learn & Research",
     description: "Thinking about a move? The agent researches the neighborhood — schools, safety, amenities, commute times — and gives you the full picture.",
     capabilities: ["Safety data", "School ratings", "Commute analysis", "Amenity mapping"] },
@@ -238,45 +338,108 @@ export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
     capabilities: ["Taste matching", "Genre exploration", "Reading list builder", "Review summaries"] },
   { icon: Car, label: "Car Research", prompt: "Help me research and compare cars I'm considering", category: "Learn & Research",
     description: "Compare cars on price, reliability, features, and ownership costs. The agent does the homework so you can focus on test drives.",
-    capabilities: ["Model comparison", "Reliability data", "Cost of ownership", "Best deals nearby"] },
+    capabilities: ["Model comparison", "Reliability data", "Cost of ownership", "Best deals nearby"],
+    powerUps: ["app"] },
 
   // ── Create & Share ──
   { icon: Share2, label: "Share a Link Page", prompt: "Create a simple shareable page with links and info", category: "Create & Share", popular: true,
     description: "A simple page with your links, info, and whatever you want to share. Think Linktree, but made by you in 60 seconds.",
-    capabilities: ["Custom link list", "Bio section", "Social links", "Custom design"] },
+    capabilities: ["Custom link list", "Bio section", "Social links", "Custom design"],
+    powerUps: ["app"] },
   { icon: Globe, label: "Personal Landing Page", prompt: "Create a simple personal landing page with my bio and links", category: "Create & Share",
     description: "Your personal corner of the internet. A clean landing page with your bio, links, and whatever you want the world to see.",
-    capabilities: ["Bio and photo", "Social links", "Portfolio section", "Contact form"] },
+    capabilities: ["Bio and photo", "Social links", "Portfolio section", "Contact form"],
+    powerUps: ["email", "app"] },
   { icon: FileText, label: "Resume / CV Page", prompt: "Create a simple online resume page I can share", category: "Create & Share",
     description: "Turn your resume into a shareable web page. Clean, professional, and always up to date. Share a link instead of a PDF.",
-    capabilities: ["Professional layout", "Experience timeline", "Skills section", "Download as PDF option"] },
+    capabilities: ["Professional layout", "Experience timeline", "Skills section", "Download as PDF option"],
+    powerUps: ["app"] },
   { icon: Rocket, label: "Side Project Page", prompt: "Create a page to showcase a side project or idea", category: "Create & Share",
     description: "Got a side project? Give it a proper page. The agent helps you describe it, show screenshots, and share it with the world.",
-    capabilities: ["Project description", "Screenshot gallery", "Tech stack / details", "Call to action"] },
+    capabilities: ["Project description", "Screenshot gallery", "Tech stack / details", "Call to action"],
+    powerUps: ["app"] },
   { icon: Palette, label: "Portfolio Page", prompt: "Create a simple portfolio to showcase my work", category: "Create & Share",
     description: "A portfolio page that makes your work shine. Upload projects, add descriptions, and share one link with clients or employers.",
-    capabilities: ["Project showcase", "Categorization", "Client testimonials", "Contact info"] },
+    capabilities: ["Project showcase", "Categorization", "Client testimonials", "Contact info"],
+    powerUps: ["email", "app"] },
 
   // ── Life Admin ──
   { icon: Home, label: "Handle a Bill", prompt: "Help me manage a bill or subscription renewal", category: "Life Admin",
     description: "Deal with that bill you've been avoiding. The agent helps you understand it, find better options, and take action.",
-    capabilities: ["Bill breakdown", "Alternative suggestions", "Payment scheduling", "Dispute drafting"] },
+    capabilities: ["Bill breakdown", "Alternative suggestions", "Payment scheduling", "Dispute drafting"],
+    powerUps: ["email", "voice"] },
   { icon: Car, label: "Book a Service", prompt: "Help me schedule a car service or repair appointment", category: "Life Admin",
     description: "The agent helps you find service providers, compare prices, and schedule appointments. Less phone tag, more done.",
-    capabilities: ["Provider search", "Price comparison", "Appointment scheduling", "Reminder setup"] },
+    capabilities: ["Provider search", "Price comparison", "Appointment scheduling", "Reminder setup"],
+    powerUps: ["voice", "sms"] },
   { icon: FileText, label: "Organize Documents", prompt: "Help me organize important documents and know where everything is", category: "Life Admin",
     description: "Finally get your important documents organized. The agent creates a system and checklist so you always know where everything is.",
-    capabilities: ["Document checklist", "Category system", "Location tracking", "Digital backup plan"] },
+    capabilities: ["Document checklist", "Category system", "Location tracking", "Digital backup plan"],
+    powerUps: ["app"] },
   { icon: Star, label: "Set a Personal Goal", prompt: "Help me define and track a personal goal", category: "Life Admin",
     description: "Turn a vague intention into a concrete plan. The agent helps you define the goal, set milestones, and track progress.",
-    capabilities: ["SMART goal framework", "Milestone planning", "Progress tracking", "Accountability check-ins"] },
+    capabilities: ["SMART goal framework", "Milestone planning", "Progress tracking", "Accountability check-ins"],
+    powerUps: ["sms"] },
   { icon: Mail, label: "Catch Up on Messages", prompt: "Help me draft replies to people waiting on me", category: "Life Admin",
     description: "Got a pile of messages you haven't replied to? The agent helps you draft thoughtful replies so you can clear the backlog.",
-    capabilities: ["Priority sorting", "Draft suggestions", "Tone matching", "Batch processing"] },
+    capabilities: ["Priority sorting", "Draft suggestions", "Tone matching", "Batch processing"],
+    powerUps: ["email"] },
+
+  // ── Instant Apps (new — "bumping into" the capability) ──
+  { icon: Calculator, label: "Trip Expense Splitter", prompt: "Build me a calculator that splits trip expenses fairly among friends", category: "Instant Apps", popular: true,
+    description: "No more awkward 'who owes what' conversations. Describe your trip, who went, and what was paid — the agent builds a working expense splitter you can share.",
+    capabilities: ["Multi-person tracking", "Uneven split support", "Settlement summary", "Shareable results link"],
+    powerUps: ["app", "sms"] },
+  { icon: FileText, label: "Chore Chart", prompt: "Create a family chore chart that tracks who does what this week", category: "Instant Apps",
+    description: "A simple chore chart the whole family can see. Assign tasks, track completion, and keep things fair. Shareable via one link.",
+    capabilities: ["Assignable tasks", "Completion tracking", "Weekly rotation", "Point system option"],
+    powerUps: ["app", "sms"] },
+  { icon: Dog, label: "Pet Sitter Info Sheet", prompt: "Create a pet sitter info sheet with everything they need to know", category: "Instant Apps",
+    description: "Going out of town? Generate a complete pet-sitter info sheet — feeding schedule, vet info, emergency contacts, quirks — all in one shareable page.",
+    capabilities: ["Feeding schedule", "Medication details", "Vet contact info", "House rules and quirks"],
+    powerUps: ["app"] },
+  { icon: FileText, label: "Compare Two Spreadsheets", prompt: "Help me compare two spreadsheets and find differences", category: "Instant Apps",
+    description: "Upload two spreadsheets and the agent finds every difference — added rows, changed values, missing data. No formulas needed.",
+    capabilities: ["Side-by-side diff", "Change highlighting", "Export results", "Column matching"],
+    powerUps: ["app"] },
+  { icon: DollarSign, label: "Tip Calculator", prompt: "Build me a tip calculator with split options", category: "Instant Apps",
+    description: "A quick tip calculator that handles splits, custom percentages, and per-person totals. Simple, fast, done.",
+    capabilities: ["Custom tip %", "Per-person split", "Tax handling", "Round-up option"],
+    powerUps: ["app"] },
+  { icon: CalendarDays, label: "Countdown Timer", prompt: "Create a countdown page for an important date", category: "Instant Apps",
+    description: "Pick a date, pick a look, and share a countdown page. Great for weddings, vacations, product launches, or just Friday.",
+    capabilities: ["Custom design", "Shareable link", "Multiple time units", "Background image"],
+    powerUps: ["app"] },
 ];
 
 // Extract unique categories
 const ALL_CATEGORIES = Array.from(new Set(CONSUMER_TASK_LIBRARY.map(t => t.category)));
+
+// ── Power-up badge renderer ──
+const POWER_UP_META: Record<string, { label: string; color: string; icon: React.ElementType }> = {
+  email: { label: "Email", color: "bg-blue-500/10 text-blue-600 border-blue-500/20", icon: MailPlus },
+  sms: { label: "SMS", color: "bg-green-500/10 text-green-600 border-green-500/20", icon: Smartphone },
+  voice: { label: "Voice", color: "bg-purple-500/10 text-purple-600 border-purple-500/20", icon: PhoneCall },
+  app: { label: "App", color: "bg-orange-500/10 text-orange-600 border-orange-500/20", icon: Calculator },
+};
+
+function PowerUpBadges({ powerUps }: { powerUps?: string[] }) {
+  if (!powerUps || powerUps.length === 0) return null;
+  return (
+    <div className="flex gap-1 flex-wrap">
+      {powerUps.map(p => {
+        const meta = POWER_UP_META[p];
+        if (!meta) return null;
+        return (
+          <span key={p} className={`inline-flex items-center gap-0.5 text-[9px] font-medium px-1.5 py-0.5 rounded-full border ${meta.color}`}>
+            <meta.icon className="w-2.5 h-2.5" />
+            {meta.label}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 interface ConsumerTaskLibraryProps {
   onSelectTask: (prompt: string) => void;
@@ -286,6 +449,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
   const [search, setSearch] = useState("");
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [selectedTask, setSelectedTask] = useState<ConsumerTask | null>(null);
+  const [showShareFlow, setShowShareFlow] = useState(false);
 
   const filtered = useMemo(() => {
     let tasks = CONSUMER_TASK_LIBRARY;
@@ -321,7 +485,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
         animate={{ opacity: 1, y: 0 }}
         className="space-y-6"
       >
-        <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" onClick={() => setSelectedTask(null)}>
+        <Button variant="ghost" size="sm" className="text-xs text-muted-foreground" onClick={() => { setSelectedTask(null); setShowShareFlow(false); }}>
           <ArrowLeft className="h-3.5 w-3.5 mr-1" /> Back to library
         </Button>
 
@@ -342,9 +506,12 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                     </Badge>
                   )}
                 </div>
-                <Badge variant="outline" className="text-[10px] text-muted-foreground">
-                  {selectedTask.category}
-                </Badge>
+                <div className="flex items-center gap-2">
+                  <Badge variant="outline" className="text-[10px] text-muted-foreground">
+                    {selectedTask.category}
+                  </Badge>
+                  <PowerUpBadges powerUps={selectedTask.powerUps} />
+                </div>
               </div>
             </div>
           </div>
@@ -369,6 +536,41 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                     <span>{cap}</span>
                   </div>
                 ))}
+              </div>
+            </div>
+          )}
+
+          {/* Power-up channels */}
+          {selectedTask.powerUps && selectedTask.powerUps.length > 0 && (
+            <div className="px-6 pb-5">
+              <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">
+                Power-up channels
+              </h3>
+              <div className="space-y-2">
+                {selectedTask.powerUps.includes("email") && (
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-blue-500/5 border border-blue-500/10 p-2">
+                    <MailPlus className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                    <span><strong className="text-foreground">Email</strong> — This agent can send emails on your behalf</span>
+                  </div>
+                )}
+                {selectedTask.powerUps.includes("sms") && (
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-green-500/5 border border-green-500/10 p-2">
+                    <Smartphone className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                    <span><strong className="text-foreground">SMS</strong> — Text your agent to give instructions or get updates</span>
+                  </div>
+                )}
+                {selectedTask.powerUps.includes("voice") && (
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-purple-500/5 border border-purple-500/10 p-2">
+                    <PhoneCall className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                    <span><strong className="text-foreground">Voice</strong> — Call your agent and speak your instructions</span>
+                  </div>
+                )}
+                {selectedTask.powerUps.includes("app") && (
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-orange-500/5 border border-orange-500/10 p-2">
+                    <Calculator className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                    <span><strong className="text-foreground">Instant App</strong> — Creates a working mini-app you can use and share</span>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -433,7 +635,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
       <div className="relative max-w-md">
         <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
         <Input
-          placeholder="Search tasks... e.g. 'birthday', 'budget', 'photos'"
+          placeholder="Search tasks... e.g. 'birthday', 'budget', 'calculator'"
           value={search}
           onChange={e => setSearch(e.target.value)}
           className="pl-9 h-10"
@@ -470,29 +672,35 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
       <ScrollArea className="max-h-[60vh]">
         {grouped ? (
           <div className="space-y-8">
-            {Array.from(grouped.entries()).map(([category, tasks]) => (
-              <motion.section
-                key={category}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-              >
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-sm font-semibold text-foreground">{category}</h3>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    className="text-xs text-muted-foreground h-6"
-                    onClick={() => setActiveCategory(category)}
-                  >
-                    See all {tasks.length} <ArrowRight className="w-3 h-3 ml-1" />
-                  </Button>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                  {tasks.slice(0, 4).map(task => (
-                    <TaskCard key={task.label} task={task} onClick={() => setSelectedTask(task)} />
-                  ))}
-                </div>
-              </motion.section>
+            {Array.from(grouped.entries()).map(([category, tasks], catIndex) => (
+              <div key={category}>
+                <motion.section
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-foreground">{category}</h3>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-xs text-muted-foreground h-6"
+                      onClick={() => setActiveCategory(category)}
+                    >
+                      See all {tasks.length} <ArrowRight className="w-3 h-3 ml-1" />
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                    {tasks.slice(0, 4).map(task => (
+                      <TaskCard key={task.label} task={task} onClick={() => setSelectedTask(task)} />
+                    ))}
+                  </div>
+                </motion.section>
+
+                {/* Superpower discovery card — inserted between categories */}
+                {SUPERPOWER_CARDS.filter(s => s.afterCategoryIndex === catIndex).map(card => (
+                  <SuperpowerBanner key={card.id} card={card} onAction={onSelectTask} />
+                ))}
+              </div>
             ))}
           </div>
         ) : (
@@ -547,15 +755,26 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
               <p className="text-xs text-muted-foreground mb-3">
                 Describe what you're trying to do and Glass will create a custom agent for you.
               </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="gap-2 border-primary/30 hover:bg-primary/5"
-                onClick={() => onSelectTask("I want to create a custom task. Here's what I need help with:")}
-              >
-                <Plus className="w-3.5 h-3.5" />
-                Create Your Own Task
-              </Button>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2 border-primary/30 hover:bg-primary/5"
+                  onClick={() => onSelectTask("I want to create a custom task. Here's what I need help with:")}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Create Your Own Task
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="gap-2 text-xs text-muted-foreground"
+                  onClick={() => onSelectTask("I built a custom agent and I want to share it with the Glass community. Help me publish it.")}
+                >
+                  <Share2 className="w-3.5 h-3.5" />
+                  Share one you've built
+                </Button>
+              </div>
             </div>
           </motion.div>
         )}
@@ -563,6 +782,46 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
     </div>
   );
 }
+
+// ── Superpower Discovery Banner ──
+
+function SuperpowerBanner({ card, onAction }: { card: SuperpowerCard; onAction: (prompt: string) => void }) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 }}
+      className={`my-6 rounded-2xl border bg-gradient-to-r ${card.accentColor} p-4 sm:p-5`}
+    >
+      <div className="flex items-start gap-4">
+        <div className="w-10 h-10 rounded-xl bg-background/80 border border-border flex items-center justify-center shrink-0">
+          <card.icon className="w-5 h-5 text-primary" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-0.5">
+            <h4 className="text-sm font-bold text-foreground">{card.title}</h4>
+            <Badge variant="secondary" className="text-[9px] px-1.5 py-0">
+              <Zap className="w-2 h-2 mr-0.5" /> Power-Up
+            </Badge>
+          </div>
+          <p className="text-xs text-muted-foreground mb-2">{card.subtitle}</p>
+          <p className="text-xs text-foreground/70 leading-relaxed mb-3">{card.description}</p>
+          <Button
+            size="sm"
+            variant="outline"
+            className="text-xs h-7 gap-1.5 bg-background/50 hover:bg-background"
+            onClick={() => onAction(card.ctaPrompt)}
+          >
+            {card.cta}
+            <ArrowRight className="w-3 h-3" />
+          </Button>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
+// ── Task Card ──
 
 function TaskCard({ task, onClick }: { task: ConsumerTask; onClick: () => void }) {
   return (
@@ -581,6 +840,15 @@ function TaskCard({ task, onClick }: { task: ConsumerTask; onClick: () => void }
       <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors leading-tight">
         {task.label}
       </span>
+      {task.powerUps && task.powerUps.length > 0 && (
+        <div className="flex gap-0.5 mt-0.5">
+          {task.powerUps.slice(0, 3).map(p => {
+            const meta = POWER_UP_META[p];
+            if (!meta) return null;
+            return <meta.icon key={p} className="w-2.5 h-2.5 text-muted-foreground/50" />;
+          })}
+        </div>
+      )}
     </button>
   );
 }
