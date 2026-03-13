@@ -16,7 +16,8 @@ Hybrid billing: simple base tiers + high-value à la carte add-ons. Maximize ARP
 |---|---|---|---|---|
 | **Price** | $0 | $29/mo | $59/mo | $99/mo |
 | **Annual** | — | $290/yr (17% off) | $590/yr (17% off) | $990/yr (17% off) |
-| **AI Tasks** | 5/day | 50/mo | Unlimited | Unlimited |
+| **AI Tasks** | 1,000/mo (pooled) | Unlimited | Unlimited | Unlimited |
+| **AI Models** | Gemini Flash Lite only | Flash + Flash Lite | All models (incl. Pro/GPT-5) | All models (incl. Pro/GPT-5) |
 | **Concurrent Agents** | — | 1 | 3 | Unlimited |
 | **Behavioral Memory** | 7 days | 30 days | 90 days | Custom retention |
 | **Internal Emails** | — | 200/mo | Unlimited | Unlimited |
