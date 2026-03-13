@@ -21,6 +21,7 @@ Hybrid billing: simple base tiers + high-value à la carte add-ons. Maximize ARP
 | **Behavioral Memory** | 7 days | 30 days | 90 days | Custom retention |
 | **Internal Emails** | — | 200/mo | Unlimited | Unlimited |
 | **Ad-hoc Sends** | — | 50/mo | 500/mo | Unlimited |
+| **Contacts** | — | 250 | 250 (unlimited w/ Email add-on) | 250 (unlimited w/ Email add-on) |
 | **Microsites** | — | 1 | Unlimited | Unlimited |
 | **Marketplace Access** | Browse | Basic | Full | Full + publish |
 | **Team Seats** | 1 | 1 | 1 | Up to 5 |
