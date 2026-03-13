@@ -204,6 +204,9 @@ export default function Dashboard() {
 
   return (
     <>
+      {showPersonaSelector && (
+        <PersonaSelector onSelect={setPersona} isSaving={false} />
+      )}
       {showProgressiveOnboarding && (
         <ProgressiveOnboarding
           onComplete={() => dismissWelcome()}
