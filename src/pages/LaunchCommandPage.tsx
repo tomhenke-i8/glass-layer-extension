@@ -58,10 +58,52 @@ const launchChecklist = [
 
 const devResources = [
   {
-    title: "Launch Readiness Audit Prompt",
+    title: "Launch Readiness Audit",
     icon: Terminal,
-    description: "Comprehensive audit prompt for any Lovable/AI-built app — paste into any project's chat to get a full P0/P1/P2 audit.",
+    description: "Comprehensive P0/P1/P2 audit — paste into any AI-built app's chat.",
     content: `Please do a detailed launch-readiness audit of this entire application. Analyze every major module/mode and cover: (1) Code quality — stubs, hardcoded mock data, dead-end functions, TODO comments, unused imports; (2) Security — RLS policies, auth gating, exposed keys, client-side role checks; (3) UI/UX — broken flows, empty states, missing loading/error states, accessibility gaps, non-semantic color classes; (4) Architecture — component duplication, God components, missing data fetching, prop drilling, performance bottlenecks (unvirtualized lists, unnecessary re-renders); (5) Process flows — can a user complete every advertised flow end-to-end without hitting a dead end or placeholder? (6) Data integration — which components show real DB data vs hardcoded values? Categorize findings as P0 (blocks launch), P1 (degrades launch), P2 (post-launch). Propose a fix plan.`,
+  },
+  {
+    title: "End-to-End Flow Testing",
+    icon: Terminal,
+    description: "Verify every user journey completes without dead ends.",
+    content: `Test every critical user flow end-to-end in this application. For each flow: (1) Sign up as a new user — does email verification work? Does onboarding complete? (2) Core action loop — can the user perform the app's primary value action and see results persisted? (3) Settings & profile — can users update their info, change preferences, and see changes reflected? (4) Billing/upgrade — does the subscription flow work? Can users upgrade, downgrade, cancel? (5) Error recovery — what happens if the user loses network mid-action, refreshes during a save, or submits invalid data? (6) Logout & re-login — is session state preserved correctly? For each flow, report: ✅ works, ⚠️ partial (explain gap), ❌ broken (explain failure). Include screenshots or step descriptions.`,
+  },
+  {
+    title: "Security & Auth Hardening",
+    icon: Shield,
+    description: "Check RLS, auth edge cases, input sanitization, and data isolation.",
+    content: `Perform a security audit of this application: (1) RLS policies — review every table's Row Level Security. Are there tables with RLS disabled? Can user A access user B's data? Test by querying with different user contexts. (2) Auth edge cases — test expired tokens, password reset flow, double-submit on forms, session fixation. Does the app handle auth errors gracefully? (3) Input sanitization — check for XSS vectors in user-generated content, oversized payloads, SQL injection in search/filter inputs. (4) API exposure — are any edge functions callable without auth? Are there endpoints that return more data than the client needs? (5) Client-side secrets — scan for hardcoded API keys, service role keys, or admin credentials in client code or localStorage. (6) Role-based access — are admin/moderator features properly gated server-side, not just hidden in the UI? Report each finding with severity (Critical/High/Medium/Low) and a specific fix.`,
+  },
+  {
+    title: "Cross-Browser & Responsive QA",
+    icon: Terminal,
+    description: "Test across browsers, devices, and viewport sizes.",
+    content: `Perform a cross-browser and responsive QA audit: (1) Check all pages render correctly at these breakpoints: 320px (small phone), 375px (iPhone), 768px (tablet), 1024px (laptop), 1440px (desktop), 1920px (large monitor). (2) Verify touch targets are ≥44px on mobile. (3) Check for horizontal scroll issues, text overflow, truncated content, and overlapping elements at each breakpoint. (4) Test navigation — does the mobile menu work? Do dropdowns/modals position correctly on small screens? (5) Check images — are they responsive? Do they have proper aspect ratios? Are there missing alt texts? (6) Test dark mode — do all components render correctly in both light and dark themes? Are there any hardcoded colors bypassing the design system? List each issue with the affected breakpoint/browser and severity.`,
+  },
+  {
+    title: "Performance & Load Audit",
+    icon: Terminal,
+    description: "Identify bottlenecks, unoptimized queries, and rendering issues.",
+    content: `Audit this application for performance issues: (1) Bundle size — are there large dependencies that could be lazy-loaded or replaced? Check for unused imports and dead code. (2) Rendering — identify components that re-render unnecessarily. Are lists virtualized for large datasets? Are expensive computations memoized? (3) Data fetching — are there waterfall queries that could be parallelized? Are responses cached where appropriate? Is there pagination for large collections? (4) Images & assets — are images optimized? Are they lazy-loaded below the fold? Are there missing width/height attributes causing layout shift? (5) Database queries — are there N+1 query patterns? Missing indexes on frequently queried columns? Queries without limits? (6) Edge functions — what are the cold start times? Are there functions doing work that could be done client-side? Report each finding with estimated impact (High/Medium/Low) and a specific optimization.`,
+  },
+  {
+    title: "Accessibility (a11y) Audit",
+    icon: Terminal,
+    description: "WCAG compliance, screen reader support, keyboard navigation.",
+    content: `Perform an accessibility audit against WCAG 2.1 AA standards: (1) Keyboard navigation — can every interactive element be reached and activated via keyboard alone? Is there a visible focus indicator? Is the tab order logical? (2) Screen reader — do all images have meaningful alt text? Are form inputs properly labeled? Are ARIA roles and landmarks used correctly? (3) Color contrast — do all text/background combinations meet 4.5:1 ratio (normal text) and 3:1 (large text)? Test in both light and dark modes. (4) Forms — do validation errors announce to screen readers? Are required fields indicated both visually and programmatically? (5) Dynamic content — do modals trap focus correctly? Are toast notifications announced? Do loading states communicate to assistive tech? (6) Semantic HTML — are headings in proper hierarchy? Are lists, tables, and navigation using correct elements? Report each issue with WCAG criterion reference and fix recommendation.`,
+  },
+  {
+    title: "Monitoring & Launch-Day Ops",
+    icon: Wrench,
+    description: "Error tracking, analytics, rollback plan, and support readiness.",
+    content: `Prepare a launch-day operations checklist: (1) Error tracking — is there error monitoring (e.g., Sentry or equivalent) configured? Are unhandled promise rejections and React error boundaries catching failures? Test by triggering an intentional error. (2) Analytics — are key events being tracked? Verify: sign-up, onboarding completion, core action, upgrade, churn. Are events actually firing to the analytics backend? (3) Uptime monitoring — is there a health check endpoint? Is external monitoring configured to alert on downtime? (4) Database — are backups configured? Can you actually restore from a backup? What's the RPO/RTO? (5) Rollback plan — document exactly how to revert to the previous version if the launch fails. Include: code rollback steps, database migration rollback, feature flag kill switches. (6) Support readiness — is there a support channel (email, chat, Discord)? Are common error messages user-friendly? Is there a status page? Create a runbook for the top 5 most likely launch-day incidents.`,
+  },
+  {
+    title: "Legal & Compliance Check",
+    icon: Shield,
+    description: "Privacy policy, ToS, GDPR, data deletion, and cookie consent.",
+    content: `Audit the application for legal and compliance readiness: (1) Privacy policy — is it linked from the footer/settings? Does it accurately describe data collection, storage, third-party sharing, and user rights? (2) Terms of Service — are they accessible before sign-up? Do they cover liability, acceptable use, and termination? (3) Cookie/tracking consent — if using analytics or third-party scripts, is there a consent banner for EU users? Does the app respect "Do Not Track"? (4) Data deletion — can users request account deletion? Does deletion cascade to all user data including backups and third-party integrations? (5) Data portability — can users export their data in a standard format (JSON/CSV)? (6) Industry compliance — if handling health data (HIPAA), financial data (PCI), or children's data (COPPA), are the required safeguards in place? List each gap with regulatory reference and recommended action.`,
   },
 ];
 
