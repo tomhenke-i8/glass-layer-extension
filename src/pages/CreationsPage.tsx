@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   FolderHeart, Plus, Share2, ExternalLink, Eye, MoreHorizontal,

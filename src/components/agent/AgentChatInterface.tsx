@@ -5,8 +5,10 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, Bot, User, Loader2, Zap } from "lucide-react";
 import { useAgentRun } from "@/hooks/useAgentRun";
+import { useEarnedTrust } from "@/hooks/useEarnedTrust";
 import { ConsentModal } from "./ConsentModal";
 import { ActivityFeed } from "./ActivityFeed";
+import { TrustPromotionBanner } from "./TrustPromotionBanner";
 
 interface ChatMessage {
   id: string;
@@ -46,18 +48,28 @@ export function AgentChatInterface() {
     cancelRun,
   } = useAgentRun();
 
+  const {
+    pendingPromotion,
+    recordRun,
+    acceptPromotion,
+    dismissPromotion,
+    getConsentTier,
+  } = useEarnedTrust();
+
   // Auto-scroll
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, actions]);
 
-  // Add system messages when run status changes
+  // Add system messages when run status changes + record trust
   useEffect(() => {
     if (!activeRun) return;
     if (activeRun.status === "completed") {
       addMessage("system", `✅ Task completed: "${activeRun.goal}" — ${activeRun.total_steps} steps executed successfully.`);
+      recordRun({ taskType: activeRun.goal.slice(0, 50), success: true });
     } else if (activeRun.status === "failed") {
       addMessage("system", `❌ Task failed: ${activeRun.error_message || "An error occurred"}`);
+      recordRun({ taskType: activeRun.goal.slice(0, 50), success: false });
     }
   }, [activeRun?.status]);
 
@@ -97,6 +109,13 @@ export function AgentChatInterface() {
       <div className="flex-1 flex flex-col">
         <Card className="flex-1 flex flex-col">
           <CardContent className="flex-1 flex flex-col p-4 gap-4">
+            {/* Trust promotion banner */}
+            <TrustPromotionBanner
+              promotion={pendingPromotion}
+              onAccept={(taskType, newTier) => acceptPromotion({ taskType, newTier })}
+              onDismiss={dismissPromotion}
+            />
+
             {/* Messages */}
             <ScrollArea className="flex-1 min-h-0">
               <div className="space-y-4 pr-4">

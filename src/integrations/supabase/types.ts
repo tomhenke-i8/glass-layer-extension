@@ -1753,6 +1753,48 @@ export type Database = {
         }
         Relationships: []
       }
+      shared_pages: {
+        Row: {
+          collaborator_ids: string[] | null
+          content: Json
+          created_at: string
+          id: string
+          is_public: boolean
+          owner_id: string
+          page_type: string
+          slug: string
+          title: string
+          updated_at: string
+          view_count: number
+        }
+        Insert: {
+          collaborator_ids?: string[] | null
+          content?: Json
+          created_at?: string
+          id?: string
+          is_public?: boolean
+          owner_id: string
+          page_type?: string
+          slug: string
+          title: string
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          collaborator_ids?: string[] | null
+          content?: Json
+          created_at?: string
+          id?: string
+          is_public?: boolean
+          owner_id?: string
+          page_type?: string
+          slug?: string
+          title?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           created_at: string
@@ -1852,6 +1894,45 @@ export type Database = {
         }
         Relationships: []
       }
+      task_trust_scores: {
+        Row: {
+          auto_promoted_at: string | null
+          consent_tier: string
+          created_at: string
+          id: string
+          last_run_at: string | null
+          successful_runs: number
+          task_type: string
+          total_runs: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          auto_promoted_at?: string | null
+          consent_tier?: string
+          created_at?: string
+          id?: string
+          last_run_at?: string | null
+          successful_runs?: number
+          task_type: string
+          total_runs?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          auto_promoted_at?: string | null
+          consent_tier?: string
+          created_at?: string
+          id?: string
+          last_run_at?: string | null
+          successful_runs?: number
+          task_type?: string
+          total_runs?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       template_activity: {
         Row: {
           activity_type: string
@@ -1944,6 +2025,62 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      user_creations: {
+        Row: {
+          content: Json
+          created_at: string
+          creation_type: string
+          id: string
+          metadata: Json | null
+          share_url: string | null
+          shared_page_id: string | null
+          status: string
+          thumbnail_url: string | null
+          title: string
+          updated_at: string
+          user_id: string
+          view_count: number
+        }
+        Insert: {
+          content?: Json
+          created_at?: string
+          creation_type?: string
+          id?: string
+          metadata?: Json | null
+          share_url?: string | null
+          shared_page_id?: string | null
+          status?: string
+          thumbnail_url?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+          view_count?: number
+        }
+        Update: {
+          content?: Json
+          created_at?: string
+          creation_type?: string
+          id?: string
+          metadata?: Json | null
+          share_url?: string | null
+          shared_page_id?: string | null
+          status?: string
+          thumbnail_url?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+          view_count?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_creations_shared_page_id_fkey"
+            columns: ["shared_page_id"]
+            isOneToOne: false
+            referencedRelation: "shared_pages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_preferences: {
         Row: {
