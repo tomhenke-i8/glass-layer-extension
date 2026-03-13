@@ -21,13 +21,15 @@ import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 import { cn } from "@/lib/utils";
 import glassIcon from "@/assets/glass-ai-icon-purple.png";
 
-// Consumer-first navigation — simple, clear, outcome-oriented
-const consumerNav = [
-  { to: "/dashboard", icon: Home, label: "Home" },
-  { to: "/agent", icon: Sparkles, label: "Do" },
-  { to: "/contacts", icon: Users, label: "People" },
-  { to: "/scheduling", icon: CalendarDays, label: "Schedule" },
-];
+// Nav items are now functions that accept persona config labels
+function getConsumerNav(labels: PersonaConfig["navLabels"]) {
+  return [
+    { to: "/dashboard", icon: Home, label: labels.home },
+    { to: "/agent", icon: Sparkles, label: labels.tasks },
+    { to: "/contacts", icon: Users, label: labels.contacts },
+    { to: "/scheduling", icon: CalendarDays, label: labels.schedule },
+  ];
+}
 
 // Pro tools — revealed on toggle
 const proNav = [
@@ -37,7 +39,7 @@ const proNav = [
   { to: "/templates", icon: LayoutTemplate, label: "Templates" },
   { to: "/marketplace", icon: Package, label: "Marketplace" },
   { to: "/followups", icon: Brain, label: "Follow-ups" },
-  { to: "/chat", icon: MessageCircle, label: "Chat" },
+  { to: "/chat", icon: MessageCircle, label: labels => labels.chat },
   { to: "/coach", icon: Compass, label: "Companion" },
 ];
 
