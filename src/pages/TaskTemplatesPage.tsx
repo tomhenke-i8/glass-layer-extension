@@ -450,7 +450,66 @@ const TEMPLATES: TaskTemplate[] = [
     ] },
   },
 
-  // ── Maintenance ──
+  // ── Developer ──
+  {
+    id: "document-repo",
+    title: "Document My Repo",
+    description: "Read your GitHub codebase, understand the architecture, and generate a comprehensive README with install instructions, API docs, and architecture overview — then open a PR.",
+    category: "Developer",
+    icon: <FileCode className="h-5 w-5" />,
+    estimatedSteps: 6,
+    riskLevel: "medium",
+    badge: "new",
+    template_json: { steps: [
+      { action_type: "web_navigate", description: "Navigate to your GitHub repository", consent_required: true, params: { url: "https://github.com" } },
+      { action_type: "web_screenshot", description: "Read project structure and key files (package.json, src/)", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Analyze codebase architecture, dependencies, and patterns", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Generate README with install steps, usage, API reference, and architecture overview", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Create new branch 'docs/auto-readme'", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Open Pull Request with generated documentation", consent_required: true, params: {} },
+    ] },
+  },
+  {
+    id: "audit-dependencies",
+    title: "Audit & Fix My Dependencies",
+    description: "Read your package manifest, check for outdated packages and known CVEs — then create a prioritized update PR explaining WHY each change matters.",
+    category: "Developer",
+    icon: <Package className="h-5 w-5" />,
+    estimatedSteps: 6,
+    riskLevel: "medium",
+    badge: "new",
+    template_json: { steps: [
+      { action_type: "web_navigate", description: "Navigate to your GitHub repository", consent_required: true, params: { url: "https://github.com" } },
+      { action_type: "web_screenshot", description: "Read package.json / requirements.txt / Cargo.toml", consent_required: false, params: {} },
+      { action_type: "web_navigate", description: "Check CVE databases and advisories for vulnerabilities", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Generate prioritized update plan — critical security fixes first, then maintenance", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Create branch 'chore/dependency-audit' with safe updates", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Open Pull Request with per-package explanations", consent_required: true, params: {} },
+    ] },
+  },
+
+  // ── Creator ──
+  {
+    id: "repurpose-everywhere",
+    title: "Repurpose & Cross-Post Everywhere",
+    description: "Take one piece of content and adapt it for X, LinkedIn, and Instagram — then navigate to each platform and post via browser.",
+    category: "Creator",
+    icon: <Globe className="h-5 w-5" />,
+    estimatedSteps: 7,
+    riskLevel: "high",
+    badge: "new",
+    template_json: { steps: [
+      { action_type: "web_navigate", description: "Open your source content (blog post, video, or thread)", consent_required: true, params: {} },
+      { action_type: "web_screenshot", description: "Capture content for analysis", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Adapt content into platform-specific formats (thread, caption, post)", consent_required: true, params: {} },
+      { action_type: "web_navigate", description: "Navigate to X and compose thread", consent_required: true, params: {} },
+      { action_type: "web_navigate", description: "Navigate to LinkedIn and paste adapted post", consent_required: true, params: {} },
+      { action_type: "web_navigate", description: "Navigate to Instagram and prepare caption", consent_required: true, params: {} },
+      { action_type: "web_click", description: "Post to each platform with your approval", consent_required: true, params: {} },
+    ] },
+  },
+
+
   {
     id: "weekly-backup",
     title: "Weekly Data Backup",
