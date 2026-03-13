@@ -4,6 +4,7 @@ import { MessageCircle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Navbar from "@/components/landing/Navbar";
 import Hero from "@/components/landing/Hero";
+import ThreeViews from "@/components/landing/ThreeViews";
 import Features from "@/components/landing/Features";
 import Comparison from "@/components/landing/Comparison";
 import HowItWorks from "@/components/landing/HowItWorks";
@@ -22,11 +23,12 @@ const LandingPage = () => {
     <div className="min-h-screen bg-background">
       <ErrorBoundary><Navbar /></ErrorBoundary>
       <ErrorBoundary><Hero /></ErrorBoundary>
+      <ErrorBoundary><ThreeViews /></ErrorBoundary>
+      <ErrorBoundary><HowItWorks /></ErrorBoundary>
+      <ErrorBoundary><Comparison /></ErrorBoundary>
       <div id="features">
         <ErrorBoundary><Features /></ErrorBoundary>
       </div>
-      <ErrorBoundary><HowItWorks /></ErrorBoundary>
-      <ErrorBoundary><Comparison /></ErrorBoundary>
       <div id="usecases">
         <ErrorBoundary><UseCases /></ErrorBoundary>
       </div>
