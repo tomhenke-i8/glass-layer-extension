@@ -118,7 +118,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
         </p>
       </motion.div>
 
-      {/* ── System Status — terminal-style readout ── */}
+      {/* ── System Status ── */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -126,45 +126,55 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
         className="grid grid-cols-2 lg:grid-cols-4 gap-2"
       >
         {SYSTEM_STATUS.map((s) => (
-          <div key={s.label} className="border border-oc-border bg-oc-surface/60 p-3 rounded-md">
-            <span className="text-[10px] text-oc-muted uppercase tracking-widest block mb-1 font-mono">{s.label}</span>
-            <span className={`text-sm font-bold font-mono ${s.ok ? "text-oc-teal" : "text-oc-coral-dim"}`}>{s.value}</span>
+          <div key={s.label} className={cx.statusBg}>
+            <span className={`text-[10px] uppercase tracking-widest block mb-1 ${cx.font} ${cx.muted}`}>{s.label}</span>
+            <span className={`text-sm font-bold ${cx.font} ${s.ok ? cx.teal : cx.accentDim}`}>{s.value}</span>
           </div>
         ))}
       </motion.div>
 
-      {/* ── Quick Start terminal — matches openclaw.ai code block style ── */}
+      {/* ── Quick Start terminal ── */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15 }}
-        className="border border-oc-border rounded-lg overflow-hidden"
+        className={modernTheme 
+          ? "border border-border/50 rounded-2xl overflow-hidden bg-card/60 backdrop-blur-sm"
+          : "border border-oc-border rounded-lg overflow-hidden"
+        }
       >
-        <div className="flex items-center gap-2 px-4 py-2.5 bg-oc-surface/80 border-b border-oc-border">
+        <div className={`flex items-center gap-2 px-4 py-2.5 border-b ${
+          modernTheme ? "bg-secondary/50 border-border/50" : "bg-oc-surface/80 border-oc-border"
+        }`}>
           <div className="flex gap-1.5">
-            <div className="w-2.5 h-2.5 rounded-full bg-oc-coral" />
+            <div className={`w-2.5 h-2.5 rounded-full ${modernTheme ? "bg-destructive/60" : "bg-oc-coral"}`} />
             <div className="w-2.5 h-2.5 rounded-full" style={{ background: "hsl(45 80% 55%)" }} />
-            <div className="w-2.5 h-2.5 rounded-full bg-oc-teal" />
+            <div className={`w-2.5 h-2.5 rounded-full ${modernTheme ? "bg-primary" : "bg-oc-teal"}`} />
           </div>
-          <span className="text-[10px] text-oc-muted uppercase tracking-widest font-mono ml-2">Agent Terminal</span>
+          <span className={`text-[10px] uppercase tracking-widest ml-2 ${cx.font} ${cx.muted}`}>Agent Terminal</span>
         </div>
-        <form onSubmit={handleCmd} className="bg-oc-bg/90 p-4">
-          <div className="text-xs text-oc-muted font-mono mb-3">
-            <span className="text-oc-muted/60"># Works everywhere. Installs everything. You're welcome. 🦞</span>
-          </div>
+        <form onSubmit={handleCmd} className={`p-4 ${cx.input}`}>
+          {!modernTheme && (
+            <div className="text-xs text-oc-muted font-mono mb-3">
+              <span className="text-oc-muted/60"># Works everywhere. Installs everything. You're welcome. 🦞</span>
+            </div>
+          )}
           <div className="flex items-center gap-2">
-            <span className="text-oc-teal font-mono text-sm font-bold">❯</span>
+            <span className={`text-sm font-bold ${cx.font} ${cx.teal}`}>❯</span>
             <input
               value={cmdInput}
               onChange={(e) => setCmdInput(e.target.value)}
               placeholder="Define goal for agent execution..."
-              className="flex-1 bg-transparent text-sm text-foreground placeholder:text-oc-muted/50 outline-none font-mono"
+              className={`flex-1 bg-transparent text-sm text-foreground outline-none ${cx.font} placeholder:${cx.muted}/50`}
             />
             <Button 
               type="submit" 
               size="sm" 
-              variant="ghost" 
-              className="text-oc-coral hover:text-oc-coral hover:bg-oc-coral/10 h-7 px-3 rounded-md font-mono text-xs"
+              variant={modernTheme ? "default" : "ghost"}
+              className={modernTheme 
+                ? "h-7 px-3 rounded-lg text-xs"
+                : "text-oc-coral hover:text-oc-coral hover:bg-oc-coral/10 h-7 px-3 rounded-md font-mono text-xs"
+              }
             >
               <Play className="h-3 w-3 mr-1" /> RUN
             </Button>
@@ -182,25 +192,28 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
           className="lg:col-span-3 space-y-3"
         >
           <div className="flex items-center gap-2">
-            <span className="text-oc-coral font-bold">❯</span>
-            <h2 className="text-xs text-oc-coral uppercase tracking-widest font-bold">Agent Run Log</h2>
+            {!modernTheme && <span className="text-oc-coral font-bold">❯</span>}
+            <h2 className={`text-xs uppercase tracking-widest font-bold ${cx.heading}`}>Agent Run Log</h2>
           </div>
-          <div className="border border-oc-border bg-oc-surface/40 rounded-md divide-y divide-oc-border">
+          <div className={`divide-y ${modernTheme ? "divide-border/30" : "divide-oc-border"} ${cx.surface}`}>
             {RECENT_RUNS.map((run, i) => (
               <div key={i} className="p-3 flex items-start gap-3">
-                <div className="w-2 h-2 rounded-full bg-oc-coral-dim mt-1.5 shrink-0" />
+                <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${modernTheme ? "bg-muted-foreground" : "bg-oc-coral-dim"}`} />
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs text-foreground/80 font-medium font-mono">{run.status}</p>
-                  <p className="text-[11px] text-oc-muted mt-0.5">{run.goal}</p>
+                  <p className={`text-xs font-medium ${cx.font} text-foreground/80`}>{run.status}</p>
+                  <p className={`text-[11px] mt-0.5 ${cx.muted}`}>{run.goal}</p>
                 </div>
-                <span className="text-[10px] text-oc-muted/60 shrink-0 font-mono">{run.time}</span>
+                <span className={`text-[10px] shrink-0 ${cx.font} ${cx.muted}`}>{run.time}</span>
               </div>
             ))}
           </div>
           <Button
-            variant="ghost"
+            variant={modernTheme ? "outline" : "ghost"}
             size="sm"
-            className="text-oc-teal hover:text-oc-teal hover:bg-oc-teal/10 rounded-md text-xs gap-1.5 w-full justify-center font-mono"
+            className={modernTheme 
+              ? "text-xs gap-1.5 w-full justify-center rounded-xl"
+              : "text-oc-teal hover:text-oc-teal hover:bg-oc-teal/10 rounded-md text-xs gap-1.5 w-full justify-center font-mono"
+            }
             onClick={() => navigate("/agent")}
           >
             <Zap className="h-3 w-3" /> Launch New Agent Run
@@ -215,10 +228,10 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
           className="lg:col-span-2 space-y-3"
         >
           <div className="flex items-center gap-2">
-            <span className="text-oc-coral font-bold">❯</span>
-            <h2 className="text-xs text-oc-coral uppercase tracking-widest font-bold">System Config</h2>
+            {!modernTheme && <span className="text-oc-coral font-bold">❯</span>}
+            <h2 className={`text-xs uppercase tracking-widest font-bold ${cx.heading}`}>System Config</h2>
           </div>
-          <div className="border border-oc-border bg-oc-surface/40 rounded-md p-3 space-y-3 text-xs font-mono">
+          <div className={`p-3 space-y-3 text-xs ${cx.font} ${cx.surface}`}>
             {[
               { key: "execution_mode", val: "local", icon: Server },
               { key: "consent_gate", val: "per-action", icon: Shield },
@@ -227,15 +240,15 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
               { key: "pii_redaction", val: "active", icon: Eye },
             ].map(cfg => (
               <div key={cfg.key} className="flex items-center gap-2">
-                <cfg.icon className="h-3 w-3 text-oc-coral-dim shrink-0" />
-                <span className="text-oc-muted">{cfg.key}:</span>
-                <span className="text-oc-teal ml-auto">{cfg.val}</span>
+                <cfg.icon className={`h-3 w-3 shrink-0 ${cx.accentDim}`} />
+                <span className={cx.muted}>{cfg.key}:</span>
+                <span className={`ml-auto ${cx.teal}`}>{cfg.val}</span>
               </div>
             ))}
           </div>
 
-          <div className="border border-oc-border bg-oc-surface/40 rounded-md p-3 space-y-2">
-            <h3 className="text-[10px] text-oc-muted uppercase tracking-widest font-mono">Quick Access</h3>
+          <div className={`p-3 space-y-2 ${cx.surface}`}>
+            <h3 className={`text-[10px] uppercase tracking-widest ${cx.font} ${cx.muted}`}>Quick Access</h3>
             {[
               { label: "Agent Runs", to: "/agent", icon: Zap },
               { label: "Scheduler", to: "/scheduling", icon: Clock },
@@ -245,7 +258,11 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
               <button
                 key={link.label}
                 onClick={() => navigate(link.to)}
-                className="w-full flex items-center gap-2 p-2 text-xs text-oc-muted hover:text-oc-teal hover:bg-oc-teal/5 transition-colors rounded-md font-mono"
+                className={`w-full flex items-center gap-2 p-2 text-xs transition-colors ${cx.font} ${
+                  modernTheme 
+                    ? "text-muted-foreground hover:text-primary hover:bg-primary/5 rounded-lg"
+                    : "text-oc-muted hover:text-oc-teal hover:bg-oc-teal/5 rounded-md"
+                }`}
               >
                 <link.icon className="h-3 w-3" />
                 <span className="flex-1 text-left">{link.label}</span>
@@ -254,11 +271,14 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
             ))}
           </div>
 
-          {/* Safety disclaimer — honest about what this is */}
-          <div className="border border-oc-teal/20 bg-oc-teal/5 rounded-md p-3">
-            <p className="text-[10px] text-oc-teal/80 font-mono leading-relaxed">
+          {/* Safety disclaimer */}
+          <div className={modernTheme 
+            ? "border border-primary/20 bg-primary/5 rounded-xl p-3"
+            : "border border-oc-teal/20 bg-oc-teal/5 rounded-md p-3"
+          }>
+            <p className={`text-[10px] leading-relaxed ${cx.font} ${modernTheme ? "text-primary/80" : "text-oc-teal/80"}`}>
               🛡️ Glass safety layer active. All actions require your explicit consent. 
-              Switch to Consumer or Professional mode in Settings for a guided experience.
+              Switch to Personal or Professional mode in Settings for a guided experience.
             </p>
           </div>
         </motion.div>
