@@ -104,9 +104,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
+  const { persona, config } = usePersona();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [proMode, setProMode] = useState(() => localStorage.getItem("glass-pro-mode") === "true");
   useAchievementCelebration();
+
+  const isPersonal = persona === "personal";
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
