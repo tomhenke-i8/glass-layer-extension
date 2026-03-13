@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useAgentRun } from "@/hooks/useAgentRun";
+import { useTemplateActivity } from "@/hooks/useTemplateActivity";
 import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { Switch } from "@/components/ui/switch";
