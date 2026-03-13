@@ -181,7 +181,16 @@ export default function Dashboard() {
   }
 
   return (
+    <>
+      {showProgressiveOnboarding && (
+        <ProgressiveOnboarding
+          onComplete={() => dismissWelcome()}
+          onSkip={() => dismissWelcome()}
+        />
+      )}
     <div className="space-y-8 animate-slide-up">
+      {/* Setup checklist for returning users with incomplete setup */}
+      <SetupChecklist />
       {/* Hero section */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
