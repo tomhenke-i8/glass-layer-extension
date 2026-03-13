@@ -86,6 +86,8 @@ export default function Dashboard() {
   const { tier, sessionCount } = useUserTier();
   useTierCelebration();
   usePageTitle("Dashboard");
+  const { preferences, needsOnboarding } = useUserPreferences();
+  const { progress } = useOnboardingProgress();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
