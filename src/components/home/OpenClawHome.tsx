@@ -288,6 +288,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
         isOpen={chatOpen}
         onClose={() => setChatOpen(false)}
         initialQuery={chatInitialQuery}
+        taskMode={true}
       />
     </div>
   );
