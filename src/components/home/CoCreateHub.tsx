@@ -11,6 +11,9 @@ import {
   Music, Film, Image, FileText, Sparkles, ArrowRight,
   Palette, Mic, BookOpen, Video, Wand2
 } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import CoCreationFlow, { 
   CO_CREATION_TEMPLATES, 
