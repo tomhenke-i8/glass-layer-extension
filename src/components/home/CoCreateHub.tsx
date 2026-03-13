@@ -128,6 +128,7 @@ interface CoCreateHubProps {
 }
 
 export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
+  const { user } = useAuth();
   const [activeTemplate, setActiveTemplate] = useState<CoCreationTemplate | null>(null);
 
   const handleCardClick = (id: string) => {
@@ -137,7 +138,25 @@ export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
     }
   };
 
-  const handleComplete = (preview: CoCreationPreview, answers: Record<string, string>) => {
+  const handleComplete = async (preview: CoCreationPreview, answers: Record<string, string>) => {
+    // Persist creation to database
+    if (user) {
+      const { error } = await supabase.from("user_creations").insert({
+        user_id: user.id,
+        title: preview.title,
+        creation_type: activeTemplate?.id || "custom",
+        content: { answers, preview: { subtitle: preview.subtitle, sections: preview.sections, style: preview.style, suggestedColors: preview.suggestedColors } },
+        metadata: { template_name: activeTemplate?.name },
+        status: "draft",
+      });
+      if (error) {
+        console.error("Failed to save creation:", error);
+        toast.error("Failed to save your creation");
+      } else {
+        toast.success("Creation saved! Opening AI assistant...");
+      }
+    }
+
     const prompt = `I used the co-creation flow for "${activeTemplate?.name}". Title: "${preview.title}". Details: ${JSON.stringify(answers)}. Style: ${preview.style}. Please create this for me.`;
     setActiveTemplate(null);
     onLaunch(prompt);
