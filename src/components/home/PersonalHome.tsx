@@ -204,7 +204,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           <h2 className="text-lg font-semibold text-foreground">Create & Share</h2>
           <span className="text-xs text-muted-foreground ml-auto">Guided by Glass</span>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FLAGSHIP_AGENT_TASKS.map((task, i) => (
             <motion.button
               key={task.title}
