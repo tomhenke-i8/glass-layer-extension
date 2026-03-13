@@ -21,6 +21,7 @@ import PersonaSelector from "@/components/onboarding/PersonaSelector";
 import PersonalHome from "@/components/home/PersonalHome";
 import ProfessionalHome from "@/components/home/ProfessionalHome";
 import OpenClawHome from "@/components/home/OpenClawHome";
+import { HubHandoffBanner } from "@/components/HubHandoffBanner";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
@@ -178,11 +179,22 @@ export default function Dashboard() {
 
   // Persona-specific home screens
   if (welcomeDismissed) {
-    if (persona === "openclaw") return <OpenClawHome displayName={profile?.display_name || undefined} />;
-    if (persona === "professional") return <ProfessionalHome displayName={profile?.display_name || undefined} />;
-    return <PersonalHome displayName={profile?.display_name || undefined} />;
+    const HomeComponent = persona === "openclaw" ? OpenClawHome
+      : persona === "professional" ? ProfessionalHome
+      : PersonalHome;
+    return (
+      <>
+        <HubHandoffBanner />
+        <HomeComponent displayName={profile?.display_name || undefined} />
+      </>
+    );
   }
 
   // Fallback
-  return <PersonalHome displayName={profile?.display_name || undefined} />;
+  return (
+    <>
+      <HubHandoffBanner />
+      <PersonalHome displayName={profile?.display_name || undefined} />
+    </>
+  );
 }
