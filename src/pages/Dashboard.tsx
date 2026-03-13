@@ -21,6 +21,10 @@ import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
 import DashboardCharts from "@/components/DashboardCharts";
 
 import ActivityPulse from "@/components/ActivityPulse";
+import SetupChecklist from "@/components/onboarding/SetupChecklist";
+import ProgressiveOnboarding from "@/components/onboarding/ProgressiveOnboarding";
+import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
@@ -82,6 +86,8 @@ export default function Dashboard() {
   const { tier, sessionCount } = useUserTier();
   useTierCelebration();
   usePageTitle("Dashboard");
+  const { preferences, needsOnboarding } = useUserPreferences();
+  const { progress } = useOnboardingProgress();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
@@ -132,11 +138,17 @@ export default function Dashboard() {
     setWelcomeDismissed(true);
   };
 
+  // Show progressive onboarding for brand-new users who haven't completed it
+  const showProgressiveOnboarding = needsOnboarding && !progress.welcome_done && !welcomeDismissed;
+
   // New users see the welcome card (unless dismissed)
-  if (tier === "new" && !welcomeDismissed) {
+  if (tier === "new" && !welcomeDismissed && !showProgressiveOnboarding) {
     return (
       <div className="space-y-8 animate-slide-up max-w-2xl mx-auto">
         <WelcomeCard onDismiss={dismissWelcome} />
+
+        {/* Setup checklist nudges */}
+        <SetupChecklist />
 
         {/* Simple search bar even for new users */}
         <form
@@ -169,7 +181,16 @@ export default function Dashboard() {
   }
 
   return (
+    <>
+      {showProgressiveOnboarding && (
+        <ProgressiveOnboarding
+          onComplete={() => dismissWelcome()}
+          onSkip={() => dismissWelcome()}
+        />
+      )}
     <div className="space-y-8 animate-slide-up">
+      {/* Setup checklist for returning users with incomplete setup */}
+      <SetupChecklist />
       {/* Hero section */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
@@ -269,6 +290,7 @@ export default function Dashboard() {
         </div>
       </div>
     </div>
+    </>
   );
 }
 

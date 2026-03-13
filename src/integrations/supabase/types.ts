@@ -1923,6 +1923,7 @@ export type Database = {
           monitoring_mode: string
           onboarding_completed: boolean
           onboarding_completed_at: string | null
+          onboarding_progress: Json
           pii_masking: boolean
           privacy_mode: string
           report_dimensions: Json
@@ -1942,6 +1943,7 @@ export type Database = {
           monitoring_mode?: string
           onboarding_completed?: boolean
           onboarding_completed_at?: string | null
+          onboarding_progress?: Json
           pii_masking?: boolean
           privacy_mode?: string
           report_dimensions?: Json
@@ -1961,6 +1963,7 @@ export type Database = {
           monitoring_mode?: string
           onboarding_completed?: boolean
           onboarding_completed_at?: string | null
+          onboarding_progress?: Json
           pii_masking?: boolean
           privacy_mode?: string
           report_dimensions?: Json
