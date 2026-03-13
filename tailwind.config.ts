@@ -69,6 +69,16 @@ export default {
           border: "hsl(var(--sidebar-border))",
           ring: "hsl(var(--sidebar-ring))",
         },
+        oc: {
+          bg: "hsl(var(--oc-bg))",
+          surface: "hsl(var(--oc-surface))",
+          coral: "hsl(var(--oc-coral))",
+          "coral-dim": "hsl(var(--oc-coral-dim))",
+          teal: "hsl(var(--oc-teal))",
+          "teal-dim": "hsl(var(--oc-teal-dim))",
+          border: "hsl(var(--oc-border))",
+          muted: "hsl(var(--oc-muted))",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
