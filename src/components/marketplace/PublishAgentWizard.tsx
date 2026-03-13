@@ -279,8 +279,56 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
           </div>
         )}
 
-        {/* Step 3: Preview */}
+        {/* Step 3: Pricing */}
         {step === 2 && (
+          <div className="space-y-4 py-2">
+            <p className="text-sm text-muted-foreground">
+              Set your price and describe what makes your agent valuable. Free agents get more installs, but great agents earn great creators money.
+            </p>
+            <div>
+              <label className="text-sm font-medium">Price (USD)</label>
+              <div className="flex items-center gap-2 mt-1">
+                <span className="text-sm text-muted-foreground">$</span>
+                <Input
+                  type="number"
+                  min={0}
+                  step={1}
+                  value={priceCents === 0 ? "" : (priceCents / 100).toFixed(2)}
+                  onChange={e => setPriceCents(Math.round(parseFloat(e.target.value || "0") * 100))}
+                  placeholder="0.00 (free)"
+                  className="max-w-[140px]"
+                />
+                {priceCents === 0 && <Badge variant="secondary" className="text-xs">Free</Badge>}
+              </div>
+              {priceCents > 0 && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  You earn ${((priceCents * 0.75) / 100).toFixed(2)} per install (75% revenue share)
+                </p>
+              )}
+            </div>
+            <div>
+              <label className="text-sm font-medium">Key Features & Benefits</label>
+              <Textarea
+                value={features}
+                onChange={e => setFeatures(e.target.value)}
+                placeholder={"One feature per line, e.g.:\nAutomates LinkedIn outreach\nPersonalizes every message\nTracks response rates"}
+                rows={4}
+              />
+              <p className="text-xs text-muted-foreground mt-1">These appear on your agent's listing page</p>
+            </div>
+            <div>
+              <label className="text-sm font-medium">Who is this for?</label>
+              <Input
+                value={targetAudience}
+                onChange={e => setTargetAudience(e.target.value)}
+                placeholder="e.g. Sales teams, solopreneurs, parents..."
+              />
+            </div>
+          </div>
+        )}
+
+        {/* Step 4: Preview */}
+        {step === 3 && (
           <div className="space-y-4 py-2">
             <div className="flex items-center gap-2 text-sm font-medium text-primary">
               <Eye className="h-4 w-4" /> Preview — this is how your agent will appear
