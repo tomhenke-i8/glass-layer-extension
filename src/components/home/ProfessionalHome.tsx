@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import {
   TrendingUp, Users, Mail, Calendar, Target, ArrowRight,
   BarChart3, Clock, Briefcase, Search, MessageCircle,
-  FileText, Sparkles, Phone, DollarSign, Zap
+  FileText, Sparkles, Phone, DollarSign, Zap, Globe,
+  Shield, Rocket, RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,10 +13,35 @@ import { useNavigate } from "react-router-dom";
 import InlineChatSheet from "@/components/InlineChatSheet";
 
 const KPI_CARDS = [
-  { label: "Pipeline", value: "$0", sub: "0 active deals", icon: DollarSign, color: "text-emerald-400" },
-  { label: "This Week", value: "0", sub: "meetings scheduled", icon: Calendar, color: "text-blue-400" },
-  { label: "Outreach", value: "0", sub: "emails sent", icon: Mail, color: "text-amber-400" },
-  { label: "Contacts", value: "0", sub: "in your CRM", icon: Users, color: "text-violet-400" },
+  { label: "Pipeline", value: "$0", sub: "0 active deals", icon: DollarSign, color: "text-success" },
+  { label: "This Week", value: "0", sub: "meetings scheduled", icon: Calendar, color: "text-primary" },
+  { label: "Outreach", value: "0", sub: "emails sent", icon: Mail, color: "text-accent" },
+  { label: "Contacts", value: "0", sub: "in your CRM", icon: Users, color: "text-primary" },
+];
+
+// Flagship turnkey services — the "it just works" ecosystem
+const FLAGSHIP_TASKS = [
+  {
+    icon: Shield,
+    title: "Audit My Website",
+    description: "Full marketing, SEO, and accessibility analysis. Get a professional report in 30 seconds — powered by SiteElev8.",
+    action: "Run a full website audit on my site",
+    tag: "New",
+  },
+  {
+    icon: Globe,
+    title: "Launch a Business Site",
+    description: "One click. Professional website with your domain, lead capture forms, and email set up. Hosted and managed.",
+    action: "Launch a professional website for my business",
+    tag: "New",
+  },
+  {
+    icon: RefreshCw,
+    title: "Refresh My Website",
+    description: "Is your site outdated? Glass analyzes it against modern standards and rebuilds it — same domain, better everything.",
+    action: "Analyze my current website and suggest a modern refresh",
+    tag: "Coming Soon",
+  },
 ];
 
 const ACTION_PROMPTS = [
@@ -92,7 +118,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         transition={{ delay: 0.1 }}
         className="grid grid-cols-2 lg:grid-cols-4 gap-3"
       >
-        {KPI_CARDS.map((kpi, i) => (
+        {KPI_CARDS.map((kpi) => (
           <Card key={kpi.label} className="border-border bg-card/80 backdrop-blur-sm">
             <CardContent className="p-4">
               <div className="flex items-center justify-between mb-2">
@@ -119,9 +145,49 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
           placeholder="What do you need done? e.g. 'Follow up with Sarah from Acme'"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="h-12 rounded-xl border-border bg-card pl-12 pr-4 text-sm placeholder:text-muted-foreground/60 focus-visible:ring-blue-500/50"
+          className="h-12 rounded-xl border-border bg-card pl-12 pr-4 text-sm placeholder:text-muted-foreground/60 focus-visible:ring-primary/50"
         />
       </motion.form>
+
+      {/* Flagship: Turnkey Business Services */}
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.18 }}
+      >
+        <div className="flex items-center gap-2 mb-4">
+          <Rocket className="w-4 h-4 text-primary" />
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Turnkey Services</h2>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {FLAGSHIP_TASKS.map((task, i) => (
+            <motion.button
+              key={task.title}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.22 + i * 0.06 }}
+              onClick={() => openChat(task.action)}
+              className="relative text-left p-5 rounded-xl border border-border bg-card/80 hover:border-primary/30 hover:bg-secondary/30 transition-all group"
+            >
+              {task.tag && (
+                <span className={`absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                  task.tag === "New" 
+                    ? "bg-primary/20 text-primary" 
+                    : "bg-muted text-muted-foreground"
+                }`}>
+                  {task.tag}
+                </span>
+              )}
+              <task.icon className="w-7 h-7 text-primary mb-3" />
+              <h3 className="font-semibold text-foreground text-sm mb-1">{task.title}</h3>
+              <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{task.description}</p>
+              <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
+                Get started <ArrowRight className="w-3 h-3" />
+              </span>
+            </motion.button>
+          ))}
+        </div>
+      </motion.section>
 
       {/* Two-column layout: Attention + Actions */}
       <div className="grid gap-6 lg:grid-cols-5">
@@ -129,11 +195,11 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
+          transition={{ delay: 0.3 }}
           className="lg:col-span-3 space-y-4"
         >
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
-            <Zap className="h-4 w-4 text-amber-400" />
+            <Zap className="h-4 w-4 text-accent" />
             Needs Your Attention
           </h2>
 
@@ -160,11 +226,11 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.25 }}
+          transition={{ delay: 0.35 }}
           className="lg:col-span-2 space-y-4"
         >
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider flex items-center gap-2">
-            <MessageCircle className="h-4 w-4 text-blue-400" />
+            <MessageCircle className="h-4 w-4 text-primary" />
             Quick Actions
           </h2>
           <div className="space-y-2">
@@ -172,15 +238,15 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
               <button
                 key={action.label}
                 onClick={() => openChat(action.prompt)}
-                className="w-full flex items-center gap-3 p-3 rounded-xl border border-border bg-card/60 hover:bg-secondary/40 hover:border-blue-500/20 transition-all group text-left"
+                className="w-full flex items-center gap-3 p-3 rounded-xl border border-border bg-card/60 hover:bg-secondary/40 hover:border-primary/20 transition-all group text-left"
               >
-                <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center shrink-0 group-hover:bg-blue-500/20 transition-colors">
-                  <action.icon className="w-4 h-4 text-blue-400" />
+                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                  <action.icon className="w-4 h-4 text-primary" />
                 </div>
                 <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors flex-1">
                   {action.label}
                 </span>
-                <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-blue-400 transition-colors" />
+                <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/40 group-hover:text-primary transition-colors" />
               </button>
             ))}
           </div>

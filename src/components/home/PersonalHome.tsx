@@ -4,7 +4,8 @@ import {
   Heart, Users, Calendar, ShoppingCart, Mail, Phone,
   Gift, Plane, DollarSign, UtensilsCrossed, Sparkles,
   Search, ArrowRight, Star, Clock, Zap, MessageCircle,
-  BookOpen, Home as HomeIcon, Car, Stethoscope
+  BookOpen, Home as HomeIcon, Car, Stethoscope, Globe,
+  Camera, Rocket
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -25,21 +26,49 @@ const SUGGESTED_FOR_YOU: DiscoveryCard[] = [
     title: "Call someone you've been meaning to",
     description: "Glass remembers who you haven't talked to in a while",
     action: "See who to reach out to",
-    gradient: "from-purple-500/20 to-violet-600/10",
+    gradient: "from-primary/20 to-primary/5",
   },
   {
     icon: Calendar,
     title: "Plan your week",
     description: "Block time for what matters before the week runs you",
     action: "Start planning",
-    gradient: "from-indigo-500/20 to-blue-600/10",
+    gradient: "from-primary/15 to-accent/10",
   },
   {
     icon: Mail,
     title: "Catch up on messages",
     description: "Draft replies to people waiting on you",
     action: "Draft replies",
-    gradient: "from-pink-500/20 to-rose-600/10",
+    gradient: "from-primary/20 to-destructive/10",
+  },
+];
+
+// Flagship "turnkey" tasks — the things people wish they'd get around to
+const FLAGSHIP_TASKS = [
+  {
+    icon: Globe,
+    title: "Get a Family Website",
+    description: "One click. Your own family site — photo sharing, events, a place for your people. Custom domain included.",
+    action: "Launch my family site",
+    tag: "New",
+    gradient: "from-primary/25 to-accent/15",
+  },
+  {
+    icon: Calendar,
+    title: "Family Calendar",
+    description: "A shared calendar for everyone. Syncs with video meetings. Birthdays auto-added. No more 'I forgot.'",
+    action: "Set up family calendar",
+    tag: "Coming Soon",
+    gradient: "from-primary/20 to-success/10",
+  },
+  {
+    icon: Camera,
+    title: "Photo Organizer",
+    description: "Glass sorts your photos, finds the best ones, and creates shareable albums. No more camera roll chaos.",
+    action: "Organize my photos",
+    tag: "Coming Soon",
+    gradient: "from-primary/15 to-primary/5",
   },
 ];
 
@@ -122,18 +151,62 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           placeholder="What do you need help with today?"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="h-14 rounded-2xl border-border bg-card pl-12 pr-4 text-base placeholder:text-muted-foreground/60 focus-visible:ring-purple-500"
+          className="h-14 rounded-2xl border-border bg-card pl-12 pr-4 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
         />
       </motion.form>
+
+      {/* Flagship: Turnkey Services */}
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15 }}
+      >
+        <div className="flex items-center gap-2 mb-4">
+          <Rocket className="w-5 h-5 text-primary" />
+          <h2 className="text-lg font-semibold text-foreground">Things You'll Actually Use</h2>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {FLAGSHIP_TASKS.map((task, i) => (
+            <motion.button
+              key={task.title}
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 + i * 0.08 }}
+              onClick={() => openChat(task.action)}
+              className={`relative text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${task.gradient} hover:border-primary/40 transition-all group overflow-hidden`}
+            >
+              {task.tag && (
+                <span className={`absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                  task.tag === "New" 
+                    ? "bg-primary/20 text-primary" 
+                    : "bg-muted text-muted-foreground"
+                }`}>
+                  {task.tag}
+                </span>
+              )}
+              <task.icon className="w-8 h-8 text-primary mb-3" />
+              <h3 className="font-semibold text-foreground text-sm mb-1">
+                {task.title}
+              </h3>
+              <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
+                {task.description}
+              </p>
+              <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
+                {task.action} <ArrowRight className="w-3 h-3" />
+              </span>
+            </motion.button>
+          ))}
+        </div>
+      </motion.section>
 
       {/* Suggested for You row */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.2 }}
+        transition={{ delay: 0.3 }}
       >
         <div className="flex items-center gap-2 mb-4">
-          <Sparkles className="w-5 h-5 text-purple-400" />
+          <Sparkles className="w-5 h-5 text-primary" />
           <h2 className="text-lg font-semibold text-foreground">Suggested for You</h2>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -142,18 +215,18 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
               key={card.title}
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.25 + i * 0.08 }}
+              transition={{ delay: 0.35 + i * 0.08 }}
               onClick={() => openChat(card.action)}
-              className={`text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${card.gradient} hover:border-purple-500/30 transition-all group`}
+              className={`text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${card.gradient} hover:border-primary/30 transition-all group`}
             >
-              <card.icon className="w-8 h-8 text-purple-400 mb-3" />
+              <card.icon className="w-8 h-8 text-primary mb-3" />
               <h3 className="font-semibold text-foreground text-sm mb-1">
                 {card.title}
               </h3>
               <p className="text-xs text-muted-foreground mb-3">
                 {card.description}
               </p>
-              <span className="text-xs text-purple-400 flex items-center gap-1 group-hover:gap-2 transition-all">
+              <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
                 {card.action} <ArrowRight className="w-3 h-3" />
               </span>
             </motion.button>
@@ -167,7 +240,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           key={section.category}
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.35 + si * 0.1 }}
+          transition={{ delay: 0.45 + si * 0.1 }}
         >
           <h2 className="text-lg font-semibold text-foreground mb-4">
             {section.category}
@@ -177,10 +250,10 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
               <button
                 key={item.label}
                 onClick={() => openChat(item.prompt)}
-                className="flex flex-col items-center gap-2 p-4 rounded-xl border border-border bg-card hover:bg-secondary/50 hover:border-purple-500/20 transition-all group text-center"
+                className="flex flex-col items-center gap-2 p-4 rounded-xl border border-border bg-card hover:bg-secondary/50 hover:border-primary/20 transition-all group text-center"
               >
-                <div className="w-10 h-10 rounded-xl bg-purple-500/10 flex items-center justify-center group-hover:bg-purple-500/20 transition-colors">
-                  <item.icon className="w-5 h-5 text-purple-400" />
+                <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                  <item.icon className="w-5 h-5 text-primary" />
                 </div>
                 <span className="text-xs text-muted-foreground group-hover:text-foreground transition-colors leading-tight">
                   {item.label}
@@ -195,7 +268,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.6 }}
+        transition={{ delay: 0.7 }}
         className="flex items-center justify-center gap-6 py-6 border-t border-border text-center"
       >
         {[
