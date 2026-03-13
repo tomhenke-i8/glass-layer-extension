@@ -137,6 +137,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [proMode, setProMode] = useState(() => localStorage.getItem("glass-pro-mode") === "true");
   useAchievementCelebration();
+  const isBrowsing = useIsBrowsing();
 
   const accent = getAccentClasses(persona);
 
