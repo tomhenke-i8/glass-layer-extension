@@ -345,6 +345,21 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
                   </Badge>
                 </div>
                 <p className="text-sm text-muted-foreground">{description}</p>
+                {priceCents > 0 && (
+                  <div className="border-t pt-2 mt-2">
+                    <p className="text-xs font-medium">Price: ${(priceCents / 100).toFixed(2)}</p>
+                    {targetAudience && <p className="text-xs text-muted-foreground">For: {targetAudience}</p>}
+                    {features && (
+                      <ul className="mt-1 space-y-0.5">
+                        {features.split("\n").filter(Boolean).map((f, i) => (
+                          <li key={i} className="text-xs text-muted-foreground flex items-center gap-1">
+                            <Check className="h-2.5 w-2.5 text-primary" /> {f}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
                 {tags.length > 0 && (
                   <div className="flex flex-wrap gap-1">
                     {tags.map(t => <Badge key={t} variant="outline" className="text-xs">{t}</Badge>)}
