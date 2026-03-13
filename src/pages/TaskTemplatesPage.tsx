@@ -795,6 +795,12 @@ function TemplateCard({
               <Badge variant="outline" className={`text-[10px] ${RISK_COLORS[template.riskLevel]}`}>
                 {template.riskLevel} risk
               </Badge>
+              {smartBadge && (
+                <Badge variant="outline" className={`text-[10px] gap-1 ${SMART_BADGE_STYLES[smartBadge.type]}`}>
+                  {smartBadge.type === "trending" ? <Flame className="h-3 w-3" /> : smartBadge.type === "community" ? <Star className="h-3 w-3" /> : <Zap className="h-3 w-3" />}
+                  {smartBadge.label}
+                </Badge>
+              )}
             </div>
           </div>
 
