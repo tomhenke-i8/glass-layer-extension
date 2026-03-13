@@ -3,8 +3,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check } from "lucide-react";
+import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
+import { Textarea } from "@/components/ui/textarea";
 
 const artifacts = [
   {
@@ -53,6 +54,15 @@ const launchChecklist = [
   { task: "Desktop app (Tauri) signed & notarized", done: false },
   { task: "Analytics & error tracking live", done: false },
   { task: "Beta invite codes generated", done: false },
+];
+
+const devResources = [
+  {
+    title: "Launch Readiness Audit Prompt",
+    icon: Terminal,
+    description: "Comprehensive audit prompt for any Lovable/AI-built app — paste into any project's chat to get a full P0/P1/P2 audit.",
+    content: `Please do a detailed launch-readiness audit of this entire application. Analyze every major module/mode and cover: (1) Code quality — stubs, hardcoded mock data, dead-end functions, TODO comments, unused imports; (2) Security — RLS policies, auth gating, exposed keys, client-side role checks; (3) UI/UX — broken flows, empty states, missing loading/error states, accessibility gaps, non-semantic color classes; (4) Architecture — component duplication, God components, missing data fetching, prop drilling, performance bottlenecks (unvirtualized lists, unnecessary re-renders); (5) Process flows — can a user complete every advertised flow end-to-end without hitting a dead end or placeholder? (6) Data integration — which components show real DB data vs hardcoded values? Categorize findings as P0 (blocks launch), P1 (degrades launch), P2 (post-launch). Propose a fix plan.`,
+  },
 ];
 
 const statusIcon = (status: string) => {
@@ -177,6 +187,47 @@ export default function LaunchCommandPage() {
             <Card key={s.label} className="p-4 text-center">
               <div className="text-2xl font-bold text-primary">{s.value}</div>
               <div className="text-xs text-muted-foreground mt-1">{s.label}</div>
+            </Card>
+          ))}
+        </div>
+      </section>
+
+      {/* Dev Resources */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Wrench className="w-5 h-5 text-primary" />
+          <h2 className="text-xl font-semibold text-foreground">Dev Resources</h2>
+        </div>
+        <div className="space-y-4">
+          {devResources.map((r) => (
+            <Card key={r.title} className="p-5 space-y-3">
+              <div className="flex items-center gap-3">
+                <r.icon className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex-1">
+                  <h3 className="font-semibold text-foreground">{r.title}</h3>
+                  <p className="text-sm text-muted-foreground">{r.description}</p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 shrink-0"
+                  onClick={() => {
+                    navigator.clipboard.writeText(r.content);
+                    setCopied(r.title);
+                    toast.success("Prompt copied to clipboard");
+                    setTimeout(() => setCopied(null), 2000);
+                  }}
+                >
+                  {copied === r.title ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  Copy
+                </Button>
+              </div>
+              <Textarea
+                readOnly
+                value={r.content}
+                className="text-xs font-mono bg-muted/50 resize-none"
+                rows={4}
+              />
             </Card>
           ))}
         </div>
