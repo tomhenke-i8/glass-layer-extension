@@ -5,7 +5,8 @@ import {
   Gift, Plane, DollarSign, Sparkles,
   Search, ArrowRight, Star, Clock, Zap, MessageCircle,
   BookOpen, Home as HomeIcon, Car, Stethoscope, Globe,
-  Camera, Rocket, Share2, Link2, PartyPopper, Library
+  Camera, Rocket, Share2, Link2, PartyPopper, Library,
+  Film, Layers
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -75,6 +76,15 @@ const FLAGSHIP_AGENT_TASKS = [
     tag: "Agent Task",
     gradient: "from-primary/20 to-success/10",
     coCreationTemplateId: "gallery",
+  },
+  {
+    icon: Film,
+    title: "Create a Video",
+    description: "Storyboard a short video — YouTube, Reel, explainer, or montage. AI builds the scenes, you launch it.",
+    action: "Help me create a short video with AI-generated scenes",
+    tag: "Creator",
+    gradient: "from-primary/20 to-destructive/10",
+    coCreationTemplateId: "video",
   },
 ];
 
@@ -194,7 +204,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           <h2 className="text-lg font-semibold text-foreground">Create & Share</h2>
           <span className="text-xs text-muted-foreground ml-auto">Guided by Glass</span>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {FLAGSHIP_AGENT_TASKS.map((task, i) => (
             <motion.button
               key={task.title}
@@ -275,6 +285,64 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
             Explore all tasks <ArrowRight className="w-3 h-3" />
           </span>
         </button>
+      </motion.section>
+
+      {/* Discovery Module — "Not a lite version" */}
+      <motion.section
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.5 }}
+      >
+        <div className="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-5">
+          <div className="flex items-start gap-4">
+            <div className="rounded-xl bg-primary/10 p-2.5 shrink-0">
+              <Layers className="w-5 h-5 text-primary" />
+            </div>
+            <div className="flex-1 min-w-0">
+              <h3 className="font-semibold text-foreground text-sm mb-1">
+                Full power. Reconfigured for you.
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed mb-3">
+                Everything the OpenClaw engine can do — agent runs, browser automation, entity graphs, skill libraries — is available here. 
+                This isn't a lite version. It's the same engine, presented the way you actually use it.
+              </p>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => navigate("/agent")}
+                >
+                  <Zap className="w-3 h-3 mr-1" /> Agent Engine
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => navigate("/contacts")}
+                >
+                  <Globe className="w-3 h-3 mr-1" /> Entity Graph
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="text-xs h-7"
+                  onClick={() => navigate("/marketplace")}
+                >
+                  <Rocket className="w-3 h-3 mr-1" /> Marketplace
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="text-xs h-7 text-muted-foreground"
+                  onClick={() => navigate("/settings")}
+                >
+                  Switch to OpenClaw view →
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
       </motion.section>
 
       {/* Quick stats row */}

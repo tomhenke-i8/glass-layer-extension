@@ -11,7 +11,8 @@ import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
-  Palette, Type, Image, Layout, Check, Loader2, MessageCircle
+  Palette, Type, Image, Layout, Check, Loader2, MessageCircle,
+  Video, Film
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -115,10 +116,37 @@ const GALLERY_TEMPLATE: CoCreationTemplate = {
   }),
 };
 
+const VIDEO_CREATOR_TEMPLATE: CoCreationTemplate = {
+  id: "video",
+  name: "Video Creator",
+  icon: Film,
+  questions: [
+    { id: "purpose", question: "What's this video for?", placeholder: "", type: "choice", choices: ["YouTube Short", "Instagram Reel", "Explainer / How-To", "Announcement Video", "Slideshow / Montage", "Other"], required: true },
+    { id: "title", question: "Give it a working title", placeholder: "e.g. Our Italy Trip, Product Launch, How to...", type: "text", required: true },
+    { id: "scenes", question: "Describe 3-5 scenes or key moments (one per line)", placeholder: "Scene 1: Opening shot of the beach at sunset\nScene 2: Family laughing at dinner\nScene 3: Fireworks over the water", type: "textarea", required: true },
+    { id: "style", question: "What visual style?", placeholder: "", type: "choice", choices: ["Cinematic & Dramatic", "Warm & Personal", "Clean & Corporate", "Fun & Energetic", "Retro / Vintage"] },
+    { id: "music_mood", question: "What music mood fits?", placeholder: "", type: "choice", choices: ["Upbeat & Happy", "Calm & Reflective", "Epic & Inspiring", "Playful & Fun", "No music preference"] },
+  ],
+  previewGenerator: (answers) => {
+    const sceneLines = (answers.scenes || "").split("\n").filter(l => l.trim());
+    return {
+      title: answers.title || "Your Video",
+      subtitle: answers.purpose || "Video",
+      sections: [
+        ...sceneLines.map((line, i) => ({ heading: `Scene ${i + 1}`, content: line.replace(/^scene\s*\d+[:\-]?\s*/i, "") })),
+        { heading: "Style", content: `${answers.style || "Cinematic"} — Music: ${answers.music_mood || "Auto"}` },
+      ],
+      style: answers.style?.includes("Clean") ? "minimal" : answers.style?.includes("Fun") ? "playful" : "bold",
+      suggestedColors: answers.style?.includes("Retro") ? "Muted & warm tones" : "Dynamic & vivid",
+    };
+  },
+};
+
 export const CO_CREATION_TEMPLATES: CoCreationTemplate[] = [
   ANNOUNCEMENT_TEMPLATE,
   EVENT_TEMPLATE,
   GALLERY_TEMPLATE,
+  VIDEO_CREATOR_TEMPLATE,
 ];
 
 // ── Main Component ──
