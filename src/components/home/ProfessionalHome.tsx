@@ -46,6 +46,31 @@ const FLAGSHIP_AGENT_TASKS = [
   },
 ];
 
+// Benefits Broker specific tasks
+const BENEFITS_BROKER_TASKS = [
+  {
+    icon: ClipboardList,
+    title: "Plan Comparison",
+    description: "Create a side-by-side benefits plan comparison for your client's open enrollment. Medical, dental, vision.",
+    action: "Create a professional benefits plan comparison document with medical, dental, and vision tiers for my client's open enrollment",
+    tag: "Agent Task",
+  },
+  {
+    icon: HeartPulse,
+    title: "Open Enrollment Kit",
+    description: "Generate employee-facing enrollment guides, FAQs, and timeline communications. Plain language, compliant.",
+    action: "Create an open enrollment communication kit with employee guides, FAQ sheets, and enrollment timeline",
+    tag: "Agent Task",
+  },
+  {
+    icon: Scale,
+    title: "Renewal Analysis",
+    description: "Analyze renewal rates vs. current plans. Identify cost drivers, negotiation points, and alternative carriers.",
+    action: "Help me prepare a renewal analysis presentation comparing current rates with the proposed renewal and market alternatives",
+    tag: "Agent Task",
+  },
+];
+
 const ACTION_PROMPTS = [
   { icon: Phone, label: "Prep for my next call", prompt: "Help me prepare talking points for my next scheduled call" },
   { icon: Mail, label: "Draft a follow-up", prompt: "Draft a follow-up email for my most recent meeting" },
