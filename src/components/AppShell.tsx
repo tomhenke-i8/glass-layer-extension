@@ -135,7 +135,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
   const { persona, config } = usePersona();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [proMode, setProMode] = useState(() => localStorage.getItem("glass-pro-mode") === "true");
+  const [proMode, setProMode] = useState(() => localStorage.getItem("glass-advanced-mode") === "true");
   useAchievementCelebration();
   const isBrowsing = useIsBrowsing();
 
@@ -161,7 +161,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
   useEffect(() => {
-    localStorage.setItem("glass-pro-mode", String(proMode));
+    localStorage.setItem("glass-advanced-mode", String(proMode));
   }, [proMode]);
 
   // OpenClaw uses monospace font for sidebar
@@ -220,13 +220,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom section */}
       <div className="border-t border-border/50 p-3 space-y-2">
-        {/* Pro mode toggle */}
+        {/* Advanced mode toggle */}
         <button
           onClick={() => setProMode(!proMode)}
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
         >
           {proMode ? <ToggleRight className={cn("h-4 w-4", accent.activeText)} /> : <ToggleLeft className="h-4 w-4" />}
-          <span>{proMode ? (isOpenClaw ? "Full Access" : "Pro Mode") : "Simple Mode"}</span>
+          <span>{proMode ? (isOpenClaw ? "Full Access" : "Advanced") : "Simple"}</span>
         </button>
 
         <div className="flex items-center gap-1">
