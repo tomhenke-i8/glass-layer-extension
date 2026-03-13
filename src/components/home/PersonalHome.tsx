@@ -202,7 +202,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
       >
         <div className="flex items-center gap-2 mb-4">
           <Rocket className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-semibold text-foreground">Create & Share</h2>
+          <h2 className="text-lg font-semibold text-foreground">Quick Actions</h2>
           <span className="text-xs text-muted-foreground ml-auto">Guided by Glass</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -235,6 +235,15 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           ))}
         </div>
       </motion.section>
+
+      {/* CoCreate Hub — AI Creative Tools */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.25 }}
+      >
+        <CoCreateHub onLaunch={openChat} />
+      </motion.div>
 
       {/* Suggested for You row */}
       <motion.section
