@@ -138,11 +138,17 @@ export default function Dashboard() {
     setWelcomeDismissed(true);
   };
 
+  // Show progressive onboarding for brand-new users who haven't completed it
+  const showProgressiveOnboarding = needsOnboarding && !progress.welcome_done && !welcomeDismissed;
+
   // New users see the welcome card (unless dismissed)
-  if (tier === "new" && !welcomeDismissed) {
+  if (tier === "new" && !welcomeDismissed && !showProgressiveOnboarding) {
     return (
       <div className="space-y-8 animate-slide-up max-w-2xl mx-auto">
         <WelcomeCard onDismiss={dismissWelcome} />
+
+        {/* Setup checklist nudges */}
+        <SetupChecklist />
 
         {/* Simple search bar even for new users */}
         <form
