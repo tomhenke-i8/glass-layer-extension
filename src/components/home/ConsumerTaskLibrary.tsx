@@ -774,7 +774,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
         </div>
       )}
 
-      {/* Task grid */}
+      {/* Task grid — progressive loading for performance */}
       <ScrollArea className="max-h-[60vh]">
         {grouped ? (
           <div className="space-y-8">
@@ -810,21 +810,31 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-            <AnimatePresence>
-              {filtered.map(task => (
-                <motion.div
-                  key={task.label}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.95 }}
-                  layout
-                >
-                  <TaskCard task={task} onClick={() => setSelectedTask(task)} />
-                </motion.div>
-              ))}
-            </AnimatePresence>
-          </div>
+          <>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+              <AnimatePresence>
+                {visibleFiltered.map(task => (
+                  <motion.div
+                    key={task.label}
+                    initial={{ opacity: 0, scale: 0.95 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.95 }}
+                    layout
+                  >
+                    <TaskCard task={task} onClick={() => setSelectedTask(task)} />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+            {visibleCount < filtered.length && (
+              <div className="flex justify-center mt-4">
+                <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={loadMore}>
+                  Show more ({filtered.length - visibleCount} remaining)
+                  <ArrowRight className="w-3 h-3" />
+                </Button>
+              </div>
+            )}
+          </>
         )}
 
         {/* Empty state + Create your own */}
