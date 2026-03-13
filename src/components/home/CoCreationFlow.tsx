@@ -12,13 +12,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
   Palette, Type, Image, Layout, Check, Loader2, MessageCircle,
-  Video, Film
+  Video, Film, ExternalLink, Copy, Share2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 
 export interface CoCreationQuestion {
   id: string;
