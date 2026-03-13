@@ -21,6 +21,10 @@ import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
 import DashboardCharts from "@/components/DashboardCharts";
 
 import ActivityPulse from "@/components/ActivityPulse";
+import SetupChecklist from "@/components/onboarding/SetupChecklist";
+import ProgressiveOnboarding from "@/components/onboarding/ProgressiveOnboarding";
+import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
+import { useUserPreferences } from "@/hooks/useUserPreferences";
 
 function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
   const navigate = useNavigate();
