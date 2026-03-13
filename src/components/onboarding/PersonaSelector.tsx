@@ -17,9 +17,9 @@ const PERSONAS = [
     subtitle: "Glass helps me live better",
     description:
       "Stay in touch with friends & family, manage your life, save time on everyday tasks. Warm, simple, discovery-first.",
-    color: "from-purple-500/20 to-violet-600/20",
-    borderColor: "border-purple-500/50",
-    iconColor: "text-purple-400",
+    color: "from-primary/20 to-primary/10",
+    borderColor: "border-primary/50",
+    iconColor: "text-primary",
     tag: null,
   },
   {
