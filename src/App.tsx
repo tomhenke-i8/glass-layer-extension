@@ -43,6 +43,7 @@ import PublicBookingPage from "@/pages/PublicBookingPage";
 import ContactsPage from "@/pages/ContactsPage";
 import DealsPage from "@/pages/DealsPage";
 import DocumentsPage from "@/pages/DocumentsPage";
+import LaunchCommandPage from "@/pages/LaunchCommandPage";
 import SupportPage from "@/pages/SupportPage";
 import RoadmapPage from "@/pages/RoadmapPage";
 import HelpButton from "@/components/HelpButton";
@@ -97,6 +98,7 @@ const App = () => (
               <Route path="/contacts" element={<ProtectedRoute><AppShell><ErrorBoundary><ContactsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/deals" element={<ProtectedRoute><AppShell><ErrorBoundary><DealsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/documents" element={<ProtectedRoute><AppShell><ErrorBoundary><DocumentsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/launch-command" element={<ProtectedRoute><AppShell><ErrorBoundary><LaunchCommandPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
