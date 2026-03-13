@@ -708,15 +708,39 @@ function TemplateCard({
   onStart,
   disabled,
   featured,
+  devMode,
 }: {
   template: TaskTemplate;
   index: number;
   onStart: (t: TaskTemplate) => void;
   disabled: boolean;
   featured?: boolean;
+  devMode?: boolean;
 }) {
   const style = getCategoryStyle(template.category);
   const badgeInfo = template.badge ? BADGE_CONFIG[template.badge] : null;
+
+  const handleExportJSON = () => {
+    const json = JSON.stringify(template.template_json, null, 2);
+    const blob = new Blob([json], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${template.id}-template.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Template JSON downloaded");
+  };
+
+  const handleForkToGitHub = () => {
+    const gistContent = encodeURIComponent(JSON.stringify(template.template_json, null, 2));
+    const description = encodeURIComponent(`Glass AI Template: ${template.title} — ${template.description}`);
+    window.open(
+      `https://gist.github.com/?description=${description}&filename=${template.id}.json`,
+      "_blank"
+    );
+    toast.info("Opening GitHub Gist — paste your template to share it");
+  };
 
   return (
     <motion.div
@@ -760,6 +784,34 @@ function TemplateCard({
           <p className="text-xs text-muted-foreground leading-relaxed flex-1">
             {template.description}
           </p>
+
+          {/* Dev Mode: Export/Fork buttons */}
+          {devMode && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              className="flex gap-2 pt-1"
+            >
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-[10px] px-2 gap-1 flex-1 border-[hsl(142,60%,45%,0.3)] text-[hsl(142,60%,45%)] hover:bg-[hsl(142,60%,45%,0.08)]"
+                onClick={handleExportJSON}
+              >
+                <Download className="h-3 w-3" />
+                Export JSON
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-7 text-[10px] px-2 gap-1 flex-1 border-[hsl(142,60%,45%,0.3)] text-[hsl(142,60%,45%)] hover:bg-[hsl(142,60%,45%,0.08)]"
+                onClick={handleForkToGitHub}
+              >
+                <GitFork className="h-3 w-3" />
+                Fork to GitHub
+              </Button>
+            </motion.div>
+          )}
 
           {/* Footer */}
           <div className="flex items-center justify-between pt-1 border-t border-border/50">
