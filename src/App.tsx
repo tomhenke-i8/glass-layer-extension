@@ -33,6 +33,7 @@ import AdminAnalyticsPage from "@/pages/AdminAnalyticsPage";
 import OrgManagementPage from "@/pages/OrgManagementPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import AgentPage from "@/pages/AgentPage";
+import CreationsPage from "@/pages/CreationsPage";
 import TaskTemplatesPage from "@/pages/TaskTemplatesPage";
 import MarketplacePage from "@/pages/MarketplacePage";
 import CampaignsPage from "@/pages/CampaignsPage";
