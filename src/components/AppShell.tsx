@@ -1,10 +1,14 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { LayoutDashboard, FileText, Puzzle, Activity, Compass, Settings, Trophy, Share2, Download, LogOut, MessageCircle, Brain, Menu, X, CreditCard, BarChart3, Building2, Bot, LayoutTemplate, Package, Map, Megaphone, CalendarDays, Users, Kanban, FolderOpen } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import {
+  Home, Sparkles, Users, CalendarDays, Settings, LogOut, Menu,
+  ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen,
+  LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
+  Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
+  MessageCircle, Compass, Play, ToggleLeft, ToggleRight
+} from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
-import { useUserTier, tierNavFilter } from "@/hooks/useUserTier";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
@@ -13,173 +17,219 @@ import KeyboardShortcuts from "@/components/KeyboardShortcuts";
 import NotificationCenter from "@/components/NotificationCenter";
 import NotificationToast from "@/components/NotificationToast";
 import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
+import { cn } from "@/lib/utils";
 
-const EXTENSION_CURRENT_VERSION = "0.6.1";
+// Consumer-first navigation — simple, clear, outcome-oriented
+const consumerNav = [
+  { to: "/dashboard", icon: Home, label: "Home" },
+  { to: "/agent", icon: Sparkles, label: "Do" },
+  { to: "/contacts", icon: Users, label: "People" },
+  { to: "/scheduling", icon: CalendarDays, label: "Schedule" },
+];
 
-const navItems = [
-  { to: "/dashboard", icon: LayoutDashboard, label: "Dashboard" },
-  { to: "/agent", icon: Bot, label: "Agent" },
-  { to: "/contacts", icon: Users, label: "Contacts" },
-  { to: "/deals", icon: Kanban, label: "Deals" },
-  { to: "/campaigns", icon: Megaphone, label: "Campaigns" },
-  { to: "/scheduling", icon: CalendarDays, label: "Scheduling" },
-  { to: "/documents", icon: FolderOpen, label: "Documents" },
+// Pro tools — revealed on toggle
+const proNav = [
+  { to: "/campaigns", icon: Megaphone, label: "Outreach" },
+  { to: "/deals", icon: Kanban, label: "Pipeline" },
+  { to: "/documents", icon: FolderOpen, label: "Files" },
   { to: "/templates", icon: LayoutTemplate, label: "Templates" },
   { to: "/marketplace", icon: Package, label: "Marketplace" },
-  { to: "/coach", icon: Compass, label: "Companion" },
-  { to: "/chat", icon: MessageCircle, label: "Chat" },
-  { to: "/sessions", icon: Activity, label: "Sessions" },
-  { to: "/reports", icon: FileText, label: "Reports" },
-  { to: "/achievements", icon: Trophy, label: "Achievements" },
-  { to: "/sharing", icon: Share2, label: "Sharing" },
   { to: "/followups", icon: Brain, label: "Follow-ups" },
+  { to: "/chat", icon: MessageCircle, label: "Chat" },
+  { to: "/coach", icon: Compass, label: "Companion" },
+];
+
+const insightsNav = [
+  { to: "/sessions", icon: Activity, label: "History" },
+  { to: "/reports", icon: FileText, label: "Reports" },
+  { to: "/analytics", icon: BarChart3, label: "Analytics" },
+  { to: "/achievements", icon: Trophy, label: "Milestones" },
+];
+
+const settingsNav = [
   { to: "/settings", icon: Settings, label: "Settings" },
   { to: "/billing", icon: CreditCard, label: "Billing" },
-  { to: "/analytics", icon: BarChart3, label: "Analytics" },
-  { to: "/org", icon: Building2, label: "Organization" },
+  { to: "/org", icon: Building2, label: "Team" },
+  { to: "/download", icon: Download, label: "Get the App" },
+  { to: "/sharing", icon: Share2, label: "Sharing" },
   { to: "/extension", icon: Puzzle, label: "Extension" },
-  { to: "/download", icon: Download, label: "Download" },
   { to: "/roadmap", icon: Map, label: "Roadmap" },
 ];
+
+function NavItem({ to, icon: Icon, label, active }: { to: string; icon: any; label: string; active: boolean }) {
+  return (
+    <Link
+      to={to}
+      aria-current={active ? "page" : undefined}
+      className={cn(
+        "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+        active
+          ? "bg-primary/10 text-primary"
+          : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+      )}
+    >
+      <Icon className="h-4 w-4 shrink-0" />
+      <span>{label}</span>
+    </Link>
+  );
+}
+
+function NavGroup({ title, items, pathname, defaultOpen = false }: { title: string; items: typeof consumerNav; pathname: string; defaultOpen?: boolean }) {
+  const hasActive = items.some(i => pathname === i.to);
+  const [open, setOpen] = useState(defaultOpen || hasActive);
+
+  return (
+    <div>
+      <button
+        onClick={() => setOpen(!open)}
+        className="flex w-full items-center justify-between px-3 py-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground/60 hover:text-muted-foreground transition-colors"
+      >
+        {title}
+        {open ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+      </button>
+      {open && (
+        <div className="space-y-0.5 mt-1">
+          {items.map(item => (
+            <NavItem key={item.to} {...item} active={pathname === item.to} />
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, signOut } = useAuth();
-  const { tier } = useUserTier();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [proMode, setProMode] = useState(() => localStorage.getItem("glass-pro-mode") === "true");
   useAchievementCelebration();
 
-  // Auto-close mobile menu on route change
+  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+
   useEffect(() => {
-    setMobileOpen(false);
-  }, [location.pathname]);
+    localStorage.setItem("glass-pro-mode", String(proMode));
+  }, [proMode]);
 
-  const allowedPaths = tierNavFilter[tier];
-  const visibleNav = navItems.filter((item) => allowedPaths.includes(item.to) || item.to === "/settings");
-
-  return (
-    <div className="min-h-screen bg-background">
-      {/* Top nav */}
-      <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl">
-        <div className="container flex h-16 items-center justify-between">
-          <Link to="/" className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10">
-              <span className="text-lg font-bold text-primary">G</span>
-            </div>
-            <div>
-              <h1 className="text-lg font-bold tracking-tight">Glass AI</h1>
-              <p className="text-xs text-muted-foreground">Your Window into OpenClaw Power</p>
-            </div>
-          </Link>
-
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1 overflow-x-auto" aria-label="Main navigation">
-            {visibleNav.map(({ to, icon: Icon, label }) => {
-              const active = location.pathname === to;
-              const lastDownloaded = typeof window !== "undefined" ? localStorage.getItem("glassai_ext_version") : null;
-              const showUpdateDot = to === "/download" && (!lastDownloaded || lastDownloaded !== EXTENSION_CURRENT_VERSION);
-              return (
-                <Tooltip key={to}>
-                  <TooltipTrigger asChild>
-                    <Link
-                      to={to}
-                      aria-current={active ? "page" : undefined}
-                      className={`relative flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all whitespace-nowrap ${
-                        active
-                          ? "bg-primary/10 text-primary"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                      }`}
-                    >
-                      <Icon className="h-4 w-4" />
-                      <span className="hidden lg:inline">{label}</span>
-                      {showUpdateDot && (
-                        <span className="absolute -top-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-destructive animate-pulse" aria-label="Update available" />
-                      )}
-                    </Link>
-                  </TooltipTrigger>
-                  <TooltipContent side="bottom" className="lg:hidden">
-                    {label}
-                  </TooltipContent>
-                </Tooltip>
-              );
-            })}
-            <NotificationCenter />
-            <ThemeToggle />
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={signOut}
-                  className="gap-2 text-muted-foreground hover:text-destructive"
-                  aria-label="Sign out"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span className="hidden lg:inline">Sign Out</span>
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" className="lg:hidden">
-                Sign Out
-              </TooltipContent>
-            </Tooltip>
-          </nav>
-
-          {/* Mobile hamburger */}
-          <div className="flex items-center gap-2 md:hidden">
-            <ThemeToggle />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setMobileOpen(!mobileOpen)}
-              className="p-2"
-              aria-label={mobileOpen ? "Close menu" : "Open menu"}
-              aria-expanded={mobileOpen}
-            >
-              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </Button>
+  const sidebarContent = (
+    <div className="flex flex-col h-full">
+      {/* Logo */}
+      <div className="p-4 pb-2">
+        <Link to="/" className="flex items-center gap-3">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/10">
+            <span className="text-lg font-bold text-primary">G</span>
           </div>
+          <div>
+            <h1 className="text-base font-bold tracking-tight text-foreground">Glass AI</h1>
+            <p className="text-[10px] text-muted-foreground">Your AI assistant</p>
+          </div>
+        </Link>
+      </div>
+
+      {/* Main nav */}
+      <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Main navigation">
+        {/* Core — always visible */}
+        <div className="space-y-0.5">
+          {consumerNav.map(item => (
+            <NavItem key={item.to} {...item} active={location.pathname === item.to} />
+          ))}
         </div>
 
-        {/* Mobile menu dropdown */}
-        {mobileOpen && (
-          <nav className="md:hidden border-t border-border/50 bg-background/95 backdrop-blur-xl" aria-label="Mobile navigation">
-            <div className="container py-3 space-y-1">
-              {visibleNav.map(({ to, icon: Icon, label }) => {
-                const active = location.pathname === to;
-                return (
-                  <Link
-                    key={to}
-                    to={to}
-                    aria-current={active ? "page" : undefined}
-                    className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all ${
-                      active
-                        ? "bg-primary/10 text-primary"
-                        : "text-muted-foreground hover:bg-secondary hover:text-foreground"
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {label}
-                  </Link>
-                );
-              })}
+        {/* Pro tools — toggled */}
+        {proMode && (
+          <>
+            <NavGroup title="Tools" items={proNav} pathname={location.pathname} defaultOpen />
+            <NavGroup title="Insights" items={insightsNav} pathname={location.pathname} />
+            <NavGroup title="Account" items={settingsNav} pathname={location.pathname} />
+          </>
+        )}
+
+        {/* Minimal settings when not pro */}
+        {!proMode && (
+          <div className="space-y-0.5">
+            <NavItem to="/settings" icon={Settings} label="Settings" active={location.pathname === "/settings"} />
+          </div>
+        )}
+      </nav>
+
+      {/* Bottom section */}
+      <div className="border-t border-border/50 p-3 space-y-2">
+        {/* Pro mode toggle */}
+        <button
+          onClick={() => setProMode(!proMode)}
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
+        >
+          {proMode ? <ToggleRight className="h-4 w-4 text-primary" /> : <ToggleLeft className="h-4 w-4" />}
+          <span>{proMode ? "Pro Mode" : "Simple Mode"}</span>
+        </button>
+
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <NotificationCenter />
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={signOut}
+            className="gap-2 text-muted-foreground hover:text-destructive flex-1 justify-start"
+            aria-label="Sign out"
+          >
+            <LogOut className="h-4 w-4" />
+            <span className="text-sm">Sign Out</span>
+          </Button>
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-background flex">
+      {/* Desktop sidebar */}
+      <aside className="hidden md:flex w-64 shrink-0 border-r border-border/50 bg-card/50 backdrop-blur-sm flex-col sticky top-0 h-screen">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile header + drawer */}
+      <div className="flex-1 flex flex-col min-w-0">
+        <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl md:hidden">
+          <div className="flex h-14 items-center justify-between px-4">
+            <Link to="/" className="flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
+                <span className="text-base font-bold text-primary">G</span>
+              </div>
+              <span className="text-base font-bold">Glass AI</span>
+            </Link>
+            <div className="flex items-center gap-2">
+              <ThemeToggle />
               <Button
                 variant="ghost"
                 size="sm"
-                onClick={signOut}
-                className="w-full justify-start gap-3 text-muted-foreground hover:text-destructive px-3 py-2.5"
-                aria-label="Sign out"
+                onClick={() => setMobileOpen(!mobileOpen)}
+                className="p-2"
+                aria-label={mobileOpen ? "Close menu" : "Open menu"}
               >
-                <LogOut className="h-4 w-4" />
-                Sign Out
+                <Menu className="h-5 w-5" />
               </Button>
             </div>
-          </nav>
-        )}
-      </header>
+          </div>
+        </header>
 
-      {/* Main content */}
-      <main className="container py-8">{children}</main>
+        {/* Mobile drawer overlay */}
+        {mobileOpen && (
+          <>
+            <div
+              className="fixed inset-0 bg-black/40 z-40 md:hidden"
+              onClick={() => setMobileOpen(false)}
+            />
+            <aside className="fixed top-0 left-0 bottom-0 w-72 z-50 bg-card border-r border-border/50 md:hidden overflow-y-auto">
+              {sidebarContent}
+            </aside>
+          </>
+        )}
+
+        {/* Main content */}
+        <main className="flex-1 container py-6 md:py-8">{children}</main>
+      </div>
 
       {/* Onboarding wizard */}
       {!prefsLoading && needsOnboarding && (
@@ -190,7 +240,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         />
       )}
 
-      {/* Glass active indicator */}
       <GlassActiveIndicator />
       <KeyboardShortcuts />
       <NotificationToast />
