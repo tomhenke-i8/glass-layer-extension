@@ -338,7 +338,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
 
             {launchResult ? (
               <div className="space-y-3">
-                <div className="flex items-center gap-2 text-sm font-medium text-green-500">
+                <div className="flex items-center gap-2 text-sm font-medium text-primary">
                   <Check className="h-4 w-4" /> Your page is live!
                 </div>
                 <div className="flex items-center gap-2 bg-muted/50 rounded-lg p-3 border border-border">
