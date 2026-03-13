@@ -639,6 +639,8 @@ export default function TaskTemplatesPage() {
                 onStart={handleStart}
                 disabled={isLoading || !!activeRun}
                 devMode={devMode}
+                onTrack={trackActivity}
+                smartBadge={getSmartBadge(template.id)}
                 featured
               />
             ))}
