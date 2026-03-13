@@ -1,0 +1,147 @@
+# Glass AI — Pricing Strategy v1
+
+> Last updated: 2026-03-13
+
+---
+
+## Philosophy
+
+Hybrid billing: simple base tiers + high-value à la carte add-ons. Maximize ARPU (~$62 target) while minimizing decision fatigue. "Unlimited contacts" is a key differentiator against competitors who gate-keep stored data.
+
+---
+
+## Base Subscription Tiers
+
+| | **Free** | **Starter** | **Pro** | **Power** |
+|---|---|---|---|---|
+| **Price** | $0 | $29/mo | $59/mo | $99/mo |
+| **Annual** | — | $290/yr (17% off) | $590/yr (17% off) | $990/yr (17% off) |
+| **AI Tasks** | 5/day | 50/mo | Unlimited | Unlimited |
+| **Concurrent Agents** | — | 1 | 3 | Unlimited |
+| **Behavioral Memory** | 7 days | 30 days | 90 days | Custom retention |
+| **Internal Emails** | — | 200/mo | Unlimited | Unlimited |
+| **Ad-hoc Sends** | — | 50/mo | 500/mo | Unlimited |
+| **Microsites** | — | 1 | Unlimited | Unlimited |
+| **Marketplace Access** | Browse | Basic | Full | Full + publish |
+| **Team Seats** | 1 | 1 | 1 | Up to 5 |
+| **Support** | Community | Email | Priority | Dedicated |
+
+### Tier Positioning
+
+- **Free**: Try-before-you-buy. 7-day memory, daily task cap. No outreach.
+- **Starter**: Solo users who want reliable daily AI assistance.
+- **Pro**: Full Glass AI experience — unlimited tasks, advanced connectors, weekly reports.
+- **Power**: Teams and high-volume users — shared connectors, audit exports, custom retention.
+
+---
+
+## À La Carte Add-Ons
+
+### Email Infrastructure — Cold Outreach ($79/mo)
+
+The outreach engine. Requires Pro or Power tier.
+
+| Feature | Included |
+|---|---|
+| **Contacts** | **Unlimited** (store as many as you want) |
+| **Active Campaigns** | 5 concurrent |
+| **Warmed Mailboxes** | 3 |
+| **Domains** | 1 (auto-provisioned via Porkbun) |
+| **Sends/Day** | ~150/day (across 3 mailboxes) |
+| **Monthly Send Cap** | ~4,500/mo |
+| **Email Validation** | Included (Reoon — required before campaign activation) |
+| **Setup Fee** | $29 one-time |
+
+**Expansion Packs:**
+
+| Pack | Price | What You Get |
+|---|---|---|
+| +3 Mailboxes + 1 Domain | $49/mo | Doubles capacity to ~300/day, ~9,000/mo |
+| +10 Campaigns | $29/mo | 15 concurrent campaigns total |
+| Extra Domain Only | $15/mo | Additional isolated sending domain |
+
+**Validation Gate:** All contacts must pass Reoon email validation before entering active campaigns. Invalid/risky emails are flagged and excluded from sends. This protects domain reputation without needing artificial contact caps.
+
+**Why "Unlimited Contacts" Wins:**
+1. No artificial gatekeeping — competitors charge per-lead, which feels punitive
+2. Storage is cheap — contacts in Postgres cost near-zero
+3. Natural throttle exists — mailbox warmup and daily send limits prevent abuse
+4. Upsell is on throughput, not data — users upgrade for more mailboxes/sends
+
+### Other Add-Ons
+
+| Add-On | Price | Description |
+|---|---|---|
+| **Extra Agent Slot** | $10/mo per agent | Beyond tier limit |
+| **White-Label Domain** | $29/mo | Custom `agent.yourdomain.com` |
+| **Extended Retention** | $19/mo | 365-day behavioral memory |
+| **API Access** | $49/mo | Programmatic agent control, webhooks |
+| **Creator Pro** | $19/mo | Marketplace commission reduced from 25% → 10% |
+
+---
+
+## Competitive Positioning
+
+| Platform | Contacts | Sends/mo | Price |
+|---|---|---|---|
+| **Instantly** | 1,000 | 5,000 | $30/mo |
+| **Smartlead** | 2,000 | 6,000 | $39/mo |
+| **Apollo** | Limited | Limited | $49/mo |
+| **Glass AI** | **Unlimited** | ~4,500 | $79/mo add-on |
+
+Glass AI differentiator: Outreach is one capability inside a full AI agent platform, not a standalone tool. Users get CRM, memory, coaching, and outreach in one system.
+
+---
+
+## Revenue Model & Unit Economics
+
+### COGS per Email Infrastructure user:
+- Porkbun domain: ~$10/yr ($0.83/mo)
+- InfraMail 3 mailboxes: ~$15/mo
+- Instantly warmup: ~$10/mo
+- Reoon validation: ~$2/mo (usage-based)
+- **Total COGS: ~$28/mo**
+- **Gross margin on $79 add-on: ~65%**
+
+### Blended ARPU Target:
+- 60% Starter/Pro base: ~$44 avg
+- 20% with Email add-on: +$16 blended
+- 10% with other add-ons: +$3 blended
+- **Blended ARPU: ~$63/mo**
+
+---
+
+## Stripe Implementation
+
+### Existing Products (base tiers):
+- Starter: `prod_U7ujqmVaMjHzFG` / `price_1T9etnPJcRDpTtF9k8ISijzK`
+- Pro: `prod_U7ujSQ9xAB3KLj` / `price_1T9euEPJcRDpTtF9XyNgYJc3`
+- Power: `prod_U7ukvdx3ravwKa` / `price_1T9eumPJcRDpTtF9afUZZAQQ`
+
+### To Create (add-ons):
+- [ ] Email Infrastructure — $79/mo recurring
+- [ ] Email Setup Fee — $29 one-time
+- [ ] Mailbox Expansion Pack — $49/mo recurring
+- [ ] Campaign Expansion Pack — $29/mo recurring
+- [ ] Extra Domain — $15/mo recurring
+- [ ] Extra Agent Slot — $10/mo recurring
+- [ ] White-Label Domain — $29/mo recurring
+- [ ] Extended Retention — $19/mo recurring
+- [ ] API Access — $49/mo recurring
+- [ ] Creator Pro — $19/mo recurring
+
+### Gating Logic:
+- Base tier features: enforced via `useSubscriptionGating.ts` hook
+- Add-on features: check `subscriptions.plan` + add-on product IDs
+- Email outreach: blocked unless Email Infrastructure add-on active
+- Contact storage: always unlimited (no gate)
+- Send limits: enforced at campaign-runner level via mailbox count × daily limit
+
+---
+
+## Open Questions
+
+1. Should Free tier users be able to import contacts (for future upsell) even without outreach?
+2. Annual discount on add-ons? (Currently only on base tiers)
+3. Enterprise tier ($249+/mo) with custom mailbox counts and SLA?
+4. Bundled "Sales Suite" (Email + API + Creator Pro) at a discount?

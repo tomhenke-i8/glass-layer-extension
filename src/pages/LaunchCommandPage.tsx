@@ -26,6 +26,13 @@ const artifacts = [
     icon: FileText,
     status: "complete" as const,
   },
+  {
+    title: "Pricing Strategy",
+    path: "/docs/pricing-strategy.md",
+    description: "Hybrid billing model — base tiers, add-ons, competitive positioning & unit economics",
+    icon: FileText,
+    status: "complete" as const,
+  },
 ];
 
 const launchChecklist = [
