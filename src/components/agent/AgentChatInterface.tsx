@@ -61,13 +61,15 @@ export function AgentChatInterface() {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, actions]);
 
-  // Add system messages when run status changes
+  // Add system messages when run status changes + record trust
   useEffect(() => {
     if (!activeRun) return;
     if (activeRun.status === "completed") {
       addMessage("system", `✅ Task completed: "${activeRun.goal}" — ${activeRun.total_steps} steps executed successfully.`);
+      recordRun({ taskType: activeRun.goal.slice(0, 50), success: true });
     } else if (activeRun.status === "failed") {
       addMessage("system", `❌ Task failed: ${activeRun.error_message || "An error occurred"}`);
+      recordRun({ taskType: activeRun.goal.slice(0, 50), success: false });
     }
   }, [activeRun?.status]);
 
