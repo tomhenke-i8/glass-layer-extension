@@ -565,6 +565,7 @@ export default function TaskTemplatesPage() {
   const [category, setCategory] = useState("All");
   const [devMode, setDevMode] = useState(false);
   const { startRun, activeRun, isLoading } = useAgentRun();
+  const { trackActivity, getSmartBadge } = useTemplateActivity();
 
   const filtered = useMemo(() => TEMPLATES.filter(t => {
     const matchesSearch = t.title.toLowerCase().includes(search.toLowerCase()) ||
@@ -573,13 +574,14 @@ export default function TaskTemplatesPage() {
     return matchesSearch && matchesCategory;
   }), [search, category]);
 
-  const handleStart = async (template: TaskTemplate) => {
+  const handleStart = useCallback(async (template: TaskTemplate) => {
     if (activeRun) {
       toast.error("An agent is already running. Cancel it first.");
       return;
     }
+    await trackActivity(template.id, "run");
     await startRun(template.title, template.template_json);
-  };
+  }, [activeRun, startRun, trackActivity]);
 
   // Suggested row: staff picks + popular
   const suggestedTemplates = useMemo(
