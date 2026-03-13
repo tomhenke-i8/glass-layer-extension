@@ -33,6 +33,7 @@ import AdminAnalyticsPage from "@/pages/AdminAnalyticsPage";
 import OrgManagementPage from "@/pages/OrgManagementPage";
 import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import AgentPage from "@/pages/AgentPage";
+import CreationsPage from "@/pages/CreationsPage";
 import TaskTemplatesPage from "@/pages/TaskTemplatesPage";
 import MarketplacePage from "@/pages/MarketplacePage";
 import CampaignsPage from "@/pages/CampaignsPage";
@@ -86,6 +87,7 @@ const App = () => (
               <Route path="/analytics" element={<ProtectedRoute><AppShell><ErrorBoundary><AdminAnalyticsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/org" element={<ProtectedRoute><AppShell><ErrorBoundary><OrgManagementPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/agent" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/creations" element={<ProtectedRoute><AppShell><ErrorBoundary><CreationsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/templates" element={<BrowsableRoute><AppShell><ErrorBoundary><TaskTemplatesPage /></ErrorBoundary></AppShell></BrowsableRoute>} />
               <Route path="/marketplace" element={<BrowsableRoute><AppShell><ErrorBoundary><MarketplacePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
               <Route path="/campaigns" element={<ProtectedRoute><AppShell><ErrorBoundary><CampaignsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />

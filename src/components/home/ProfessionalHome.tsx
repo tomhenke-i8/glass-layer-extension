@@ -4,8 +4,9 @@ import {
   TrendingUp, Users, Mail, Calendar, Target, ArrowRight,
   BarChart3, Clock, Search, MessageCircle,
   FileText, Sparkles, Phone, DollarSign, Zap, Globe,
-  Shield, Rocket, RefreshCw
+  Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale
 } from "lucide-react";
+import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -45,6 +46,31 @@ const FLAGSHIP_AGENT_TASKS = [
   },
 ];
 
+// Benefits Broker specific tasks
+const BENEFITS_BROKER_TASKS = [
+  {
+    icon: ClipboardList,
+    title: "Plan Comparison",
+    description: "Create a side-by-side benefits plan comparison for your client's open enrollment. Medical, dental, vision.",
+    action: "Create a professional benefits plan comparison document with medical, dental, and vision tiers for my client's open enrollment",
+    tag: "Agent Task",
+  },
+  {
+    icon: HeartPulse,
+    title: "Open Enrollment Kit",
+    description: "Generate employee-facing enrollment guides, FAQs, and timeline communications. Plain language, compliant.",
+    action: "Create an open enrollment communication kit with employee guides, FAQ sheets, and enrollment timeline",
+    tag: "Agent Task",
+  },
+  {
+    icon: Scale,
+    title: "Renewal Analysis",
+    description: "Analyze renewal rates vs. current plans. Identify cost drivers, negotiation points, and alternative carriers.",
+    action: "Help me prepare a renewal analysis presentation comparing current rates with the proposed renewal and market alternatives",
+    tag: "Agent Task",
+  },
+];
+
 const ACTION_PROMPTS = [
   { icon: Phone, label: "Prep for my next call", prompt: "Help me prepare talking points for my next scheduled call" },
   { icon: Mail, label: "Draft a follow-up", prompt: "Draft a follow-up email for my most recent meeting" },
@@ -63,9 +89,15 @@ const QUICK_NAV = [
 
 export default function ProfessionalHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
+  const { professionalFlavor } = usePersona();
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
+
+  const isBenefitsBroker = professionalFlavor === "benefits-broker";
+  const agentTasks = isBenefitsBroker
+    ? [...BENEFITS_BROKER_TASKS, ...FLAGSHIP_AGENT_TASKS]
+    : FLAGSHIP_AGENT_TASKS;
 
   const openChat = (query: string) => {
     setChatInitialQuery(query);
@@ -155,8 +187,8 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
           <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">One-Click Agent Tasks</h2>
           <span className="text-xs text-muted-foreground ml-auto">Powered by Glass Agent</span>
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {FLAGSHIP_AGENT_TASKS.map((task, i) => (
+        <div className={`grid gap-4 ${agentTasks.length > 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : 'sm:grid-cols-3'}`}>
+          {agentTasks.map((task, i) => (
             <motion.button
               key={task.title}
               initial={{ opacity: 0, y: 10 }}

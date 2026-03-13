@@ -3,6 +3,7 @@ import { useMemo, useCallback } from "react";
 
 export type Persona = "personal" | "professional" | "openclaw";
 export type LifeContext = "personal" | "work";
+export type ProfessionalFlavor = "general" | "benefits-broker";
 
 export interface PersonaConfig {
   id: Persona;
@@ -15,8 +16,14 @@ export interface PersonaConfig {
     schedule: string;
     chat: string;
   };
+  navRoutes: {
+    home: string;
+    contacts: string;
+    tasks: string;
+    schedule: string;
+  };
   aiTone: "warm" | "efficient" | "technical";
-  accentHue: number; // HSL hue for theming
+  accentHue: number;
   searchPlaceholder: string;
 }
 
@@ -28,12 +35,18 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
     navLabels: {
       home: "Home",
       contacts: "People",
-      tasks: "Do",
+      tasks: "My Creations",
       schedule: "Schedule",
       chat: "Ask Glass",
     },
+    navRoutes: {
+      home: "/dashboard",
+      contacts: "/contacts",
+      tasks: "/creations",
+      schedule: "/scheduling",
+    },
     aiTone: "warm",
-    accentHue: 270, // purple
+    accentHue: 270,
     searchPlaceholder: "What do you need help with today?",
   },
   professional: {
@@ -47,8 +60,14 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
       schedule: "Calendar",
       chat: "Chat",
     },
+    navRoutes: {
+      home: "/dashboard",
+      contacts: "/contacts",
+      tasks: "/agent",
+      schedule: "/scheduling",
+    },
     aiTone: "efficient",
-    accentHue: 174, // teal (current)
+    accentHue: 174,
     searchPlaceholder: "What do you need done? e.g. 'Follow up with Sarah'",
   },
   openclaw: {
@@ -62,9 +81,42 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
       schedule: "Scheduler",
       chat: "Terminal",
     },
+    navRoutes: {
+      home: "/dashboard",
+      contacts: "/contacts",
+      tasks: "/agent",
+      schedule: "/scheduling",
+    },
     aiTone: "technical",
-    accentHue: 0, // red
+    accentHue: 0,
     searchPlaceholder: "Define goal for agent execution...",
+  },
+};
+
+// Professional flavor presets
+export interface FlavorConfig {
+  id: ProfessionalFlavor;
+  label: string;
+  tagline: string;
+  industryKeywords: string[];
+}
+
+export const PROFESSIONAL_FLAVORS: Record<ProfessionalFlavor, FlavorConfig> = {
+  general: {
+    id: "general",
+    label: "General",
+    tagline: "Glass helps you work better",
+    industryKeywords: [],
+  },
+  "benefits-broker": {
+    id: "benefits-broker",
+    label: "Benefits Broker",
+    tagline: "Glass for employee benefits professionals",
+    industryKeywords: [
+      "open enrollment", "plan comparison", "carrier portal", "COBRA",
+      "ACA compliance", "benefits administration", "census data",
+      "renewal negotiation", "stop-loss", "SPD", "MLR rebate",
+    ],
   },
 };
 
@@ -74,7 +126,17 @@ export function usePersona() {
   const persona: Persona = (preferences?.persona as Persona) || "personal";
   const activeContext: LifeContext = (preferences?.active_context as LifeContext) || "personal";
 
+  // Professional flavor stored in preferences metadata or defaults to general
+  const professionalFlavor: ProfessionalFlavor = useMemo(() => {
+    if (persona !== "professional") return "general";
+    // Stored in localStorage for now — can be moved to preferences later
+    const stored = localStorage.getItem("glass-professional-flavor");
+    if (stored === "benefits-broker") return "benefits-broker";
+    return "general";
+  }, [persona]);
+
   const config = useMemo(() => PERSONA_CONFIGS[persona], [persona]);
+  const flavorConfig = useMemo(() => PROFESSIONAL_FLAVORS[professionalFlavor], [professionalFlavor]);
 
   const setPersona = useCallback(
     async (newPersona: Persona) => {
@@ -104,6 +166,8 @@ export function usePersona() {
     persona,
     activeContext,
     config,
+    flavorConfig,
+    professionalFlavor,
     allConfigs: PERSONA_CONFIGS,
     setPersona,
     toggleContext,

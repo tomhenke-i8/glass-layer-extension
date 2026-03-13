@@ -141,13 +141,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   const accent = getAccentClasses(persona);
 
-  // Build core nav from persona config labels
+  // Build core nav from persona config labels + routes
+  const taskIcon = persona === "personal" ? FolderOpen : Sparkles;
   const coreNav: NavItemData[] = useMemo(() => [
-    { to: "/dashboard", icon: Home, label: config.navLabels.home },
-    { to: "/agent", icon: Sparkles, label: config.navLabels.tasks },
-    { to: "/contacts", icon: Users, label: config.navLabels.contacts },
-    { to: "/scheduling", icon: CalendarDays, label: config.navLabels.schedule },
-  ], [config.navLabels]);
+    { to: config.navRoutes.home, icon: Home, label: config.navLabels.home },
+    { to: config.navRoutes.tasks, icon: taskIcon, label: config.navLabels.tasks },
+    { to: config.navRoutes.contacts, icon: Users, label: config.navLabels.contacts },
+    { to: config.navRoutes.schedule, icon: CalendarDays, label: config.navLabels.schedule },
+  ], [config.navLabels, config.navRoutes, taskIcon]);
 
   // Chat label from persona
   const personaProNav = useMemo(() =>
