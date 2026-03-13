@@ -11,7 +11,8 @@ import { useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
-  Palette, Type, Image, Layout, Check, Loader2, MessageCircle
+  Palette, Type, Image, Layout, Check, Loader2, MessageCircle,
+  Video, Film
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
