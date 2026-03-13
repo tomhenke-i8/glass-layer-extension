@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Link, useLocation } from "react-router-dom";
 import {
   Home, Sparkles, Users, CalendarDays, Settings, LogOut, Menu,
@@ -10,7 +10,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
-import { usePersona } from "@/hooks/usePersona";
+import { usePersona, type Persona } from "@/hooks/usePersona";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -21,36 +21,32 @@ import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 import { cn } from "@/lib/utils";
 import glassIcon from "@/assets/glass-ai-icon-purple.png";
 
-// Nav items are now functions that accept persona config labels
-function getConsumerNav(labels: PersonaConfig["navLabels"]) {
-  return [
-    { to: "/dashboard", icon: Home, label: labels.home },
-    { to: "/agent", icon: Sparkles, label: labels.tasks },
-    { to: "/contacts", icon: Users, label: labels.contacts },
-    { to: "/scheduling", icon: CalendarDays, label: labels.schedule },
-  ];
+interface NavItemData {
+  to: string;
+  icon: React.ElementType;
+  label: string;
 }
 
-// Pro tools — revealed on toggle
-const proNav = [
+// Pro tools
+const proNav: NavItemData[] = [
   { to: "/campaigns", icon: Megaphone, label: "Outreach" },
   { to: "/deals", icon: Kanban, label: "Pipeline" },
   { to: "/documents", icon: FolderOpen, label: "Files" },
   { to: "/templates", icon: LayoutTemplate, label: "Templates" },
   { to: "/marketplace", icon: Package, label: "Marketplace" },
   { to: "/followups", icon: Brain, label: "Follow-ups" },
-  { to: "/chat", icon: MessageCircle, label: labels => labels.chat },
+  { to: "/chat", icon: MessageCircle, label: "Chat" },
   { to: "/coach", icon: Compass, label: "Companion" },
 ];
 
-const insightsNav = [
+const insightsNav: NavItemData[] = [
   { to: "/sessions", icon: Activity, label: "History" },
   { to: "/reports", icon: FileText, label: "Reports" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
   { to: "/achievements", icon: Trophy, label: "Milestones" },
 ];
 
-const settingsNav = [
+const settingsNav: NavItemData[] = [
   { to: "/settings", icon: Settings, label: "Settings" },
   { to: "/billing", icon: CreditCard, label: "Billing" },
   { to: "/org", icon: Building2, label: "Team" },
@@ -60,7 +56,37 @@ const settingsNav = [
   { to: "/roadmap", icon: Map, label: "Roadmap" },
 ];
 
-function NavItem({ to, icon: Icon, label, active, isPersonal = false }: { to: string; icon: any; label: string; active: boolean; isPersonal?: boolean }) {
+// Persona-specific accent styles
+function getAccentClasses(persona: Persona) {
+  switch (persona) {
+    case "personal":
+      return {
+        activeBg: "bg-purple-500/10",
+        activeText: "text-purple-400",
+        iconBg: "bg-purple-500/10",
+        tagline: "text-purple-400/70",
+        ring: "focus-visible:ring-purple-500",
+      };
+    case "professional":
+      return {
+        activeBg: "bg-blue-500/10",
+        activeText: "text-blue-400",
+        iconBg: "bg-blue-500/10",
+        tagline: "text-blue-400/70",
+        ring: "focus-visible:ring-blue-500",
+      };
+    case "openclaw":
+      return {
+        activeBg: "bg-red-500/10",
+        activeText: "text-red-400",
+        iconBg: "bg-red-500/10",
+        tagline: "text-red-400/70",
+        ring: "focus-visible:ring-red-500",
+      };
+  }
+}
+
+function NavItem({ to, icon: Icon, label, active, accent }: { to: string; icon: any; label: string; active: boolean; accent: ReturnType<typeof getAccentClasses> }) {
   return (
     <Link
       to={to}
@@ -68,9 +94,7 @@ function NavItem({ to, icon: Icon, label, active, isPersonal = false }: { to: st
       className={cn(
         "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
         active
-          ? isPersonal
-            ? "bg-purple-500/10 text-purple-400"
-            : "bg-primary/10 text-primary"
+          ? `${accent.activeBg} ${accent.activeText}`
           : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
       )}
     >
@@ -80,7 +104,7 @@ function NavItem({ to, icon: Icon, label, active, isPersonal = false }: { to: st
   );
 }
 
-function NavGroup({ title, items, pathname, defaultOpen = false, isPersonal = false }: { title: string; items: typeof consumerNav; pathname: string; defaultOpen?: boolean; isPersonal?: boolean }) {
+function NavGroup({ title, items, pathname, defaultOpen = false, accent }: { title: string; items: NavItemData[]; pathname: string; defaultOpen?: boolean; accent: ReturnType<typeof getAccentClasses> }) {
   const hasActive = items.some(i => pathname === i.to);
   const [open, setOpen] = useState(defaultOpen || hasActive);
 
@@ -96,7 +120,7 @@ function NavGroup({ title, items, pathname, defaultOpen = false, isPersonal = fa
       {open && (
         <div className="space-y-0.5 mt-1">
           {items.map(item => (
-            <NavItem key={item.to} {...item} active={pathname === item.to} isPersonal={isPersonal} />
+            <NavItem key={item.to} {...item} active={pathname === item.to} accent={accent} />
           ))}
         </div>
       )}
@@ -113,7 +137,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [proMode, setProMode] = useState(() => localStorage.getItem("glass-pro-mode") === "true");
   useAchievementCelebration();
 
-  const isPersonal = persona === "personal";
+  const accent = getAccentClasses(persona);
+
+  // Build core nav from persona config labels
+  const coreNav: NavItemData[] = useMemo(() => [
+    { to: "/dashboard", icon: Home, label: config.navLabels.home },
+    { to: "/agent", icon: Sparkles, label: config.navLabels.tasks },
+    { to: "/contacts", icon: Users, label: config.navLabels.contacts },
+    { to: "/scheduling", icon: CalendarDays, label: config.navLabels.schedule },
+  ], [config.navLabels]);
+
+  // Chat label from persona
+  const personaProNav = useMemo(() =>
+    proNav.map(item =>
+      item.to === "/chat" ? { ...item, label: config.navLabels.chat } : item
+    ),
+    [config.navLabels.chat]
+  );
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
@@ -121,20 +161,28 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     localStorage.setItem("glass-pro-mode", String(proMode));
   }, [proMode]);
 
+  // OpenClaw uses monospace font for sidebar
+  const isOpenClaw = persona === "openclaw";
+
   const sidebarContent = (
-    <div className="flex flex-col h-full">
+    <div className={cn("flex flex-col h-full", isOpenClaw && "font-mono")}>
       {/* Logo */}
       <div className="p-4 pb-2">
-        <Link to="/" className="flex items-center gap-3">
+        <Link to="/dashboard" className="flex items-center gap-3">
           <div className={cn(
             "flex h-9 w-9 items-center justify-center rounded-xl overflow-hidden",
-            isPersonal ? "bg-purple-500/10" : "bg-primary/10"
+            accent.iconBg
           )}>
             <img src={glassIcon} alt="Glass AI" className="h-7 w-7 object-contain" />
           </div>
           <div>
-            <h1 className="text-base font-bold tracking-tight text-foreground">Glass AI</h1>
-            <p className={cn("text-[10px]", isPersonal ? "text-purple-400/70" : "text-muted-foreground")}>
+            <h1 className={cn(
+              "text-base font-bold tracking-tight text-foreground",
+              isOpenClaw && "text-sm tracking-wider uppercase"
+            )}>
+              {isOpenClaw ? "GLASS // OC" : "Glass AI"}
+            </h1>
+            <p className={cn("text-[10px]", accent.tagline)}>
               {config.tagline}
             </p>
           </div>
@@ -145,24 +193,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-6" aria-label="Main navigation">
         {/* Core — always visible */}
         <div className="space-y-0.5">
-          {consumerNav.map(item => (
-            <NavItem key={item.to} {...item} active={location.pathname === item.to} isPersonal={isPersonal} />
+          {coreNav.map(item => (
+            <NavItem key={item.to} {...item} active={location.pathname === item.to} accent={accent} />
           ))}
         </div>
 
         {/* Pro tools — toggled */}
         {proMode && (
           <>
-            <NavGroup title="Tools" items={proNav} pathname={location.pathname} defaultOpen isPersonal={isPersonal} />
-            <NavGroup title="Insights" items={insightsNav} pathname={location.pathname} isPersonal={isPersonal} />
-            <NavGroup title="Account" items={settingsNav} pathname={location.pathname} isPersonal={isPersonal} />
+            <NavGroup title={isOpenClaw ? "Modules" : "Tools"} items={personaProNav} pathname={location.pathname} defaultOpen accent={accent} />
+            <NavGroup title={isOpenClaw ? "Telemetry" : "Insights"} items={insightsNav} pathname={location.pathname} accent={accent} />
+            <NavGroup title={isOpenClaw ? "System" : "Account"} items={settingsNav} pathname={location.pathname} accent={accent} />
           </>
         )}
 
         {/* Minimal settings when not pro */}
         {!proMode && (
           <div className="space-y-0.5">
-            <NavItem to="/settings" icon={Settings} label="Settings" active={location.pathname === "/settings"} isPersonal={isPersonal} />
+            <NavItem to="/settings" icon={Settings} label={isOpenClaw ? "Config" : "Settings"} active={location.pathname === "/settings"} accent={accent} />
           </div>
         )}
       </nav>
@@ -174,8 +222,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           onClick={() => setProMode(!proMode)}
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
         >
-          {proMode ? <ToggleRight className="h-4 w-4 text-primary" /> : <ToggleLeft className="h-4 w-4" />}
-          <span>{proMode ? "Pro Mode" : "Simple Mode"}</span>
+          {proMode ? <ToggleRight className={cn("h-4 w-4", accent.activeText)} /> : <ToggleLeft className="h-4 w-4" />}
+          <span>{proMode ? (isOpenClaw ? "Full Access" : "Pro Mode") : "Simple Mode"}</span>
         </button>
 
         <div className="flex items-center gap-1">
@@ -199,7 +247,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen bg-background flex">
       {/* Desktop sidebar */}
-      <aside className="hidden md:flex w-64 shrink-0 border-r border-border/50 bg-card/50 backdrop-blur-sm flex-col sticky top-0 h-screen">
+      <aside className={cn(
+        "hidden md:flex w-64 shrink-0 border-r border-border/50 bg-card/50 backdrop-blur-sm flex-col sticky top-0 h-screen",
+        isOpenClaw && "bg-black/60 border-red-500/20"
+      )}>
         {sidebarContent}
       </aside>
 
@@ -207,11 +258,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl md:hidden">
           <div className="flex h-14 items-center justify-between px-4">
-            <Link to="/" className="flex items-center gap-2">
-              <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden", isPersonal ? "bg-purple-500/10" : "bg-primary/10")}>
+            <Link to="/dashboard" className="flex items-center gap-2">
+              <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden", accent.iconBg)}>
                 <img src={glassIcon} alt="Glass AI" className="h-6 w-6 object-contain" />
               </div>
-              <span className="text-base font-bold">Glass AI</span>
+              <span className={cn("text-base font-bold", isOpenClaw && "font-mono text-sm uppercase tracking-wider")}>
+                {isOpenClaw ? "GLASS//OC" : "Glass AI"}
+              </span>
             </Link>
             <div className="flex items-center gap-2">
               <ThemeToggle />
@@ -235,7 +288,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="fixed inset-0 bg-black/40 z-40 md:hidden"
               onClick={() => setMobileOpen(false)}
             />
-            <aside className="fixed top-0 left-0 bottom-0 w-72 z-50 bg-card border-r border-border/50 md:hidden overflow-y-auto">
+            <aside className={cn(
+              "fixed top-0 left-0 bottom-0 w-72 z-50 bg-card border-r border-border/50 md:hidden overflow-y-auto",
+              isOpenClaw && "bg-black/90 border-red-500/20"
+            )}>
               {sidebarContent}
             </aside>
           </>
