@@ -192,6 +192,47 @@ export default function LaunchCommandPage() {
         </div>
       </section>
 
+      {/* Dev Resources */}
+      <section className="space-y-4">
+        <div className="flex items-center gap-2">
+          <Wrench className="w-5 h-5 text-primary" />
+          <h2 className="text-xl font-semibold text-foreground">Dev Resources</h2>
+        </div>
+        <div className="space-y-4">
+          {devResources.map((r) => (
+            <Card key={r.title} className="p-5 space-y-3">
+              <div className="flex items-center gap-3">
+                <r.icon className="w-5 h-5 text-primary shrink-0" />
+                <div className="flex-1">
+                  <h3 className="font-semibold text-foreground">{r.title}</h3>
+                  <p className="text-sm text-muted-foreground">{r.description}</p>
+                </div>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-1.5 shrink-0"
+                  onClick={() => {
+                    navigator.clipboard.writeText(r.content);
+                    setCopied(r.title);
+                    toast.success("Prompt copied to clipboard");
+                    setTimeout(() => setCopied(null), 2000);
+                  }}
+                >
+                  {copied === r.title ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                  Copy
+                </Button>
+              </div>
+              <Textarea
+                readOnly
+                value={r.content}
+                className="text-xs font-mono bg-muted/50 resize-none"
+                rows={4}
+              />
+            </Card>
+          ))}
+        </div>
+      </section>
+
       <p className="text-xs text-muted-foreground/50 text-center pb-8">
         <Clock className="w-3 h-3 inline mr-1" />
         This page is only accessible via direct URL. It is not linked in the sidebar or any navigation.
