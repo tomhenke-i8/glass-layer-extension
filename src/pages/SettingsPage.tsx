@@ -180,13 +180,18 @@ function ReconfigureSection() {
 
 // ===== Persona Switcher =====
 function PersonaSwitcher() {
-  const { persona, setPersona } = usePersona();
+  const { persona, setPersona, professionalFlavor } = usePersona();
 
-  const personas: { id: Persona; icon: React.ElementType; label: string; desc: string; color: string }[] = [
-    { id: "personal", icon: Heart, label: "Personal", desc: "Discovery-first, life-oriented", color: "text-purple-400" },
-    { id: "professional", icon: Briefcase, label: "Professional", desc: "Mission control for work", color: "text-primary" },
-    { id: "openclaw", icon: Terminal, label: "OpenClaw Mode", desc: "Full agent controls, raw config", color: "text-red-400" },
+  const personas: { id: Persona; icon: React.ElementType; label: string; desc: string; color: string; activeBorder: string; activeBg: string }[] = [
+    { id: "personal", icon: Heart, label: "Personal", desc: "Discovery-first, life-oriented", color: "text-primary", activeBorder: "border-primary", activeBg: "bg-primary/5" },
+    { id: "professional", icon: Briefcase, label: "Professional", desc: "Mission control for work", color: "text-accent", activeBorder: "border-accent", activeBg: "bg-accent/5" },
+    { id: "openclaw", icon: Terminal, label: "OpenClaw Mode", desc: "Full agent controls, raw config", color: "text-destructive", activeBorder: "border-destructive", activeBg: "bg-destructive/5" },
   ];
+
+  const setFlavor = (flavor: string) => {
+    localStorage.setItem("glass-professional-flavor", flavor);
+    window.location.reload();
+  };
 
   return (
     <div className="rounded-xl border border-border bg-card p-5">
@@ -201,16 +206,8 @@ function PersonaSwitcher() {
         {personas.map((p) => {
           const Icon = p.icon;
           const active = persona === p.id;
-          const borderColor = active
-            ? p.id === "personal" ? "border-purple-500 bg-purple-500/5"
-            : p.id === "professional" ? "border-blue-500 bg-blue-500/5"
-            : "border-red-500 bg-red-500/5"
-            : "border-border bg-secondary/20 hover:border-border/80";
-          const radioColor = active
-            ? p.id === "personal" ? "border-purple-500 bg-purple-500"
-            : p.id === "professional" ? "border-blue-500 bg-blue-500"
-            : "border-red-500 bg-red-500"
-            : "border-muted-foreground/40";
+          const borderColor = active ? `${p.activeBorder} ${p.activeBg}` : "border-border bg-secondary/20 hover:border-border/80";
+          const radioColor = active ? `${p.activeBorder} bg-primary` : "border-muted-foreground/40";
           return (
             <button
               key={p.id}
@@ -224,13 +221,45 @@ function PersonaSwitcher() {
                   <p className="text-[11px] text-muted-foreground mt-0.5">{p.desc}</p>
                 </div>
                 <div className={`w-4 h-4 rounded-full border-2 shrink-0 ${radioColor}`}>
-                  {active && <div className="w-full h-full flex items-center justify-center text-white text-[8px]">✓</div>}
+                  {active && <div className="w-full h-full flex items-center justify-center text-primary-foreground text-[8px]">✓</div>}
                 </div>
               </div>
             </button>
           );
         })}
       </div>
+
+      {/* Professional Flavor Toggle */}
+      {persona === "professional" && (
+        <div className="mt-4 pt-4 border-t border-border">
+          <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-2">Industry Preset</p>
+          <div className="space-y-1.5">
+            {[
+              { id: "general", label: "General", desc: "Sales, outreach, pipeline management" },
+              { id: "benefits-broker", label: "Benefits Broker", desc: "Plan comparisons, enrollment kits, renewals" },
+            ].map((f) => {
+              const active = professionalFlavor === f.id;
+              return (
+                <button
+                  key={f.id}
+                  onClick={() => setFlavor(f.id)}
+                  className={`w-full text-left p-2.5 rounded-lg border transition-all text-xs ${
+                    active ? "border-accent bg-accent/5" : "border-border hover:border-border/80"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <div className={`w-3 h-3 rounded-full border-2 shrink-0 ${active ? "border-accent bg-accent" : "border-muted-foreground/40"}`} />
+                    <div>
+                      <p className="font-medium text-foreground">{f.label}</p>
+                      <p className="text-muted-foreground text-[10px]">{f.desc}</p>
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
