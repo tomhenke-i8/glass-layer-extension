@@ -236,7 +236,8 @@ export default function AuthPage() {
                 />
                 <p className="text-[10px] text-muted-foreground mt-1">Private beta — invite code required</p>
               </div>
-            )
+            )}
+
 
             {!isForgot && (
               <div>
