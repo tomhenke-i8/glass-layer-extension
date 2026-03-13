@@ -2,11 +2,12 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   TrendingUp, Users, Mail, Calendar, Target, ArrowRight,
-  BarChart3, Clock, Briefcase, Search, MessageCircle,
+  BarChart3, Clock, Search, MessageCircle,
   FileText, Sparkles, Phone, DollarSign, Zap, Globe,
   Shield, Rocket, RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import { useNavigate } from "react-router-dom";
@@ -19,27 +20,27 @@ const KPI_CARDS = [
   { label: "Contacts", value: "0", sub: "in your CRM", icon: Users, color: "text-primary" },
 ];
 
-// Flagship turnkey services — the "it just works" ecosystem
-const FLAGSHIP_TASKS = [
+// Flagship AGENT TASKS — pre-configured, run through the same agent engine
+const FLAGSHIP_AGENT_TASKS = [
   {
     icon: Shield,
     title: "Audit My Website",
-    description: "Full marketing, SEO, and accessibility analysis. Get a professional report in 30 seconds — powered by SiteElev8.",
-    action: "Run a full website audit on my site",
-    tag: "New",
+    description: "Full marketing, SEO, and accessibility analysis. Professional report in 30 seconds — powered by SiteElev8 engine.",
+    action: "Run a full website audit on my site — marketing score, SEO, accessibility, and modern standards analysis",
+    tag: "Agent Task",
   },
   {
     icon: Globe,
     title: "Launch a Business Site",
-    description: "One click. Professional website with your domain, lead capture forms, and email set up. Hosted and managed.",
-    action: "Launch a professional website for my business",
-    tag: "New",
+    description: "One-click professional website with your domain, lead capture, and email. Hosted and managed by Glass.",
+    action: "Launch a professional website for my business with custom domain, lead capture forms, and business email setup",
+    tag: "Agent Task",
   },
   {
     icon: RefreshCw,
     title: "Refresh My Website",
-    description: "Is your site outdated? Glass analyzes it against modern standards and rebuilds it — same domain, better everything.",
-    action: "Analyze my current website and suggest a modern refresh",
+    description: "Is your site outdated? Glass audits it against modern standards, then rebuilds it — same domain, better everything.",
+    action: "Analyze my current website against modern standards and propose a complete refresh",
     tag: "Coming Soon",
   },
 ];
@@ -81,7 +82,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
 
   return (
     <div className="space-y-8 animate-slide-up max-w-5xl mx-auto">
-      {/* Header — editorial, restrained */}
+      {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -97,13 +98,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         </div>
         <div className="flex gap-2">
           {QUICK_NAV.map(q => (
-            <Button
-              key={q.label}
-              variant="outline"
-              size="sm"
-              className="gap-1.5 text-xs"
-              onClick={() => navigate(q.to)}
-            >
+            <Button key={q.label} variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => navigate(q.to)}>
               <q.icon className="h-3.5 w-3.5" />
               {q.label}
             </Button>
@@ -132,7 +127,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         ))}
       </motion.div>
 
-      {/* Search — professional tone */}
+      {/* Search */}
       <motion.form
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -149,7 +144,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         />
       </motion.form>
 
-      {/* Flagship: Turnkey Business Services */}
+      {/* Flagship Agent Tasks */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -157,10 +152,11 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
       >
         <div className="flex items-center gap-2 mb-4">
           <Rocket className="w-4 h-4 text-primary" />
-          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">Turnkey Services</h2>
+          <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">One-Click Agent Tasks</h2>
+          <span className="text-xs text-muted-foreground ml-auto">Powered by Glass Agent</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          {FLAGSHIP_TASKS.map((task, i) => (
+          {FLAGSHIP_AGENT_TASKS.map((task, i) => (
             <motion.button
               key={task.title}
               initial={{ opacity: 0, y: 10 }}
@@ -169,29 +165,31 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
               onClick={() => openChat(task.action)}
               className="relative text-left p-5 rounded-xl border border-border bg-card/80 hover:border-primary/30 hover:bg-secondary/30 transition-all group"
             >
-              {task.tag && (
-                <span className={`absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                  task.tag === "New" 
-                    ? "bg-primary/20 text-primary" 
-                    : "bg-muted text-muted-foreground"
-                }`}>
+              <div className="absolute top-3 right-3">
+                <Badge variant={task.tag === "Agent Task" ? "default" : "secondary"} className="text-[10px] px-2 py-0">
+                  <Zap className="w-2.5 h-2.5 mr-1" />
                   {task.tag}
-                </span>
-              )}
+                </Badge>
+              </div>
               <task.icon className="w-7 h-7 text-primary mb-3" />
               <h3 className="font-semibold text-foreground text-sm mb-1">{task.title}</h3>
               <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{task.description}</p>
               <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
-                Get started <ArrowRight className="w-3 h-3" />
+                {task.tag === "Coming Soon" ? "Notify me" : "Run this task"} <ArrowRight className="w-3 h-3" />
               </span>
             </motion.button>
           ))}
+        </div>
+        <div className="mt-3 text-center">
+          <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground gap-1" onClick={() => navigate("/marketplace")}>
+            Browse all agent tasks <ArrowRight className="w-3 h-3" />
+          </Button>
         </div>
       </motion.section>
 
       {/* Two-column layout: Attention + Actions */}
       <div className="grid gap-6 lg:grid-cols-5">
-        {/* Left: Needs Attention (3 cols) */}
+        {/* Left: Needs Attention */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
@@ -202,8 +200,6 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
             <Zap className="h-4 w-4 text-accent" />
             Needs Your Attention
           </h2>
-
-          {/* Empty state */}
           <Card className="border-border bg-card/60">
             <CardContent className="p-6 text-center">
               <Clock className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
@@ -222,7 +218,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
           </Card>
         </motion.div>
 
-        {/* Right: Action Launcher (2 cols) */}
+        {/* Right: Action Launcher */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}

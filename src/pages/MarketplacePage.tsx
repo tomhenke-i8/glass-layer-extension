@@ -9,9 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAgentRun } from "@/hooks/useAgentRun";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
+import { usePersona } from "@/hooks/usePersona";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
-import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2 } from "lucide-react";
+import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2, Zap } from "lucide-react";
 import PublishAgentWizard from "@/components/marketplace/PublishAgentWizard";
 
 interface MarketplaceAgent {
@@ -35,17 +36,26 @@ interface MarketplaceAgent {
 
 const CATEGORIES = ["All", "Sales", "Email", "Productivity", "Finance", "Social", "Research", "Maintenance"];
 
+const PERSONA_CATEGORIES: Record<string, string[]> = {
+  personal: ["All", "Productivity", "Social", "Finance", "Research"],
+  professional: ["All", "Sales", "Email", "Productivity", "Finance", "Research", "Maintenance"],
+  openclaw: ["All", "Sales", "Email", "Productivity", "Finance", "Social", "Research", "Maintenance"],
+};
+
 export default function MarketplacePage() {
   const { user } = useAuth();
-  usePageTitle("Marketplace");
+  usePageTitle("Agent Tasks");
   const { startRun, activeRun, isLoading: agentLoading } = useAgentRun();
   const { canPublishToMarketplace, isFreeTier, canCreateCustomAgents } = useSubscriptionGating();
+  const { persona } = usePersona();
   const [agents, setAgents] = useState<MarketplaceAgent[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showPublish, setShowPublish] = useState(false);
   const [installedIds, setInstalledIds] = useState<Set<string>>(new Set());
+  
+  const visibleCategories = PERSONA_CATEGORIES[persona] || CATEGORIES;
 
   // Publish form state removed — now handled by PublishAgentWizard
 
@@ -125,9 +135,13 @@ export default function MarketplacePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Package className="h-6 w-6" /> Agent Marketplace
+            <Zap className="h-6 w-6 text-primary" /> Agent Tasks
           </h1>
-          <p className="text-muted-foreground">Discover, install, and share autonomous agents.</p>
+          <p className="text-muted-foreground">
+            {persona === "personal" 
+              ? "Pre-configured tasks that just work. One click, Glass handles the rest."
+              : "Discover, install, and run autonomous agent tasks."}
+          </p>
         </div>
         {canPublishToMarketplace ? (
           <Button onClick={() => setShowPublish(true)}>
@@ -148,7 +162,7 @@ export default function MarketplacePage() {
           <Input placeholder="Search agents..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
         <div className="flex gap-2 flex-wrap">
-          {CATEGORIES.map(cat => (
+          {visibleCategories.map(cat => (
             <Button key={cat} variant={category === cat ? "default" : "outline"} size="sm" onClick={() => setCategory(cat)}>
               {cat}
             </Button>

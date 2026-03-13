@@ -2,12 +2,13 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import {
   Heart, Users, Calendar, ShoppingCart, Mail, Phone,
-  Gift, Plane, DollarSign, UtensilsCrossed, Sparkles,
+  Gift, Plane, DollarSign, Sparkles,
   Search, ArrowRight, Star, Clock, Zap, MessageCircle,
   BookOpen, Home as HomeIcon, Car, Stethoscope, Globe,
-  Camera, Rocket
+  Camera, Rocket, Share2, Link2, PartyPopper
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
 import InlineChatSheet from "@/components/InlineChatSheet";
@@ -44,30 +45,30 @@ const SUGGESTED_FOR_YOU: DiscoveryCard[] = [
   },
 ];
 
-// Flagship "turnkey" tasks — the things people wish they'd get around to
-const FLAGSHIP_TASKS = [
+// Flagship AGENT TASKS — pre-configured but run through the same agent engine
+const FLAGSHIP_AGENT_TASKS = [
   {
-    icon: Globe,
-    title: "Get a Family Website",
-    description: "One click. Your own family site — photo sharing, events, a place for your people. Custom domain included.",
-    action: "Launch my family site",
-    tag: "New",
+    icon: Share2,
+    title: "Share Something",
+    description: "Create a shareable page in seconds — reunion invites, event RSVPs, photo albums, team updates. Send a link, done.",
+    action: "Create a shareable page for something I want to share with people",
+    tag: "Agent Task",
     gradient: "from-primary/25 to-accent/15",
   },
   {
     icon: Calendar,
     title: "Family Calendar",
-    description: "A shared calendar for everyone. Syncs with video meetings. Birthdays auto-added. No more 'I forgot.'",
-    action: "Set up family calendar",
+    description: "A shared calendar for everyone. Syncs to video meetings. Birthdays auto-added. No more 'I forgot.'",
+    action: "Set up a shared family calendar with birthday tracking and video meeting links",
     tag: "Coming Soon",
     gradient: "from-primary/20 to-success/10",
   },
   {
-    icon: Camera,
-    title: "Photo Organizer",
-    description: "Glass sorts your photos, finds the best ones, and creates shareable albums. No more camera roll chaos.",
-    action: "Organize my photos",
-    tag: "Coming Soon",
+    icon: PartyPopper,
+    title: "Plan an Event",
+    description: "Birthday party, family reunion, dinner party — Glass handles the guest list, invites, and RSVP tracking.",
+    action: "Help me plan an event with invitations and RSVP tracking",
+    tag: "Agent Task",
     gradient: "from-primary/15 to-primary/5",
   },
 ];
@@ -155,7 +156,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         />
       </motion.form>
 
-      {/* Flagship: Turnkey Services */}
+      {/* Flagship Agent Tasks */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -163,10 +164,11 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
       >
         <div className="flex items-center gap-2 mb-4">
           <Rocket className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-semibold text-foreground">Things You'll Actually Use</h2>
+          <h2 className="text-lg font-semibold text-foreground">One-Click Agent Tasks</h2>
+          <span className="text-xs text-muted-foreground ml-auto">Powered by Glass Agent</span>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
-          {FLAGSHIP_TASKS.map((task, i) => (
+          {FLAGSHIP_AGENT_TASKS.map((task, i) => (
             <motion.button
               key={task.title}
               initial={{ opacity: 0, y: 10 }}
@@ -175,15 +177,12 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
               onClick={() => openChat(task.action)}
               className={`relative text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${task.gradient} hover:border-primary/40 transition-all group overflow-hidden`}
             >
-              {task.tag && (
-                <span className={`absolute top-3 right-3 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
-                  task.tag === "New" 
-                    ? "bg-primary/20 text-primary" 
-                    : "bg-muted text-muted-foreground"
-                }`}>
+              <div className="absolute top-3 right-3">
+                <Badge variant={task.tag === "Agent Task" ? "default" : "secondary"} className="text-[10px] px-2 py-0">
+                  <Zap className="w-2.5 h-2.5 mr-1" />
                   {task.tag}
-                </span>
-              )}
+                </Badge>
+              </div>
               <task.icon className="w-8 h-8 text-primary mb-3" />
               <h3 className="font-semibold text-foreground text-sm mb-1">
                 {task.title}
@@ -192,10 +191,15 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
                 {task.description}
               </p>
               <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
-                {task.action} <ArrowRight className="w-3 h-3" />
+                {task.tag === "Coming Soon" ? "Notify me" : "Run this task"} <ArrowRight className="w-3 h-3" />
               </span>
             </motion.button>
           ))}
+        </div>
+        <div className="mt-3 text-center">
+          <Button variant="ghost" size="sm" className="text-xs text-muted-foreground hover:text-foreground gap-1" onClick={() => navigate("/marketplace")}>
+            Browse all agent tasks <ArrowRight className="w-3 h-3" />
+          </Button>
         </div>
       </motion.section>
 
@@ -220,12 +224,8 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
               className={`text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${card.gradient} hover:border-primary/30 transition-all group`}
             >
               <card.icon className="w-8 h-8 text-primary mb-3" />
-              <h3 className="font-semibold text-foreground text-sm mb-1">
-                {card.title}
-              </h3>
-              <p className="text-xs text-muted-foreground mb-3">
-                {card.description}
-              </p>
+              <h3 className="font-semibold text-foreground text-sm mb-1">{card.title}</h3>
+              <p className="text-xs text-muted-foreground mb-3">{card.description}</p>
               <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
                 {card.action} <ArrowRight className="w-3 h-3" />
               </span>
@@ -242,9 +242,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.45 + si * 0.1 }}
         >
-          <h2 className="text-lg font-semibold text-foreground mb-4">
-            {section.category}
-          </h2>
+          <h2 className="text-lg font-semibold text-foreground mb-4">{section.category}</h2>
           <div className="grid gap-3 grid-cols-2 sm:grid-cols-4">
             {section.items.map((item) => (
               <button
