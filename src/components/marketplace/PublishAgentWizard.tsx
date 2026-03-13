@@ -13,7 +13,7 @@ import { Upload, ChevronRight, ChevronLeft, Eye, Sparkles, Shield, Check, X, Plu
 
 const CATEGORIES = ["Sales", "Email", "Productivity", "Finance", "Social", "Research", "Maintenance"];
 
-const STEP_LABELS = ["Details", "Agent Steps", "Preview & Submit"];
+const STEP_LABELS = ["Details", "Agent Steps", "Pricing", "Preview & Submit"];
 
 interface Step {
   action_type: string;

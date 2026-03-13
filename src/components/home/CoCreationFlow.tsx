@@ -1,0 +1,319 @@
+/**
+ * Co-Creation Flow — StoryCoPilot-inspired conversational task builder.
+ * 
+ * Pattern: AI asks 3-5 questions → generates a storyboard/preview → 
+ * user tweaks → launches as a micro-site / shareable page.
+ * 
+ * This is rendered inside the InlineChatSheet when a "Create & Share"
+ * type task is selected, providing guided creation instead of a blank prompt.
+ */
+import { useState, useCallback } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
+  Palette, Type, Image, Layout, Check, Loader2, MessageCircle
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+
+export interface CoCreationQuestion {
+  id: string;
+  question: string;
+  placeholder: string;
+  type: "text" | "textarea" | "choice";
+  choices?: string[];
+  required?: boolean;
+}
+
+export interface CoCreationTemplate {
+  id: string;
+  name: string;
+  icon: React.ElementType;
+  questions: CoCreationQuestion[];
+  previewGenerator: (answers: Record<string, string>) => CoCreationPreview;
+}
+
+export interface CoCreationPreview {
+  title: string;
+  subtitle: string;
+  sections: { heading: string; content: string }[];
+  style: "elegant" | "playful" | "minimal" | "bold";
+  suggestedColors: string;
+}
+
+// ── Pre-built co-creation templates ──
+
+const ANNOUNCEMENT_TEMPLATE: CoCreationTemplate = {
+  id: "announcement",
+  name: "Announcement",
+  icon: MessageCircle,
+  questions: [
+    { id: "type", question: "What are you announcing?", placeholder: "e.g. New baby, engagement, graduation...", type: "choice", choices: ["New Baby", "Engagement", "Wedding", "Graduation", "Memorial", "Retirement", "We Moved", "Other"], required: true },
+    { id: "who", question: "Who is this about?", placeholder: "e.g. Sarah & Tom, Baby Olivia...", type: "text", required: true },
+    { id: "details", question: "What details should people know?", placeholder: "Date, location, any special notes...", type: "textarea" },
+    { id: "tone", question: "What vibe should this have?", placeholder: "", type: "choice", choices: ["Warm & Heartfelt", "Fun & Celebratory", "Simple & Elegant", "Playful & Colorful"] },
+    { id: "cta", question: "What should visitors do?", placeholder: "", type: "choice", choices: ["Just view it", "RSVP to an event", "Leave a message / memory", "Sign a guestbook", "Contribute to a fund"] },
+  ],
+  previewGenerator: (answers) => ({
+    title: answers.who || "Your Announcement",
+    subtitle: answers.type || "A special announcement",
+    sections: [
+      { heading: "The News", content: answers.details || "Details will appear here..." },
+      ...(answers.cta && answers.cta !== "Just view it" ? [{ heading: "What You Can Do", content: answers.cta }] : []),
+    ],
+    style: answers.tone?.includes("Elegant") ? "elegant" : answers.tone?.includes("Playful") ? "playful" : "minimal",
+    suggestedColors: answers.tone?.includes("Fun") ? "Bright & warm" : "Soft & neutral",
+  }),
+};
+
+const EVENT_TEMPLATE: CoCreationTemplate = {
+  id: "event",
+  name: "Event / RSVP",
+  icon: Layout,
+  questions: [
+    { id: "event_type", question: "What kind of event?", placeholder: "", type: "choice", choices: ["Birthday Party", "Dinner Party", "Family Reunion", "Holiday Party", "Sports Event", "Watch Party", "Fundraiser", "Other"], required: true },
+    { id: "title", question: "What should we call it?", placeholder: "e.g. Jake's 8th Birthday Bash!", type: "text", required: true },
+    { id: "when_where", question: "When and where?", placeholder: "Date, time, location...", type: "textarea", required: true },
+    { id: "extras", question: "Anything else guests need to know?", placeholder: "What to bring, dress code, parking...", type: "textarea" },
+    { id: "signups", question: "Do you need sign-ups for anything?", placeholder: "", type: "choice", choices: ["No, just RSVPs", "Food / snack sign-up", "Volunteer sign-up", "Gift registry link", "Carpool coordination"] },
+  ],
+  previewGenerator: (answers) => ({
+    title: answers.title || "Your Event",
+    subtitle: answers.event_type || "Event",
+    sections: [
+      { heading: "When & Where", content: answers.when_where || "Details coming soon..." },
+      ...(answers.extras ? [{ heading: "What to Know", content: answers.extras }] : []),
+      { heading: "RSVP", content: answers.signups === "No, just RSVPs" ? "Let us know if you can make it!" : `Sign up for: ${answers.signups}` },
+    ],
+    style: "playful",
+    suggestedColors: "Bright & festive",
+  }),
+};
+
+const GALLERY_TEMPLATE: CoCreationTemplate = {
+  id: "gallery",
+  name: "Photo Gallery",
+  icon: Image,
+  questions: [
+    { id: "occasion", question: "What's the occasion?", placeholder: "", type: "choice", choices: ["Vacation", "Wedding", "Baby's First Year", "Family Gathering", "Art Portfolio", "Pet Photos", "General Album", "Other"], required: true },
+    { id: "title", question: "Gallery title?", placeholder: "e.g. Italy 2025, Our Wedding Day...", type: "text", required: true },
+    { id: "description", question: "A short description or caption?", placeholder: "Optional — appears at the top of the gallery", type: "textarea" },
+    { id: "layout", question: "How should photos be displayed?", placeholder: "", type: "choice", choices: ["Grid", "Masonry", "Slideshow", "Timeline"] },
+  ],
+  previewGenerator: (answers) => ({
+    title: answers.title || "Photo Gallery",
+    subtitle: answers.occasion || "A collection of memories",
+    sections: [
+      ...(answers.description ? [{ heading: "About", content: answers.description }] : []),
+      { heading: "Photos", content: `Layout: ${answers.layout || "Grid"} — Upload your photos after launch` },
+    ],
+    style: "elegant",
+    suggestedColors: "Clean & modern",
+  }),
+};
+
+export const CO_CREATION_TEMPLATES: CoCreationTemplate[] = [
+  ANNOUNCEMENT_TEMPLATE,
+  EVENT_TEMPLATE,
+  GALLERY_TEMPLATE,
+];
+
+// ── Main Component ──
+
+interface CoCreationFlowProps {
+  template: CoCreationTemplate;
+  onComplete: (preview: CoCreationPreview, answers: Record<string, string>) => void;
+  onCancel: () => void;
+}
+
+export default function CoCreationFlow({ template, onComplete, onCancel }: CoCreationFlowProps) {
+  const [currentQ, setCurrentQ] = useState(0);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [showPreview, setShowPreview] = useState(false);
+  const [launching, setLaunching] = useState(false);
+
+  const questions = template.questions;
+  const q = questions[currentQ];
+  const isLast = currentQ === questions.length - 1;
+  const progress = ((currentQ + 1) / questions.length) * 100;
+
+  const setAnswer = useCallback((value: string) => {
+    setAnswers(prev => ({ ...prev, [q.id]: value }));
+  }, [q?.id]);
+
+  const canContinue = !q?.required || (answers[q.id]?.trim().length > 0);
+
+  const handleNext = () => {
+    if (isLast) {
+      setShowPreview(true);
+    } else {
+      setCurrentQ(prev => prev + 1);
+    }
+  };
+
+  const handleLaunch = () => {
+    setLaunching(true);
+    const preview = template.previewGenerator(answers);
+    // Simulate brief processing
+    setTimeout(() => {
+      onComplete(preview, answers);
+      setLaunching(false);
+    }, 1500);
+  };
+
+  const preview = showPreview ? template.previewGenerator(answers) : null;
+
+  return (
+    <div className="space-y-6 p-1">
+      {/* Progress bar */}
+      <div className="space-y-2">
+        <div className="flex items-center justify-between text-xs text-muted-foreground">
+          <span className="flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            Glass is helping you create: <strong className="text-foreground">{template.name}</strong>
+          </span>
+          <span>{showPreview ? "Preview" : `${currentQ + 1} of ${questions.length}`}</span>
+        </div>
+        <div className="h-1.5 rounded-full bg-muted overflow-hidden">
+          <motion.div
+            className="h-full bg-primary rounded-full"
+            animate={{ width: showPreview ? "100%" : `${progress}%` }}
+            transition={{ duration: 0.3 }}
+          />
+        </div>
+      </div>
+
+      <AnimatePresence mode="wait">
+        {!showPreview ? (
+          <motion.div
+            key={`q-${currentQ}`}
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -20 }}
+            className="space-y-4"
+          >
+            {/* Question */}
+            <div className="bg-primary/5 rounded-2xl p-5 border border-primary/10">
+              <p className="text-base font-medium text-foreground mb-1">{q.question}</p>
+              {q.required && <span className="text-[10px] text-muted-foreground">Required</span>}
+            </div>
+
+            {/* Answer input */}
+            {q.type === "choice" && q.choices ? (
+              <div className="grid grid-cols-2 gap-2">
+                {q.choices.map(choice => (
+                  <Button
+                    key={choice}
+                    variant={answers[q.id] === choice ? "default" : "outline"}
+                    size="sm"
+                    className="h-auto py-2.5 px-3 text-xs justify-start"
+                    onClick={() => setAnswer(choice)}
+                  >
+                    {answers[q.id] === choice && <Check className="h-3 w-3 mr-1.5 flex-shrink-0" />}
+                    {choice}
+                  </Button>
+                ))}
+              </div>
+            ) : q.type === "textarea" ? (
+              <Textarea
+                value={answers[q.id] || ""}
+                onChange={e => setAnswer(e.target.value)}
+                placeholder={q.placeholder}
+                rows={3}
+                className="resize-none"
+              />
+            ) : (
+              <Input
+                value={answers[q.id] || ""}
+                onChange={e => setAnswer(e.target.value)}
+                placeholder={q.placeholder}
+                onKeyDown={e => e.key === "Enter" && canContinue && handleNext()}
+              />
+            )}
+
+            {/* Navigation */}
+            <div className="flex items-center justify-between pt-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={currentQ > 0 ? () => setCurrentQ(prev => prev - 1) : onCancel}
+              >
+                <ChevronLeft className="h-4 w-4 mr-1" />
+                {currentQ > 0 ? "Back" : "Cancel"}
+              </Button>
+              <Button size="sm" onClick={handleNext} disabled={!canContinue}>
+                {isLast ? "Preview" : "Next"}
+                <ChevronRight className="h-4 w-4 ml-1" />
+              </Button>
+            </div>
+          </motion.div>
+        ) : preview ? (
+          <motion.div
+            key="preview"
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="space-y-4"
+          >
+            <div className="flex items-center gap-2 text-sm font-medium text-primary">
+              <Eye className="h-4 w-4" />
+              Here's what Glass came up with — does this look right?
+            </div>
+
+            {/* Storyboard preview card */}
+            <Card className="overflow-hidden">
+              <div className="bg-gradient-to-br from-primary/10 to-accent/5 p-6 text-center border-b border-border">
+                <h3 className="text-xl font-bold text-foreground">{preview.title}</h3>
+                <p className="text-sm text-muted-foreground mt-1">{preview.subtitle}</p>
+              </div>
+              <CardContent className="p-4 space-y-4">
+                {preview.sections.map((section, i) => (
+                  <div key={i}>
+                    <h4 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-1">
+                      {section.heading}
+                    </h4>
+                    <p className="text-sm text-foreground">{section.content}</p>
+                  </div>
+                ))}
+                <div className="flex items-center gap-2 pt-2 border-t border-border">
+                  <Badge variant="outline" className="text-[10px]">
+                    <Palette className="h-2.5 w-2.5 mr-1" />
+                    Style: {preview.style}
+                  </Badge>
+                  <Badge variant="outline" className="text-[10px]">
+                    <Type className="h-2.5 w-2.5 mr-1" />
+                    Colors: {preview.suggestedColors}
+                  </Badge>
+                </div>
+              </CardContent>
+            </Card>
+
+            <p className="text-xs text-muted-foreground text-center">
+              This is a storyboard preview. After launching, you can customize the design, add photos, and share the link.
+            </p>
+
+            {/* Actions */}
+            <div className="flex items-center justify-between pt-2">
+              <Button variant="ghost" size="sm" onClick={() => setShowPreview(false)}>
+                <ChevronLeft className="h-4 w-4 mr-1" /> Edit answers
+              </Button>
+              <Button size="sm" onClick={handleLaunch} disabled={launching}>
+                {launching ? (
+                  <>
+                    <Loader2 className="h-4 w-4 mr-1 animate-spin" /> Creating...
+                  </>
+                ) : (
+                  <>
+                    <Rocket className="h-4 w-4 mr-1" /> Launch it!
+                  </>
+                )}
+              </Button>
+            </div>
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
+    </div>
+  );
+}
