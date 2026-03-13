@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone } from "lucide-react";
+import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone, Heart, Briefcase, Terminal } from "lucide-react";
+import { usePersona, type Persona } from "@/hooks/usePersona";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SetPasswordSection from "@/components/settings/SetPasswordSection";
 import TaskProfileManager from "@/components/settings/TaskProfileManager";
