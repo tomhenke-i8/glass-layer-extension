@@ -58,7 +58,7 @@ const settingsNav = [
   { to: "/roadmap", icon: Map, label: "Roadmap" },
 ];
 
-function NavItem({ to, icon: Icon, label, active }: { to: string; icon: any; label: string; active: boolean }) {
+function NavItem({ to, icon: Icon, label, active, isPersonal = false }: { to: string; icon: any; label: string; active: boolean; isPersonal?: boolean }) {
   return (
     <Link
       to={to}
@@ -66,7 +66,9 @@ function NavItem({ to, icon: Icon, label, active }: { to: string; icon: any; lab
       className={cn(
         "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
         active
-          ? "bg-primary/10 text-primary"
+          ? isPersonal
+            ? "bg-purple-500/10 text-purple-400"
+            : "bg-primary/10 text-primary"
           : "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
       )}
     >
