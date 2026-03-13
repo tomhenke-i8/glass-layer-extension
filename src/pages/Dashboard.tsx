@@ -12,15 +12,6 @@ import { useUserTier } from "@/hooks/useUserTier";
 import { useTierCelebration } from "@/hooks/useTierCelebration";
 import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
-import StatsCard from "@/components/StatsCard";
-import RecentSessions from "@/components/RecentSessions";
-import QuickActions from "@/components/QuickActions";
-import InlineChatSheet from "@/components/InlineChatSheet";
-import DesktopStatusPanel from "@/components/DesktopStatusPanel";
-import DesktopCoachingPanel from "@/components/DesktopCoachingPanel";
-import DashboardCharts from "@/components/DashboardCharts";
-
-import ActivityPulse from "@/components/ActivityPulse";
 import SetupChecklist from "@/components/onboarding/SetupChecklist";
 import ProgressiveOnboarding from "@/components/onboarding/ProgressiveOnboarding";
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
