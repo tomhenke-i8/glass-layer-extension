@@ -562,6 +562,7 @@ export default function TaskTemplatesPage() {
   const [search, setSearch] = useState("");
   usePageTitle("Templates");
   const [category, setCategory] = useState("All");
+  const [devMode, setDevMode] = useState(false);
   const { startRun, activeRun, isLoading } = useAgentRun();
 
   const filtered = useMemo(() => TEMPLATES.filter(t => {
