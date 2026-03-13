@@ -53,7 +53,7 @@ interface InlineChatSheetProps {
 
 type GuidancePhase = "idle" | "researching" | "preview" | "active";
 
-export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: InlineChatSheetProps) {
+export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", taskMode = false }: InlineChatSheetProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState(initialQuery);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -63,13 +63,19 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "" }: 
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
-  // Plan Preview state
+  // Plan Preview state (guidance tab)
   const [guidancePhase, setGuidancePhase] = useState<GuidancePhase>("idle");
   const [previewSteps, setPreviewSteps] = useState<PreviewStep[]>([]);
   const [previewMessage, setPreviewMessage] = useState("");
   const [previewFeasible, setPreviewFeasible] = useState(true);
   const [previewGoal, setPreviewGoal] = useState("");
   const [isParsing, setIsParsing] = useState(false);
+
+  // Task co-creation state
+  const [agentPhase, setAgentPhase] = useState<AgentPhase>("idle");
+  const [activePlan, setActivePlan] = useState<TaskPlan | null>(null);
+  const [isExecutingPlan, setIsExecutingPlan] = useState(false);
+  const { startRun } = useAgentRun();
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
