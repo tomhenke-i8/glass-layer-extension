@@ -44,6 +44,11 @@ export default function PublishAgentWizard({ open, onOpenChange, onPublished }: 
     { action_type: "research", description: "", consent_required: false },
   ]);
 
+  // Step 3: Pricing
+  const [priceCents, setPriceCents] = useState(0);
+  const [features, setFeatures] = useState("");
+  const [targetAudience, setTargetAudience] = useState("");
+
   const addTag = () => {
     const t = tagInput.trim().toLowerCase();
     if (t && !tags.includes(t) && tags.length < 8) {
