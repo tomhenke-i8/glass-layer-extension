@@ -162,7 +162,7 @@ export default function MarketplacePage() {
           <Input placeholder="Search agents..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9" />
         </div>
         <div className="flex gap-2 flex-wrap">
-          {CATEGORIES.map(cat => (
+          {visibleCategories.map(cat => (
             <Button key={cat} variant={category === cat ? "default" : "outline"} size="sm" onClick={() => setCategory(cat)}>
               {cat}
             </Button>
