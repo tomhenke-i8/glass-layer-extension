@@ -56,6 +56,16 @@
     --warm-glow: 25 80% 50%;
     --surface-warm: 220 16% 11%;
 
+    /* OpenClaw-accurate tokens (from openclaw.ai) */
+    --oc-bg: 220 25% 8%;
+    --oc-surface: 220 20% 12%;
+    --oc-coral: 6 78% 65%;
+    --oc-coral-dim: 6 60% 45%;
+    --oc-teal: 164 80% 48%;
+    --oc-teal-dim: 164 50% 35%;
+    --oc-border: 220 18% 16%;
+    --oc-muted: 215 15% 45%;
+
     font-family: 'Space Grotesk', system-ui, sans-serif;
   }
 
