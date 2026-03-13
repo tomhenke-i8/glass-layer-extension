@@ -134,6 +134,26 @@ export default function DealsPage() {
       </div>
 
       {/* Kanban board */}
+      {isLoading ? (
+        <div className="py-16 text-center text-muted-foreground">Loading pipeline…</div>
+      ) : deals.length === 0 ? (
+        <Card className="border-dashed">
+          <CardContent className="py-16 text-center space-y-4">
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
+              <DollarSign className="w-8 h-8 text-primary" />
+            </div>
+            <div>
+              <h3 className="text-lg font-semibold">No deals yet</h3>
+              <p className="text-muted-foreground text-sm max-w-md mx-auto mt-1">
+                Create your first deal to start tracking your pipeline. Deals can also be auto-created from bookings and campaign replies.
+              </p>
+            </div>
+            <Button onClick={() => setShowAdd(true)} className="gap-2">
+              <Plus className="h-4 w-4" /> Create Your First Deal
+            </Button>
+          </CardContent>
+        </Card>
+      ) : (
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 min-h-[400px]">
         {STAGES.map((stage) => {
           const stageDeals = deals.filter((d: any) => d.stage === stage.key);
