@@ -1,7 +1,8 @@
 import { useState, useEffect, useMemo } from "react";
+import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation } from "react-router-dom";
 import {
-  Home, Sparkles, Users, CalendarDays, Settings, LogOut, Menu,
+  Home, Sparkles, Users, CalendarDays, Settings, LogOut, LogIn, Menu,
   ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen,
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
@@ -136,6 +137,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [proMode, setProMode] = useState(() => localStorage.getItem("glass-pro-mode") === "true");
   useAchievementCelebration();
+  const isBrowsing = useIsBrowsing();
 
   const accent = getAccentClasses(persona);
 
@@ -229,16 +231,29 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-1">
           <ThemeToggle />
           <NotificationCenter />
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={signOut}
-            className="gap-2 text-muted-foreground hover:text-destructive flex-1 justify-start"
-            aria-label="Sign out"
-          >
-            <LogOut className="h-4 w-4" />
-            <span className="text-sm">Sign Out</span>
-          </Button>
+          {isBrowsing ? (
+            <Link to="/auth">
+              <Button
+                variant="default"
+                size="sm"
+                className="gap-2 flex-1"
+              >
+                <LogIn className="h-4 w-4" />
+                <span className="text-sm">Sign Up Free</span>
+              </Button>
+            </Link>
+          ) : (
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={signOut}
+              className="gap-2 text-muted-foreground hover:text-destructive flex-1 justify-start"
+              aria-label="Sign out"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="text-sm">Sign Out</span>
+            </Button>
+          )}
         </div>
       </div>
     </div>
