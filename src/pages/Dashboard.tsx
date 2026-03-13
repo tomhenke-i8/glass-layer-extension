@@ -150,14 +150,20 @@ export default function Dashboard() {
   // Show persona selector if user has completed onboarding but hasn't picked a persona
   const showPersonaSelector = !personaLoading && preferences && preferences.onboarding_completed && !preferences.persona;
 
-  // Personal persona gets the Netflix-style home
-  if (persona === "personal" && !showProgressiveOnboarding && welcomeDismissed) {
+  // Persona-specific home screens (after onboarding + welcome dismissed)
+  if (!showProgressiveOnboarding && welcomeDismissed) {
+    const homeScreen = persona === "openclaw"
+      ? <OpenClawHome displayName={profile?.display_name || undefined} />
+      : persona === "professional"
+        ? <ProfessionalHome displayName={profile?.display_name || undefined} />
+        : <PersonalHome displayName={profile?.display_name || undefined} />;
+
     return (
       <>
         {showPersonaSelector && (
           <PersonaSelector onSelect={setPersona} isSaving={false} />
         )}
-        <PersonalHome displayName={profile?.display_name || undefined} />
+        {homeScreen}
       </>
     );
   }
