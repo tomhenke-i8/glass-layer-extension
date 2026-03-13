@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock } from "lucide-react";
+import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check } from "lucide-react";
+import { toast } from "@/components/ui/sonner";
 
 const artifacts = [
   {
@@ -61,9 +63,40 @@ const statusIcon = (status: string) => {
   }
 };
 
+async function fetchMarkdown(path: string): Promise<string> {
+  const res = await fetch(path);
+  return res.text();
+}
+
+async function copyMarkdown(path: string, title: string) {
+  const md = await fetchMarkdown(path);
+  await navigator.clipboard.writeText(md);
+  toast.success(`${title} copied to clipboard`);
+}
+
+async function downloadPdf(path: string, title: string) {
+  const md = await fetchMarkdown(path);
+  const printWindow = window.open("", "_blank");
+  if (!printWindow) return;
+  printWindow.document.write(`
+    <html><head><title>${title}</title>
+    <style>body{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;line-height:1.6;white-space:pre-wrap;}</style>
+    </head><body>${md}</body></html>
+  `);
+  printWindow.document.close();
+  setTimeout(() => { printWindow.print(); }, 300);
+}
+
 export default function LaunchCommandPage() {
   usePageTitle("Launch Command");
   const doneCount = launchChecklist.filter(i => i.done).length;
+  const [copied, setCopied] = useState<string | null>(null);
+
+  const handleCopy = async (path: string, title: string) => {
+    await copyMarkdown(path, title);
+    setCopied(path);
+    setTimeout(() => setCopied(null), 2000);
+  };
 
   return (
     <div className="max-w-4xl mx-auto space-y-8 animate-slide-up">
@@ -89,12 +122,20 @@ export default function LaunchCommandPage() {
                 <h3 className="font-semibold text-foreground">{a.title}</h3>
                 <p className="text-sm text-muted-foreground mt-1">{a.description}</p>
               </div>
-              <Button variant="outline" size="sm" className="gap-2 w-full" asChild>
-                <a href={a.path} target="_blank" rel="noopener noreferrer">
-                  <ExternalLink className="w-3.5 h-3.5" />
-                  View Document
-                </a>
-              </Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm" className="gap-1.5 flex-1" asChild>
+                  <a href={a.path} target="_blank" rel="noopener noreferrer">
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    View
+                  </a>
+                </Button>
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleCopy(a.path, a.title)}>
+                  {copied === a.path ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                </Button>
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadPdf(a.path, a.title)}>
+                  <Download className="w-3.5 h-3.5" />
+                </Button>
+              </div>
             </Card>
           ))}
         </div>
