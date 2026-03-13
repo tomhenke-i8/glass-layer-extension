@@ -582,7 +582,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
   }, [filtered, visibleCount]);
 
   // Reset visible count when search/category changes
-  useMemo(() => { setVisibleCount(20); }, [search, activeCategory]);
+  useEffect(() => { setVisibleCount(20); }, [search, activeCategory]);
 
   const grouped = useMemo(() => {
     if (activeCategory || search.trim()) return null;
