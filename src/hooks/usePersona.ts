@@ -129,7 +129,9 @@ export function usePersona() {
   // Professional flavor stored in preferences metadata or defaults to general
   const professionalFlavor: ProfessionalFlavor = useMemo(() => {
     if (persona !== "professional") return "general";
-    // Could be stored in preferences — for now default to general
+    // Stored in localStorage for now — can be moved to preferences later
+    const stored = localStorage.getItem("glass-professional-flavor");
+    if (stored === "benefits-broker") return "benefits-broker";
     return "general";
   }, [persona]);
 
