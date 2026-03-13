@@ -9,9 +9,10 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useAgentRun } from "@/hooks/useAgentRun";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
+import { usePersona } from "@/hooks/usePersona";
 import { toast } from "sonner";
 import { Link } from "react-router-dom";
-import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2 } from "lucide-react";
+import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2, Zap } from "lucide-react";
 import PublishAgentWizard from "@/components/marketplace/PublishAgentWizard";
 
 interface MarketplaceAgent {
