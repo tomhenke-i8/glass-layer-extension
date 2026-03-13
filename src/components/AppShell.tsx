@@ -10,6 +10,7 @@ import {
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
+import { usePersona } from "@/hooks/usePersona";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -18,6 +19,7 @@ import NotificationCenter from "@/components/NotificationCenter";
 import NotificationToast from "@/components/NotificationToast";
 import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 import { cn } from "@/lib/utils";
+import glassIcon from "@/assets/glass-ai-icon-purple.png";
 
 // Consumer-first navigation — simple, clear, outcome-oriented
 const consumerNav = [
