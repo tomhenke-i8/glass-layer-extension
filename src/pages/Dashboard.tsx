@@ -213,9 +213,3 @@ export default function Dashboard() {
   return <PersonalHome displayName={profile?.display_name || undefined} />;
 }
 
-function getGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "morning";
-  if (hour < 17) return "afternoon";
-  return "evening";
-}
