@@ -206,8 +206,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <header className="sticky top-0 z-50 border-b border-border/50 bg-background/80 backdrop-blur-xl md:hidden">
           <div className="flex h-14 items-center justify-between px-4">
             <Link to="/" className="flex items-center gap-2">
-              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10">
-                <span className="text-base font-bold text-primary">G</span>
+              <div className={cn("flex h-8 w-8 items-center justify-center rounded-lg overflow-hidden", isPersonal ? "bg-purple-500/10" : "bg-primary/10")}>
+                <img src={glassIcon} alt="Glass AI" className="h-6 w-6 object-contain" />
               </div>
               <span className="text-base font-bold">Glass AI</span>
             </Link>
