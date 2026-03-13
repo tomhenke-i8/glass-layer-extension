@@ -3,8 +3,9 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check } from "lucide-react";
+import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
+import { Textarea } from "@/components/ui/textarea";
 
 const artifacts = [
   {
