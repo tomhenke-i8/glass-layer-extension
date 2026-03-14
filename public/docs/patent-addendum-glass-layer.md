@@ -296,6 +296,90 @@ This paradigm is distinguished from conventional tool-selection and workflow-bui
 
 ---
 
+## SECTION 20. Native Desktop AI Overlay Architecture
+
+The present invention further comprises a native desktop companion application that extends the autonomous execution engine beyond browser environments to operate across the user's entire operating system surface. The desktop companion implements a novel "Vision-to-Overlay" closed-loop guidance architecture comprising:
+
+**(a) System-Wide Screen Capture with Context Attribution**: A native Rust module (utilizing `xcap` crate) captures full-screen pixel data and encodes it as base64 PNG. Simultaneously, a separate native module (`active_win_pos_rs`) enumerates the currently focused window, extracting the window title, process path, and process ID (PID). These two data streams — raw pixels and application context — are fused before transmission to the Vision AI analysis layer, enabling application-aware guidance that differs from generic screenshot analysis by understanding *which application* the user is operating within.
+
+**(b) Transparent Click-Through Overlay Projection**: A second native window, configured as always-on-top, transparent, decoration-less, and click-through (via `set_ignore_cursor_events(true)`), renders AI guidance elements directly over the user's active applications without intercepting user input. The overlay supports multiple primitive types including:
+- Spotlight masks (SVG-based dimming with rectangular cutouts)
+- Pulsing ring highlights with CSS animations
+- Directional bouncing arrows
+- Numbered step dots with ripple effects
+- Contextual tooltip cards with step badges
+- Full-screen guidance banners
+
+These overlay elements are driven by inter-process communication (IPC) events from the main application window, enabling the AI engine running in the web layer to project guidance onto the native desktop surface. This constitutes a novel bridge between web-based AI reasoning and native OS-level visual output.
+
+**(c) Closed-Loop Verification Cycle**: The system implements an iterative guidance loop: Observe (screen capture) → Analyze (Vision AI) → Guide (overlay projection) → Verify (re-capture to confirm outcome). Users may explicitly invoke "Retry — Didn't Work" to re-analyze with context that the previous guidance failed, or "Alternative Path" to request a completely different approach. This feedback loop enables self-correcting guidance without requiring the user to reformulate their original intent.
+
+**(d) Clipboard Intelligence with Source Attribution**: A native Rust thread polls the system clipboard at configurable intervals (default: 2 seconds). Each clipboard change event is enriched with the active window title at the moment of copy, creating a provenance chain that links clipboard content to its source application. The history (capped at 50 entries) is exposed to the AI engine for contextual reasoning — e.g., recognizing that a user copied a URL from a browser and is now pasting it into a terminal.
+
+**(e) Cross-Surface Session Continuity**: Desktop coaching sessions are persisted to the same cloud database as browser-based coaching sessions, using a unified `coaching_sessions` schema with a `desktop://` URL prefix convention. This enables unified reporting, behavioral pattern analysis, and trust score accumulation across browser and desktop surfaces without requiring separate data models or migration.
+
+**(f) Local File System Intelligence**: The desktop companion includes a recursive file scanner that traverses user-specified directories, filters by configurable file extensions, and transmits file contents to cloud-based AI indexing functions. The scanner enforces safety boundaries (maximum 50 files, 50KB per file, 5 directory levels, exclusion of hidden directories and `node_modules`/`target`), enabling the AI to reason about the user's local project files without persistent local storage of analyzed content.
+
+### Section 21. Global Hotkey Invocation Architecture
+
+The desktop companion registers a system-wide keyboard shortcut (Ctrl+G / Cmd+G) that toggles the AI companion window from any application context. Unlike conventional application shortcuts that only function when the application is focused, this global hotkey intercepts keystrokes at the OS level and performs visibility toggling logic: if the Glass AI window is visible and focused, it hides; otherwise, it shows and captures focus. This enables "summon on demand" interaction where the AI companion can be invoked from within any application without Alt-Tab switching or taskbar interaction.
+
+### Section 22. System Tray Persistent Presence
+
+The desktop companion maintains a persistent system tray icon with a context menu offering:
+- Quick window summon ("Show Glass AI")
+- Companion mode toggle (emits IPC events to the web-based React layer)
+- On-demand report generation trigger
+- Application exit
+
+The tray icon serves as an ambient indicator of AI companion availability and enables mode switching without opening the main window.
+
+---
+
+## ADDITIONAL CLAIMS — Desktop Native Execution
+
+### Claim 32 (Dependent on Claim 22)
+
+32. The system of claim 22, further comprising a native desktop companion application configured to:
+    (a) capture full-screen pixel data using a native system-level screen capture module operating outside of any browser sandbox;
+    (b) simultaneously detect the currently focused application window, extracting at minimum the window title and process identifier;
+    (c) transmit the fused pixel-and-context data to a cloud-based Vision AI analysis service;
+    (d) receive natural language guidance from said analysis service; and
+    (e) project the received guidance onto a transparent, always-on-top, click-through overlay window that renders directly over the user's active application without intercepting mouse or keyboard input.
+
+### Claim 33 (Dependent on Claim 32)
+
+33. The system of claim 32, wherein the overlay window implements a closed-loop verification cycle comprising:
+    (a) an initial screen capture and analysis producing first guidance;
+    (b) a "retry" mode wherein the system re-captures the screen with additional context indicating that the previous guidance did not achieve the desired outcome, prompting the analysis service to generate different, more specific instructions; and
+    (c) an "alternative path" mode wherein the system explicitly requests a fundamentally different approach to achieving the same user-stated goal, incorporating the previous guidance as a negative constraint.
+
+### Claim 34 (Dependent on Claim 32)
+
+34. The system of claim 32, further comprising a clipboard intelligence module configured to:
+    (a) poll the operating system clipboard at configurable intervals from a native thread operating independently of the browser runtime;
+    (b) attribute each clipboard change to a source application by detecting the active window at the moment of content change;
+    (c) maintain a bounded history of clipboard entries with source attribution and timestamps; and
+    (d) expose said history to the AI reasoning engine for cross-application contextual inference.
+
+### Claim 35 (Independent — Cross-Surface Session Unification)
+
+35. A computer-implemented method for unifying AI coaching sessions across heterogeneous execution surfaces, the method comprising:
+    (a) storing browser-based coaching sessions with web URLs as session identifiers;
+    (b) storing native desktop coaching sessions with synthetic protocol-prefixed identifiers (e.g., `desktop://[process_name]`) in an identical database schema;
+    (c) computing unified behavioral analytics, trust scores, and pattern recognition across both browser and desktop sessions without requiring data transformation or schema migration; and
+    (d) presenting a single consolidated session history to the user regardless of the originating execution surface.
+
+### Claim 36 (Dependent on Claim 32)
+
+36. The system of claim 32, further comprising a global hotkey invocation mechanism configured to:
+    (a) register a system-wide keyboard shortcut at the operating system level that intercepts key events regardless of which application currently holds input focus;
+    (b) upon activation, determine whether the AI companion window is currently visible and focused;
+    (c) if visible and focused, hide the companion window to return the user to their prior application context; and
+    (d) if hidden or unfocused, show the companion window and capture input focus — thereby enabling instantaneous AI companion invocation from within any application without requiring window management operations.
+
+---
+
 ## ADDITIONAL FIGURES TO COMMISSION
 
 - **FIG. 8** — Glass Layer architecture diagram showing the simplification layer over the raw engine, with the "lift the glass" transition mechanism.
@@ -312,6 +396,14 @@ This paradigm is distinguished from conventional tool-selection and workflow-bui
 
 - **FIG. 14** — Outcome-centric interaction paradigm showing user end-state input flowing through autonomous surface/model/skill/format selection.
 
+- **FIG. 15** — Desktop Vision-to-Overlay closed-loop architecture: Screen Capture (Rust/xcap) → Context Attribution (active window PID) → Vision AI Analysis → Transparent Overlay Projection → Re-Capture Verification.
+
+- **FIG. 16** — Transparent click-through overlay element types: spotlight mask, pulsing ring, bouncing arrow, numbered dot, tooltip card, guidance banner — all rendered as always-on-top, pointer-events-none native window.
+
+- **FIG. 17** — Clipboard intelligence source attribution flow: clipboard poll → active window detection → source-attributed entry → AI contextual reasoning.
+
+- **FIG. 18** — Cross-surface session unification: browser sessions (https://) and desktop sessions (desktop://) stored in identical schema with unified analytics.
+
 ---
 
 ## ATTORNEY NOTES FOR ADDENDUM
@@ -325,3 +417,11 @@ This paradigm is distinguished from conventional tool-selection and workflow-bui
 4. **Trade Secret Consideration**: The specific algorithms for sensitivity-based memory classification (Claim 30) and proactive intent prediction confidence scoring (Claim 28) may be better protected as trade secrets rather than disclosed in patent claims. Discuss with inventor.
 
 5. **Claim 20 (Glass Layer) is novel**: No identified prior art covers the specific combination of (a) a removable simplification layer, (b) over an autonomous execution engine, (c) with verifiable transparency guaranteeing faithful subset property. This appears to be genuinely novel and non-obvious.
+
+6. **NEW — Desktop Claims (32–36)**: The Tauri-based desktop companion introduces several patent-worthy innovations. **Claim 32** (Vision-to-Overlay closed loop) is strong — the combination of native screen capture + active window attribution + transparent click-through overlay projection is architecturally distinct from both Google Jarvis (browser-only DOM injection) and Anthropic Computer Use (pixel-reading without overlay projection). Neither prior art projects guidance back onto a transparent native overlay.
+
+7. **NEW — Claim 34 (Clipboard Intelligence)**: Source-attributed clipboard monitoring with AI reasoning is novel. Standard clipboard managers store text; our system attributes each entry to a source application and feeds the provenance chain into an AI reasoning engine for cross-application contextual inference.
+
+8. **NEW — Claim 35 (Cross-Surface Unification)**: The `desktop://` synthetic protocol prefix for session unification is a simple but defensible implementation detail. Consider whether to claim broadly (unified sessions across heterogeneous surfaces) or narrowly (the specific protocol-prefix convention).
+
+9. **NEW — Filing Strategy Impact**: Claims 32–36 strengthen **Application D (Hybrid Execution)** from the attorney brief. The desktop overlay mechanism is the physical manifestation of the "hybrid execution" concept — it demonstrates that the system isn't just theoretically multi-surface, but has working native OS integration with a novel output modality (transparent overlay projection).
