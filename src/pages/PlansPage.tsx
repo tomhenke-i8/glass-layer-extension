@@ -63,7 +63,7 @@ export default function PlansPage() {
         creation_type: "plan",
         title: plan.title,
         status: "active",
-        content: { description: plan.description, items: plan.items },
+        content: JSON.parse(JSON.stringify({ description: plan.description, items: plan.items })),
       });
       if (error) throw error;
     },
