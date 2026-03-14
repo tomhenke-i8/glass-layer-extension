@@ -76,6 +76,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
   const [activeTab, setActiveTab] = useState<"chat" | "guidance">("chat");
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
 
   // Plan Preview state (guidance tab)
   const [guidancePhase, setGuidancePhase] = useState<GuidancePhase>("idle");
