@@ -14,7 +14,7 @@ const artifacts = [
   {
     title: "Patent Application (UNIFIED)",
     path: "/docs/patent-provisional-application-UNIFIED.md",
-    description: "48 claims, 8 independent — Universal Task Interface, Glass Layer, Meta-Agent, Earned Trust",
+    description: "52 claims, 8 independent — Universal Task Interface, Glass Layer, Meta-Agent, Earned Trust, Skill Learning Loop, Intent Corpus",
     icon: Shield,
     status: "complete" as const,
   },
