@@ -11,9 +11,11 @@ import { useAgentRun } from "@/hooks/useAgentRun";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 import { usePersona } from "@/hooks/usePersona";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
-import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2, Zap } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2, Zap, BookOpen, ArrowRight } from "lucide-react";
 import PublishAgentWizard from "@/components/marketplace/PublishAgentWizard";
+import { TrendingQueries } from "@/components/marketplace/TrendingQueries";
+import { CONSUMER_TASK_LIBRARY, type ConsumerTask } from "@/components/home/ConsumerTaskLibrary";
 
 interface MarketplaceAgent {
   id: string;
