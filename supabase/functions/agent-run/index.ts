@@ -110,6 +110,9 @@ function getTier3FormatInstruction(action: { output_type?: string; skill: string
     return `\n\nOUTPUT FORMAT (${action.output_type}):\n${OUTPUT_FORMAT_INSTRUCTIONS[action.output_type]}`;
   }
   const descLower = action.description.toLowerCase();
+  // Multi-channel outreach
+  if (descLower.includes("channel") && (descLower.includes("pick") || descLower.includes("recommend"))) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.channel_recommendation}`;
+  if (descLower.includes("outreach") && descLower.includes("draft")) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.outreach_draft}`;
   if (descLower.includes("thread")) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.thread_content}`;
   if (descLower.includes("linkedin") && descLower.includes("research")) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.research_brief}`;
   if (descLower.includes("linkedin") && descLower.includes("post")) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.linkedin_content}`;
