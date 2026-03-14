@@ -155,6 +155,7 @@ The present invention provides an autonomous outcome generation system comprisin
 - **FIG. 24** — Per-step risk classification matrix with four factors and three risk levels.
 - **FIG. 25** — Interactive specification preview card layout with annotated UI elements.
 - **FIG. 26** — Deployment decision flow showing one-shot execution vs. persistent profile paths.
+- **FIG. 27** — Universal task interface flow: NL chat input → prerequisite detection → inline credential/info/permission resolution → skill & surface selection → execution → persistent profile offer.
 
 *(Drawings to be prepared by patent illustrator)*
 
