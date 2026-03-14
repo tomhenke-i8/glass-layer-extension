@@ -91,7 +91,7 @@ const SupportPage = () => {
       if (faqAnswer) {
         response = faqAnswer + "\n\nIs there anything else I can help with? If this didn't answer your question, just say **\"create a ticket\"** and I'll file one for you.";
       } else {
-        response = "I don't have a specific answer for that yet. Would you like me to **create a support ticket** so our team can help? Just say \"create a ticket\" or \"report a bug\", or email us at support@innov8.healthcare.";
+        response = "I don't have a specific answer for that yet. Would you like me to **create a support ticket** so our team can help? Just say \"create a ticket\" or \"report a bug\", or email us at support@glassai.dev.";
       }
     }
 
