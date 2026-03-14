@@ -51,6 +51,7 @@ import HelpButton from "@/components/HelpButton";
 import TermsPage from "@/pages/TermsPage";
 import ProductSpecsPage from "@/pages/ProductSpecsPage";
 import PlansPage from "@/pages/PlansPage";
+import PatentDownloadPage from "@/pages/PatentDownloadPage";
 
 const queryClient = new QueryClient();
 
@@ -78,6 +79,7 @@ const App = () => (
               <Route path="/book/:slug" element={<PublicBookingPage />} />
               <Route path="/specs" element={<ProductSpecsPage />} />
               <Route path="/s/:slug" element={<SharedPageView />} />
+              <Route path="/patent-download" element={<PatentDownloadPage />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<BrowsableRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></BrowsableRoute>} />
