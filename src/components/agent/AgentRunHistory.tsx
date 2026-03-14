@@ -165,11 +165,18 @@ export default function AgentRunHistory() {
   if (runs.length === 0) {
     return (
       <Card>
-        <CardContent className="p-8 text-center">
-          <Bot className="h-10 w-10 mx-auto text-muted-foreground/40" />
-          <p className="text-sm text-muted-foreground mt-3">No completed agent runs yet.</p>
-          <p className="text-xs text-muted-foreground mt-1">
-            Run an agent task and results will appear here.
+        <CardContent className="p-8 text-center space-y-4">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <Bot className="h-7 w-7 text-primary" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-foreground">No completed runs yet</h3>
+            <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-1">
+              When you run an agent task, the full execution history — every step, approval, and output — appears here for review.
+            </p>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Try: "Audit my website" or "Draft a patent application"
           </p>
         </CardContent>
       </Card>
