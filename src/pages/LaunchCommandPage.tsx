@@ -12,31 +12,10 @@ import { marked } from "marked";
 
 const artifacts = [
   {
-    title: "Patent Application (UNIFIED)",
-    path: "/docs/patent-provisional-application-UNIFIED.md",
-    description: "52 claims, 8 independent — Universal Task Interface, Glass Layer, Meta-Agent, Earned Trust, Skill Learning Loop, Intent Corpus",
-    icon: Shield,
-    status: "complete" as const,
-  },
-  {
-    title: "Financial Pro Forma v2",
-    path: "/docs/financial-pro-forma.md",
-    description: "Conservative & viral scenarios — updated with chat-task revenue stream",
-    icon: DollarSign,
-    status: "complete" as const,
-  },
-  {
     title: "Virality Marketing Plan v2",
     path: "/docs/virality-marketing-plan.md",
     description: "Dual viral vectors, influencer scripts, day-by-day execution plan",
     icon: TrendingUp,
-    status: "complete" as const,
-  },
-  {
-    title: "Sample Influencer Report (Matt Wolfe)",
-    path: "/docs/sample-influencer-report-matt-wolfe.md",
-    description: "Template report — thumbnail regression, content gaps, revenue opportunities",
-    icon: Lightbulb,
     status: "complete" as const,
   },
   {
@@ -47,38 +26,10 @@ const artifacts = [
     status: "complete" as const,
   },
   {
-    title: "Patent Draft (Original)",
-    path: "/docs/patent-draft.md",
-    description: "Original utility patent draft — superseded by UNIFIED application",
-    icon: Shield,
-    status: "draft" as const,
-  },
-  {
-    title: "Prior Art Assessment",
-    path: "/docs/patent-prior-art-assessment.md",
-    description: "Comprehensive prior art search and differentiation analysis",
-    icon: Shield,
-    status: "complete" as const,
-  },
-  {
-    title: "AI Cost Audit",
-    path: "/docs/ai-cost-audit.md",
-    description: "Model cost analysis and optimization recommendations",
-    icon: FileText,
-    status: "complete" as const,
-  },
-  {
     title: "Pricing Strategy",
     path: "/docs/pricing-strategy.md",
     description: "Hybrid billing model — base tiers, add-ons, competitive positioning",
     icon: FileText,
-    status: "complete" as const,
-  },
-  {
-    title: "Patent Attorney Brief",
-    path: "/docs/patent-attorney-brief.md",
-    description: "Filing instructions and strategy for patent counsel",
-    icon: Shield,
     status: "complete" as const,
   },
   {
@@ -89,9 +40,9 @@ const artifacts = [
     status: "complete" as const,
   },
   {
-    title: "Innovation Log (Patent Candidates)",
-    path: "/docs/innovation-log.md",
-    description: "Living tracker — 9 filed innovations, 3+ candidates for future provisionals",
+    title: "Hype Cycle Assessment",
+    path: "/docs/hype-cycle-assessment.md",
+    description: "Honest beta readiness assessment — what works, what's simulated, what's next",
     icon: Lightbulb,
     status: "complete" as const,
   },
