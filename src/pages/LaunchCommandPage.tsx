@@ -90,7 +90,7 @@ const devResources = [
   },
   {
     title: "Security & Auth Hardening",
-    icon: Shield,
+    icon: ShieldCheck,
     description: "Check RLS, auth edge cases, input sanitization, and data isolation.",
     content: `Perform a security audit of this application: (1) RLS policies — review every table's Row Level Security. Are there tables with RLS disabled? Can user A access user B's data? Test by querying with different user contexts. (2) Auth edge cases — test expired tokens, password reset flow, double-submit on forms, session fixation. Does the app handle auth errors gracefully? (3) Input sanitization — check for XSS vectors in user-generated content, oversized payloads, SQL injection in search/filter inputs. (4) API exposure — are any edge functions callable without auth? Are there endpoints that return more data than the client needs? (5) Client-side secrets — scan for hardcoded API keys, service role keys, or admin credentials in client code or localStorage. (6) Role-based access — are admin/moderator features properly gated server-side, not just hidden in the UI? Report each finding with severity (Critical/High/Medium/Low) and a specific fix.`,
   },
