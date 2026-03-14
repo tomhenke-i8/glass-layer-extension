@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Eye, EyeOff, Clock, Shield, Zap, FileText, Brain, 
   ChevronRight, ChevronLeft, Check, Sparkles, Globe,
-  Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route, Bot
+  Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route, Bot,
+  Monitor, Chrome, Layout
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserPreferences } from "@/hooks/useUserPreferences";
@@ -16,6 +17,7 @@ interface OnboardingWizardProps {
 
 const STEPS = [
   "welcome",
+  "surfaces",
   "monitoring",
   "consent",
   "suggestions",
@@ -42,6 +44,7 @@ export default function OnboardingWizard({ onComplete, onSkip, isSaving }: Onboa
     suggest_shortcuts: true,
     suggest_alternatives: false,
     suggest_agents: false,
+    active_surfaces: ["web"] as string[],
   });
 
   const step = STEPS[stepIndex];
@@ -52,8 +55,8 @@ export default function OnboardingWizard({ onComplete, onSkip, isSaving }: Onboa
   const back = () => setStepIndex((i) => Math.max(i - 1, 0));
 
   const finish = async () => {
-    // Only send fields that exist as DB columns — strip client-only suggestion toggles
-    const { suggest_tools, suggest_shortcuts, suggest_alternatives, suggest_agents, ...dbPrefs } = prefs;
+    // Only send fields that exist as DB columns — strip client-only toggles
+    const { suggest_tools, suggest_shortcuts, suggest_alternatives, suggest_agents, active_surfaces, ...dbPrefs } = prefs;
     await onComplete({
       ...dbPrefs,
       onboarding_completed: true,
@@ -89,6 +92,7 @@ export default function OnboardingWizard({ onComplete, onSkip, isSaving }: Onboa
               className="flex-1"
             >
               {step === "welcome" && <WelcomeStep />}
+              {step === "surfaces" && <SurfacesStep surfaces={prefs.active_surfaces} onChange={(v) => setPrefs((p) => ({ ...p, active_surfaces: v }))} />}
               {step === "monitoring" && <MonitoringStep value={prefs.monitoring_mode} onChange={(v) => setPrefs((p) => ({ ...p, monitoring_mode: v }))} />}
               {step === "consent" && <ConsentStep value={prefs.consent_tier} onChange={(v) => setPrefs((p) => ({ ...p, consent_tier: v }))} />}
               {step === "suggestions" && <SuggestionsStep prefs={prefs} onChange={(updates) => setPrefs((p) => ({ ...p, ...updates }))} />}
@@ -165,6 +169,100 @@ function WelcomeStep() {
       <p className="text-xs text-muted-foreground">
         This takes about 60 seconds. You can change any of these settings later.
       </p>
+    </div>
+  );
+}
+
+function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v: string[]) => void }) {
+  const options = [
+    {
+      id: "web",
+      icon: Layout,
+      title: "Web App Only",
+      description: "Use Glass AI through the web dashboard — manage agents, view reports, create content, and chat with AI.",
+      benefits: ["No installation needed", "Works on any device with a browser", "Full dashboard and agent capabilities"],
+      always: true,
+    },
+    {
+      id: "browser",
+      icon: Chrome,
+      title: "Browser Extension",
+      description: "Add the Glass AI Chrome extension to get real-time coaching, form assistance, and task detection while you browse.",
+      benefits: ["Contextual AI coaching on any website", "Smart form detection and auto-fill", "Task templates triggered by browsing patterns"],
+    },
+    {
+      id: "desktop",
+      icon: Monitor,
+      title: "Desktop App (PC / Mac)",
+      description: "Install the native desktop companion for full system-level AI — screen capture, clipboard intelligence, and transparent overlays across all your apps.",
+      benefits: ["Screen capture & OCR across any application", "Clipboard monitoring for contextual assistance", "Transparent on-screen guidance overlays", "System tray for always-available AI"],
+      note: "Requires screen capture & clipboard permissions",
+    },
+  ];
+
+  const toggle = (id: string) => {
+    if (id === "web") return; // Always active
+    if (surfaces.includes(id)) {
+      onChange(surfaces.filter((s) => s !== id));
+    } else {
+      onChange([...surfaces, id]);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-xl font-bold text-foreground">How will you use Glass AI?</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Glass AI works across multiple surfaces. Pick the ones you plan to use — you can always add more later.
+        </p>
+      </div>
+      <div className="space-y-3">
+        {options.map((opt) => {
+          const active = surfaces.includes(opt.id);
+          return (
+            <button
+              key={opt.id}
+              onClick={() => toggle(opt.id)}
+              className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                active ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <div className={`p-2 rounded-lg ${active ? "bg-primary/10" : "bg-muted"}`}>
+                  <opt.icon className={`w-5 h-5 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-foreground text-sm">{opt.title}</span>
+                    {opt.always && (
+                      <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">Always On</span>
+                    )}
+                    {!opt.always && (
+                      <div className={`w-10 h-5 rounded-full transition-colors ml-auto ${active ? "bg-primary" : "bg-muted"}`}>
+                        <div className={`w-4 h-4 rounded-full bg-background shadow transition-transform ${active ? "translate-x-5" : "translate-x-0.5"}`} />
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{opt.description}</p>
+                  <ul className="mt-2 space-y-1">
+                    {opt.benefits.map((b) => (
+                      <li key={b} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                        <Check className="w-3 h-3 text-primary shrink-0" /> {b}
+                      </li>
+                    ))}
+                  </ul>
+                  {opt.note && active && (
+                    <p className="text-[10px] text-destructive mt-2 flex items-center gap-1">
+                      <Shield className="w-3 h-3" /> {opt.note}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }
@@ -590,7 +688,15 @@ function ReviewStep({ prefs }: { prefs: any }) {
     prefs.suggest_agents && "Agent deployment",
   ].filter(Boolean);
 
+  const surfaceLabels: Record<string, string> = {
+    web: "Web App",
+    browser: "Browser Extension",
+    desktop: "Desktop App",
+  };
+  const surfacesValue = (prefs.active_surfaces as string[]).map((s: string) => surfaceLabels[s] || s).join(", ");
+
   const items = [
+    { label: "Surfaces", value: surfacesValue },
     { label: "Monitoring", value: labels[prefs.monitoring_mode] },
     { label: "Autonomy Level", value: labels[prefs.consent_tier] },
     { label: "Smart Suggestions", value: suggestionsActive.length > 0 ? suggestionsActive.join(", ") : "None" },
