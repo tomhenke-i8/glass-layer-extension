@@ -30,18 +30,15 @@ jobs:
 
     runs-on: ${{ matrix.platform }}
     name: Build ${{ matrix.label }}
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -65,7 +62,7 @@ jobs:
           workspaces: src-tauri
 
       - name: Install npm dependencies
-        run: npm ci
+        run: npm install
 
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v0
@@ -77,4 +74,4 @@ jobs:
           releaseBody: 'Desktop installer for Glass AI'
           releaseDraft: true
           prerelease: false
-          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
+          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }}"
