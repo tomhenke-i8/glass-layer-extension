@@ -14,18 +14,18 @@ const SupportPage = () => {
         {/* Quick links */}
         <div className="grid gap-4 sm:grid-cols-2 mb-12">
           <a
-            href="mailto:support@glassai.dev"
+            href="mailto:support@innov8.healthcare"
             className="flex items-start gap-3 rounded-lg border border-border bg-card p-5 hover:border-primary/50 transition-colors"
           >
             <Mail className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div>
               <p className="font-medium text-foreground">Email Support</p>
-              <p className="text-sm text-muted-foreground">support@glassai.dev</p>
+              <p className="text-sm text-muted-foreground">support@innov8.healthcare</p>
             </div>
           </a>
 
           <a
-            href="https://glassai.dev"
+            href="https://innov8.healthcare"
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-start gap-3 rounded-lg border border-border bg-card p-5 hover:border-primary/50 transition-colors"
@@ -33,7 +33,7 @@ const SupportPage = () => {
             <ExternalLink className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div>
               <p className="font-medium text-foreground">Website</p>
-              <p className="text-sm text-muted-foreground">glassai.dev</p>
+              <p className="text-sm text-muted-foreground">innov8.healthcare</p>
             </div>
           </a>
         </div>
