@@ -143,22 +143,51 @@ export function AgentChatInterface() {
             <ScrollArea className="flex-1 min-h-0">
               <div className="space-y-4 pr-4">
                 {messages.map((msg) => (
-                  <div key={msg.id} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
-                    {msg.role !== "user" && (
-                      <div className="flex-shrink-0 h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-                        <Bot className="h-4 w-4 text-primary" />
+                  <div key={msg.id}>
+                    <div className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
+                      {msg.role !== "user" && (
+                        <div className="flex-shrink-0 h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
+                          <Bot className="h-4 w-4 text-primary" />
+                        </div>
+                      )}
+                      <div className={`rounded-lg px-4 py-2 max-w-[80%] text-sm whitespace-pre-wrap ${
+                        msg.role === "user" ? "bg-primary text-primary-foreground"
+                          : msg.role === "system" ? "bg-muted text-muted-foreground italic"
+                          : "bg-muted"
+                      }`}>
+                        {msg.content}
                       </div>
-                    )}
-                    <div className={`rounded-lg px-4 py-2 max-w-[80%] text-sm whitespace-pre-wrap ${
-                      msg.role === "user" ? "bg-primary text-primary-foreground"
-                        : msg.role === "system" ? "bg-muted text-muted-foreground italic"
-                        : "bg-muted"
-                    }`}>
-                      {msg.content}
+                      {msg.role === "user" && (
+                        <div className="flex-shrink-0 h-8 w-8 rounded-full bg-secondary flex items-center justify-center">
+                          <User className="h-4 w-4" />
+                        </div>
+                      )}
                     </div>
-                    {msg.role === "user" && (
-                      <div className="flex-shrink-0 h-8 w-8 rounded-full bg-secondary flex items-center justify-center">
-                        <User className="h-4 w-4" />
+                    {msg.outreachData && (
+                      <div className="mt-3 ml-11">
+                        <OutreachDraftReview
+                          data={msg.outreachData}
+                          onApprove={async (channel, draft, edits) => {
+                            addMessage("system", `✅ Outreach to ${msg.outreachData.target_name} via ${channel} approved & queued.`);
+                            // Auto-create CRM records
+                            try {
+                              await syncOutreachToCRM({
+                                targetName: msg.outreachData.target_name,
+                                channel,
+                                draft,
+                                edits,
+                                auditLink: msg.outreachData.audit_link,
+                                runId: activeRun?.id,
+                              });
+                              addMessage("system", `📋 CRM updated — contact, company, and deal created for ${msg.outreachData.target_name}.`);
+                            } catch (e) {
+                              console.error("CRM sync failed:", e);
+                            }
+                          }}
+                          onRegenerate={(channel) => {
+                            addMessage("user", `Regenerate ${channel} draft for ${msg.outreachData.target_name}`);
+                          }}
+                        />
                       </div>
                     )}
                   </div>
