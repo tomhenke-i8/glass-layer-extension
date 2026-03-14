@@ -713,6 +713,28 @@ wherein all modules share a unified execution engine and behavioral memory backe
 (c) said second pass identifies content-level, logic-level, and semantic issues obscured during the first pass; and
 (d) thereby providing layered diagnostic coverage exceeding single-pass analysis.
 
+**8.** A computer-implemented system for universal natural language task execution with automatic prerequisite resolution, comprising:
+
+(a) a conversational interface configured to accept natural language task instructions spanning any domain without requiring the user to select a category, tool, mode, or workflow prior to issuing said instruction;
+
+(b) a prerequisite detection engine configured to, upon receiving a natural language task instruction, automatically identify unmet prerequisites required for successful execution, said prerequisites including at least: credential prerequisites for third-party service authentication, information prerequisites for missing data, permission prerequisites for actions exceeding the user's current trust tier, and connector prerequisites for unconfigured service integrations;
+
+(c) an inline prerequisite resolution mechanism configured to present each identified unmet prerequisite to the user as a natural language prompt or guided action within the conversational interface, without redirecting the user to a separate configuration interface, settings page, or external tool;
+
+(d) an automatic skill and surface selection engine configured to, upon resolution of all prerequisites, select the appropriate execution skills from a skill graph and the appropriate execution surface from a plurality of surfaces without requiring user specification; and
+
+(e) a persistent automation conversion mechanism configured to detect when a conversational task instruction describes a likely recurring task and proactively offer to save said task as a persistent, trigger-activated agent profile within the same conversational exchange.
+
+**43.** The system of claim 8, wherein the prerequisite detection engine maintains a registry of connector types and, upon detecting that a task requires an unconfigured connector, generates a contextual prompt identifying the specific connector needed and initiates an inline connection flow within the conversational interface.
+
+**44.** The system of claim 8, wherein the inline prerequisite resolution mechanism queries a behavioral memory store for previously captured information (email addresses, form values, preferences) before prompting the user, thereby minimizing redundant information gathering across tasks.
+
+**45.** The system of claim 8, wherein the conversational interface preserves full dialogue context across prerequisite resolution, task execution, and follow-up instructions, enabling the user to modify a task mid-execution, ask clarifying questions about intermediate results, or issue sequential related tasks without context loss.
+
+**46.** The system of claim 8, wherein the system accepts task instructions spanning at least the following domains through the same conversational interface without mode switching: personal life management, professional business workflows, technical content creation, financial account management, legal document generation, creative media production, and administrative scheduling — and wherein the user is never required to specify or be aware of which internal subsystem, skill, or execution surface handles the task.
+
+**47.** The system of claim 8, further comprising a dry-run preview mechanism configured to, before executing any task classified as medium or high risk, present the user with a simulation of the proposed actions including target URLs, form values to be submitted, and expected outcomes, enabling the user to approve, modify, or cancel the task before any external actions are performed.
+
 ---
 
 ## ABSTRACT
