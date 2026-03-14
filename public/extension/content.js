@@ -3678,14 +3678,51 @@
     }
 
     if (message.type === "OPEN_CHAT_PANEL") {
+      // If panel already exists, just show it and optionally prefill
+      if (chatPanel) {
+        chatPanel.style.display = "flex";
+        if (isMinimized) restoreFromPill();
+        if (message.prefill) {
+          const input = shadowRoot.querySelector(".uc-input");
+          if (input) input.value = message.prefill;
+        }
+        // If there's selected text, add it as context to the existing chat
+        if (message.selectedText && chatMessages.length > 0) {
+          appendMessage(chatPanel, "assistant", `📎 New context: "${message.selectedText.slice(0, 200)}"`);
+        }
+        sendResponse({ ok: true });
+        return true;
+      }
+      // No panel yet — create with session restore
       createChatPanel({
         selectedText: message.selectedText || "",
         prefill: message.prefill || "",
         autoGuide: message.autoGuide || false,
+        restoreSession: true, // Signal to check for active session
       });
       // Check for fillable matches when panel opens
       setTimeout(() => checkForFillableMatches(), 1000);
       sendResponse({ ok: true });
+      return true;
+    }
+
+    // ===== RESUME_SESSION: Auto-open panel and restore state after full page navigation =====
+    if (message.type === "RESUME_SESSION") {
+      loadSessionState().then(state => {
+        if (!state || !state.goal) {
+          sendResponse({ ok: false, reason: "no_session" });
+          return;
+        }
+        // Create panel and restore — this is the key cross-page navigation fix
+        createChatPanel({ restoreSession: true });
+        // After panel is created, trigger reactive continuation for the new page
+        setTimeout(() => {
+          if (chatPanel && reactiveGoal) {
+            onReactiveNavigation(chatPanel, "navigated to a new page");
+          }
+        }, 1500);
+        sendResponse({ ok: true });
+      });
       return true;
     }
 
