@@ -31,26 +31,50 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">2. Description of Service</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Glass AI is an autonomous AI agent platform that performs tasks on your behalf, including but not limited to: 
-              web browsing, form filling, email management, scheduling, content creation, document drafting, and research. The Service operates with 
-              per-action consent — every action requires your explicit approval before execution.
+              Glass AI is an autonomous AI agent platform delivered across multiple surfaces — a web dashboard, browser extension, and native desktop application — 
+              that performs tasks on your behalf, including but not limited to: web browsing, form filling, email management, scheduling, content creation, 
+              document drafting, and research. The Service operates with per-action consent — every action requires your explicit approval before execution.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">3. AI-Generated Content Disclaimer</h2>
+            <h2 className="text-xl font-semibold text-foreground">3. Desktop Application & System-Level Access</h2>
             <p className="text-muted-foreground leading-relaxed">
-              <strong className="text-foreground">You acknowledge and agree that Glass AI uses artificial intelligence and large language models that may produce inaccurate, incomplete, or misleading outputs ("hallucinations").</strong> AI-generated content — including but not limited to text, summaries, recommendations, legal drafts, emails, reports, and agent actions — is provided on an "as-is" basis and should not be treated as professional, legal, medical, financial, or any other form of expert advice.
+              If you install the Glass AI desktop application, you explicitly consent to the following system-level capabilities, which are required 
+              for the Service to function as designed:
             </p>
+            <ul className="list-disc pl-6 text-muted-foreground space-y-1 mt-2">
+              <li><strong className="text-foreground">Screen Capture & OCR:</strong> The desktop app may capture screenshots or screen regions of your active windows and 
+                use optical character recognition (OCR) and AI vision models to read on-screen content. This is used to understand context, provide guidance overlays, 
+                and verify task completion.</li>
+              <li><strong className="text-foreground">Clipboard Monitoring:</strong> The app may monitor your system clipboard to detect copied content (text, URLs, data) 
+                and use it to provide contextual assistance, auto-populate fields, or suggest related actions.</li>
+              <li><strong className="text-foreground">Window & Process Enumeration:</strong> The app detects active window titles and process identifiers (PIDs) to understand 
+                which application you are working in and provide application-specific guidance.</li>
+              <li><strong className="text-foreground">Transparent Overlay:</strong> The app projects a transparent, click-through overlay on your screen to display real-time 
+                guidance, bounding boxes, and step-by-step instructions without interrupting your workflow.</li>
+              <li><strong className="text-foreground">System Tray & Background Operation:</strong> The app runs in the background via the system tray and may start 
+                automatically with your operating system if configured to do so.</li>
+            </ul>
             <p className="text-muted-foreground leading-relaxed mt-2">
-              You are solely responsible for reviewing, verifying, and validating all AI-generated outputs before relying on or distributing them. 
-              Glass AI makes no warranty regarding the accuracy, completeness, reliability, or fitness for any particular purpose of AI-generated content. 
-              We strongly recommend professional review of any AI-generated documents before use in legal, medical, financial, or regulatory contexts.
+              <strong className="text-foreground">All captured data (screenshots, clipboard contents, window titles) is processed in accordance with your privacy settings</strong> 
+              — PII masking is applied before any data is transmitted to AI models, and HIPAA mode (if enabled) suppresses medical data capture entirely. 
+              You may disable any of these capabilities at any time through the desktop app settings or by uninstalling the application.
             </p>
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">4. User Accounts</h2>
+            <h2 className="text-xl font-semibold text-foreground">4. Browser Extension</h2>
+            <p className="text-muted-foreground leading-relaxed">
+              If you install the Glass AI browser extension, it may observe page content, DOM structure, form fields, and browsing context 
+              on websites you visit (excluding domains you have excluded in your privacy settings). This data is used to provide contextual 
+              AI coaching, task detection, and form assistance. The extension operates under the same consent, privacy, and PII-masking 
+              protections as the desktop application.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-foreground">5. User Accounts</h2>
             <p className="text-muted-foreground leading-relaxed">
               You must create an account to use certain features. You are responsible for maintaining the confidentiality 
               of your credentials and for all activities under your account. You must be at least 18 years old to use the Service.
@@ -58,10 +82,11 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">5. Agent Actions & Consent</h2>
+            <h2 className="text-xl font-semibold text-foreground">6. Agent Actions & Consent</h2>
             <p className="text-muted-foreground leading-relaxed">
-              Glass AI agents act on your behalf only with your explicit consent. You acknowledge that you are responsible 
-              for approving each action the agent takes. We maintain complete audit logs of all agent actions for transparency 
+              Glass AI agents act on your behalf only with your explicit consent across all surfaces (web, browser extension, and desktop). 
+              You acknowledge that you are responsible for approving each action the agent takes. We maintain complete audit logs of all 
+              agent actions — including desktop-initiated screen captures, form fills, and automated clicks — for transparency 
               and accountability. You may pause or terminate any agent at any time using the kill switch.
             </p>
           </section>

@@ -16,6 +16,7 @@ interface OnboardingWizardProps {
 
 const STEPS = [
   "welcome",
+  "surfaces",
   "monitoring",
   "consent",
   "suggestions",
