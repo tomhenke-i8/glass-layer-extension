@@ -12,6 +12,34 @@ import { marked } from "marked";
 
 const artifacts = [
   {
+    title: "Patent Application (UNIFIED)",
+    path: "/docs/patent-provisional-application-UNIFIED.md",
+    description: "48 claims, 8 independent — Universal Task Interface, Glass Layer, Meta-Agent, Earned Trust",
+    icon: Shield,
+    status: "complete" as const,
+  },
+  {
+    title: "Financial Pro Forma v2",
+    path: "/docs/financial-pro-forma.md",
+    description: "Conservative & viral scenarios — updated with chat-task revenue stream",
+    icon: DollarSign,
+    status: "complete" as const,
+  },
+  {
+    title: "Virality Marketing Plan v2",
+    path: "/docs/virality-marketing-plan.md",
+    description: "Dual viral vectors, influencer scripts, day-by-day execution plan",
+    icon: TrendingUp,
+    status: "complete" as const,
+  },
+  {
+    title: "Sample Influencer Report (Matt Wolfe)",
+    path: "/docs/sample-influencer-report-matt-wolfe.md",
+    description: "Template report — thumbnail regression, content gaps, revenue opportunities",
+    icon: Lightbulb,
+    status: "complete" as const,
+  },
+  {
     title: "Product Brief",
     path: "/docs/product-brief.md",
     description: "Comprehensive product overview, architecture, and positioning",
@@ -19,11 +47,18 @@ const artifacts = [
     status: "complete" as const,
   },
   {
-    title: "Patent Draft",
+    title: "Patent Draft (Original)",
     path: "/docs/patent-draft.md",
-    description: "Utility patent application draft — 3 independent claims, 6 figures described",
+    description: "Original utility patent draft — superseded by UNIFIED application",
     icon: Shield,
     status: "draft" as const,
+  },
+  {
+    title: "Prior Art Assessment",
+    path: "/docs/patent-prior-art-assessment.md",
+    description: "Comprehensive prior art search and differentiation analysis",
+    icon: Shield,
+    status: "complete" as const,
   },
   {
     title: "AI Cost Audit",
@@ -35,7 +70,21 @@ const artifacts = [
   {
     title: "Pricing Strategy",
     path: "/docs/pricing-strategy.md",
-    description: "Hybrid billing model — base tiers, add-ons, competitive positioning & unit economics",
+    description: "Hybrid billing model — base tiers, add-ons, competitive positioning",
+    icon: FileText,
+    status: "complete" as const,
+  },
+  {
+    title: "Patent Attorney Brief",
+    path: "/docs/patent-attorney-brief.md",
+    description: "Filing instructions and strategy for patent counsel",
+    icon: Shield,
+    status: "complete" as const,
+  },
+  {
+    title: "Website Audit Report",
+    path: "/docs/website-audit-glass-ai.md",
+    description: "Self-audit of Glass AI web presence",
     icon: FileText,
     status: "complete" as const,
   },
