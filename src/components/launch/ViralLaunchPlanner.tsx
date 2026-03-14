@@ -411,7 +411,7 @@ Glass AI flips this. It OBSERVES your real workflow and acts proactively.
 
 3/ Launch-day only: lifetime early-adopter pricing.
 
-Try it free → innov8.healthcare
+Try it free → glassai.dev
 
 We're live on @ProductHunt — your support means the world 🙏
 [PH LINK]`,
