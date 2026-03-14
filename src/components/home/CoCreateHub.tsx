@@ -119,7 +119,6 @@ const CREATE_CARDS = [
   { id: "music", icon: Music, title: "Create Music", desc: "Pick a genre and mood — get an original track", tag: "AI Music" },
   { id: "image", icon: Image, title: "Create an Image", desc: "Describe it, pick a style, download or share", tag: "AI Image" },
   { id: "story", icon: BookOpen, title: "Write Together", desc: "Stories, poems, blog posts — co-write with AI", tag: "AI Writing" },
-  { id: "announcement", icon: Sparkles, title: "Share Something", desc: "Announcements, invitations, memorial pages", tag: "Micro-Site" },
   { id: "gallery", icon: Palette, title: "Photo Gallery", desc: "Upload, arrange, share a beautiful gallery", tag: "Gallery" },
 ];
 

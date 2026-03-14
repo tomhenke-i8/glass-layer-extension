@@ -88,8 +88,8 @@ const SupportPage = () => {
             <h3 className="font-medium text-foreground mb-1">How do I report a bug?</h3>
             <p>
               Email us at{" "}
-              <a href="mailto:support@glassai.dev" className="text-primary hover:underline">
-                support@glassai.dev
+              <a href="mailto:support@innov8.healthcare" className="text-primary hover:underline">
+                support@innov8.healthcare
               </a>{" "}
               with a description of the issue and any relevant screenshots. We typically respond
               within 24 hours.
