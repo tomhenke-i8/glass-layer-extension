@@ -73,6 +73,13 @@ const artifacts: ArtifactItem[] = [
     icon: ShieldCheck,
     status: "complete" as const,
   },
+  {
+    title: "Sample Influencer Report — Matt Wolfe",
+    path: "/docs/sample-influencer-report-matt-wolfe.md",
+    description: "Revenue-leak audit template — $27K–$48K/mo opportunity identified",
+    icon: BarChart3,
+    status: "complete" as const,
+  },
 ];
 
 const launchChecklist = [
