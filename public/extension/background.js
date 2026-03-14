@@ -530,13 +530,52 @@ chrome.tabs.onActivated.addListener(async (activeInfo) => {
   } catch (e) { /* restricted page */ }
 });
 
+// ===== Active Guidance Session Tracking =====
+// Track which tabs have active guidance sessions so we can auto-resume on navigation
+let activeGuidanceTabs = new Set();
+
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message.type === "GUIDANCE_SESSION_ACTIVE" && sender?.tab?.id) {
+    activeGuidanceTabs.add(sender.tab.id);
+  }
+  if ((message.type === "GUIDANCE_SESSION_ENDED" || message.type === "STOP_GUIDANCE" || message.type === "END_SESSION") && sender?.tab?.id) {
+    activeGuidanceTabs.delete(sender.tab.id);
+  }
+});
+
+// Clean up on tab close
+chrome.tabs.onRemoved.addListener((tabId) => {
+  activeGuidanceTabs.delete(tabId);
+});
+
 chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
   if (changeInfo.status !== "complete") return;
-  const { scribe_enabled } = await chrome.storage.local.get("scribe_enabled");
-  if (!scribe_enabled) return;
+  
   try {
     const tab = await chrome.tabs.get(tabId);
-    if (tab.url && !tab.url.startsWith("chrome://") && !tab.url.startsWith("chrome-extension://")) {
+    if (!tab.url || tab.url.startsWith("chrome://") || tab.url.startsWith("chrome-extension://")) return;
+    
+    // Always re-inject if there's an active guidance session for this tab
+    const hasActiveSession = activeGuidanceTabs.has(tabId);
+    
+    // Also check chrome.storage.session for persisted session
+    const sessionResult = await chrome.storage.session.get("glassai_session");
+    const hasPersistedSession = sessionResult?.glassai_session?.goal && 
+      (Date.now() - (sessionResult.glassai_session.savedAt || 0) < 2 * 60 * 60 * 1000);
+    
+    if (hasActiveSession || hasPersistedSession) {
+      await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+      // Send resume signal — content script will auto-open panel with restored state
+      setTimeout(async () => {
+        try {
+          await chrome.tabs.sendMessage(tabId, { type: "RESUME_SESSION" });
+        } catch (e) { /* content script not ready */ }
+      }, 500);
+    }
+    
+    // Also handle Scribe
+    const { scribe_enabled } = await chrome.storage.local.get("scribe_enabled");
+    if (scribe_enabled) {
       await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
       await chrome.tabs.sendMessage(tabId, { type: "SCRIBE_MODE", enabled: true });
     }
