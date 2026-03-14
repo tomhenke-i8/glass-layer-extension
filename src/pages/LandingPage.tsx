@@ -44,6 +44,7 @@ const LandingPage = () => {
                 <a href="/demo" className="block hover:text-foreground transition-colors">Demo</a>
                 <a href="/marketplace" className="block hover:text-foreground transition-colors">Marketplace</a>
                 <a href="/billing" className="block hover:text-foreground transition-colors">Pricing</a>
+                <a href="/specs" className="block hover:text-foreground transition-colors">Specs</a>
                 <a href="/download" className="block hover:text-foreground transition-colors">Download</a>
               </div>
             </div>
