@@ -137,7 +137,8 @@ export default function AuthPage() {
           .from("waitlist")
           .update({ used_at: new Date().toISOString() })
           .eq("id", invite.id);
-        toast.success("Check your email to confirm your account");
+        setSignupEmail(email);
+        setShowVerification(true);
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
