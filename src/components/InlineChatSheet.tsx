@@ -699,6 +699,20 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                 className="flex-1 px-3 py-2 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                 disabled={isLoading || guidancePhase === "researching"}
               />
+              <VoiceInputButton
+                onTranscript={(text) => {
+                  setQuery(text);
+                  // Auto-send after voice input
+                  setTimeout(() => {
+                    if (activeTab === "guidance" && guidancePhase === "idle") {
+                      handleStartGuidance();
+                    } else {
+                      handleSend();
+                    }
+                  }, 100);
+                }}
+                disabled={isLoading || guidancePhase === "researching"}
+              />
               <button
                 onClick={() => {
                   if (activeTab === "guidance" && guidancePhase === "idle") {
