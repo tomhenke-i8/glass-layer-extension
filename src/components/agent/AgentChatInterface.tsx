@@ -174,8 +174,11 @@ export function AgentChatInterface() {
                               await syncOutreachToCRM({
                                 targetName: msg.outreachData.target_name,
                                 channel,
-                                draft,
+                                draft: draft as any,
                                 edits,
+                                auditLink: msg.outreachData.audit_link,
+                                runId: activeRun?.id,
+                              });
                                 auditLink: msg.outreachData.audit_link,
                                 runId: activeRun?.id,
                               });
