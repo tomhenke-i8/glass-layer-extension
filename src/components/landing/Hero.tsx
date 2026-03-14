@@ -111,6 +111,7 @@ function HeroMockup() {
 
 const Hero = () => {
   const navigate = useNavigate();
+  const [showVideo, setShowVideo] = useState(false);
 
   return (
     <section className="relative min-h-screen flex items-center overflow-hidden pt-20 pb-8">
