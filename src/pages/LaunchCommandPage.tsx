@@ -102,6 +102,7 @@ const launchChecklist = [
   { task: "Financial pro forma completed", done: true },
   { task: "Marketplace seeded with 3+ templates", done: true },
   { task: "Workflow presets configured", done: true },
+  { task: "Creator Audit agent task (scalable per-creator reports)", done: true, note: "creator-audit edge fn → Firecrawl + Gemini Flash → micro-site" },
   { task: "Influencer audit reports generated (50)", done: false, priority: "high" },
   { task: "Email infrastructure tested end-to-end", done: false, priority: "high" },
   { task: "Stripe billing plans activated", done: true, note: "Starter $29, Pro $59, Power $99 — live in Stripe" },
