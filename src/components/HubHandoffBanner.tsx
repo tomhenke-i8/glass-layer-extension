@@ -34,7 +34,7 @@ export function HubHandoffBanner() {
             size="sm"
             variant="outline"
             className="mt-2 gap-1.5 text-xs"
-            onClick={() => window.open("https://innov8.healthcare/hub", "_blank")}
+            onClick={() => window.open("https://glassai.dev/hub", "_blank")}
           >
             Explore Executive Hub
             <ArrowRight className="h-3 w-3" />

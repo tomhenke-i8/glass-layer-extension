@@ -112,13 +112,13 @@ const SupportPage = () => {
         {/* Quick links */}
         <div className="grid gap-4 sm:grid-cols-3 mb-8">
           <a
-            href="mailto:support@innov8.healthcare"
+            href="mailto:support@glassai.dev"
             className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 hover:border-primary/50 transition-colors"
           >
             <Mail className="h-5 w-5 text-primary shrink-0" />
             <div>
               <p className="font-medium text-foreground text-sm">Email</p>
-              <p className="text-xs text-muted-foreground">support@innov8.healthcare</p>
+              <p className="text-xs text-muted-foreground">support@glassai.dev</p>
             </div>
           </a>
           <a

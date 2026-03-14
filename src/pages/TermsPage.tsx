@@ -210,7 +210,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">17. Contact</h2>
             <p className="text-muted-foreground leading-relaxed">
-              For questions about these terms, contact us at <a href="mailto:support@innov8.healthcare" className="text-primary underline">support@innov8.healthcare</a>.
+              For questions about these terms, contact us at <a href="mailto:support@glassai.dev" className="text-primary underline">support@glassai.dev</a>.
             </p>
           </section>
         </div>
