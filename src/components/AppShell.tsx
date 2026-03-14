@@ -146,6 +146,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [proMode, setProMode] = useState(() => localStorage.getItem("glass-advanced-mode") === "true");
   useAchievementCelebration();
   const isBrowsing = useIsBrowsing();
+  const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
 
   const accent = getAccentClasses(persona);
 
