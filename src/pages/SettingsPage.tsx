@@ -11,6 +11,7 @@ import DataExportSection from "@/components/settings/DataExportSection";
 import BehavioralMemoryViewer from "@/components/settings/BehavioralMemoryViewer";
 import CapturedValuesSection from "@/components/settings/CapturedValuesSection";
 import ConnectorWizards from "@/components/settings/ConnectorWizards";
+import EmailConnectionManager from "@/components/settings/EmailConnectionManager";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
@@ -439,6 +440,7 @@ export default function SettingsPage() {
 
         {/* ===== Connectors Tab ===== */}
         <TabsContent value="connectors" className="space-y-6 mt-6">
+          <EmailConnectionManager />
           <ConnectorWizards />
         </TabsContent>
 
