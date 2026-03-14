@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
   Palette, Type, Image, Layout, Check, Loader2, MessageCircle,
-  Video, Film, ExternalLink, Copy, Share2
+  Video, Film, ExternalLink, Copy, Share2, Plus, Trash2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
