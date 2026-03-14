@@ -341,6 +341,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <GlassActiveIndicator />
       <KeyboardShortcuts />
       <NotificationToast />
+      <CapabilityCascade reveal={activeReveal} onDismiss={dismissCascade} />
     </div>
+    </CascadeContext.Provider>
   );
 }
