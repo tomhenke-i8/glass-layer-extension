@@ -48,7 +48,7 @@ So we built a Creator Intelligence task inside Glass AI — an agent that audits
 - ⏰ **Publishing timing mismatch** — your audience peaks at [time] but you post at [different time]
 - 🤝 **[N] collaboration opportunities** with complementary channels (zero overlap, high synergy)
 
-**[👉 See your full report here](https://innov8.healthcare/audit/[name])**
+**[👉 See your full report here](https://glassai.dev/audit/[name])**
 
 This is the kind of thing Glass AI does — you describe what you want, it figures out what's needed, asks permission at every step, and delivers. No API keys, no GitHub repos, no setup pain.
 
