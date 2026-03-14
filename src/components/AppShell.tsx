@@ -30,6 +30,7 @@ interface NavItemData {
 
 // Pro tools
 const proNav: NavItemData[] = [
+  { to: "/plans", icon: ListChecks, label: "Plans" },
   { to: "/campaigns", icon: Megaphone, label: "Outreach" },
   { to: "/deals", icon: Kanban, label: "Pipeline" },
   { to: "/documents", icon: FolderOpen, label: "Files" },
