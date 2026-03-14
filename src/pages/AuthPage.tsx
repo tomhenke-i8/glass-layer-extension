@@ -59,6 +59,8 @@ export default function AuthPage() {
   const [password, setPassword] = useState("");
   const [inviteCode, setInviteCode] = useState(searchParams.get("invite") || "");
   const [loading, setLoading] = useState(false);
+  const [showVerification, setShowVerification] = useState(false);
+  const [signupEmail, setSignupEmail] = useState("");
   const isDesktop = isDesktopApp();
   const isExtensionLogin = searchParams.get("extension_login") === "true";
   const isAutoReauth = searchParams.get("auto_reauth") === "true";
