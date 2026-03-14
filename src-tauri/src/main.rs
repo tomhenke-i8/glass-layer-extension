@@ -6,6 +6,7 @@
 mod tray;
 
 use tauri::Manager;
+use tauri_plugin_clipboard_manager::ClipboardExt;
 use tauri_plugin_global_shortcut::{Code, GlobalShortcutExt, Modifiers, Shortcut};
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -299,43 +300,41 @@ fn main() {
                     }
 
                     // Read clipboard via the plugin
-                    if let Ok(clipboard) = app_handle.try_state::<tauri_plugin_clipboard_manager::ClipboardManager>() {
-                        if let Ok(text) = clipboard.read_text() {
-                            let text = text.trim().to_string();
-                            if text.is_empty() {
-                                continue;
+                    if let Ok(Some(text)) = app_handle.clipboard().read_text() {
+                        let text = text.trim().to_string();
+                        if text.is_empty() {
+                            continue;
+                        }
+
+                        let mut store = clipboard_store.lock().unwrap();
+                        if text != store.last_content {
+                            store.last_content = text.clone();
+
+                            // Get active window for context
+                            let source = active_win_pos_rs::get_active_window()
+                                .map(|w| w.title)
+                                .unwrap_or_default();
+
+                            let timestamp = SystemTime::now()
+                                .duration_since(UNIX_EPOCH)
+                                .unwrap_or_default()
+                                .as_secs();
+
+                            let entry = ClipboardEntry {
+                                text,
+                                timestamp,
+                                source_window: source,
+                            };
+
+                            // Emit to frontend
+                            if let Some(window) = app_handle.get_webview_window("main") {
+                                let _ = window.emit("clipboard-change", &entry);
                             }
 
-                            let mut store = clipboard_store.lock().unwrap();
-                            if text != store.last_content {
-                                store.last_content = text.clone();
-
-                                // Get active window for context
-                                let source = active_win_pos_rs::get_active_window()
-                                    .map(|w| w.title)
-                                    .unwrap_or_default();
-
-                                let timestamp = SystemTime::now()
-                                    .duration_since(UNIX_EPOCH)
-                                    .unwrap_or_default()
-                                    .as_secs();
-
-                                let entry = ClipboardEntry {
-                                    text,
-                                    timestamp,
-                                    source_window: source,
-                                };
-
-                                // Emit to frontend
-                                if let Some(window) = app_handle.get_webview_window("main") {
-                                    let _ = window.emit("clipboard-change", &entry);
-                                }
-
-                                store.history.push(entry);
-                                // Cap at 50 entries
-                                if store.history.len() > 50 {
-                                    store.history.remove(0);
-                                }
+                            store.history.push(entry);
+                            // Cap at 50 entries
+                            if store.history.len() > 50 {
+                                store.history.remove(0);
                             }
                         }
                     }
