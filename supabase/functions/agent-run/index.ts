@@ -843,6 +843,72 @@ async function handleConsent(supabase: any, userId: string, body: AgentRunReques
         plan_json: isComplete && selfEval ? [...(run.plan_json as any[]), { self_evaluation: selfEval }] : run.plan_json,
       })
       .eq("id", run_id);
+
+    // ═══ WORKFLOW CHAINING — auto-trigger next workflow step on completion ═══
+    if (isComplete && run.workflow_id) {
+      try {
+        const { data: workflow } = await supabase
+          .from("agent_workflows")
+          .select("*")
+          .eq("id", run.workflow_id)
+          .single();
+
+        if (workflow) {
+          const wfSteps = workflow.steps as any[];
+          const currentWfStepIndex = run.workflow_step_index ?? 0;
+          const nextWfStepIndex = currentWfStepIndex + 1;
+
+          if (nextWfStepIndex < wfSteps.length) {
+            const nextWfStep = wfSteps[nextWfStepIndex];
+            // Gather output from completed run to pass as context
+            const runOutput = (completedActions || [])
+              .filter((a: any) => a.result_data?.cognitive_output)
+              .map((a: any) => a.result_data.cognitive_output)
+              .join("\n\n")
+              .substring(0, 3000);
+
+            const chainContext = nextWfStep.pass_output_as !== "none"
+              ? `[Workflow: ${workflow.name}] Step ${nextWfStepIndex + 1}/${wfSteps.length}: ${nextWfStep.label}\n\nPrevious step output:\n${runOutput}`
+              : `[Workflow: ${workflow.name}] Step ${nextWfStepIndex + 1}/${wfSteps.length}: ${nextWfStep.label}`;
+
+            // Create next run in the chain
+            const { data: nextRun } = await supabase
+              .from("agent_runs")
+              .insert({
+                user_id: userId,
+                goal: nextWfStep.goal,
+                status: "planning",
+                plan_json: [],
+                total_steps: 0,
+                current_step: 0,
+                workflow_id: run.workflow_id,
+                workflow_step_index: nextWfStepIndex,
+                parent_run_id: run_id,
+              })
+              .select()
+              .single();
+
+            if (nextRun) {
+              console.log(`Workflow chain: started step ${nextWfStepIndex + 1} (run ${nextRun.id})`);
+              // Trigger planning for the next step via self-invocation
+              fetch(`${supabaseUrl}/functions/v1/agent-run`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json", Authorization: authHeader },
+                body: JSON.stringify({
+                  action: "start",
+                  goal: nextWfStep.goal,
+                  context: chainContext,
+                  workflow_id: run.workflow_id,
+                  workflow_step_index: nextWfStepIndex,
+                }),
+              }).catch(e => console.error("Workflow chain trigger failed:", e));
+            }
+          }
+        }
+      } catch (e) {
+        console.error("Workflow chaining error:", e);
+      }
+    }
   }
 
   return new Response(JSON.stringify({ result, next_step: (run?.current_step || 0) + 1 }), {
