@@ -11,9 +11,11 @@ import { useAgentRun } from "@/hooks/useAgentRun";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 import { usePersona } from "@/hooks/usePersona";
 import { toast } from "sonner";
-import { Link } from "react-router-dom";
-import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2, Zap } from "lucide-react";
+import { Link, useNavigate } from "react-router-dom";
+import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2, Zap, BookOpen, ArrowRight } from "lucide-react";
 import PublishAgentWizard from "@/components/marketplace/PublishAgentWizard";
+import { TrendingQueries } from "@/components/marketplace/TrendingQueries";
+import { CONSUMER_TASK_LIBRARY, type ConsumerTask } from "@/components/home/ConsumerTaskLibrary";
 
 interface MarketplaceAgent {
   id: string;
@@ -170,11 +172,20 @@ export default function MarketplacePage() {
         </div>
       </div>
 
-      <Tabs defaultValue="discover">
+      <Tabs defaultValue="catalog">
         <TabsList>
-          <TabsTrigger value="discover">Discover</TabsTrigger>
+          <TabsTrigger value="catalog"><BookOpen className="h-3.5 w-3.5 mr-1" />Browse Ideas</TabsTrigger>
+          <TabsTrigger value="discover">Community Agents</TabsTrigger>
           <TabsTrigger value="installed">My Agents</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="catalog" className="space-y-8 mt-4">
+          {/* Trending Questions — the Sears catalog insight */}
+          <TrendingQueries />
+          
+          {/* Visual task catalog from consumer library */}
+          <CatalogBrowser />
+        </TabsContent>
 
         <TabsContent value="discover">
           {loading ? (
@@ -255,6 +266,85 @@ export default function MarketplacePage() {
 
       {/* Publish wizard */}
       <PublishAgentWizard open={showPublish} onOpenChange={setShowPublish} onPublished={fetchAgents} />
+    </div>
+  );
+}
+
+/** Visual "Sears catalog" browser for the consumer task library */
+function CatalogBrowser() {
+  const navigate = useNavigate();
+  const categories = [...new Set(CONSUMER_TASK_LIBRARY.map((t) => t.category))];
+  const [expandedCat, setExpandedCat] = useState<string | null>(null);
+
+  const handleTaskClick = (task: ConsumerTask) => {
+    navigate(`/chat?q=${encodeURIComponent(task.prompt)}`);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className="flex items-center gap-2">
+        <BookOpen className="h-5 w-5 text-primary" />
+        <h2 className="text-lg font-bold">What Can Glass AI Do?</h2>
+      </div>
+      <p className="text-sm text-muted-foreground">
+        Browse {CONSUMER_TASK_LIBRARY.length}+ tasks like a catalog. Tap any to start — the chat does the same thing, this just shows you what's possible.
+      </p>
+      <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+        {categories.map((cat) => {
+          const tasks = CONSUMER_TASK_LIBRARY.filter((t) => t.category === cat);
+          const isExpanded = expandedCat === cat;
+          const FirstIcon = tasks[0]?.icon;
+          return (
+            <button
+              key={cat}
+              onClick={() => setExpandedCat(isExpanded ? null : cat)}
+              className={`flex flex-col items-center gap-2 p-4 rounded-xl border transition-all text-center ${
+                isExpanded
+                  ? "bg-primary/10 border-primary/30 ring-1 ring-primary/20"
+                  : "bg-card/50 border-border/50 hover:bg-primary/5 hover:border-primary/20"
+              }`}
+            >
+              {FirstIcon && <FirstIcon className="h-6 w-6 text-primary" />}
+              <span className="text-sm font-semibold">{cat}</span>
+              <Badge variant="secondary" className="text-[10px]">{tasks.length} tasks</Badge>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Expanded category tasks */}
+      {expandedCat && (
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in slide-in-from-top-2 fade-in duration-200">
+          {CONSUMER_TASK_LIBRARY.filter((t) => t.category === expandedCat).map((task) => {
+            const Icon = task.icon;
+            return (
+              <button
+                key={task.label}
+                onClick={() => handleTaskClick(task)}
+                className="group flex items-start gap-3 p-3 rounded-xl border border-border/50 bg-card/50 hover:bg-primary/5 hover:border-primary/30 transition-all text-left"
+              >
+                <div className="w-9 h-9 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                  <Icon className="h-5 w-5 text-primary" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold">{task.label}</p>
+                  {task.description && (
+                    <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{task.description}</p>
+                  )}
+                  {task.powerUps && task.powerUps.length > 0 && (
+                    <div className="flex gap-1 mt-1">
+                      {task.powerUps.map((p) => (
+                        <Badge key={p} variant="outline" className="text-[9px] px-1 py-0">{p}</Badge>
+                      ))}
+                    </div>
+                  )}
+                </div>
+                <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary shrink-0 mt-2 transition-colors" />
+              </button>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

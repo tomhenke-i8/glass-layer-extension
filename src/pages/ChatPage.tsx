@@ -14,6 +14,8 @@ import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
+import { useQueryTracker } from "@/hooks/useQueryTracker";
+import { useSearchParams } from "react-router-dom";
 
 interface GuidanceStep {
   description: string;
@@ -32,14 +34,24 @@ interface ChatMessage {
 
 export default function ChatPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   usePageTitle("Chat");
   const [query, setQuery] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [isLoading, setIsLoading] = useState(false);
-  const [activeStepMap, setActiveStepMap] = useState<Record<string, number>>({}); // msgId -> active step index
+  const [activeStepMap, setActiveStepMap] = useState<Record<string, number>>({});
   const [fontSize, setFontSize] = useState(14);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const conversationRef = useRef<{ role: string; content: string }[]>([]);
+  const { trackQuery } = useQueryTracker();
+
+  // Pre-fill from marketplace trending query click
+  useEffect(() => {
+    const prefill = searchParams.get("q");
+    if (prefill && !query && messages.length === 0) {
+      setQuery(prefill);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -59,6 +71,7 @@ export default function ChatPage() {
     const currentQuery = query.trim();
     setQuery("");
     setIsLoading(true);
+    trackQuery(currentQuery);
 
     try {
       const { data, error } = await supabase.functions.invoke("plan-steps", {

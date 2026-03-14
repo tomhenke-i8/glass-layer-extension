@@ -1744,6 +1744,53 @@ export type Database = {
         }
         Relationships: []
       }
+      popular_queries: {
+        Row: {
+          category: string | null
+          created_at: string | null
+          id: string
+          last_asked_at: string | null
+          normalized_query: string
+          promoted_to_task: boolean | null
+          query_count: number | null
+          query_text: string
+          task_template_id: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string | null
+          id?: string
+          last_asked_at?: string | null
+          normalized_query: string
+          promoted_to_task?: boolean | null
+          query_count?: number | null
+          query_text: string
+          task_template_id?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          category?: string | null
+          created_at?: string | null
+          id?: string
+          last_asked_at?: string | null
+          normalized_query?: string
+          promoted_to_task?: boolean | null
+          query_count?: number | null
+          query_text?: string
+          task_template_id?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "popular_queries_task_template_id_fkey"
+            columns: ["task_template_id"]
+            isOneToOne: false
+            referencedRelation: "task_templates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null
