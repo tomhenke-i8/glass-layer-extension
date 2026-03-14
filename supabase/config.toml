@@ -80,3 +80,9 @@ verify_jwt = false
 
 [functions.provision-email-domain]
 verify_jwt = false
+
+[functions.heartbeat-nudge]
+verify_jwt = false
+
+[functions.scheduled-daily-reports]
+verify_jwt = false

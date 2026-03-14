@@ -194,6 +194,16 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         />
       </motion.form>
 
+      {/* Streak Tracker */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.12 }}
+        className="max-w-xl mx-auto w-full"
+      >
+        <StreakTracker />
+      </motion.div>
+
       {/* Flagship Agent Tasks */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
