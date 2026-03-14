@@ -643,7 +643,7 @@ Some talking points that resonate:
 I'm available anytime in the next 4 weeks. Happy to adjust to your format.
 
 Bio & headshot: [LINK]
-Product: innov8.healthcare
+Product: glassai.dev
 
 Thanks for considering,
 [YOUR NAME]`,
