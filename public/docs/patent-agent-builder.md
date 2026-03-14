@@ -223,9 +223,9 @@ A system and method for creating custom autonomous agent specifications through 
 
 ---
 
-*Inventor(s): [TO BE COMPLETED]*
-*Assignee: [TO BE COMPLETED]*
-*Filing Date: [TO BE COMPLETED]*
+*Inventor(s): Tom Henke, Henderson, Nevada, US*
+*Assignee: Tom Henke*
+*Filing Date: [TO BE COMPLETED — enter upon submission]*
 
 ---
 

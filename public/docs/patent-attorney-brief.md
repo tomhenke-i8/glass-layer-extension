@@ -1,7 +1,7 @@
 # ATTORNEY ENGAGEMENT BRIEF — Glass AI Patent Portfolio
 
 ## Prepared for: [ATTORNEY NAME]
-## From: [INVENTOR NAME]
+## From: Tom Henke
 ## Date: March 14, 2026
 
 ---
