@@ -38,12 +38,12 @@ const TEMPLATES: CampaignTemplate[] = [
     tags: ["YouTube", "creators", "cold outreach"],
     steps: [
       {
-        subject: "I found ${{estimated_revenue}}/mo you're leaving on the table",
+        subject: "I found {{estimated_revenue}}/mo you're leaving on the table",
         body: `Hi {{first_name}},
 
 I'm a fan of your channel — especially your recent video on {{recent_video_topic}}.
 
-I ran a quick audit on your channel and found some monetization gaps that could be worth ${{estimated_revenue}}/mo. I put together a free report for you:
+I ran a quick audit on your channel and found some monetization gaps that could be worth {{estimated_revenue}}/mo. I put together a free report for you:
 
 👉 {{audit_report_url}}
 
