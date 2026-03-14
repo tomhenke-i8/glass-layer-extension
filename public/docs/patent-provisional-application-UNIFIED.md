@@ -121,7 +121,9 @@ The present invention provides an autonomous outcome generation system comprisin
 
 (k) A **persona-driven autonomous communication infrastructure** comprising a dual-path email proxy architecture with bring-your-own-email credential management and managed identity pools, enabling autonomous agents to conduct multi-step outbound communications using persona-appropriate sending identities selected from the user's configured or platform-managed email accounts;
 
-(l) A **conversational meta-agent specification system** wherein a meta-agent conducts structured natural language dialogue with a user to co-design a new, purpose-built autonomous agent, producing a machine-executable agent specification comprising skill mappings, per-action risk classifications, consent tier assignments, and dual-mode deployment configurations.
+(l) A **conversational meta-agent specification system** wherein a meta-agent conducts structured natural language dialogue with a user to co-design a new, purpose-built autonomous agent, producing a machine-executable agent specification comprising skill mappings, per-action risk classifications, consent tier assignments, and dual-mode deployment configurations;
+
+(m) A **universal natural language task interface** wherein a single conversational chat serves as the sole entry point for initiating any autonomous task across all domains and execution surfaces, with automatic prerequisite detection and inline resolution of missing credentials, information, permissions, and connector configurations — enabling non-technical users to accomplish any supported task by simply describing what they want in natural language, without selecting tools, navigating to features, or understanding system internals.
 
 ---
 
@@ -153,6 +155,7 @@ The present invention provides an autonomous outcome generation system comprisin
 - **FIG. 24** — Per-step risk classification matrix with four factors and three risk levels.
 - **FIG. 25** — Interactive specification preview card layout with annotated UI elements.
 - **FIG. 26** — Deployment decision flow showing one-shot execution vs. persistent profile paths.
+- **FIG. 27** — Universal task interface flow: NL chat input → prerequisite detection → inline credential/info/permission resolution → skill & surface selection → execution → persistent profile offer.
 
 *(Drawings to be prepared by patent illustrator)*
 
@@ -480,6 +483,54 @@ The system implements a two-pass verification protocol wherein:
 
 **(d)** Thereby providing layered diagnostic coverage exceeding single-pass analysis.
 
+### Section 25. Universal Natural Language Task Interface with Automatic Prerequisite Resolution
+
+The present invention further comprises a universal task interface wherein a single conversational chat interface serves as the sole entry point for initiating any autonomous task across all domains, task types, and execution surfaces — without requiring the user to navigate to a specific feature, select a tool, configure a workflow, or understand the system's internal capabilities.
+
+This universal task interface is distinguished from existing conversational AI systems (e.g., ChatGPT, Siri, Google Assistant, Rabbit R1 Large Action Model) in that it combines all of the following capabilities in a single conversational exchange:
+
+**(a) Domain-Agnostic Task Acceptance**: The interface accepts natural language instructions spanning any domain — personal tasks ("plan my daughter's birthday party"), professional tasks ("send a follow-up email to the leads from Tuesday's meeting"), technical tasks ("build me a landing page for my new product"), financial tasks ("cancel my Delta credit card"), legal tasks ("draft a provisional patent application"), creative tasks ("make a 30-second promo video"), and administrative tasks ("schedule a meeting with John for next week") — all through the same conversational input mechanism. The system does not require the user to select a category, tool, or mode before issuing the instruction.
+
+**(b) Automatic Prerequisite Detection and Resolution**: Upon receiving a natural language task instruction, the system automatically evaluates the prerequisites required for successful execution and identifies any that are unmet. Prerequisites include, but are not limited to:
+
+- **Credential prerequisites**: The task requires authentication to a third-party service (e.g., email provider, social media platform, calendar service) that the user has not yet connected. The system identifies the specific credential gap and prompts the user to provide it within the conversational flow.
+
+- **Information prerequisites**: The task requires specific data (e.g., an email address, a phone number, a file, a URL) that the system does not possess and cannot infer from behavioral memory. The system asks targeted clarifying questions within the same conversational exchange.
+
+- **Permission prerequisites**: The task involves actions that exceed the user's current trust tier for that task type. The system presents a consent prompt with a description of the proposed actions, risk classification, and dry-run preview before proceeding.
+
+- **Connector prerequisites**: The task requires integration with an external service that has not been configured. The system identifies the specific connector needed (e.g., "To send this email, I need access to your Gmail. Would you like to connect it now?") and initiates the connection flow inline.
+
+- **Context prerequisites**: The task references entities, prior conversations, or situational context that must be disambiguated. The system queries behavioral memory and, if insufficient, asks the user for clarification.
+
+The prerequisite resolution process is conducted entirely within the conversational interface — the user is never redirected to a settings page, configuration wizard, or external tool. Each missing prerequisite is surfaced as a natural language question or guided action embedded in the chat flow.
+
+**(c) Automatic Skill and Surface Selection**: Based on the resolved task specification, the system automatically selects the appropriate execution skills from its skill graph and the appropriate execution surface (web dashboard for content generation, browser extension for web-based actions, desktop application for system-level tasks, or a combination) without requiring the user to specify or even be aware of these internal mechanisms.
+
+**(d) Inline Task Execution with Real-Time Feedback**: Upon resolution of all prerequisites, the system initiates task execution directly from the chat interface, providing real-time status updates, intermediate results, and completion confirmation within the same conversational thread. The user's conversational context is preserved throughout — they can ask follow-up questions, modify the task mid-execution, or issue new instructions without context loss.
+
+**(e) Seamless Transition Between Ad-Hoc and Persistent Automation**: When the system detects that a user's conversational instruction describes a task likely to recur (based on pattern analysis of the instruction's specificity, domain, and historical frequency), it proactively offers to save the task as a persistent, trigger-activated agent profile — converting a one-time chat instruction into a reusable automation without requiring the user to navigate to a separate agent-building interface.
+
+**(f) Non-Technical User Accessibility**: The entire process — from task statement through prerequisite resolution through execution through results — occurs in natural language. The user is never exposed to technical terminology, configuration interfaces, code, API concepts, or system architecture. The interface is designed such that a user with no technical knowledge can accomplish any task the system supports by simply describing what they want in their own words.
+
+#### Prior Art Differentiation
+
+The universal task interface described herein is distinguished from identified prior art as follows:
+
+| System | NL Input | Any Domain | Prerequisite Detection | Credential Prompting | Persistent Profiles | Trust Framework | Non-Technical |
+|--------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Siri/Google Assistant** | ✅ | Limited | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **Rabbit R1 (LAM)** | ✅ | Limited | ❌ | Pre-configured only | ❌ | ❌ | ✅ |
+| **AutoGPT/AgentGPT** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Zapier/Make** | ❌ (GUI) | ✅ | Partial (template) | Template-based | ✅ | ❌ | Partial |
+| **LangChain/CrewAI** | ❌ (Code) | ✅ | ❌ | Code-based | Code-based | ❌ | ❌ |
+| **ChatGPT** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **This Invention** | **✅** | **✅** | **✅** | **✅ (inline)** | **✅** | **✅** | **✅** |
+
+No identified prior art system combines all seven capabilities. The closest prior art — Rabbit R1's Large Action Model — accepts natural language and executes actions, but (1) operates on a dedicated hardware device rather than across web/browser/desktop surfaces, (2) requires pre-configured service logins rather than inline credential prompting, (3) does not generate persistent reusable agent profiles, (4) lacks a trust escalation framework, and (5) does not support arbitrary domain task execution beyond its pre-trained action repertoire.
+
+**Assessment:** 🟢 **LOW RISK — STRONG NOVEL CLAIM.** The specific combination of domain-agnostic NL input + automatic prerequisite detection + inline credential resolution + multi-surface execution + persistent profile conversion + earned trust integration, all within a single conversational interface accessible to non-technical users, is not covered by any identified prior art.
+
 ---
 
 ## CLAIMS
@@ -665,11 +716,33 @@ wherein all modules share a unified execution engine and behavioral memory backe
 (c) said second pass identifies content-level, logic-level, and semantic issues obscured during the first pass; and
 (d) thereby providing layered diagnostic coverage exceeding single-pass analysis.
 
+**8.** A computer-implemented system for universal natural language task execution with automatic prerequisite resolution, comprising:
+
+(a) a conversational interface configured to accept natural language task instructions spanning any domain without requiring the user to select a category, tool, mode, or workflow prior to issuing said instruction;
+
+(b) a prerequisite detection engine configured to, upon receiving a natural language task instruction, automatically identify unmet prerequisites required for successful execution, said prerequisites including at least: credential prerequisites for third-party service authentication, information prerequisites for missing data, permission prerequisites for actions exceeding the user's current trust tier, and connector prerequisites for unconfigured service integrations;
+
+(c) an inline prerequisite resolution mechanism configured to present each identified unmet prerequisite to the user as a natural language prompt or guided action within the conversational interface, without redirecting the user to a separate configuration interface, settings page, or external tool;
+
+(d) an automatic skill and surface selection engine configured to, upon resolution of all prerequisites, select the appropriate execution skills from a skill graph and the appropriate execution surface from a plurality of surfaces without requiring user specification; and
+
+(e) a persistent automation conversion mechanism configured to detect when a conversational task instruction describes a likely recurring task and proactively offer to save said task as a persistent, trigger-activated agent profile within the same conversational exchange.
+
+**43.** The system of claim 8, wherein the prerequisite detection engine maintains a registry of connector types and, upon detecting that a task requires an unconfigured connector, generates a contextual prompt identifying the specific connector needed and initiates an inline connection flow within the conversational interface.
+
+**44.** The system of claim 8, wherein the inline prerequisite resolution mechanism queries a behavioral memory store for previously captured information (email addresses, form values, preferences) before prompting the user, thereby minimizing redundant information gathering across tasks.
+
+**45.** The system of claim 8, wherein the conversational interface preserves full dialogue context across prerequisite resolution, task execution, and follow-up instructions, enabling the user to modify a task mid-execution, ask clarifying questions about intermediate results, or issue sequential related tasks without context loss.
+
+**46.** The system of claim 8, wherein the system accepts task instructions spanning at least the following domains through the same conversational interface without mode switching: personal life management, professional business workflows, technical content creation, financial account management, legal document generation, creative media production, and administrative scheduling — and wherein the user is never required to specify or be aware of which internal subsystem, skill, or execution surface handles the task.
+
+**47.** The system of claim 8, further comprising a dry-run preview mechanism configured to, before executing any task classified as medium or high risk, present the user with a simulation of the proposed actions including target URLs, form values to be submitted, and expected outcomes, enabling the user to approve, modify, or cancel the task before any external actions are performed.
+
 ---
 
 ## ABSTRACT
 
-An autonomous outcome generation system and method that converts natural language user intent into functional, shareable digital outputs through conversational clarification, multi-modal AI generation, and multi-surface task execution. The system comprises a conversational intent resolution engine, a multi-modal generation pipeline, a browser-level action execution engine with a skill graph, a consent-gated trust escalation mechanism, a viral distribution infrastructure, and a unified architecture spanning web dashboard, browser extension, and native desktop application. The system introduces a "Glass Layer" — a removable simplification layer over the autonomous engine with a verifiable faithful subset property — and a hybrid zero-integration execution architecture combining DOM-level, vision-based, and accessibility layer interaction modalities. The native desktop companion projects AI guidance via a transparent click-through overlay implementing a closed-loop verification cycle. A persona-driven autonomous communication infrastructure enables AI agents to conduct outbound email communications through dual-path credential routing and managed identity pools. A conversational meta-agent specification system enables non-technical users to design custom autonomous agents through adaptive dialogue producing machine-executable specifications. An embeddable distribution mechanism enables injection of the full engine into third-party websites via a single script tag.
+An autonomous outcome generation system and method that converts natural language user intent into functional, shareable digital outputs through conversational clarification, multi-modal AI generation, and multi-surface task execution. The system comprises a conversational intent resolution engine, a multi-modal generation pipeline, a browser-level action execution engine with a skill graph, a consent-gated trust escalation mechanism, a viral distribution infrastructure, and a unified architecture spanning web dashboard, browser extension, and native desktop application. The system introduces a "Glass Layer" — a removable simplification layer over the autonomous engine with a verifiable faithful subset property — and a hybrid zero-integration execution architecture combining DOM-level, vision-based, and accessibility layer interaction modalities. A universal natural language task interface serves as the sole entry point for initiating any task across all domains, with automatic prerequisite detection and inline resolution of missing credentials, permissions, and configurations. A persona-driven communication infrastructure enables autonomous email through dual-path credential routing. An embeddable distribution mechanism enables injection of the full engine into third-party websites via a single script tag.
 
 ---
 
@@ -684,9 +757,9 @@ An autonomous outcome generation system and method that converts natural languag
 - [ ] **Entity Status Declaration** — Select Micro, Small, or Large entity
 - [ ] **Application Data Sheet (ADS)** — Auto-generated by Patent Center from form fields
 - [ ] **Specification** — This document (upload as PDF)
-- [ ] **Claims** — Included in this specification (42 total: 7 independent + 35 dependent)
+- [ ] **Claims** — Included in this specification (48 total: 8 independent + 40 dependent)
 - [ ] **Abstract** — Included in this specification (must be ≤150 words; current is within limit)
-- [ ] **Drawings** — Commission and upload separately (26 figures described)
+- [ ] **Drawings** — Commission and upload separately (27 figures described)
 - [ ] **Inventor Declaration** — Will be filed later (not required at provisional filing)
 - [ ] **Filing Fee** — Pay online during submission ($320 Small Entity / $160 Micro Entity)
 - [ ] **Cover Sheet** — Auto-generated by Patent Center
@@ -722,6 +795,6 @@ An autonomous outcome generation system and method that converts natural languag
 
 ---
 
-*Total Claims: 42 (7 independent + 35 dependent)*
-*Total Specification Sections: 24*
-*Total Figures: 26*
+*Total Claims: 48 (8 independent + 40 dependent)*
+*Total Specification Sections: 25*
+*Total Figures: 27*
