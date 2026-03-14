@@ -688,7 +688,15 @@ function ReviewStep({ prefs }: { prefs: any }) {
     prefs.suggest_agents && "Agent deployment",
   ].filter(Boolean);
 
+  const surfaceLabels: Record<string, string> = {
+    web: "Web App",
+    browser: "Browser Extension",
+    desktop: "Desktop App",
+  };
+  const surfacesValue = (prefs.active_surfaces as string[]).map((s: string) => surfaceLabels[s] || s).join(", ");
+
   const items = [
+    { label: "Surfaces", value: surfacesValue },
     { label: "Monitoring", value: labels[prefs.monitoring_mode] },
     { label: "Autonomy Level", value: labels[prefs.consent_tier] },
     { label: "Smart Suggestions", value: suggestionsActive.length > 0 ? suggestionsActive.join(", ") : "None" },
