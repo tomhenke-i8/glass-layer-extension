@@ -54,7 +54,7 @@ The *act of using Glass AI* is itself viral content. Someone types a sentence; s
 2. ✅ **Influencer Content Audit Agent** — the "value bomb" we send cold
 3. ✅ **3 Marketplace Templates** — Day 1 value
 4. ✅ **Co-Create Hub** — Video, Micro-site, Write flows
-5. ✅ **Landing page** at innov8.healthcare/glass
+5. ✅ **Landing page** at glassai.dev
 6. 🆕 **"Just Tell It" Demo Video** — 60-second screen recording: user types 5 diverse tasks, system resolves prerequisites, executes. This IS the marketing.
 7. 🆕 **Chat Task Demo GIF** — 10-second loop for Twitter/email signatures
 

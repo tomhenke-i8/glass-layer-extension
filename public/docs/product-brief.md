@@ -164,4 +164,4 @@ Glass AI is **not** another chatbot, not another CRM, and not another no-code bu
 ---
 
 *Glass AI — Part of the Innov8 Ecosystem*
-*Domain: innov8.healthcare*
+*Domain: glassai.dev*

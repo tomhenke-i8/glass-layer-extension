@@ -183,7 +183,7 @@ Landing page now shows footer with: Roadmap & Feature Requests, Privacy, Support
 ### Immediate (this week)
 1. **C1** — Convert all `glassai.dev` links to relative paths (30 min, highest impact)
 2. **C2** — Design and host a proper OG image (15 min)
-3. **H5** — Update support email to `innov8.healthcare` (2 min)
+3. ~~**H5**~~ — Resolved (all emails now glassai.dev)
 4. **M9** — Fix landing page title (2 min)
 
 ### Before launch
