@@ -71,6 +71,7 @@ export default function ChatPage() {
     const currentQuery = query.trim();
     setQuery("");
     setIsLoading(true);
+    trackQuery(currentQuery);
 
     try {
       const { data, error } = await supabase.functions.invoke("plan-steps", {
