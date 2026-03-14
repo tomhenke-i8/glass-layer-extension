@@ -294,6 +294,32 @@ const SKILL_DEFINITIONS: Record<string, SkillDefinition> = {
     requires: ["lead_search", "drafting"],
     consumes: ["lead_table", "email_draft"],
   },
+  // === MULTI-CHANNEL OUTREACH SKILLS ===
+  channel_picker: {
+    name: "pick_outreach_channel",
+    description: "Analyze a target person/company and recommend the best outreach channel (X DM, LinkedIn, YouTube business email, website contact form, or direct email). Considers target's platform activity, accessibility, and likelihood of response.",
+    parameters: { target_name: "person or company name", target_context: "what we know about them (URL, platform, industry)", outreach_goal: "what we want to achieve" },
+    type: "cognitive",
+    consumes: ["research_brief"],
+    produces: ["channel_recommendation"],
+  },
+  outreach_draft: {
+    name: "draft_multi_channel_outreach",
+    description: "Generate personalized outreach drafts for multiple channels (X DM, LinkedIn, YouTube email, contact form, direct email). Adapts tone and format per channel. Presents all viable options for user review before sending.",
+    parameters: { target_name: "person or company", channel_recommendation: "from channel_picker", personalization_context: "audit report, shared interests, specific value prop", sender_context: "who is reaching out and why" },
+    type: "cognitive",
+    requires: ["channel_picker"],
+    consumes: ["channel_recommendation", "research_brief"],
+    produces: ["outreach_draft"],
+  },
+  send_outreach: {
+    name: "send_outreach_message",
+    description: "Send an approved outreach message via the selected channel (X DM, email, LinkedIn, or contact form submission). Always requires explicit user consent before sending.",
+    parameters: { channel: "x_dm|linkedin_message|youtube_email|contact_form|direct_email", draft: "the approved message content", target: "recipient details" },
+    type: "action",
+    requires: ["outreach_draft"],
+    consumes: ["outreach_draft"],
+  },
   // === BOOKING & MEETING SKILLS — Full scheduling loop ===
   insert_booking_link: {
     name: "insert_booking_link",
