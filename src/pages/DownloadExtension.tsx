@@ -13,7 +13,12 @@ import { saveAs } from "file-saver";
 import { Badge } from "@/components/ui/badge";
 
 const EXTENSION_CURRENT_VERSION = "0.6.1";
+const DESKTOP_VERSION = "0.1.0";
 const CHROME_STORE_URL = ""; // Set this once approved — page auto-swaps
+
+// Set these URLs once you've built and hosted the installers
+const WINDOWS_MSI_URL = ""; // e.g. "https://innov8.healthcare/releases/GlassAI_0.1.0_x64.msi"
+const MACOS_DMG_URL = "";   // e.g. "https://innov8.healthcare/releases/GlassAI_0.1.0_aarch64.dmg"
 
 const EXTENSION_FILES = [
   "manifest.json",
