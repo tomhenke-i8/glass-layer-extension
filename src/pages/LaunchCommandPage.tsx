@@ -88,6 +88,13 @@ const artifacts = [
     icon: FileText,
     status: "complete" as const,
   },
+  {
+    title: "Innovation Log (Patent Candidates)",
+    path: "/docs/innovation-log.md",
+    description: "Living tracker — 9 filed innovations, 3+ candidates for future provisionals",
+    icon: Lightbulb,
+    status: "complete" as const,
+  },
 ];
 
 const launchChecklist = [
