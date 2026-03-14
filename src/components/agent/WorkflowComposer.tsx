@@ -20,6 +20,54 @@ const PRESET_STEPS = [
   { label: "CRM Update", goal: "Create or update contact/company/deal records in CRM based on findings", category: "crm" },
   { label: "Brand Voice Audit", goal: "Analyze brand tone, messaging consistency across platforms", category: "influencer" },
   { label: "Engagement Analysis", goal: "Analyze posting schedule, engagement windows, and audience response patterns", category: "influencer" },
+  { label: "Content Calendar", goal: "Generate a 30-day content calendar based on audience analysis and trending topics", category: "influencer" },
+  { label: "Rate Card Generator", goal: "Calculate sponsorship market rates based on engagement metrics and audience size", category: "influencer" },
+  { label: "Audience Overlap", goal: "Identify audience overlap with competitors and find untapped niches", category: "research" },
+];
+
+const PRESET_WORKFLOWS = [
+  {
+    name: "Website Audit → Outreach Pipeline",
+    description: "Audit a website, find decision-makers, draft personalized outreach",
+    steps: [
+      { step_index: 0, label: "Site Audit", goal: "Crawl and audit the website for SEO, accessibility, UX, and content issues", config: {}, pass_output_as: "context" as const },
+      { step_index: 1, label: "Lead Enrichment", goal: "Discover contact info (emails, social profiles) for decision-makers at the target company", config: {}, pass_output_as: "context" as const },
+      { step_index: 2, label: "Draft Outreach Email", goal: "Write a personalized outreach email referencing specific audit findings", config: {}, pass_output_as: "context" as const },
+      { step_index: 3, label: "CRM Update", goal: "Create or update contact/company/deal records in CRM based on findings", config: {}, pass_output_as: "none" as const },
+    ],
+    category: "sales",
+  },
+  {
+    name: "Influencer Content Audit",
+    description: "Analyze a creator's content, score thumbnails, generate improvement report",
+    steps: [
+      { step_index: 0, label: "Content Analysis", goal: "Analyze the last 30 posts/videos for brand consistency, engagement patterns, and content gaps", config: {}, pass_output_as: "context" as const },
+      { step_index: 1, label: "Thumbnail Score", goal: "Score the last 20 YouTube thumbnails for click-worthiness and suggest improvements", config: {}, pass_output_as: "context" as const },
+      { step_index: 2, label: "Engagement Analysis", goal: "Analyze posting schedule, engagement windows, and audience response patterns", config: {}, pass_output_as: "context" as const },
+      { step_index: 3, label: "Generate Report", goal: "Generate a professional PDF-ready audit report with scores and recommendations", config: {}, pass_output_as: "none" as const },
+    ],
+    category: "influencer",
+  },
+  {
+    name: "Competitor Intelligence Brief",
+    description: "Research competitors, identify gaps, generate actionable report",
+    steps: [
+      { step_index: 0, label: "Competitor Intel", goal: "Research top 5 competitors and identify differentiators and weaknesses", config: {}, pass_output_as: "context" as const },
+      { step_index: 1, label: "Audience Overlap", goal: "Identify audience overlap with competitors and find untapped niches", config: {}, pass_output_as: "context" as const },
+      { step_index: 2, label: "Generate Report", goal: "Generate a professional PDF-ready competitive intelligence report", config: {}, pass_output_as: "none" as const },
+    ],
+    category: "research",
+  },
+  {
+    name: "Creator Monetization Toolkit",
+    description: "Analyze content, calculate rate card, generate content calendar",
+    steps: [
+      { step_index: 0, label: "Content Analysis", goal: "Analyze the last 30 posts/videos for brand consistency, engagement patterns, and content gaps", config: {}, pass_output_as: "context" as const },
+      { step_index: 1, label: "Rate Card Generator", goal: "Calculate sponsorship market rates based on engagement metrics and audience size", config: {}, pass_output_as: "context" as const },
+      { step_index: 2, label: "Content Calendar", goal: "Generate a 30-day content calendar based on audience analysis and trending topics", config: {}, pass_output_as: "none" as const },
+    ],
+    category: "influencer",
+  },
 ];
 
 interface WorkflowComposerProps {
