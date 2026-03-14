@@ -19,7 +19,7 @@ jobs:
             target: x86_64-pc-windows-msvc
             label: Windows
             bundles: msi
-          - platform: macos-26
+          - platform: macos-14
             target: aarch64-apple-darwin
             label: macOS-ARM
             bundles: app,dmg
