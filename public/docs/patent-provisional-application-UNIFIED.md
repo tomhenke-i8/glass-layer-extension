@@ -121,7 +121,9 @@ The present invention provides an autonomous outcome generation system comprisin
 
 (k) A **persona-driven autonomous communication infrastructure** comprising a dual-path email proxy architecture with bring-your-own-email credential management and managed identity pools, enabling autonomous agents to conduct multi-step outbound communications using persona-appropriate sending identities selected from the user's configured or platform-managed email accounts;
 
-(l) A **conversational meta-agent specification system** wherein a meta-agent conducts structured natural language dialogue with a user to co-design a new, purpose-built autonomous agent, producing a machine-executable agent specification comprising skill mappings, per-action risk classifications, consent tier assignments, and dual-mode deployment configurations.
+(l) A **conversational meta-agent specification system** wherein a meta-agent conducts structured natural language dialogue with a user to co-design a new, purpose-built autonomous agent, producing a machine-executable agent specification comprising skill mappings, per-action risk classifications, consent tier assignments, and dual-mode deployment configurations;
+
+(m) A **universal natural language task interface** wherein a single conversational chat serves as the sole entry point for initiating any autonomous task across all domains and execution surfaces, with automatic prerequisite detection and inline resolution of missing credentials, information, permissions, and connector configurations — enabling non-technical users to accomplish any supported task by simply describing what they want in natural language, without selecting tools, navigating to features, or understanding system internals.
 
 ---
 
