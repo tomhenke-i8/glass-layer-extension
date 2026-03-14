@@ -63,16 +63,20 @@ const launchChecklist = [
   { task: "Workflow presets configured", done: true },
   { task: "Influencer audit reports generated (50)", done: false, priority: "high" },
   { task: "Email infrastructure tested end-to-end", done: false, priority: "high" },
-  { task: "Stripe billing plans activated", done: false },
+  { task: "Stripe billing plans activated", done: true, note: "Starter $29, Pro $59, Power $99 — live in Stripe" },
   { task: "Privacy policy & ToS pages live", done: true },
   { task: "Onboarding flow user-tested", done: false },
   { task: "Patent Pending notice on website", done: true },
-  { task: "Product specs page published", done: false },
-  { task: "Support chat-to-ticket system live", done: false },
+  { task: "Product specs page published", done: true, note: "/specs — architecture, capabilities, differentiators" },
+  { task: "Support chat-to-ticket system live", done: true, note: "Auto-ticketing via /support — bugs, features, support" },
   { task: "OG meta tags / social previews verified", done: false },
   { task: "Desktop app (Tauri) signed & notarized", done: false },
   { task: "Demo video on landing page", done: false },
   { task: "50 influencer targets scored & reports ready", done: false },
+  { task: "Co-Creation → real AI generation wired", done: true, note: "generate-micro-site edge fn + Lovable AI" },
+  { task: "Shareable micro-site viral loop (/s/:slug)", done: true, note: "Public route, view counting, share buttons" },
+  { task: "Capability cascade mid-flow reveals", done: true, note: "8 contextual reveals triggered by user actions" },
+  { task: "Query tracker for marketplace taskisizing", done: true, note: "popular_queries table + chat integration" },
 ];
 
 const devResources = [
