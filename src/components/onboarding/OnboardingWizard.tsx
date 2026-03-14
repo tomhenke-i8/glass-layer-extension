@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { 
   Eye, EyeOff, Clock, Shield, Zap, FileText, Brain, 
   ChevronRight, ChevronLeft, Check, Sparkles, Globe,
-  Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route, Bot
+  Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route, Bot,
+  Monitor, Chrome, Layout
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserPreferences } from "@/hooks/useUserPreferences";
