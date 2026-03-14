@@ -51,6 +51,7 @@ import HelpButton from "@/components/HelpButton";
 import TermsPage from "@/pages/TermsPage";
 import ProductSpecsPage from "@/pages/ProductSpecsPage";
 import PlansPage from "@/pages/PlansPage";
+import PatentDownloadPage from "@/pages/PatentDownloadPage";
 
 const queryClient = new QueryClient();
 
