@@ -16,6 +16,7 @@ import InlineChatSheet from "@/components/InlineChatSheet";
 import ConsumerTaskLibrary from "@/components/home/ConsumerTaskLibrary";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 import CoCreateHub from "@/components/home/CoCreateHub";
+import StreakTracker from "@/components/StreakTracker";
 
 interface DiscoveryCard {
   icon: React.ElementType;
@@ -192,6 +193,16 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           className="h-14 rounded-2xl border-border bg-card pl-12 pr-4 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
         />
       </motion.form>
+
+      {/* Streak Tracker */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.12 }}
+        className="max-w-xl mx-auto w-full"
+      >
+        <StreakTracker />
+      </motion.div>
 
       {/* Flagship Agent Tasks */}
       <motion.section
