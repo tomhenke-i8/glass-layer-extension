@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "ai.glassai.desktop",
   "build": {
-    "frontendDist": "https://innov8.healthcare",
+    "frontendDist": "../dist",
     "devUrl": "http://localhost:8080",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": ""
+    "beforeBuildCommand": "npm run build"
   },
   "app": {
     "withGlobalTauri": true,
