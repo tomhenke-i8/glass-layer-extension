@@ -179,8 +179,15 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
       id: "web",
       icon: Layout,
       title: "Web App",
-      description: "The dashboard you're using right now — manage agents, view reports, create content, and chat with AI.",
-      benefits: ["No installation needed", "Works on any device with a browser", "Full dashboard and agent capabilities"],
+      description: "The command center. Manage everything from any browser — no install needed.",
+      benefits: [
+        "Chat with AI, run agents, build workflows",
+        "View reports, analytics & daily insights",
+        "Create micro-sites, documents, videos & legal drafts",
+        "Manage contacts, deals & email campaigns",
+        "Full settings, marketplace & billing access",
+      ],
+      limitations: ["Can't observe what you do outside this app", "No screen capture or clipboard access", "No proactive suggestions while browsing"],
       always: true,
       tag: "You're here" as string | null,
       cta: null as { label: string; href: string; icon: typeof ExternalLink } | null,
@@ -190,8 +197,15 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
       id: "browser",
       icon: Chrome,
       title: "Browser Extension",
-      description: "Real-time coaching, form assistance, and task detection overlaid on every website you visit.",
-      benefits: ["Contextual AI coaching on any website", "Smart form detection and auto-fill", "Task templates triggered by browsing patterns"],
+      description: "Your AI co-pilot on every website. Watches, learns, and helps in real-time.",
+      benefits: [
+        "Contextual coaching overlaid on any webpage",
+        "Auto-detects forms and offers smart fill",
+        "Triggers task templates from browsing patterns",
+        "Captures behavioral memory for your Second Brain",
+        "Proactive suggestions — tools, shortcuts, savings",
+      ],
+      limitations: ["Only works inside Chrome / Chromium browsers", "Can't see non-browser apps (Photoshop, Excel, etc.)", "No screen capture or clipboard monitoring"],
       always: false,
       tag: null as string | null,
       cta: { label: "Add to Chrome", href: "/download", icon: ExternalLink },
@@ -201,8 +215,15 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
       id: "desktop",
       icon: Monitor,
       title: "Desktop App (PC / Mac)",
-      description: "Full system-level AI — screen capture, clipboard intelligence, and transparent overlays across every app on your computer.",
-      benefits: ["Screen capture & OCR across any application", "Clipboard monitoring for contextual assistance", "Transparent on-screen guidance overlays", "System tray for always-available AI"],
+      description: "The full experience. System-level AI that works across every app on your computer.",
+      benefits: [
+        "Screen capture & OCR — reads any app on screen",
+        "Clipboard intelligence — contextual help from copied text",
+        "Transparent overlay — step-by-step guides on top of any app",
+        "System tray — always one click or Ctrl+G away",
+        "Local file indexing — search your docs with AI",
+      ],
+      limitations: ["Requires download & install (~80MB)", "Screen capture needs OS permission grant", "macOS: not yet notarized (requires 'Open Anyway')"],
       always: false,
       tag: null as string | null,
       cta: { label: "Download Installer", href: "/download", icon: Download },
@@ -257,13 +278,24 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">{opt.description}</p>
                     {active && (
-                      <ul className="mt-2 space-y-1">
-                        {opt.benefits.map((b) => (
-                          <li key={b} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                            <Check className="w-3 h-3 text-primary shrink-0" /> {b}
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="mt-2 space-y-2">
+                        <ul className="space-y-1">
+                          {opt.benefits.map((b) => (
+                            <li key={b} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                              <Check className="w-3 h-3 text-primary shrink-0" /> {b}
+                            </li>
+                          ))}
+                        </ul>
+                        {opt.limitations && opt.limitations.length > 0 && (
+                          <ul className="space-y-1 pt-1 border-t border-border/30">
+                            {opt.limitations.map((l) => (
+                              <li key={l} className="text-xs text-muted-foreground/70 flex items-center gap-1.5">
+                                <Ban className="w-3 h-3 text-muted-foreground/40 shrink-0" /> {l}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     )}
                     {opt.note && active && (
                       <p className="text-[10px] text-destructive mt-2 flex items-center gap-1">
