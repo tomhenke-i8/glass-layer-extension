@@ -278,13 +278,24 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">{opt.description}</p>
                     {active && (
-                      <ul className="mt-2 space-y-1">
-                        {opt.benefits.map((b) => (
-                          <li key={b} className="text-xs text-muted-foreground flex items-center gap-1.5">
-                            <Check className="w-3 h-3 text-primary shrink-0" /> {b}
-                          </li>
-                        ))}
-                      </ul>
+                      <div className="mt-2 space-y-2">
+                        <ul className="space-y-1">
+                          {opt.benefits.map((b) => (
+                            <li key={b} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                              <Check className="w-3 h-3 text-primary shrink-0" /> {b}
+                            </li>
+                          ))}
+                        </ul>
+                        {opt.limitations && opt.limitations.length > 0 && (
+                          <ul className="space-y-1 pt-1 border-t border-border/30">
+                            {opt.limitations.map((l) => (
+                              <li key={l} className="text-xs text-muted-foreground/70 flex items-center gap-1.5">
+                                <Ban className="w-3 h-3 text-muted-foreground/40 shrink-0" /> {l}
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                      </div>
                     )}
                     {opt.note && active && (
                       <p className="text-[10px] text-destructive mt-2 flex items-center gap-1">
