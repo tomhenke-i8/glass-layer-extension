@@ -173,6 +173,100 @@ function WelcomeStep() {
   );
 }
 
+function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v: string[]) => void }) {
+  const options = [
+    {
+      id: "web",
+      icon: Layout,
+      title: "Web App Only",
+      description: "Use Glass AI through the web dashboard — manage agents, view reports, create content, and chat with AI.",
+      benefits: ["No installation needed", "Works on any device with a browser", "Full dashboard and agent capabilities"],
+      always: true,
+    },
+    {
+      id: "browser",
+      icon: Chrome,
+      title: "Browser Extension",
+      description: "Add the Glass AI Chrome extension to get real-time coaching, form assistance, and task detection while you browse.",
+      benefits: ["Contextual AI coaching on any website", "Smart form detection and auto-fill", "Task templates triggered by browsing patterns"],
+    },
+    {
+      id: "desktop",
+      icon: Monitor,
+      title: "Desktop App (PC / Mac)",
+      description: "Install the native desktop companion for full system-level AI — screen capture, clipboard intelligence, and transparent overlays across all your apps.",
+      benefits: ["Screen capture & OCR across any application", "Clipboard monitoring for contextual assistance", "Transparent on-screen guidance overlays", "System tray for always-available AI"],
+      note: "Requires screen capture & clipboard permissions",
+    },
+  ];
+
+  const toggle = (id: string) => {
+    if (id === "web") return; // Always active
+    if (surfaces.includes(id)) {
+      onChange(surfaces.filter((s) => s !== id));
+    } else {
+      onChange([...surfaces, id]);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-xl font-bold text-foreground">How will you use Glass AI?</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Glass AI works across multiple surfaces. Pick the ones you plan to use — you can always add more later.
+        </p>
+      </div>
+      <div className="space-y-3">
+        {options.map((opt) => {
+          const active = surfaces.includes(opt.id);
+          return (
+            <button
+              key={opt.id}
+              onClick={() => toggle(opt.id)}
+              className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                active ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+              }`}
+            >
+              <div className="flex items-start gap-3">
+                <div className={`p-2 rounded-lg ${active ? "bg-primary/10" : "bg-muted"}`}>
+                  <opt.icon className={`w-5 h-5 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                </div>
+                <div className="flex-1">
+                  <div className="flex items-center gap-2">
+                    <span className="font-semibold text-foreground text-sm">{opt.title}</span>
+                    {opt.always && (
+                      <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">Always On</span>
+                    )}
+                    {!opt.always && (
+                      <div className={`w-10 h-5 rounded-full transition-colors ml-auto ${active ? "bg-primary" : "bg-muted"}`}>
+                        <div className={`w-4 h-4 rounded-full bg-background shadow transition-transform ${active ? "translate-x-5" : "translate-x-0.5"}`} />
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-1">{opt.description}</p>
+                  <ul className="mt-2 space-y-1">
+                    {opt.benefits.map((b) => (
+                      <li key={b} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                        <Check className="w-3 h-3 text-primary shrink-0" /> {b}
+                      </li>
+                    ))}
+                  </ul>
+                  {opt.note && active && (
+                    <p className="text-[10px] text-amber-500 mt-2 flex items-center gap-1">
+                      <Shield className="w-3 h-3" /> {opt.note}
+                    </p>
+                  )}
+                </div>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
 function MonitoringStep({ value, onChange }: { value: string; onChange: (v: "always_on" | "on_demand") => void }) {
   const options = [
     {
