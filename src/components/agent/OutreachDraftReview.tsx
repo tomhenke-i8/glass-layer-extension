@@ -111,7 +111,7 @@ export default function OutreachDraftReview({ data, onApprove, onRegenerate, cla
           <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">{label}</span>
           <div className="flex gap-1">
             {isEdited && (
-              <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/20">
+              <Badge variant="outline" className="text-[10px] px-1.5 py-0 bg-accent text-accent-foreground border-border">
                 edited
               </Badge>
             )}
