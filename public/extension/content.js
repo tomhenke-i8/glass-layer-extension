@@ -2367,6 +2367,56 @@
     closeBtn.addEventListener("click", () => closePanel(panel));
     minBtn.addEventListener("click", () => minimizeToFab(panel));
 
+    // ===== History Button =====
+    const historyBtn = panel.querySelector(".uc-btn-history");
+    let historyDrawerOpen = false;
+    if (historyBtn) {
+      historyBtn.addEventListener("click", async () => {
+        const existing = panel.querySelector(".uc-history-drawer");
+        if (existing) { existing.remove(); historyDrawerOpen = false; return; }
+        historyDrawerOpen = true;
+        const history = await getSessionHistory();
+        const activeSession = await loadSessionState();
+        const drawer = document.createElement("div");
+        drawer.className = "uc-history-drawer";
+        let html = `<div class="uc-history-drawer-header"><span>Recent Sessions</span><button class="uc-header-btn" style="width:24px;height:24px;font-size:12px;" title="Close">✕</button></div>`;
+        if (activeSession?.goal) {
+          html += `<div class="uc-history-item uc-history-item-active" data-action="resume-active"><div class="uc-history-item-icon">⚡</div><div class="uc-history-item-body"><div class="uc-history-item-goal">${activeSession.goal}</div><div class="uc-history-item-meta"><span>Active · Step ${(activeSession.currentStepIndex||0)+1}/${(activeSession.steps||[]).length}</span></div></div></div>`;
+        }
+        if (history.length === 0 && !activeSession?.goal) {
+          html += `<div class="uc-history-empty">No recent sessions yet.<br/>Start a task to build your history.</div>`;
+        } else {
+          for (const item of history) {
+            const ago = formatTimeAgo(item.endedAt);
+            html += `<div class="uc-history-item" data-action="reuse" data-goal="${item.goal.replace(/"/g, '&quot;')}"><div class="uc-history-item-icon">💬</div><div class="uc-history-item-body"><div class="uc-history-item-goal">${item.goal}</div><div class="uc-history-item-meta"><span>${ago}</span><span>${item.stepCount || 0} steps</span></div></div></div>`;
+          }
+        }
+        drawer.innerHTML = html;
+        panel.style.position && panel.appendChild(drawer);
+        // Wire close
+        drawer.querySelector(".uc-header-btn")?.addEventListener("click", () => { drawer.remove(); historyDrawerOpen = false; });
+        // Wire item clicks
+        drawer.querySelectorAll(".uc-history-item").forEach(item => {
+          item.addEventListener("click", () => {
+            const action = item.dataset.action;
+            if (action === "resume-active") {
+              drawer.remove(); historyDrawerOpen = false;
+              // Already restored — just scroll to bottom
+              const msgs = panel.querySelector(".uc-messages");
+              if (msgs) msgs.scrollTop = msgs.scrollHeight;
+            } else if (action === "reuse") {
+              drawer.remove(); historyDrawerOpen = false;
+              const goal = item.dataset.goal;
+              if (goal) {
+                const inp = panel.querySelector(".uc-input");
+                if (inp) { inp.value = goal; inp.focus(); }
+              }
+            }
+          });
+        });
+      });
+    }
+
     // Focus input
     setTimeout(() => input.focus(), 100);
 
