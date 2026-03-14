@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     <meta property="og:title" content="${page.title || 'Glass AI'}" />
     <meta property="og:description" content="Created with Glass AI — Your AI Agent" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://innov8.healthcare/s/${slug}" />
+    <meta property="og:url" content="https://glassai.dev/s/${slug}" />
     <meta name="twitter:card" content="summary_large_image" />
     `;
 

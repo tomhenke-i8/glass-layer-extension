@@ -51,7 +51,7 @@ const SupportPage = () => {
 
   const createTicket = async (userMessage: string, type: "bug" | "feature" | "support") => {
     if (!user) {
-      return "I'd love to create a ticket for you, but you'll need to **sign in** first. You can also email us directly at support@innov8.healthcare.";
+      return "I'd love to create a ticket for you, but you'll need to **sign in** first. You can also email us directly at support@glassai.dev.";
     }
     try {
       await supabase.from("feature_requests").insert({
@@ -62,7 +62,7 @@ const SupportPage = () => {
       });
       return `✅ I've created a **${type === "bug" ? "bug report" : type === "feature" ? "feature request" : "support ticket"}** for you. Our team will review it and follow up. You can also track feature requests on the [Roadmap](/roadmap) page.`;
     } catch {
-      return "I wasn't able to create a ticket right now. Please email us at support@innov8.healthcare instead.";
+      return "I wasn't able to create a ticket right now. Please email us at support@glassai.dev instead.";
     }
   };
 
@@ -91,7 +91,7 @@ const SupportPage = () => {
       if (faqAnswer) {
         response = faqAnswer + "\n\nIs there anything else I can help with? If this didn't answer your question, just say **\"create a ticket\"** and I'll file one for you.";
       } else {
-        response = "I don't have a specific answer for that yet. Would you like me to **create a support ticket** so our team can help? Just say \"create a ticket\" or \"report a bug\", or email us at support@innov8.healthcare.";
+        response = "I don't have a specific answer for that yet. Would you like me to **create a support ticket** so our team can help? Just say \"create a ticket\" or \"report a bug\", or email us at support@glassai.dev.";
       }
     }
 
@@ -112,13 +112,13 @@ const SupportPage = () => {
         {/* Quick links */}
         <div className="grid gap-4 sm:grid-cols-3 mb-8">
           <a
-            href="mailto:support@innov8.healthcare"
+            href="mailto:support@glassai.dev"
             className="flex items-center gap-3 rounded-lg border border-border bg-card p-4 hover:border-primary/50 transition-colors"
           >
             <Mail className="h-5 w-5 text-primary shrink-0" />
             <div>
               <p className="font-medium text-foreground text-sm">Email</p>
-              <p className="text-xs text-muted-foreground">support@innov8.healthcare</p>
+              <p className="text-xs text-muted-foreground">support@glassai.dev</p>
             </div>
           </a>
           <a

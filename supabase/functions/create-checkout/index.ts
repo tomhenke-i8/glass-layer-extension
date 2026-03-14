@@ -53,7 +53,7 @@ serve(async (req) => {
       }
     }
 
-    const origin = req.headers.get("origin") || "https://innov8.healthcare";
+    const origin = req.headers.get("origin") || "https://glassai.dev";
 
     const session = await stripe.checkout.sessions.create({
       customer: customerId,

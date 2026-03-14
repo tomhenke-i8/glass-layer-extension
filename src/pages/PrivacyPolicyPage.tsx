@@ -119,8 +119,8 @@ const PrivacyPolicyPage = () => {
             <h2 className="text-lg font-semibold text-foreground mt-8 mb-3">10. Contact Us</h2>
             <p>
               If you have questions about this Privacy Policy, please contact us at{" "}
-              <a href="mailto:privacy@innov8.healthcare" className="text-primary hover:underline">
-                privacy@innov8.healthcare
+              <a href="mailto:privacy@glassai.dev" className="text-primary hover:underline">
+                privacy@glassai.dev
               </a>.
             </p>
           </section>

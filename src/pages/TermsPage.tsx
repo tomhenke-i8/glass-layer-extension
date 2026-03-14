@@ -24,7 +24,7 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-foreground">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
               By accessing or using Glass AI ("the Service"), you agree to be bound by these Terms of Service. 
-              If you do not agree to these terms, do not use the Service. Glass AI is operated by Innov8 Healthcare ("we", "us", "our").
+              If you do not agree to these terms, do not use the Service. Glass AI is operated by Innov8 Health LLC ("we", "us", "our").
             </p>
           </section>
 
@@ -94,7 +94,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">6. Data Usage, Learning & Platform Improvement</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By using the Service, you grant Innov8 Healthcare a non-exclusive, worldwide, royalty-free, perpetual, irrevocable license to use, reproduce, modify, adapt, and create derivative works from:
+              By using the Service, you grant Innov8 Health LLC a non-exclusive, worldwide, royalty-free, perpetual, irrevocable license to use, reproduce, modify, adapt, and create derivative works from:
             </p>
             <ul className="list-disc pl-6 text-muted-foreground space-y-1 mt-2">
               <li>Interaction patterns, usage data, and behavioral signals generated through your use of the Service</li>
@@ -133,7 +133,7 @@ export default function TermsPage() {
             <p className="text-muted-foreground leading-relaxed">
               Content you create using Glass AI (micro-sites, documents, images, videos) belongs to you, subject to the licenses granted herein. 
               The Glass AI platform, including its software, architecture, design, documentation, and underlying AI models, is the intellectual property of 
-              Innov8 Healthcare and is protected by applicable copyright, patent, and trade secret laws. Patent Pending.
+              Innov8 Health LLC and is protected by applicable copyright, patent, and trade secret laws. Patent Pending.
             </p>
           </section>
 
@@ -158,11 +158,11 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">12. Limitation of Liability</h2>
             <p className="text-muted-foreground leading-relaxed">
-              TO THE MAXIMUM EXTENT PERMITTED BY LAW, GLASS AI AND INNOV8 HEALTHCARE ARE PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, 
+              TO THE MAXIMUM EXTENT PERMITTED BY LAW, GLASS AI AND INNOV8 HEALTH LLC ARE PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, 
               INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, OR NON-INFRINGEMENT.
             </p>
             <p className="text-muted-foreground leading-relaxed mt-2">
-              IN NO EVENT SHALL INNOV8 HEALTHCARE BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, 
+              IN NO EVENT SHALL INNOV8 HEALTH LLC BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, 
               INCLUDING BUT NOT LIMITED TO DAMAGES ARISING FROM: (a) AI-generated content that is inaccurate, incomplete, or misleading; 
               (b) agent actions you approved; (c) reliance on AI outputs without independent verification; (d) third-party service outages; 
               (e) data loss or corruption. Our total aggregate liability is limited to the amount you paid for the Service in the preceding 12 months, 
@@ -173,7 +173,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">13. Indemnification</h2>
             <p className="text-muted-foreground leading-relaxed">
-              You agree to indemnify, defend, and hold harmless Innov8 Healthcare and its officers, directors, employees, and agents from 
+              You agree to indemnify, defend, and hold harmless Innov8 Health LLC and its officers, directors, employees, and agents from 
               any claims, damages, losses, or expenses (including reasonable attorneys' fees) arising from: (a) your use of the Service; 
               (b) your reliance on AI-generated content; (c) agent actions you approved; (d) your violation of these Terms; 
               or (e) your infringement of any third-party rights.
@@ -210,7 +210,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">17. Contact</h2>
             <p className="text-muted-foreground leading-relaxed">
-              For questions about these terms, contact us at <a href="mailto:support@innov8.healthcare" className="text-primary underline">support@innov8.healthcare</a>.
+              For questions about these terms, contact us at <a href="mailto:support@glassai.dev" className="text-primary underline">support@glassai.dev</a>.
             </p>
           </section>
         </div>

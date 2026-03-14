@@ -129,7 +129,7 @@ FORMATTING RULES:
 - Use markdown with tables, bold, and emoji indicators (🔴 High, 🟡 Medium, 🟢 Low)
 - Start with "# Creator Intelligence Report" and "## [Creator Name] — [Niche] Ecosystem Audit"
 - Include "Prepared by Glass AI | [current month/year] | Confidential" subtitle
-- End with "About This Report" section mentioning Glass AI and linking to innov8.healthcare
+- End with "About This Report" section mentioning Glass AI and linking to glassai.dev
 - Be specific, data-driven, and actionable — avoid generic advice
 - Each recommendation should include an "Estimated monthly impact" line`;
 
@@ -176,8 +176,8 @@ Requirements:
 - Beautiful responsive design, mobile-friendly
 - Tables should be styled and scrollable on mobile
 - Include subtle CSS animations (fade-ins)
-- Add a "Made with Glass AI" footer linking to https://innov8.healthcare
-- Add a "Get Your Free Audit →" CTA button linking to https://innov8.healthcare
+- Add a "Made with Glass AI" footer linking to https://glassai.dev
+- Add a "Get Your Free Audit →" CTA button linking to https://glassai.dev
 - Include print-friendly styles (@media print)
 - Return ONLY the complete HTML document, no markdown fences`;
 

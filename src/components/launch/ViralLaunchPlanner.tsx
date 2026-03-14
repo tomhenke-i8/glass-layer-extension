@@ -312,7 +312,7 @@ Would you be interested in featuring this in [NEWSLETTER NAME]? Happy to provide
 - Custom screenshots/GIFs
 
 Launch date: [DATE]
-Website: innov8.healthcare
+Website: glassai.dev
 
 Thanks for considering,
 [YOUR NAME]`,
@@ -411,7 +411,7 @@ Glass AI flips this. It OBSERVES your real workflow and acts proactively.
 
 3/ Launch-day only: lifetime early-adopter pricing.
 
-Try it free → innov8.healthcare
+Try it free → glassai.dev
 
 We're live on @ProductHunt — your support means the world 🙏
 [PH LINK]`,
@@ -449,7 +449,7 @@ What if AI could just... watch me work and handle it?
 
 That's Glass AI.
 
-🔗 Try it free: innov8.healthcare
+🔗 Try it free: glassai.dev
 🏆 We're live on Product Hunt: [LINK]
 
 If you've ever felt like you spend more time managing your tools than doing actual work — this is for you.
@@ -485,7 +485,7 @@ You signed up early. Today's the day.
 
 Glass AI is officially live — and you have priority access.
 
-→ Your free account: innov8.healthcare
+→ Your free account: glassai.dev
 
 As a thank-you for being on the waitlist, you get:
 ✅ Extended free trial (no credit card needed)
@@ -539,7 +539,7 @@ Tech stack: React + Vite, Supabase (auth, DB, edge functions), Chrome Extension 
 
 The agent engine uses a goal → decompose → execute → verify loop with 42+ browser skills. All actions require user consent and are logged with screenshots.
 
-Live demo: innov8.healthcare
+Live demo: glassai.dev
 Extension: [Chrome Web Store link]
 
 I'd love technical feedback, especially on the privacy model and agent architecture. AMA.`,
@@ -643,7 +643,7 @@ Some talking points that resonate:
 I'm available anytime in the next 4 weeks. Happy to adjust to your format.
 
 Bio & headshot: [LINK]
-Product: innov8.healthcare
+Product: glassai.dev
 
 Thanks for considering,
 [YOUR NAME]`,
@@ -727,7 +727,7 @@ We didn't ask [USER] to post this. They just... did.
 
 This is the reaction we're building for. More stories like this every day.
 
-Try it: innov8.healthcare
+Try it: glassai.dev
 
 ---
 
@@ -742,7 +742,7 @@ Not another chatbot. An AI that actually watches how you work — and handles th
 
 We're 1 week post-launch and the feedback is making me emotional (in a good way).
 
-If you haven't tried it: innov8.healthcare`,
+If you haven't tried it: glassai.dev`,
         tips: [
           "Ask happy users permission to share their story (most say yes)",
           "Screenshot DMs/emails (with permission) for authenticity",

@@ -195,4 +195,4 @@ User visits a website
 
 *This document is a living artifact. Update as risks materialize or mitigations prove effective.*
 
-*© 2026 Glass AI — innov8.healthcare*
+*© 2026 Glass AI — glassai.dev*

@@ -2,7 +2,7 @@
 
 **Date:** March 14, 2026  
 **Auditor:** Glass AI Website Audit Agent  
-**Target:** https://innov8.healthcare (dom-navigator-buddy.lovable.app)  
+**Target:** https://glassai.dev (dom-navigator-buddy.lovable.app)  
 **Pages Crawled:** 10 (with `waitFor: 3000ms` for SPA hydration)
 
 ---
@@ -31,7 +31,7 @@ The auth page renders properly with `waitFor: 3000`. Content visible: "Sign in t
 Demo page loads with interactive walkthrough content: "What is Glass AI?" → "Your AI Agent, Simplified" with step-by-step tour. **Working.**
 
 ### ✅ C4 (was Critical) — Privacy page renders fully
-Complete privacy policy with all 10 sections visible. Contact email correctly uses `privacy@innov8.healthcare`. **Fully compliant.**
+Complete privacy policy with all 10 sections visible. Contact email correctly uses `privacy@glassai.dev`. **Fully compliant.**
 
 ### ✅ C5 (was Critical) — Support page renders
 FAQ content visible with 6 questions. Email contact and website links present. **Working.**
@@ -99,11 +99,8 @@ Landing page now shows footer with: Roadmap & Feature Requests, Privacy, Support
 
 **Fix:** Consolidate or differentiate descriptions between sections.
 
-### H5. Support page email uses `glassai.dev` domain
-**Severity:** High  
-**Impact:** Support email is `support@glassai.dev`. Per project requirements, external-facing links should use `innov8.healthcare` domain. The Privacy page correctly uses `privacy@innov8.healthcare`, but Support doesn't match.
-
-**Fix:** Update support email to `support@innov8.healthcare` for consistency.
+### ~~H5. Support page email~~ — RESOLVED
+**Status:** Fixed — all emails now consistently use `glassai.dev` domain.
 
 ### H6. Templates page shows 29 agents but Marketplace shows 0
 **Severity:** High  
@@ -186,7 +183,7 @@ Landing page now shows footer with: Roadmap & Feature Requests, Privacy, Support
 ### Immediate (this week)
 1. **C1** — Convert all `glassai.dev` links to relative paths (30 min, highest impact)
 2. **C2** — Design and host a proper OG image (15 min)
-3. **H5** — Update support email to `innov8.healthcare` (2 min)
+3. ~~**H5**~~ — Resolved (all emails now glassai.dev)
 4. **M9** — Fix landing page title (2 min)
 
 ### Before launch

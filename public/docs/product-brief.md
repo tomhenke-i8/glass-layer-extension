@@ -120,7 +120,7 @@ Stripe integration with subscription gating enforced across the app.
 | Extension | Chrome Manifest V3 + Shadow DOM |
 | AI Models | Gemini Flash/Pro, GPT-5 via Lovable AI gateway |
 | Payments | Stripe (checkout, subscriptions, customer portal) |
-| Domain | innov8.healthcare |
+| Domain | glassai.dev |
 
 ---
 
@@ -164,4 +164,4 @@ Glass AI is **not** another chatbot, not another CRM, and not another no-code bu
 ---
 
 *Glass AI — Part of the Innov8 Ecosystem*
-*Domain: innov8.healthcare*
+*Domain: glassai.dev*

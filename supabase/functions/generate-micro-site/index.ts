@@ -44,8 +44,8 @@ ${Object.entries(answers || {}).map(([k, v]) => `${k}: ${v}`).join("\n")}
 Requirements:
 - Beautiful, modern, mobile-responsive design
 - Use Google Fonts (loaded via <link>)
-- Include a subtle "Made with Glass AI" footer with link to https://innov8.healthcare
-- Include a "Create yours in 60 seconds →" CTA button linking to https://innov8.healthcare
+- Include a subtle "Made with Glass AI" footer with link to https://glassai.dev
+- Include a "Create yours in 60 seconds →" CTA button linking to https://glassai.dev
 - Use CSS animations for polish (fade-ins, subtle transforms)
 - If there's an RSVP or sign-up section, create a styled form (non-functional placeholder)
 - Return ONLY the complete HTML document, no markdown code fences`;

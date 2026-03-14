@@ -66,7 +66,7 @@ const LandingPage = () => {
             <div>
               <h4 className="text-sm font-semibold text-foreground mb-3">Company</h4>
               <div className="space-y-2 text-sm text-muted-foreground">
-                <a href="mailto:support@innov8.healthcare" className="block hover:text-foreground transition-colors">Contact</a>
+                <a href="mailto:support@glassai.dev" className="block hover:text-foreground transition-colors">Contact</a>
                 <a href="/auth" className="block hover:text-foreground transition-colors">Sign In</a>
               </div>
             </div>
