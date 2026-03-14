@@ -170,11 +170,20 @@ export default function MarketplacePage() {
         </div>
       </div>
 
-      <Tabs defaultValue="discover">
+      <Tabs defaultValue="catalog">
         <TabsList>
-          <TabsTrigger value="discover">Discover</TabsTrigger>
+          <TabsTrigger value="catalog"><BookOpen className="h-3.5 w-3.5 mr-1" />Browse Ideas</TabsTrigger>
+          <TabsTrigger value="discover">Community Agents</TabsTrigger>
           <TabsTrigger value="installed">My Agents</TabsTrigger>
         </TabsList>
+
+        <TabsContent value="catalog" className="space-y-8 mt-4">
+          {/* Trending Questions — the Sears catalog insight */}
+          <TrendingQueries />
+          
+          {/* Visual task catalog from consumer library */}
+          <CatalogBrowser />
+        </TabsContent>
 
         <TabsContent value="discover">
           {loading ? (
