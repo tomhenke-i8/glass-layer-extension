@@ -43,6 +43,7 @@ export default function OnboardingWizard({ onComplete, onSkip, isSaving }: Onboa
     suggest_shortcuts: true,
     suggest_alternatives: false,
     suggest_agents: false,
+    active_surfaces: ["web"] as string[],
   });
 
   const step = STEPS[stepIndex];
