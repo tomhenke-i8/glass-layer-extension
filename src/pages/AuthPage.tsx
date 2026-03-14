@@ -158,6 +158,62 @@ export default function AuthPage() {
     if (error) toast.error(error.message);
   };
 
+  if (showVerification) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background bg-grid bg-radial-glow p-4">
+        <div className="w-full max-w-md space-y-6">
+          <div className="text-center">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 glow-primary">
+              <Mail className="h-7 w-7 text-primary" />
+            </div>
+            <h1 className="mt-4 text-2xl font-bold text-foreground">Check Your Inbox</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              We sent a confirmation link to
+            </p>
+            <p className="text-sm font-semibold text-foreground mt-1">{signupEmail}</p>
+          </div>
+
+          <div className="rounded-2xl border border-border bg-card p-6 space-y-4">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+              <div className="text-sm text-muted-foreground">
+                <p className="font-medium text-foreground">Click the link in your email</p>
+                <p className="mt-0.5">This confirms your account and signs you in automatically.</p>
+              </div>
+            </div>
+            <div className="flex items-start gap-3">
+              <RefreshCw className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
+              <div className="text-sm text-muted-foreground">
+                <p>Don't see it? Check your <span className="font-medium text-foreground">spam folder</span> or wait a minute.</p>
+              </div>
+            </div>
+
+            <Button
+              variant="outline"
+              className="w-full gap-2 text-xs"
+              onClick={async () => {
+                const { error } = await supabase.auth.resend({ type: "signup", email: signupEmail });
+                if (error) toast.error(error.message);
+                else toast.success("Confirmation email resent!");
+              }}
+            >
+              <Mail className="h-3.5 w-3.5" />
+              Resend Confirmation Email
+            </Button>
+          </div>
+
+          <button
+            onClick={() => { setShowVerification(false); setIsSignUp(false); }}
+            className="flex items-center gap-1.5 mx-auto text-sm text-muted-foreground hover:text-primary transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            Back to sign in
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background bg-grid bg-radial-glow p-4">
       <div className="w-full max-w-md space-y-8">
