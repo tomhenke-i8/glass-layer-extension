@@ -1,5 +1,6 @@
 import { usePageTitle } from "@/hooks/usePageTitle";
 import CreatorAuditTrigger from "@/components/agent/CreatorAuditTrigger";
+import BatchAuditRunner from "@/components/agent/BatchAuditRunner";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
