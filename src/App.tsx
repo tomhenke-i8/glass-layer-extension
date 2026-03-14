@@ -93,6 +93,7 @@ const App = () => (
               <Route path="/analytics" element={<ProtectedRoute><AppShell><ErrorBoundary><AdminAnalyticsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/org" element={<ProtectedRoute><AppShell><ErrorBoundary><OrgManagementPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/agent" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/agent/ops" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentDashboardPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/creations" element={<ProtectedRoute><AppShell><ErrorBoundary><CreationsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/templates" element={<BrowsableRoute><AppShell><ErrorBoundary><TaskTemplatesPage /></ErrorBoundary></AppShell></BrowsableRoute>} />
               <Route path="/marketplace" element={<BrowsableRoute><AppShell><ErrorBoundary><MarketplacePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
