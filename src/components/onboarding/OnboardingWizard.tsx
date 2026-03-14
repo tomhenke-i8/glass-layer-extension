@@ -178,7 +178,132 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
     {
       id: "web",
       icon: Layout,
-      title: "Web App Only",
+      title: "Web App",
+      description: "The dashboard you're using right now — manage agents, view reports, create content, and chat with AI.",
+      benefits: ["No installation needed", "Works on any device with a browser", "Full dashboard and agent capabilities"],
+      always: true,
+      tag: "You're here" as string | null,
+      cta: null as { label: string; href: string; icon: typeof ExternalLink } | null,
+      note: null as string | null,
+    },
+    {
+      id: "browser",
+      icon: Chrome,
+      title: "Browser Extension",
+      description: "Real-time coaching, form assistance, and task detection overlaid on every website you visit.",
+      benefits: ["Contextual AI coaching on any website", "Smart form detection and auto-fill", "Task templates triggered by browsing patterns"],
+      always: false,
+      tag: null as string | null,
+      cta: { label: "Add to Chrome", href: "/download", icon: ExternalLink },
+      note: null as string | null,
+    },
+    {
+      id: "desktop",
+      icon: Monitor,
+      title: "Desktop App (PC / Mac)",
+      description: "Full system-level AI — screen capture, clipboard intelligence, and transparent overlays across every app on your computer.",
+      benefits: ["Screen capture & OCR across any application", "Clipboard monitoring for contextual assistance", "Transparent on-screen guidance overlays", "System tray for always-available AI"],
+      always: false,
+      tag: null as string | null,
+      cta: { label: "Download Installer", href: "/download", icon: Download },
+      note: "Requires screen capture & clipboard permissions",
+    },
+  ];
+
+  const toggle = (id: string) => {
+    if (id === "web") return;
+    if (surfaces.includes(id)) {
+      onChange(surfaces.filter((s) => s !== id));
+    } else {
+      onChange([...surfaces, id]);
+    }
+  };
+
+  return (
+    <div className="space-y-5">
+      <div>
+        <h2 className="text-xl font-bold text-foreground">How will you use Glass AI?</h2>
+        <p className="text-sm text-muted-foreground mt-1">
+          Pick the surfaces you want. You can install them now or later — we'll remind you.
+        </p>
+      </div>
+      <div className="space-y-3">
+        {options.map((opt) => {
+          const active = surfaces.includes(opt.id);
+          const CtaIcon = opt.cta?.icon;
+          return (
+            <div key={opt.id}>
+              <button
+                onClick={() => toggle(opt.id)}
+                className={`w-full text-left p-4 rounded-xl border-2 transition-all ${
+                  active ? "border-primary bg-primary/5" : "border-border hover:border-primary/30"
+                }`}
+              >
+                <div className="flex items-start gap-3">
+                  <div className={`p-2 rounded-lg ${active ? "bg-primary/10" : "bg-muted"}`}>
+                    <opt.icon className={`w-5 h-5 ${active ? "text-primary" : "text-muted-foreground"}`} />
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold text-foreground text-sm">{opt.title}</span>
+                      {opt.tag && (
+                        <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">{opt.tag}</span>
+                      )}
+                      {!opt.always && (
+                        <div className={`w-10 h-5 rounded-full transition-colors ml-auto shrink-0 ${active ? "bg-primary" : "bg-muted"}`}>
+                          <div className={`w-4 h-4 rounded-full bg-background shadow transition-transform ${active ? "translate-x-5" : "translate-x-0.5"}`} />
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">{opt.description}</p>
+                    {active && (
+                      <ul className="mt-2 space-y-1">
+                        {opt.benefits.map((b) => (
+                          <li key={b} className="text-xs text-muted-foreground flex items-center gap-1.5">
+                            <Check className="w-3 h-3 text-primary shrink-0" /> {b}
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    {opt.note && active && (
+                      <p className="text-[10px] text-destructive mt-2 flex items-center gap-1">
+                        <Shield className="w-3 h-3" /> {opt.note}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </button>
+              {/* Install CTA — slides in when toggled on */}
+              {opt.cta && active && (
+                <motion.div
+                  initial={{ opacity: 0, height: 0 }}
+                  animate={{ opacity: 1, height: "auto" }}
+                  exit={{ opacity: 0, height: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="mt-1 ml-12 overflow-hidden"
+                >
+                  <div className="py-2 flex items-center gap-3">
+                    <a
+                      href={opt.cta.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-medium hover:bg-primary/90 transition-colors"
+                    >
+                      {CtaIcon && <CtaIcon className="w-3.5 h-3.5" />}
+                      {opt.cta.label}
+                    </a>
+                    <span className="text-[10px] text-muted-foreground">or skip — we'll remind you later</span>
+                  </div>
+                </motion.div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
       description: "Use Glass AI through the web dashboard — manage agents, view reports, create content, and chat with AI.",
       benefits: ["No installation needed", "Works on any device with a browser", "Full dashboard and agent capabilities"],
       always: true,
