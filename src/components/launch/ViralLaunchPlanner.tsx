@@ -727,7 +727,7 @@ We didn't ask [USER] to post this. They just... did.
 
 This is the reaction we're building for. More stories like this every day.
 
-Try it: innov8.healthcare
+Try it: glassai.dev
 
 ---
 
