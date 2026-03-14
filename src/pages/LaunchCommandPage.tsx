@@ -11,7 +11,26 @@ import ViralLaunchPlanner from "@/components/launch/ViralLaunchPlanner";
 import { marked } from "marked";
 import { supabase } from "@/integrations/supabase/client";
 
-const artifacts = [
+interface ArtifactItem {
+  title: string;
+  path: string;
+  description: string;
+  icon: React.ElementType;
+  status: "complete" | "in-progress" | "pending";
+  protected?: boolean;
+  storagePath?: string;
+}
+
+const artifacts: ArtifactItem[] = [
+  {
+    title: "Patent Application (UNIFIED)",
+    path: "",
+    storagePath: "patent/Patent_Application_UNIFIED.pdf",
+    description: "52 claims, 27 sections — provisional patent application (auth-protected)",
+    icon: ShieldCheck,
+    status: "complete" as const,
+    protected: true,
+  },
   {
     title: "Virality Marketing Plan v2",
     path: "/docs/virality-marketing-plan.md",
