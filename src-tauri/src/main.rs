@@ -300,7 +300,7 @@ fn main() {
                     }
 
                     // Read clipboard via the plugin
-                    if let Ok(Some(text)) = app_handle.clipboard().read_text() {
+                    if let Ok(text) = app_handle.clipboard().read_text() {
                         let text = text.trim().to_string();
                         if text.is_empty() {
                             continue;
