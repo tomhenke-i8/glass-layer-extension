@@ -83,45 +83,117 @@ export type Database = {
         Row: {
           completed_at: string | null
           created_at: string
+          crm_synced: boolean
           current_step: number
           error_message: string | null
           execution_mode: string
           goal: string
           id: string
+          parent_run_id: string | null
           plan_json: Json
           started_at: string
           status: string
           total_steps: number
           updated_at: string
           user_id: string
+          workflow_id: string | null
+          workflow_step_index: number | null
         }
         Insert: {
           completed_at?: string | null
           created_at?: string
+          crm_synced?: boolean
           current_step?: number
           error_message?: string | null
           execution_mode?: string
           goal: string
           id?: string
+          parent_run_id?: string | null
           plan_json?: Json
           started_at?: string
           status?: string
           total_steps?: number
           updated_at?: string
           user_id: string
+          workflow_id?: string | null
+          workflow_step_index?: number | null
         }
         Update: {
           completed_at?: string | null
           created_at?: string
+          crm_synced?: boolean
           current_step?: number
           error_message?: string | null
           execution_mode?: string
           goal?: string
           id?: string
+          parent_run_id?: string | null
           plan_json?: Json
           started_at?: string
           status?: string
           total_steps?: number
+          updated_at?: string
+          user_id?: string
+          workflow_id?: string | null
+          workflow_step_index?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_runs_parent_run_id_fkey"
+            columns: ["parent_run_id"]
+            isOneToOne: false
+            referencedRelation: "agent_runs"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_runs_workflow_id_fkey"
+            columns: ["workflow_id"]
+            isOneToOne: false
+            referencedRelation: "agent_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_workflows: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          is_active: boolean
+          last_run_at: string | null
+          name: string
+          run_count: number
+          steps: Json
+          tags: string[]
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          name: string
+          run_count?: number
+          steps?: Json
+          tags?: string[]
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          name?: string
+          run_count?: number
+          steps?: Json
+          tags?: string[]
           updated_at?: string
           user_id?: string
         }
