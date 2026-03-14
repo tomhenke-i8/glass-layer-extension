@@ -10,7 +10,35 @@ permissions:
   contents: write
 
 jobs:
+  # Build frontend once, share with all platform jobs
+  build-frontend:
+    runs-on: ubuntu-latest
+    name: Build Frontend
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm ci || npm install
+
+      - name: Build frontend
+        run: npm run build
+
+      - name: Upload dist artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-dist
+          path: dist/
+          retention-days: 1
+
   build:
+    needs: build-frontend
     strategy:
       fail-fast: false
       matrix:
@@ -35,26 +63,20 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
-        uses: actions/setup-node@v4
+      - name: Download frontend dist
+        uses: actions/download-artifact@v4
         with:
-          node-version: 22
+          name: frontend-dist
+          path: dist/
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
 
-      - name: Install Linux dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev libx11-dev libxcb-randr0-dev libxcb-shm0-dev
-
-      - name: Install macOS dependencies
+      - name: Install macOS cross-compile target
         if: runner.os == 'macOS'
-        run: |
-          rustup target add ${{ matrix.target }}
+        run: rustup target add ${{ matrix.target }}
 
       - name: Install Windows MSI dependencies (WiX)
         if: runner.os == 'Windows'
@@ -67,9 +89,8 @@ jobs:
         uses: swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
-
-      - name: Install npm dependencies
-        run: npm install
+          shared-key: ${{ matrix.target }}
+          save-if: ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' }}
 
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v0
@@ -81,4 +102,5 @@ jobs:
           releaseBody: 'Desktop installer for Glass AI'
           releaseDraft: true
           prerelease: false
-          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --verbose"
+          tauriScript: cargo tauri
+          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --ci"
