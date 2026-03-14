@@ -3,7 +3,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { motion } from "framer-motion";
 import {
   Download, Chrome, FolderOpen, Puzzle, CheckCircle, ArrowLeft,
-  RefreshCw, AlertTriangle, Shield, Zap, Globe, ExternalLink, Clock, Sparkles
+  RefreshCw, AlertTriangle, Shield, Zap, Globe, ExternalLink, Clock, Sparkles,
+  Monitor, Apple, Laptop
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
@@ -12,7 +13,12 @@ import { saveAs } from "file-saver";
 import { Badge } from "@/components/ui/badge";
 
 const EXTENSION_CURRENT_VERSION = "0.6.1";
+const DESKTOP_VERSION = "0.1.0";
 const CHROME_STORE_URL = ""; // Set this once approved — page auto-swaps
+
+// Set these URLs once you've built and hosted the installers
+const WINDOWS_MSI_URL = ""; // e.g. "https://innov8.healthcare/releases/GlassAI_0.1.0_x64.msi"
+const MACOS_DMG_URL = "";   // e.g. "https://innov8.healthcare/releases/GlassAI_0.1.0_aarch64.dmg"
 
 const EXTENSION_FILES = [
   "manifest.json",
@@ -50,7 +56,7 @@ function useInstalledExtensionVersion() {
 
 const DownloadExtension = () => {
   const [downloading, setDownloading] = useState(false);
-  usePageTitle("Download Glass AI Extension");
+  usePageTitle("Download Glass AI — Desktop & Extension");
   const [downloaded, setDownloaded] = useState(false);
   const navigate = useNavigate();
   const { installedVersion, status, latestVersion } = useInstalledExtensionVersion();
@@ -217,17 +223,111 @@ const DownloadExtension = () => {
             )}
           </motion.div>
 
-          {/* Hero */}
+          {/* ─── Desktop App Section ─── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.05 }}
+            className="mb-14"
+          >
+            <div className="text-center mb-6">
+              <div className="text-6xl mb-4">💻</div>
+              <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
+                Download <span className="text-primary">Glass AI</span> Desktop
+              </h1>
+              <p className="text-muted-foreground max-w-md mx-auto">
+                Native desktop companion — screen capture, clipboard intelligence & system-wide AI overlay
+              </p>
+              <p className="text-xs text-muted-foreground mt-2">v{DESKTOP_VERSION} · Tauri v2</p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto">
+              {/* Windows */}
+              <motion.div
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.1 }}
+                className="rounded-xl border border-border bg-card p-5 text-center"
+              >
+                <Monitor className="h-8 w-8 text-primary mx-auto mb-3" />
+                <h3 className="text-sm font-semibold text-foreground mb-1">Windows</h3>
+                <p className="text-xs text-muted-foreground mb-3">Windows 10+ · .msi installer</p>
+                {WINDOWS_MSI_URL ? (
+                  <Button size="sm" className="w-full gap-2" asChild>
+                    <a href={WINDOWS_MSI_URL} download>
+                      <Download className="h-4 w-4" />
+                      Download for Windows
+                    </a>
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="outline" className="w-full gap-2" disabled>
+                    <Clock className="h-4 w-4" />
+                    Coming Soon
+                  </Button>
+                )}
+              </motion.div>
+
+              {/* macOS */}
+              <motion.div
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: 0.15 }}
+                className="rounded-xl border border-border bg-card p-5 text-center"
+              >
+                <Apple className="h-8 w-8 text-primary mx-auto mb-3" />
+                <h3 className="text-sm font-semibold text-foreground mb-1">macOS</h3>
+                <p className="text-xs text-muted-foreground mb-3">macOS 10.15+ · .dmg installer</p>
+                {MACOS_DMG_URL ? (
+                  <Button size="sm" className="w-full gap-2" asChild>
+                    <a href={MACOS_DMG_URL} download>
+                      <Download className="h-4 w-4" />
+                      Download for Mac
+                    </a>
+                  </Button>
+                ) : (
+                  <Button size="sm" variant="outline" className="w-full gap-2" disabled>
+                    <Clock className="h-4 w-4" />
+                    Coming Soon
+                  </Button>
+                )}
+              </motion.div>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-3 mt-5">
+              {[
+                { icon: Shield, label: "No telemetry" },
+                { icon: Zap, label: "System-wide overlay" },
+                { icon: Laptop, label: "Screen capture AI" },
+              ].map(({ icon: Icon, label }) => (
+                <div key={label} className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-secondary/50 border border-border text-xs text-muted-foreground">
+                  <Icon className="h-3 w-3 text-primary" />
+                  {label}
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Divider */}
+          <div className="relative mb-14">
+            <div className="absolute inset-0 flex items-center">
+              <div className="w-full border-t border-border" />
+            </div>
+            <div className="relative flex justify-center">
+              <span className="bg-background px-4 text-sm text-muted-foreground">Browser Extension</span>
+            </div>
+          </div>
+
+          {/* ─── Extension Section (existing) ─── */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
             className="text-center mb-8"
           >
             <div className="text-6xl mb-4">🧭</div>
-            <h1 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
+            <h2 className="text-3xl sm:text-4xl font-bold text-foreground mb-3">
               Install the <span className="text-primary">Glass AI</span> Extension
-            </h1>
+            </h2>
             <p className="text-muted-foreground max-w-md mx-auto">
               Your intelligent browser companion — works alongside you on every page
             </p>
@@ -237,7 +337,7 @@ const DownloadExtension = () => {
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.1 }}
+            transition={{ delay: 0.25 }}
             className="flex flex-wrap justify-center gap-3 mb-8"
           >
             {[
