@@ -51,7 +51,7 @@ const SupportPage = () => {
 
   const createTicket = async (userMessage: string, type: "bug" | "feature" | "support") => {
     if (!user) {
-      return "I'd love to create a ticket for you, but you'll need to **sign in** first. You can also email us directly at support@innov8.healthcare.";
+      return "I'd love to create a ticket for you, but you'll need to **sign in** first. You can also email us directly at support@glassai.dev.";
     }
     try {
       await supabase.from("feature_requests").insert({
