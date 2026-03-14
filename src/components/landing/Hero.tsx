@@ -172,13 +172,43 @@ const Hero = () => {
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
               <button
-                onClick={() => navigate('/demo')}
+                onClick={() => setShowVideo(true)}
                 className="group px-7 py-3.5 rounded-xl border border-border text-foreground font-medium text-base hover:border-primary/30 hover:bg-card/50 transition-all flex items-center gap-2"
               >
                 <Play className="w-4 h-4 text-primary" />
-                See it in action
+                Watch Demo
               </button>
             </motion.div>
+
+            {/* Video Modal */}
+            {showVideo && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+                onClick={() => setShowVideo(false)}
+              >
+                <motion.div
+                  initial={{ scale: 0.9, opacity: 0 }}
+                  animate={{ scale: 1, opacity: 1 }}
+                  className="relative w-full max-w-3xl mx-4 rounded-2xl overflow-hidden border border-border shadow-2xl"
+                  onClick={e => e.stopPropagation()}
+                >
+                  <button
+                    onClick={() => setShowVideo(false)}
+                    className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-background/80 flex items-center justify-center text-foreground hover:bg-background transition-colors"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                  <video
+                    src={demoVideo}
+                    controls
+                    autoPlay
+                    className="w-full aspect-video bg-black"
+                  />
+                </motion.div>
+              </motion.div>
+            )}
 
             {/* Trust signals */}
             <motion.div
