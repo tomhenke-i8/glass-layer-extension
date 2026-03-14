@@ -191,7 +191,11 @@ export default function RoadmapPage() {
                   <Send className="h-4 w-4" />
                   {submitting ? "Submitting…" : "Submit Request"}
                 </Button>
-                {!user && <p className="text-xs text-muted-foreground text-center">Sign in to submit a feature request.</p>}
+                {!user && (
+                  <p className="text-xs text-muted-foreground text-center">
+                    <a href="/auth" className="text-primary hover:underline font-medium">Sign in</a> to submit a feature request.
+                  </p>
+                )}
               </form>
             </CardContent>
           </Card>
