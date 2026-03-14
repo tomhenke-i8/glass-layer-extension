@@ -742,7 +742,7 @@ Not another chatbot. An AI that actually watches how you work — and handles th
 
 We're 1 week post-launch and the feedback is making me emotional (in a good way).
 
-If you haven't tried it: innov8.healthcare`,
+If you haven't tried it: glassai.dev`,
         tips: [
           "Ask happy users permission to share their story (most say yes)",
           "Screenshot DMs/emails (with permission) for authenticity",
