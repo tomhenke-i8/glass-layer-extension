@@ -8,12 +8,16 @@ import {
   CheckCircle2,
   ArrowRight,
   Eye,
+  Download,
+  ExternalLink,
+  Copy,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { endSession, isChromeExtension, showHighlightsViaExtension, clearHighlightsViaExtension } from "@/lib/extension-bridge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
+import { marked } from "marked";
 import PageHighlights, { findPageElements, type HighlightTarget } from "./PageHighlights";
 import PlanPreview, { type PreviewStep } from "./coaching/PlanPreview";
 import TaskPlanCard, { type TaskPlan } from "./agent/TaskPlanCard";
