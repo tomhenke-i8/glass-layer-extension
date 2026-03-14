@@ -811,6 +811,10 @@ export default function FloatingChatPanel({
                   className="flex-1 px-3 py-2 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                   disabled={isLoading}
                 />
+                <VoiceInputButton
+                  onTranscript={(text) => { setQuery(text); setTimeout(() => handleSend(), 100); }}
+                  disabled={isLoading}
+                />
                 <button
                   onClick={handleSend}
                   disabled={isLoading || !query.trim()}
