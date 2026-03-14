@@ -79,13 +79,12 @@ const FLAGSHIP_AGENT_TASKS = [
     coCreationTemplateId: "gallery",
   },
   {
-    icon: Film,
-    title: "Create a Video",
-    description: "Storyboard a short video — YouTube, Reel, explainer, or montage. AI builds the scenes, you launch it.",
-    action: "Help me create a short video with AI-generated scenes",
-    tag: "Creator",
+    icon: DollarSign,
+    title: "Track My Spending",
+    description: "Set up a personal budget tracker. AI categorizes expenses and texts you a daily summary.",
+    action: "Help me set up a personal budget and spending tracker",
+    tag: "Agent Task",
     gradient: "from-primary/20 to-destructive/10",
-    coCreationTemplateId: "video",
   },
 ];
 

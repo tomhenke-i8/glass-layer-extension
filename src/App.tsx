@@ -47,6 +47,7 @@ import LaunchCommandPage from "@/pages/LaunchCommandPage";
 import SupportPage from "@/pages/SupportPage";
 import RoadmapPage from "@/pages/RoadmapPage";
 import HelpButton from "@/components/HelpButton";
+import TermsPage from "@/pages/TermsPage";
 
 const queryClient = new QueryClient();
 
