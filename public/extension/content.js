@@ -2187,6 +2187,7 @@
           <div class="uc-title">Glass AI</div>
           <div class="uc-mode">Ready</div>
         </div>
+        <button class="uc-header-btn uc-btn-history" title="Session History" style="font-size:16px;">📋</button>
         <div class="uc-font-ctrl">
           <button class="uc-font-btn uc-btn-font-down" title="Decrease font size">A−</button>
           <button class="uc-font-btn uc-btn-font-up" title="Increase font size">A+</button>
