@@ -795,6 +795,6 @@ An autonomous outcome generation system and method that converts natural languag
 
 ---
 
-*Total Claims: 42 (7 independent + 35 dependent)*
-*Total Specification Sections: 24*
-*Total Figures: 26*
+*Total Claims: 48 (8 independent + 40 dependent)*
+*Total Specification Sections: 25*
+*Total Figures: 27*
