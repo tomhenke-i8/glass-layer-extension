@@ -23,6 +23,8 @@ const PRESET_STEPS = [
   { label: "Content Calendar", goal: "Generate a 30-day content calendar based on audience analysis and trending topics", category: "influencer" },
   { label: "Rate Card Generator", goal: "Calculate sponsorship market rates based on engagement metrics and audience size", category: "influencer" },
   { label: "Audience Overlap", goal: "Identify audience overlap with competitors and find untapped niches", category: "research" },
+  { label: "Influencer Discovery", goal: "Find and score relevant influencers in the target industry by reach, engagement rate, and content alignment", category: "outreach" },
+  { label: "Influencer Outreach Draft", goal: "Draft personalized outreach messages to selected influencers referencing their specific content and audience fit", category: "outreach" },
 ];
 
 const PRESET_WORKFLOWS = [
