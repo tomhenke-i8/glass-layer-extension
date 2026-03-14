@@ -62,7 +62,15 @@ export function useAgentRun() {
         filter: `user_id=eq.${user.id}`,
       }, (payload) => {
         if (payload.eventType === "UPDATE" || payload.eventType === "INSERT") {
-          setActiveRun(payload.new as AgentRun);
+          const newRun = payload.new as AgentRun;
+          setActiveRun(newRun);
+          // Auto-sync to CRM when run completes
+          if (newRun.status === "completed" && user) {
+            syncRunToCRM(user.id, newRun.id, {
+              goal: newRun.goal,
+              actions: [], // Will be filled from actions state
+            }).catch(() => {}); // Silent fail
+          }
         }
       })
       .on("postgres_changes", {
