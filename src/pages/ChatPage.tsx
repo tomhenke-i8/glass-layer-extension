@@ -45,6 +45,7 @@ export default function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const conversationRef = useRef<{ role: string; content: string }[]>([]);
   const { trackQuery } = useQueryTracker();
+  const { triggerCascade } = useCascade();
 
   // Pre-fill from marketplace trending query click
   useEffect(() => {
