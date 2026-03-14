@@ -108,8 +108,10 @@ export default function RoadmapPage() {
   async function handleWaitlist(e: React.FormEvent) {
     e.preventDefault();
     if (!waitlistEmail.trim()) return;
-    const { error } = await supabase.from("waitlist").insert({ email: waitlistEmail.trim() });
-    if (error?.code === "23505") { toast.info("You're already on the list!"); setWaitlistDone(true); return; }
+    const { data, error } = await supabase.functions.invoke("validate-invite", {
+      body: { action: "join_waitlist", email: waitlistEmail.trim() },
+    });
+    if (data?.already_exists) { toast.info("You're already on the list!"); setWaitlistDone(true); return; }
     if (error) { toast.error("Something went wrong"); return; }
     toast.success("You're on the early access list!");
     setWaitlistDone(true);
