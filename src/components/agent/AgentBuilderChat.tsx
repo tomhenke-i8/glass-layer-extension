@@ -206,13 +206,13 @@ export default function AgentBuilderChat({ onBack, onDeploy }: AgentBuilderChatP
         description: spec.description,
         trigger_type: spec.triggerType,
         domain_patterns: spec.domainPatterns.length > 0 ? spec.domainPatterns : ["*"],
-        profile_config: {
+        profile_config: JSON.parse(JSON.stringify({
           steps: spec.steps,
           skills: spec.skills,
           consent_tier: spec.consentTier,
           estimated_time: spec.estimatedTime,
           built_via: "conversational_builder",
-        } as Record<string, unknown>,
+        })),
         is_active: true,
       }]);
       if (error) throw error;
