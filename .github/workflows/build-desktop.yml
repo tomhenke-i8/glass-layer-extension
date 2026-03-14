@@ -9,9 +9,6 @@ on:
 permissions:
   contents: write
 
-env:
-  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
 jobs:
   build:
     strategy:
@@ -26,7 +23,7 @@ jobs:
             target: aarch64-apple-darwin
             label: macOS-ARM
             bundles: app,dmg
-          - platform: macos-14
+          - platform: macos-13
             target: x86_64-apple-darwin
             label: macOS-Intel
             bundles: app,dmg
@@ -36,10 +33,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: actions/checkout@v4
 
       - name: Setup Node
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v4
         with:
           node-version: 22
 
