@@ -303,6 +303,8 @@ export default function AgentDashboardPage() {
           )}
         </CardContent>
       </Card>
+      {/* Batch Audit Runner */}
+      <BatchAuditRunner />
     </div>
   );
 }
