@@ -31,7 +31,7 @@ The auth page renders properly with `waitFor: 3000`. Content visible: "Sign in t
 Demo page loads with interactive walkthrough content: "What is Glass AI?" → "Your AI Agent, Simplified" with step-by-step tour. **Working.**
 
 ### ✅ C4 (was Critical) — Privacy page renders fully
-Complete privacy policy with all 10 sections visible. Contact email correctly uses `privacy@innov8.healthcare`. **Fully compliant.**
+Complete privacy policy with all 10 sections visible. Contact email correctly uses `privacy@glassai.dev`. **Fully compliant.**
 
 ### ✅ C5 (was Critical) — Support page renders
 FAQ content visible with 6 questions. Email contact and website links present. **Working.**
