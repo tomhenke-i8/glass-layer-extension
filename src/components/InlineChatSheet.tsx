@@ -27,6 +27,13 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 
+interface DocumentAction {
+  document_id: string;
+  title: string;
+  path: string;
+  action: "download_pdf" | "view" | "copy";
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -34,6 +41,7 @@ interface ChatMessage {
   timestamp: Date;
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
   plan?: TaskPlan;
+  documentAction?: DocumentAction;
 }
 
 interface Step {
