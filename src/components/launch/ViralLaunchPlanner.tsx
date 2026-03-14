@@ -485,7 +485,7 @@ You signed up early. Today's the day.
 
 Glass AI is officially live — and you have priority access.
 
-→ Your free account: innov8.healthcare
+→ Your free account: glassai.dev
 
 As a thank-you for being on the waitlist, you get:
 ✅ Extended free trial (no credit card needed)
