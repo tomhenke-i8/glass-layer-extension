@@ -200,7 +200,7 @@ export default function AgentBuilderChat({ onBack, onDeploy }: AgentBuilderChatP
     if (!user) return;
     setIsSaving(true);
     try {
-      const { error } = await supabase.from("browser_task_profiles").insert({
+      const { error } = await supabase.from("browser_task_profiles").insert([{
         user_id: user.id,
         name: spec.name,
         description: spec.description,
@@ -212,9 +212,9 @@ export default function AgentBuilderChat({ onBack, onDeploy }: AgentBuilderChatP
           consent_tier: spec.consentTier,
           estimated_time: spec.estimatedTime,
           built_via: "conversational_builder",
-        },
+        } as Record<string, unknown>,
         is_active: true,
-      });
+      }]);
       if (error) throw error;
       toast.success(`"${spec.name}" saved as a reusable agent profile!`);
     } catch (err: any) {
