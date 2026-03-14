@@ -56,6 +56,13 @@ jobs:
         run: |
           rustup target add ${{ matrix.target }}
 
+      - name: Install Windows MSI dependencies (WiX)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install wixtoolset --no-progress -y
+          echo "C:\Program Files (x86)\WiX Toolset v3.11\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Rust cache
         uses: swatinem/rust-cache@v2
         with:
@@ -74,4 +81,4 @@ jobs:
           releaseBody: 'Desktop installer for Glass AI'
           releaseDraft: true
           prerelease: false
-          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }}"
+          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --verbose"
