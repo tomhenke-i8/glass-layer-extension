@@ -119,7 +119,7 @@ One of the things it can do is audit YouTube channels — it looks at your conte
 - 📊 **[N] topics** trending in your space that you haven't covered yet
 - 🤝 **[N] creators** with audiences that complement yours — potential collab goldmines
 
-**[👉 Your full report is here](https://innov8.healthcare/audit/[name])**
+**[👉 Your full report is here](https://glassai.dev/audit/[name])**
 
 It's free, it's yours, no strings attached. We're just launching and wanted to show what the tool can actually do with a real example.
 
