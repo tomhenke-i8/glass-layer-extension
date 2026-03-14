@@ -4,12 +4,41 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone } from "lucide-react";
+import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, DollarSign, TrendingUp, Lightbulb } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import ViralLaunchPlanner from "@/components/launch/ViralLaunchPlanner";
+import { marked } from "marked";
 
 const artifacts = [
+  {
+    title: "Patent Application (UNIFIED)",
+    path: "/docs/patent-provisional-application-UNIFIED.md",
+    description: "48 claims, 8 independent — Universal Task Interface, Glass Layer, Meta-Agent, Earned Trust",
+    icon: Shield,
+    status: "complete" as const,
+  },
+  {
+    title: "Financial Pro Forma v2",
+    path: "/docs/financial-pro-forma.md",
+    description: "Conservative & viral scenarios — updated with chat-task revenue stream",
+    icon: DollarSign,
+    status: "complete" as const,
+  },
+  {
+    title: "Virality Marketing Plan v2",
+    path: "/docs/virality-marketing-plan.md",
+    description: "Dual viral vectors, influencer scripts, day-by-day execution plan",
+    icon: TrendingUp,
+    status: "complete" as const,
+  },
+  {
+    title: "Sample Influencer Report (Matt Wolfe)",
+    path: "/docs/sample-influencer-report-matt-wolfe.md",
+    description: "Template report — thumbnail regression, content gaps, revenue opportunities",
+    icon: Lightbulb,
+    status: "complete" as const,
+  },
   {
     title: "Product Brief",
     path: "/docs/product-brief.md",
@@ -18,11 +47,18 @@ const artifacts = [
     status: "complete" as const,
   },
   {
-    title: "Patent Draft",
+    title: "Patent Draft (Original)",
     path: "/docs/patent-draft.md",
-    description: "Utility patent application draft — 3 independent claims, 6 figures described",
+    description: "Original utility patent draft — superseded by UNIFIED application",
     icon: Shield,
     status: "draft" as const,
+  },
+  {
+    title: "Prior Art Assessment",
+    path: "/docs/patent-prior-art-assessment.md",
+    description: "Comprehensive prior art search and differentiation analysis",
+    icon: Shield,
+    status: "complete" as const,
   },
   {
     title: "AI Cost Audit",
@@ -34,7 +70,21 @@ const artifacts = [
   {
     title: "Pricing Strategy",
     path: "/docs/pricing-strategy.md",
-    description: "Hybrid billing model — base tiers, add-ons, competitive positioning & unit economics",
+    description: "Hybrid billing model — base tiers, add-ons, competitive positioning",
+    icon: FileText,
+    status: "complete" as const,
+  },
+  {
+    title: "Patent Attorney Brief",
+    path: "/docs/patent-attorney-brief.md",
+    description: "Filing instructions and strategy for patent counsel",
+    icon: Shield,
+    status: "complete" as const,
+  },
+  {
+    title: "Website Audit Report",
+    path: "/docs/website-audit-glass-ai.md",
+    description: "Self-audit of Glass AI web presence",
     icon: FileText,
     status: "complete" as const,
   },
@@ -138,16 +188,52 @@ async function copyMarkdown(path: string, title: string) {
 }
 
 async function downloadPdf(path: string, title: string) {
+  toast.info(`Generating PDF for ${title}...`);
   const md = await fetchMarkdown(path);
+  const htmlContent = await marked.parse(md);
   const printWindow = window.open("", "_blank");
-  if (!printWindow) return;
+  if (!printWindow) {
+    toast.error("Pop-up blocked — please allow pop-ups and try again");
+    return;
+  }
   printWindow.document.write(`
-    <html><head><title>${title}</title>
-    <style>body{font-family:system-ui,sans-serif;max-width:800px;margin:2rem auto;padding:0 1rem;line-height:1.6;white-space:pre-wrap;}</style>
-    </head><body>${md}</body></html>
+    <html><head><title>${title} — Glass AI</title>
+    <style>
+      @page { margin: 0.75in; size: letter; }
+      body {
+        font-family: 'Georgia', 'Times New Roman', serif;
+        max-width: 7in;
+        margin: 0 auto;
+        padding: 0.5in 0;
+        line-height: 1.65;
+        color: #1a1a1a;
+        font-size: 11pt;
+      }
+      h1 { font-size: 22pt; font-weight: 700; margin-top: 0; border-bottom: 2px solid #7c3aed; padding-bottom: 8px; }
+      h2 { font-size: 16pt; font-weight: 600; margin-top: 28px; color: #4c1d95; }
+      h3 { font-size: 13pt; font-weight: 600; margin-top: 20px; }
+      h4 { font-size: 11pt; font-weight: 600; margin-top: 16px; }
+      p { margin: 8px 0; }
+      table { border-collapse: collapse; width: 100%; margin: 12px 0; font-size: 10pt; }
+      th, td { border: 1px solid #d1d5db; padding: 6px 10px; text-align: left; }
+      th { background: #f3f0ff; font-weight: 600; color: #4c1d95; }
+      tr:nth-child(even) { background: #faf9ff; }
+      code { background: #f3f4f6; padding: 1px 4px; border-radius: 3px; font-size: 10pt; }
+      pre { background: #f3f4f6; padding: 12px; border-radius: 6px; overflow-x: auto; font-size: 9pt; line-height: 1.4; }
+      pre code { background: none; padding: 0; }
+      blockquote { border-left: 3px solid #7c3aed; margin: 12px 0; padding: 8px 16px; color: #4c1d95; background: #f5f3ff; }
+      ul, ol { padding-left: 24px; }
+      li { margin: 4px 0; }
+      hr { border: none; border-top: 1px solid #e5e7eb; margin: 24px 0; }
+      a { color: #7c3aed; text-decoration: none; }
+      strong { font-weight: 700; }
+      img { max-width: 100%; }
+      .footer { margin-top: 40px; padding-top: 12px; border-top: 1px solid #e5e7eb; font-size: 9pt; color: #6b7280; text-align: center; }
+    </style>
+    </head><body>${htmlContent}<div class="footer">Generated by Glass AI — innov8.healthcare/glass</div></body></html>
   `);
   printWindow.document.close();
-  setTimeout(() => { printWindow.print(); }, 300);
+  setTimeout(() => { printWindow.print(); }, 500);
 }
 
 export default function LaunchCommandPage() {
