@@ -94,7 +94,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">6. Data Usage, Learning & Platform Improvement</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By using the Service, you grant Innov8 Healthcare a non-exclusive, worldwide, royalty-free, perpetual, irrevocable license to use, reproduce, modify, adapt, and create derivative works from:
+              By using the Service, you grant Innov8 Health LLC a non-exclusive, worldwide, royalty-free, perpetual, irrevocable license to use, reproduce, modify, adapt, and create derivative works from:
             </p>
             <ul className="list-disc pl-6 text-muted-foreground space-y-1 mt-2">
               <li>Interaction patterns, usage data, and behavioral signals generated through your use of the Service</li>
