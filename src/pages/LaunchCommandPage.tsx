@@ -66,6 +66,13 @@ const artifacts: ArtifactItem[] = [
     icon: Lightbulb,
     status: "complete" as const,
   },
+  {
+    title: "Risk Mitigation Strategy",
+    path: "/docs/risk-mitigation-strategy.md",
+    description: "High-risk challenge playbook — execution reliability, acquisition, retention",
+    icon: ShieldCheck,
+    status: "complete" as const,
+  },
 ];
 
 const launchChecklist = [
