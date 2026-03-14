@@ -30,6 +30,8 @@
 
   // ===== P1: Session Continuity State =====
   const SESSION_KEY = "glassai_session";
+  const HISTORY_KEY = "glassai_session_history";
+  const MAX_HISTORY = 10;
 
   async function saveSessionState() {
     try {
@@ -44,6 +46,10 @@
         executionActive: executionActive,
       };
       await chrome.storage.session.set({ [SESSION_KEY]: state });
+      // Notify background that this tab has an active session
+      if (state.goal) {
+        chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ACTIVE" }).catch(() => {});
+      }
     } catch (e) {
       console.warn("[Glass AI] Failed to save session state:", e);
     }
@@ -67,6 +73,42 @@
 
   async function clearSessionState() {
     try { await chrome.storage.session.remove(SESSION_KEY); } catch (e) {}
+    chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ENDED" }).catch(() => {});
+  }
+
+  // ===== Session History (persisted to chrome.storage.local) =====
+  async function saveSessionToHistory(goal, messageCount, stepCount) {
+    try {
+      const result = await chrome.storage.local.get(HISTORY_KEY);
+      const history = result[HISTORY_KEY] || [];
+      
+      // Don't save empty or duplicate recent entries
+      if (!goal || (history.length > 0 && history[0].goal === goal && Date.now() - history[0].endedAt < 60000)) return;
+      
+      history.unshift({
+        goal: goal,
+        messageCount: messageCount,
+        stepCount: stepCount,
+        url: window.location.href,
+        title: document.title,
+        endedAt: Date.now(),
+        id: Date.now().toString(36),
+      });
+      
+      // Keep only last N entries
+      await chrome.storage.local.set({ [HISTORY_KEY]: history.slice(0, MAX_HISTORY) });
+    } catch (e) {
+      console.warn("[Glass AI] Failed to save session history:", e);
+    }
+  }
+
+  async function getSessionHistory() {
+    try {
+      const result = await chrome.storage.local.get(HISTORY_KEY);
+      return (result[HISTORY_KEY] || []).slice(0, MAX_HISTORY);
+    } catch (e) {
+      return [];
+    }
   }
 
   // ===== Reactive Continuation State =====
@@ -826,6 +868,67 @@
         gap: 6px;
         margin-top: 10px;
         flex-wrap: wrap;
+      }
+
+      /* ===== Mini History Drawer ===== */
+      .uc-history-drawer {
+        position: absolute;
+        top: 52px;
+        left: 0;
+        right: 0;
+        max-height: 280px;
+        overflow-y: auto;
+        background: rgba(10, 12, 18, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 10;
+        animation: uc-slide-in 0.2s ease-out;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,0.1) transparent;
+      }
+      .uc-history-drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6b7280;
+      }
+      .uc-history-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        transition: background 0.15s;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .uc-history-item:hover { background: rgba(${ACCENT_RGB}, 0.08); }
+      .uc-history-item-icon {
+        width: 28px; height: 28px; border-radius: 8px;
+        background: rgba(${ACCENT_RGB}, 0.1);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 13px; flex-shrink: 0; margin-top: 1px;
+      }
+      .uc-history-item-active .uc-history-item-icon {
+        background: rgba(${ACCENT_RGB}, 0.2);
+        box-shadow: 0 0 0 2px rgba(${ACCENT_RGB}, 0.3);
+      }
+      .uc-history-item-body { flex: 1; min-width: 0; }
+      .uc-history-item-goal {
+        font-size: 12px; font-weight: 500; color: #e5e7eb;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .uc-history-item-meta {
+        font-size: 10px; color: #6b7280; margin-top: 2px;
+        display: flex; gap: 8px;
+      }
+      .uc-history-empty {
+        padding: 20px; text-align: center;
+        font-size: 12px; color: #6b7280;
       }
     `;
   }
@@ -2084,6 +2187,7 @@
           <div class="uc-title">Glass AI</div>
           <div class="uc-mode">Ready</div>
         </div>
+        <button class="uc-header-btn uc-btn-history" title="Session History" style="font-size:16px;">📋</button>
         <div class="uc-font-ctrl">
           <button class="uc-font-btn uc-btn-font-down" title="Decrease font size">A−</button>
           <button class="uc-font-btn uc-btn-font-up" title="Increase font size">A+</button>
@@ -2262,6 +2366,56 @@
     sendBtn.addEventListener("click", () => sendMessage(panel));
     closeBtn.addEventListener("click", () => closePanel(panel));
     minBtn.addEventListener("click", () => minimizeToFab(panel));
+
+    // ===== History Button =====
+    const historyBtn = panel.querySelector(".uc-btn-history");
+    let historyDrawerOpen = false;
+    if (historyBtn) {
+      historyBtn.addEventListener("click", async () => {
+        const existing = panel.querySelector(".uc-history-drawer");
+        if (existing) { existing.remove(); historyDrawerOpen = false; return; }
+        historyDrawerOpen = true;
+        const history = await getSessionHistory();
+        const activeSession = await loadSessionState();
+        const drawer = document.createElement("div");
+        drawer.className = "uc-history-drawer";
+        let html = `<div class="uc-history-drawer-header"><span>Recent Sessions</span><button class="uc-header-btn" style="width:24px;height:24px;font-size:12px;" title="Close">✕</button></div>`;
+        if (activeSession?.goal) {
+          html += `<div class="uc-history-item uc-history-item-active" data-action="resume-active"><div class="uc-history-item-icon">⚡</div><div class="uc-history-item-body"><div class="uc-history-item-goal">${activeSession.goal}</div><div class="uc-history-item-meta"><span>Active · Step ${(activeSession.currentStepIndex||0)+1}/${(activeSession.steps||[]).length}</span></div></div></div>`;
+        }
+        if (history.length === 0 && !activeSession?.goal) {
+          html += `<div class="uc-history-empty">No recent sessions yet.<br/>Start a task to build your history.</div>`;
+        } else {
+          for (const item of history) {
+            const ago = formatTimeAgo(item.endedAt);
+            html += `<div class="uc-history-item" data-action="reuse" data-goal="${item.goal.replace(/"/g, '&quot;')}"><div class="uc-history-item-icon">💬</div><div class="uc-history-item-body"><div class="uc-history-item-goal">${item.goal}</div><div class="uc-history-item-meta"><span>${ago}</span><span>${item.stepCount || 0} steps</span></div></div></div>`;
+          }
+        }
+        drawer.innerHTML = html;
+        panel.style.position && panel.appendChild(drawer);
+        // Wire close
+        drawer.querySelector(".uc-header-btn")?.addEventListener("click", () => { drawer.remove(); historyDrawerOpen = false; });
+        // Wire item clicks
+        drawer.querySelectorAll(".uc-history-item").forEach(item => {
+          item.addEventListener("click", () => {
+            const action = item.dataset.action;
+            if (action === "resume-active") {
+              drawer.remove(); historyDrawerOpen = false;
+              // Already restored — just scroll to bottom
+              const msgs = panel.querySelector(".uc-messages");
+              if (msgs) msgs.scrollTop = msgs.scrollHeight;
+            } else if (action === "reuse") {
+              drawer.remove(); historyDrawerOpen = false;
+              const goal = item.dataset.goal;
+              if (goal) {
+                const inp = panel.querySelector(".uc-input");
+                if (inp) { inp.value = goal; inp.focus(); }
+              }
+            }
+          });
+        });
+      });
+    }
 
     // Focus input
     setTimeout(() => input.focus(), 100);
@@ -3174,6 +3328,11 @@
   function closePanel(panel) {
     stopReactiveContinuation();
     stopExecution();
+    // Save to history before clearing
+    const goal = window.__glassai_goal || reactiveGoal || "";
+    if (goal) {
+      saveSessionToHistory(goal, chatMessages.length, steps.length);
+    }
     clearSessionState(); // P1: clear session on explicit close
     panel.classList.add("uc-closing");
     setTimeout(() => {
@@ -3575,14 +3734,51 @@
     }
 
     if (message.type === "OPEN_CHAT_PANEL") {
+      // If panel already exists, just show it and optionally prefill
+      if (chatPanel) {
+        chatPanel.style.display = "flex";
+        if (isMinimized) restoreFromPill();
+        if (message.prefill) {
+          const input = shadowRoot.querySelector(".uc-input");
+          if (input) input.value = message.prefill;
+        }
+        // If there's selected text, add it as context to the existing chat
+        if (message.selectedText && chatMessages.length > 0) {
+          appendMessage(chatPanel, "assistant", `📎 New context: "${message.selectedText.slice(0, 200)}"`);
+        }
+        sendResponse({ ok: true });
+        return true;
+      }
+      // No panel yet — create with session restore
       createChatPanel({
         selectedText: message.selectedText || "",
         prefill: message.prefill || "",
         autoGuide: message.autoGuide || false,
+        restoreSession: true, // Signal to check for active session
       });
       // Check for fillable matches when panel opens
       setTimeout(() => checkForFillableMatches(), 1000);
       sendResponse({ ok: true });
+      return true;
+    }
+
+    // ===== RESUME_SESSION: Auto-open panel and restore state after full page navigation =====
+    if (message.type === "RESUME_SESSION") {
+      loadSessionState().then(state => {
+        if (!state || !state.goal) {
+          sendResponse({ ok: false, reason: "no_session" });
+          return;
+        }
+        // Create panel and restore — this is the key cross-page navigation fix
+        createChatPanel({ restoreSession: true });
+        // After panel is created, trigger reactive continuation for the new page
+        setTimeout(() => {
+          if (chatPanel && reactiveGoal) {
+            onReactiveNavigation(chatPanel, "navigated to a new page");
+          }
+        }, 1500);
+        sendResponse({ ok: true });
+      });
       return true;
     }
 
@@ -4643,4 +4839,11 @@
   });
 
 })();
+  function formatTimeAgo(ts) {
+    const diff = Date.now() - ts;
+    if (diff < 60000) return "just now";
+    if (diff < 3600000) return `${Math.floor(diff/60000)}m ago`;
+    if (diff < 86400000) return `${Math.floor(diff/3600000)}h ago`;
+    return `${Math.floor(diff/86400000)}d ago`;
+  }
 
