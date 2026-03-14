@@ -163,6 +163,7 @@ interface CoCreationFlowProps {
 export default function CoCreationFlow({ template, onComplete, onCancel }: CoCreationFlowProps) {
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [scenes, setScenes] = useState<string[]>(["", "", ""]);
   const [showPreview, setShowPreview] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [launchResult, setLaunchResult] = useState<{ slug: string } | null>(null);
