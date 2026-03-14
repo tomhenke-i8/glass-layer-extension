@@ -184,14 +184,17 @@ const Hero = () => {
               animate={{ opacity: 1 }}
               transition={{ duration: 0.7, delay: 0.5 }}
             >
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-success" /> Runs locally on your Mac
+              <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-success/20 bg-success/5">
+                <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
+                <span className="text-success font-medium">Runs locally on your Mac</span>
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-primary" /> No exposed ports
+              <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/20 bg-primary/5">
+                <span className="w-2 h-2 rounded-full bg-primary" />
+                <span className="text-primary font-medium">No exposed ports</span>
               </span>
-              <span className="flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-accent" /> Per-action consent
+              <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-accent/20 bg-accent/5">
+                <span className="w-2 h-2 rounded-full bg-accent" />
+                <span className="text-accent font-medium">Per-action consent</span>
               </span>
             </motion.div>
           </div>

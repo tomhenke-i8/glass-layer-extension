@@ -68,6 +68,7 @@ const App = () => (
               <Route path="/download" element={<DownloadExtension />} />
               <Route path="/demo" element={<DemoPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
               <Route path="/support" element={<SupportPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
               <Route path="/book/:slug" element={<PublicBookingPage />} />

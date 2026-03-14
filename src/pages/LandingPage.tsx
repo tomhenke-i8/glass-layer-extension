@@ -35,13 +35,48 @@ const LandingPage = () => {
       <ErrorBoundary><SecondBrain /></ErrorBoundary>
       <ErrorBoundary><SocialProof /></ErrorBoundary>
       <ErrorBoundary><CTA /></ErrorBoundary>
-      <footer className="border-t border-border py-8">
-        <div className="container mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-          <span>© 2026 Glass AI — Your window into OpenClaw power.</span>
-          <div className="flex items-center gap-4">
-            <a href="/roadmap" className="hover:text-foreground transition-colors">Roadmap & Feature Requests</a>
-            <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
-            <a href="/support" className="hover:text-foreground transition-colors">Support</a>
+      <footer className="border-t border-border py-10">
+        <div className="container mx-auto px-6">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-8">
+            <div>
+              <h4 className="text-sm font-semibold text-foreground mb-3">Product</h4>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <a href="/demo" className="block hover:text-foreground transition-colors">Demo</a>
+                <a href="/marketplace" className="block hover:text-foreground transition-colors">Marketplace</a>
+                <a href="/billing" className="block hover:text-foreground transition-colors">Pricing</a>
+                <a href="/download" className="block hover:text-foreground transition-colors">Download</a>
+              </div>
+            </div>
+            <div>
+              <h4 className="text-sm font-semibold text-foreground mb-3">Resources</h4>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <a href="/roadmap" className="block hover:text-foreground transition-colors">Roadmap</a>
+                <a href="/support" className="block hover:text-foreground transition-colors">Support</a>
+                <a href="/templates" className="block hover:text-foreground transition-colors">Task Library</a>
+              </div>
+            </div>
+            <div>
+              <h4 className="text-sm font-semibold text-foreground mb-3">Legal</h4>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <a href="/privacy" className="block hover:text-foreground transition-colors">Privacy Policy</a>
+                <a href="/terms" className="block hover:text-foreground transition-colors">Terms of Service</a>
+              </div>
+            </div>
+            <div>
+              <h4 className="text-sm font-semibold text-foreground mb-3">Company</h4>
+              <div className="space-y-2 text-sm text-muted-foreground">
+                <a href="mailto:support@innov8.healthcare" className="block hover:text-foreground transition-colors">Contact</a>
+                <a href="/auth" className="block hover:text-foreground transition-colors">Sign In</a>
+              </div>
+            </div>
+          </div>
+          <div className="border-t border-border/50 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
+            <span>© 2026 Glass AI by Innov8 Healthcare. All rights reserved.</span>
+            <div className="flex items-center gap-4">
+              <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
+              <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>
+              <a href="/support" className="hover:text-foreground transition-colors">Support</a>
+            </div>
           </div>
         </div>
       </footer>
