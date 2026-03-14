@@ -1214,6 +1214,42 @@ export type Database = {
         }
         Relationships: []
       }
+      engagement_streaks: {
+        Row: {
+          created_at: string
+          current_streak: number
+          id: string
+          last_active_date: string
+          longest_streak: number
+          streak_started_at: string
+          total_active_days: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_active_date?: string
+          longest_streak?: number
+          streak_started_at?: string
+          total_active_days?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          current_streak?: number
+          id?: string
+          last_active_date?: string
+          longest_streak?: number
+          streak_started_at?: string
+          total_active_days?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       entities: {
         Row: {
           aliases: string[] | null
@@ -1607,6 +1643,39 @@ export type Database = {
           summary_month?: string
           user_id?: string
           visit_count?: number
+        }
+        Relationships: []
+      }
+      nudge_notifications: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          is_read: boolean
+          nudge_type: string
+          sent_at: string
+          title: string
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          nudge_type?: string
+          sent_at?: string
+          title: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          nudge_type?: string
+          sent_at?: string
+          title?: string
+          user_id?: string
         }
         Relationships: []
       }
