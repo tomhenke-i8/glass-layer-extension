@@ -23,6 +23,8 @@ const PRESET_STEPS = [
   { label: "Content Calendar", goal: "Generate a 30-day content calendar based on audience analysis and trending topics", category: "influencer" },
   { label: "Rate Card Generator", goal: "Calculate sponsorship market rates based on engagement metrics and audience size", category: "influencer" },
   { label: "Audience Overlap", goal: "Identify audience overlap with competitors and find untapped niches", category: "research" },
+  { label: "Influencer Discovery", goal: "Find and score relevant influencers in the target industry by reach, engagement rate, and content alignment", category: "outreach" },
+  { label: "Influencer Outreach Draft", goal: "Draft personalized outreach messages to selected influencers referencing their specific content and audience fit", category: "outreach" },
 ];
 
 const PRESET_WORKFLOWS = [
@@ -67,6 +69,18 @@ const PRESET_WORKFLOWS = [
       { step_index: 2, label: "Content Calendar", goal: "Generate a 30-day content calendar based on audience analysis and trending topics", config: {}, pass_output_as: "none" as const },
     ],
     category: "influencer",
+  },
+  {
+    name: "Influencer Finder & Outreach",
+    description: "Discover influencers in your industry, score them for fit, and draft personalized outreach",
+    steps: [
+      { step_index: 0, label: "Influencer Discovery", goal: "Find and score relevant influencers in the target industry by reach, engagement rate, and content alignment", config: {}, pass_output_as: "context" as const },
+      { step_index: 1, label: "Content Analysis", goal: "Analyze top influencers' recent content for brand alignment and collaboration opportunities", config: {}, pass_output_as: "context" as const },
+      { step_index: 2, label: "Generate Report", goal: "Generate a scored ranking report of influencers with fit assessment and outreach priority", config: {}, pass_output_as: "context" as const },
+      { step_index: 3, label: "Influencer Outreach Draft", goal: "Draft personalized outreach messages to selected influencers referencing their specific content and audience fit", config: {}, pass_output_as: "context" as const },
+      { step_index: 4, label: "CRM Update", goal: "Create contact records for scored influencers in CRM with engagement data", config: {}, pass_output_as: "none" as const },
+    ],
+    category: "outreach",
   },
 ];
 
