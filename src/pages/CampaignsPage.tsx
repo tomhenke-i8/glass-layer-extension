@@ -1,4 +1,5 @@
 import { useState } from "react";
+import CampaignTemplateLibrary from "@/components/campaigns/CampaignTemplateLibrary";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -156,19 +157,22 @@ export default function CampaignsPage() {
           ))}
         </div>
       ) : filteredCampaigns.length === 0 ? (
-        <Card className="border-border/50 border-dashed">
-          <CardContent className="p-12 text-center">
-            <Mail className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
-            <h3 className="text-lg font-semibold mb-2">No campaigns yet</h3>
-            <p className="text-muted-foreground text-sm mb-4">
-              Go to the Agent and say something like:<br />
-              <span className="font-mono text-xs text-primary">"Find me 50 marketing directors at SaaS companies in Austin"</span>
-            </p>
-            <Button variant="outline" onClick={() => window.location.href = "/agent"}>
-              Go to Agent
-            </Button>
-          </CardContent>
-        </Card>
+        <div className="space-y-8">
+          <Card className="border-border/50 border-dashed">
+            <CardContent className="p-12 text-center">
+              <Mail className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />
+              <h3 className="text-lg font-semibold mb-2">No campaigns yet</h3>
+              <p className="text-muted-foreground text-sm mb-4">
+                Deploy a template below or go to the Agent and say:<br />
+                <span className="font-mono text-xs text-primary">"Find me 50 marketing directors at SaaS companies in Austin"</span>
+              </p>
+              <Button variant="outline" onClick={() => window.location.href = "/agent"}>
+                Go to Agent
+              </Button>
+            </CardContent>
+          </Card>
+          <CampaignTemplateLibrary onTemplateApplied={() => queryClient.invalidateQueries({ queryKey: ["campaigns"] })} />
+        </div>
       ) : (
         <div className="space-y-3">
           {filteredCampaigns.map((campaign: any) => {

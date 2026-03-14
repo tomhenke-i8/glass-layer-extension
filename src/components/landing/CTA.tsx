@@ -18,7 +18,7 @@ const CTA = () => {
         >
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 mb-8 bg-primary/5">
             <Sparkles className="w-3.5 h-3.5 text-primary" />
-            <span className="text-sm text-primary font-medium">14-day free trial</span>
+            <span className="text-sm text-primary font-medium">🚀 Early Access — 25% off first 3 months</span>
           </div>
 
           <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
@@ -26,9 +26,12 @@ const CTA = () => {
             <br />
             <span className="text-gradient-warm">Start doing.</span>
           </h2>
-          <p className="text-muted-foreground text-lg max-w-lg mx-auto mb-10 leading-relaxed">
+          <p className="text-muted-foreground text-lg max-w-lg mx-auto mb-8 leading-relaxed">
             Real agent power. Full user control. No GitHub repos, no API keys, no setup pain. 
             Just tell Glass AI what you need done.
+          </p>
+          <p className="text-sm text-muted-foreground mb-10">
+            Join <span className="text-foreground font-semibold">200+ early adopters</span> already saving hours every week.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
