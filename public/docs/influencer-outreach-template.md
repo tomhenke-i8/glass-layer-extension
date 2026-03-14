@@ -69,7 +69,7 @@ Hey [First Name],
 
 Just bumping this — wanted to make sure the report link worked. The full audit is at:
 
-**[👉 innov8.healthcare/audit/[name]](https://innov8.healthcare/audit/[name])**
+**[👉 glassai.dev/audit/[name]](https://glassai.dev/audit/[name])**
 
 Quick summary: we identified **$[X]K–$[Y]K/mo** in potential revenue you might be missing. The full breakdown covers sponsor pricing, content gaps, audience timing, and collaboration matches.
 
