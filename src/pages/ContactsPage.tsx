@@ -26,6 +26,8 @@ const SOURCE_LABELS: Record<string, string> = {
   booking: "Booking",
   import: "CSV Import",
   linkedin: "LinkedIn",
+  agent_run: "Agent",
+  outreach_agent: "Outreach Agent",
 };
 
 export default function ContactsPage() {
