@@ -4,13 +4,33 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ExternalLink, FileText, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, TrendingUp, Lightbulb, ShieldCheck } from "lucide-react";
+import { ExternalLink, FileText, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, TrendingUp, Lightbulb, ShieldCheck, Lock } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import ViralLaunchPlanner from "@/components/launch/ViralLaunchPlanner";
 import { marked } from "marked";
+import { supabase } from "@/integrations/supabase/client";
 
-const artifacts = [
+interface ArtifactItem {
+  title: string;
+  path: string;
+  description: string;
+  icon: React.ElementType;
+  status: "complete" | "in-progress" | "pending";
+  protected?: boolean;
+  storagePath?: string;
+}
+
+const artifacts: ArtifactItem[] = [
+  {
+    title: "Patent Application (UNIFIED)",
+    path: "",
+    storagePath: "patent/Patent_Application_UNIFIED.pdf",
+    description: "52 claims, 27 sections — provisional patent application (auth-protected)",
+    icon: ShieldCheck,
+    status: "complete" as const,
+    protected: true,
+  },
   {
     title: "Virality Marketing Plan v2",
     path: "/docs/virality-marketing-plan.md",
@@ -149,6 +169,31 @@ async function copyMarkdown(path: string, title: string) {
   toast.success(`${title} copied to clipboard`);
 }
 
+async function downloadProtectedFile(storagePath: string, title: string) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    toast.error("You must be logged in to download this document");
+    return;
+  }
+  toast.info(`Downloading ${title}...`);
+  const { data, error } = await supabase.storage
+    .from("sensitive-docs")
+    .download(storagePath);
+  if (error || !data) {
+    toast.error(`Download failed: ${error?.message || "Unknown error"}`);
+    return;
+  }
+  const url = URL.createObjectURL(data);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = storagePath.split("/").pop() || "document.pdf";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast.success(`${title} downloaded`);
+}
+
 async function downloadPdf(path: string, title: string) {
   toast.info(`Generating PDF for ${title}...`);
   const md = await fetchMarkdown(path);
@@ -236,28 +281,45 @@ export default function LaunchCommandPage() {
             <h2 className="text-xl font-semibold text-foreground">Artifacts & Documentation</h2>
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {artifacts.map((a) => (
-                <Card key={a.path} className="p-5 space-y-3 flex flex-col">
+                <Card key={a.title} className="p-5 space-y-3 flex flex-col">
                   <div className="flex items-start justify-between">
                     <a.icon className="w-5 h-5 text-primary" />
-                    {statusIcon(a.status)}
+                    <div className="flex items-center gap-1.5">
+                      {a.protected && <Lock className="w-3.5 h-3.5 text-primary" />}
+                      {statusIcon(a.status)}
+                    </div>
                   </div>
                   <div className="flex-1">
                     <h3 className="font-semibold text-foreground">{a.title}</h3>
                     <p className="text-sm text-muted-foreground mt-1">{a.description}</p>
                   </div>
                   <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="gap-1.5 flex-1" asChild>
-                      <a href={a.path} target="_blank" rel="noopener noreferrer">
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        View
-                      </a>
-                    </Button>
-                    <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleCopy(a.path, a.title)}>
-                      {copied === a.path ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                    </Button>
-                    <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadPdf(a.path, a.title)}>
-                      <Download className="w-3.5 h-3.5" />
-                    </Button>
+                    {a.protected ? (
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="gap-1.5 flex-1"
+                        onClick={() => downloadProtectedFile(a.storagePath!, a.title)}
+                      >
+                        <Lock className="w-3.5 h-3.5" />
+                        Download PDF
+                      </Button>
+                    ) : (
+                      <>
+                        <Button variant="outline" size="sm" className="gap-1.5 flex-1" asChild>
+                          <a href={a.path} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="w-3.5 h-3.5" />
+                            View
+                          </a>
+                        </Button>
+                        <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleCopy(a.path, a.title)}>
+                          {copied === a.path ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                        </Button>
+                        <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadPdf(a.path, a.title)}>
+                          <Download className="w-3.5 h-3.5" />
+                        </Button>
+                      </>
+                    )}
                   </div>
                 </Card>
               ))}
