@@ -194,6 +194,7 @@ async function downloadProtectedFile(storagePath: string, title: string) {
   toast.success(`${title} downloaded`);
 }
 
+async function downloadPdf(path: string, title: string) {
   toast.info(`Generating PDF for ${title}...`);
   const md = await fetchMarkdown(path);
   const htmlContent = await marked.parse(md);
