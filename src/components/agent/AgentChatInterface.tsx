@@ -10,6 +10,8 @@ import { ConsentModal } from "./ConsentModal";
 import { ActivityFeed } from "./ActivityFeed";
 import { TrustPromotionBanner } from "./TrustPromotionBanner";
 import AgentBuilderChat, { type AgentSpec } from "./AgentBuilderChat";
+import OutreachDraftReview from "./OutreachDraftReview";
+import { syncOutreachToCRM } from "@/lib/crm-hooks";
 
 interface ChatMessage {
   id: string;
