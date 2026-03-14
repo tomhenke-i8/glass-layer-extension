@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ExternalLink, FileText, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, TrendingUp, Lightbulb, ShieldCheck, Lock } from "lucide-react";
+import { ExternalLink, FileText, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, TrendingUp, Lightbulb, ShieldCheck, Lock, BarChart3 } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import ViralLaunchPlanner from "@/components/launch/ViralLaunchPlanner";
@@ -71,6 +71,13 @@ const artifacts: ArtifactItem[] = [
     path: "/docs/risk-mitigation-strategy.md",
     description: "High-risk challenge playbook — execution reliability, acquisition, retention",
     icon: ShieldCheck,
+    status: "complete" as const,
+  },
+  {
+    title: "Sample Influencer Report — Matt Wolfe",
+    path: "/docs/sample-influencer-report-matt-wolfe.md",
+    description: "Revenue-leak audit template — $27K–$48K/mo opportunity identified",
+    icon: BarChart3,
     status: "complete" as const,
   },
 ];
