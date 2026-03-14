@@ -26,9 +26,10 @@ export interface CoCreationQuestion {
   id: string;
   question: string;
   placeholder: string;
-  type: "text" | "textarea" | "choice";
+  type: "text" | "textarea" | "choice" | "scenes";
   choices?: string[];
   required?: boolean;
+  scenePlaceholders?: string[];
 }
 
 export interface CoCreationTemplate {
