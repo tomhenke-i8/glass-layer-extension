@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { useQueryTracker } from "@/hooks/useQueryTracker";
 import { useSearchParams } from "react-router-dom";
+import { useCascade } from "@/components/AppShell";
 
 interface GuidanceStep {
   description: string;
