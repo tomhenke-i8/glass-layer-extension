@@ -1,19 +1,10 @@
 import { useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useQuery } from "@tanstack/react-query";
-import { Search, ArrowRight, Compass, Play } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserTier } from "@/hooks/useUserTier";
 import { useTierCelebration } from "@/hooks/useTierCelebration";
-import { useNavigate } from "react-router-dom";
-import { motion } from "framer-motion";
-import InlineChatSheet from "@/components/InlineChatSheet";
-import SetupChecklist from "@/components/onboarding/SetupChecklist";
-import ProgressiveOnboarding from "@/components/onboarding/ProgressiveOnboarding";
-import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { usePersona } from "@/hooks/usePersona";
 import type { Persona } from "@/hooks/usePersona";
@@ -23,72 +14,13 @@ import ProfessionalHome from "@/components/home/ProfessionalHome";
 import OpenClawHome from "@/components/home/OpenClawHome";
 import { HubHandoffBanner } from "@/components/HubHandoffBanner";
 
-function WelcomeCard({ onDismiss }: { onDismiss: () => void }) {
-  const navigate = useNavigate();
-
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      className="rounded-2xl border border-border bg-card p-8 text-center space-y-6"
-    >
-      <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-primary/10">
-        <Compass className="w-8 h-8 text-primary" />
-      </div>
-      <div>
-        <h2 className="text-2xl font-bold text-foreground mb-2">Welcome to Glass AI</h2>
-        <p className="text-muted-foreground max-w-md mx-auto">
-          Your AI agent is ready. Tell it what you need done — email, calendar, LinkedIn, bill pay, and more. You approve every action.
-        </p>
-      </div>
-      <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Button onClick={() => navigate("/agent")} size="lg" className="gap-2">
-          Run Your First Agent
-          <ArrowRight className="w-4 h-4" />
-        </Button>
-        <Button onClick={() => navigate("/download")} variant="outline" size="lg">
-          Get the Extension
-        </Button>
-      </div>
-      <div className="pt-4 border-t border-border flex flex-col items-center gap-2">
-        <p className="text-xs text-muted-foreground">
-          Run a few agent tasks to unlock more features like session history, reports, and achievements.
-        </p>
-        <div className="flex items-center gap-3">
-          <Button
-            onClick={() => navigate("/demo")}
-            variant="ghost"
-            size="sm"
-            className="gap-2 text-muted-foreground hover:text-primary"
-          >
-            <Play className="w-3.5 h-3.5" />
-            Take the Product Tour
-          </Button>
-          <Button
-            onClick={onDismiss}
-            variant="ghost"
-            size="sm"
-            className="text-muted-foreground/60 hover:text-muted-foreground text-xs"
-          >
-            Dismiss
-          </Button>
-        </div>
-      </div>
-    </motion.div>
-  );
-}
-
 export default function Dashboard() {
   const { user } = useAuth();
   const { tier } = useUserTier();
   useTierCelebration();
   usePageTitle("Dashboard");
-  const { preferences, needsOnboarding } = useUserPreferences();
+  const { preferences, isLoading: prefsLoading } = useUserPreferences();
   const { persona, setPersona, isLoading: personaLoading } = usePersona();
-  const { progress } = useOnboardingProgress();
-  const [searchQuery, setSearchQuery] = useState("");
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInitialQuery, setChatInitialQuery] = useState("");
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -104,97 +36,45 @@ export default function Dashboard() {
     enabled: !!user,
   });
 
-  const [welcomeDismissed, setWelcomeDismissed] = useState(() => {
-    return localStorage.getItem("glass-welcome-dismissed") === "true";
-  });
-
-  const dismissWelcome = () => {
-    localStorage.setItem("glass-welcome-dismissed", "true");
-    setWelcomeDismissed(true);
-  };
-
-  const showProgressiveOnboarding = needsOnboarding && !progress.welcome_done && !welcomeDismissed;
-
   const [personaSaving, setPersonaSaving] = useState(false);
-  const showPersonaSelector = !personaLoading && preferences && preferences.onboarding_completed && !preferences.persona;
+
+  // Check if user has explicitly chosen a persona
+  // The DB defaults persona to "personal", so we use a separate flag
+  const hasExplicitlyChosenPersona = localStorage.getItem("glass-persona-chosen") === "true";
 
   const handlePersonaSelect = async (p: Persona) => {
     setPersonaSaving(true);
     try {
       await setPersona(p);
+      localStorage.setItem("glass-persona-chosen", "true");
     } finally {
       setPersonaSaving(false);
     }
   };
 
-  // Progressive onboarding for brand-new users
-  if (showProgressiveOnboarding) {
+  // Loading state
+  if (prefsLoading || personaLoading) {
     return (
-      <>
-        {showPersonaSelector && (
-          <PersonaSelector onSelect={handlePersonaSelect} isSaving={personaSaving} />
-        )}
-        <ProgressiveOnboarding
-          onComplete={() => dismissWelcome()}
-          onSkip={() => dismissWelcome()}
-        />
-      </>
-    );
-  }
-
-  // Persona selector overlay — blocks until user picks
-  if (showPersonaSelector) {
-    return <PersonaSelector onSelect={handlePersonaSelect} isSaving={personaSaving} />;
-  }
-
-  // New users who haven't dismissed welcome
-  if (tier === "new" && !welcomeDismissed) {
-    return (
-      <div className="space-y-8 animate-slide-up max-w-2xl mx-auto">
-        <WelcomeCard onDismiss={dismissWelcome} />
-        <SetupChecklist />
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (searchQuery.trim()) {
-              setChatInitialQuery(searchQuery.trim());
-              setChatOpen(true);
-              setSearchQuery("");
-            }
-          }}
-          className="relative"
-        >
-          <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            placeholder="What do you need help with?"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="h-14 rounded-xl border-border bg-card pl-12 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
-          />
-        </form>
-        <InlineChatSheet isOpen={chatOpen} onClose={() => setChatOpen(false)} initialQuery={chatInitialQuery} />
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
-  // Persona-specific home screens
-  if (welcomeDismissed) {
-    const HomeComponent = persona === "openclaw" ? OpenClawHome
-      : persona === "professional" ? ProfessionalHome
-      : PersonalHome;
-    return (
-      <>
-        <HubHandoffBanner />
-        <HomeComponent displayName={profile?.display_name || undefined} />
-      </>
-    );
+  // Step 1: First-time users pick their persona FIRST
+  if (!hasExplicitlyChosenPersona) {
+    return <PersonaSelector onSelect={handlePersonaSelect} isSaving={personaSaving} />;
   }
 
-  // Fallback
+  // Step 2: Go straight to persona-specific home — no empty shell
+  const HomeComponent = persona === "openclaw" ? OpenClawHome
+    : persona === "professional" ? ProfessionalHome
+    : PersonalHome;
+
   return (
     <>
       <HubHandoffBanner />
-      <PersonalHome displayName={profile?.display_name || undefined} />
+      <HomeComponent displayName={profile?.display_name || undefined} />
     </>
   );
 }
