@@ -417,3 +417,11 @@ The tray icon serves as an ambient indicator of AI companion availability and en
 4. **Trade Secret Consideration**: The specific algorithms for sensitivity-based memory classification (Claim 30) and proactive intent prediction confidence scoring (Claim 28) may be better protected as trade secrets rather than disclosed in patent claims. Discuss with inventor.
 
 5. **Claim 20 (Glass Layer) is novel**: No identified prior art covers the specific combination of (a) a removable simplification layer, (b) over an autonomous execution engine, (c) with verifiable transparency guaranteeing faithful subset property. This appears to be genuinely novel and non-obvious.
+
+6. **NEW — Desktop Claims (32–36)**: The Tauri-based desktop companion introduces several patent-worthy innovations. **Claim 32** (Vision-to-Overlay closed loop) is strong — the combination of native screen capture + active window attribution + transparent click-through overlay projection is architecturally distinct from both Google Jarvis (browser-only DOM injection) and Anthropic Computer Use (pixel-reading without overlay projection). Neither prior art projects guidance back onto a transparent native overlay.
+
+7. **NEW — Claim 34 (Clipboard Intelligence)**: Source-attributed clipboard monitoring with AI reasoning is novel. Standard clipboard managers store text; our system attributes each entry to a source application and feeds the provenance chain into an AI reasoning engine for cross-application contextual inference.
+
+8. **NEW — Claim 35 (Cross-Surface Unification)**: The `desktop://` synthetic protocol prefix for session unification is a simple but defensible implementation detail. Consider whether to claim broadly (unified sessions across heterogeneous surfaces) or narrowly (the specific protocol-prefix convention).
+
+9. **NEW — Filing Strategy Impact**: Claims 32–36 strengthen **Application D (Hybrid Execution)** from the attorney brief. The desktop overlay mechanism is the physical manifestation of the "hybrid execution" concept — it demonstrates that the system isn't just theoretically multi-surface, but has working native OS integration with a novel output modality (transparent overlay projection).
