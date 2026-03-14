@@ -68,7 +68,7 @@ Just circling back on the audit I sent. One thing that really stood out:
 
 {{top_finding_summary}}
 
-Most creators in your space miss this — it's an easy ${{quick_win_value}}/mo fix.
+Most creators in your space miss this — it's an easy {{quick_win_value}}/mo fix.
 
 Here's the report again if you missed it: {{audit_report_url}}
 
