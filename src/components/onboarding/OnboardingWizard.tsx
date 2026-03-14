@@ -306,12 +306,7 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
 }
 
 
-      description: "Add the Glass AI Chrome extension to get real-time coaching, form assistance, and task detection while you browse.",
-      benefits: ["Contextual AI coaching on any website", "Smart form detection and auto-fill", "Task templates triggered by browsing patterns"],
-    },
-    {
-      id: "desktop",
-      icon: Monitor,
+
       title: "Desktop App (PC / Mac)",
       description: "Install the native desktop companion for full system-level AI — screen capture, clipboard intelligence, and transparent overlays across all your apps.",
       benefits: ["Screen capture & OCR across any application", "Clipboard monitoring for contextual assistance", "Transparent on-screen guidance overlays", "System tray for always-available AI"],
