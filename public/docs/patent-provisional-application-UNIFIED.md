@@ -480,6 +480,54 @@ The system implements a two-pass verification protocol wherein:
 
 **(d)** Thereby providing layered diagnostic coverage exceeding single-pass analysis.
 
+### Section 25. Universal Natural Language Task Interface with Automatic Prerequisite Resolution
+
+The present invention further comprises a universal task interface wherein a single conversational chat interface serves as the sole entry point for initiating any autonomous task across all domains, task types, and execution surfaces — without requiring the user to navigate to a specific feature, select a tool, configure a workflow, or understand the system's internal capabilities.
+
+This universal task interface is distinguished from existing conversational AI systems (e.g., ChatGPT, Siri, Google Assistant, Rabbit R1 Large Action Model) in that it combines all of the following capabilities in a single conversational exchange:
+
+**(a) Domain-Agnostic Task Acceptance**: The interface accepts natural language instructions spanning any domain — personal tasks ("plan my daughter's birthday party"), professional tasks ("send a follow-up email to the leads from Tuesday's meeting"), technical tasks ("build me a landing page for my new product"), financial tasks ("cancel my Delta credit card"), legal tasks ("draft a provisional patent application"), creative tasks ("make a 30-second promo video"), and administrative tasks ("schedule a meeting with John for next week") — all through the same conversational input mechanism. The system does not require the user to select a category, tool, or mode before issuing the instruction.
+
+**(b) Automatic Prerequisite Detection and Resolution**: Upon receiving a natural language task instruction, the system automatically evaluates the prerequisites required for successful execution and identifies any that are unmet. Prerequisites include, but are not limited to:
+
+- **Credential prerequisites**: The task requires authentication to a third-party service (e.g., email provider, social media platform, calendar service) that the user has not yet connected. The system identifies the specific credential gap and prompts the user to provide it within the conversational flow.
+
+- **Information prerequisites**: The task requires specific data (e.g., an email address, a phone number, a file, a URL) that the system does not possess and cannot infer from behavioral memory. The system asks targeted clarifying questions within the same conversational exchange.
+
+- **Permission prerequisites**: The task involves actions that exceed the user's current trust tier for that task type. The system presents a consent prompt with a description of the proposed actions, risk classification, and dry-run preview before proceeding.
+
+- **Connector prerequisites**: The task requires integration with an external service that has not been configured. The system identifies the specific connector needed (e.g., "To send this email, I need access to your Gmail. Would you like to connect it now?") and initiates the connection flow inline.
+
+- **Context prerequisites**: The task references entities, prior conversations, or situational context that must be disambiguated. The system queries behavioral memory and, if insufficient, asks the user for clarification.
+
+The prerequisite resolution process is conducted entirely within the conversational interface — the user is never redirected to a settings page, configuration wizard, or external tool. Each missing prerequisite is surfaced as a natural language question or guided action embedded in the chat flow.
+
+**(c) Automatic Skill and Surface Selection**: Based on the resolved task specification, the system automatically selects the appropriate execution skills from its skill graph and the appropriate execution surface (web dashboard for content generation, browser extension for web-based actions, desktop application for system-level tasks, or a combination) without requiring the user to specify or even be aware of these internal mechanisms.
+
+**(d) Inline Task Execution with Real-Time Feedback**: Upon resolution of all prerequisites, the system initiates task execution directly from the chat interface, providing real-time status updates, intermediate results, and completion confirmation within the same conversational thread. The user's conversational context is preserved throughout — they can ask follow-up questions, modify the task mid-execution, or issue new instructions without context loss.
+
+**(e) Seamless Transition Between Ad-Hoc and Persistent Automation**: When the system detects that a user's conversational instruction describes a task likely to recur (based on pattern analysis of the instruction's specificity, domain, and historical frequency), it proactively offers to save the task as a persistent, trigger-activated agent profile — converting a one-time chat instruction into a reusable automation without requiring the user to navigate to a separate agent-building interface.
+
+**(f) Non-Technical User Accessibility**: The entire process — from task statement through prerequisite resolution through execution through results — occurs in natural language. The user is never exposed to technical terminology, configuration interfaces, code, API concepts, or system architecture. The interface is designed such that a user with no technical knowledge can accomplish any task the system supports by simply describing what they want in their own words.
+
+#### Prior Art Differentiation
+
+The universal task interface described herein is distinguished from identified prior art as follows:
+
+| System | NL Input | Any Domain | Prerequisite Detection | Credential Prompting | Persistent Profiles | Trust Framework | Non-Technical |
+|--------|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| **Siri/Google Assistant** | ✅ | Limited | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **Rabbit R1 (LAM)** | ✅ | Limited | ❌ | Pre-configured only | ❌ | ❌ | ✅ |
+| **AutoGPT/AgentGPT** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ❌ |
+| **Zapier/Make** | ❌ (GUI) | ✅ | Partial (template) | Template-based | ✅ | ❌ | Partial |
+| **LangChain/CrewAI** | ❌ (Code) | ✅ | ❌ | Code-based | Code-based | ❌ | ❌ |
+| **ChatGPT** | ✅ | ✅ | ❌ | ❌ | ❌ | ❌ | ✅ |
+| **This Invention** | **✅** | **✅** | **✅** | **✅ (inline)** | **✅** | **✅** | **✅** |
+
+No identified prior art system combines all seven capabilities. The closest prior art — Rabbit R1's Large Action Model — accepts natural language and executes actions, but (1) operates on a dedicated hardware device rather than across web/browser/desktop surfaces, (2) requires pre-configured service logins rather than inline credential prompting, (3) does not generate persistent reusable agent profiles, (4) lacks a trust escalation framework, and (5) does not support arbitrary domain task execution beyond its pre-trained action repertoire.
+
+**Assessment:** 🟢 **LOW RISK — STRONG NOVEL CLAIM.** The specific combination of domain-agnostic NL input + automatic prerequisite detection + inline credential resolution + multi-surface execution + persistent profile conversion + earned trust integration, all within a single conversational interface accessible to non-technical users, is not covered by any identified prior art.
+
 ---
 
 ## CLAIMS
