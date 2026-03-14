@@ -396,6 +396,14 @@ The tray icon serves as an ambient indicator of AI companion availability and en
 
 - **FIG. 14** — Outcome-centric interaction paradigm showing user end-state input flowing through autonomous surface/model/skill/format selection.
 
+- **FIG. 15** — Desktop Vision-to-Overlay closed-loop architecture: Screen Capture (Rust/xcap) → Context Attribution (active window PID) → Vision AI Analysis → Transparent Overlay Projection → Re-Capture Verification.
+
+- **FIG. 16** — Transparent click-through overlay element types: spotlight mask, pulsing ring, bouncing arrow, numbered dot, tooltip card, guidance banner — all rendered as always-on-top, pointer-events-none native window.
+
+- **FIG. 17** — Clipboard intelligence source attribution flow: clipboard poll → active window detection → source-attributed entry → AI contextual reasoning.
+
+- **FIG. 18** — Cross-surface session unification: browser sessions (https://) and desktop sessions (desktop://) stored in identical schema with unified analytics.
+
 ---
 
 ## ATTORNEY NOTES FOR ADDENDUM
