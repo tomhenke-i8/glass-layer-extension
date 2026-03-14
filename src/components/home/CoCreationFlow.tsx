@@ -177,7 +177,32 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
     setAnswers(prev => ({ ...prev, [q.id]: value }));
   }, [q?.id]);
 
-  const canContinue = !q?.required || (answers[q.id]?.trim().length > 0);
+  // For scenes type, sync scenes array to answers
+  const updateScene = useCallback((index: number, value: string) => {
+    setScenes(prev => {
+      const next = [...prev];
+      next[index] = value;
+      // Sync to answers as newline-delimited string
+      setAnswers(a => ({ ...a, scenes: next.filter(s => s.trim()).map((s, i) => `Scene ${i + 1}: ${s}`).join("\n") }));
+      return next;
+    });
+  }, []);
+
+  const addScene = useCallback(() => {
+    if (scenes.length < 8) setScenes(prev => [...prev, ""]);
+  }, [scenes.length]);
+
+  const removeScene = useCallback((index: number) => {
+    if (scenes.length > 1) {
+      setScenes(prev => {
+        const next = prev.filter((_, i) => i !== index);
+        setAnswers(a => ({ ...a, scenes: next.filter(s => s.trim()).map((s, i) => `Scene ${i + 1}: ${s}`).join("\n") }));
+        return next;
+      });
+    }
+  }, [scenes.length]);
+
+  const canContinue = !q?.required || (q.type === "scenes" ? scenes.some(s => s.trim().length > 0) : answers[q.id]?.trim().length > 0);
 
   const handleNext = () => {
     if (isLast) {
