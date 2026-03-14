@@ -76,7 +76,7 @@ export default function PlansPage() {
   const updatePlanItems = useCallback(async (planId: string, items: PlanItem[]) => {
     const allDone = items.length > 0 && items.every(i => i.done);
     await supabase.from("user_creations").update({
-      content: { items },
+      content: JSON.parse(JSON.stringify({ items })),
       status: allDone ? "completed" : "active",
     }).eq("id", planId);
     queryClient.invalidateQueries({ queryKey: ["plans"] });
