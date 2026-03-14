@@ -22,10 +22,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
 
       - name: Install npm dependencies
-        run: npm ci || npm install
+        run: npm install
 
       - name: Build frontend
         run: npm run build
@@ -69,6 +68,11 @@ jobs:
           name: frontend-dist
           path: dist/
 
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -90,7 +94,6 @@ jobs:
         with:
           workspaces: src-tauri
           shared-key: ${{ matrix.target }}
-          save-if: ${{ github.ref_type == 'tag' || github.event_name == 'workflow_dispatch' }}
 
       - name: Build Tauri app
         uses: tauri-apps/tauri-action@v0
@@ -103,4 +106,4 @@ jobs:
           releaseDraft: true
           prerelease: false
           tauriScript: cargo tauri
-          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --ci"
+          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }}"
