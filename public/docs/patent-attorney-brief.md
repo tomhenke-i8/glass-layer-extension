@@ -8,7 +8,7 @@
 
 ## EXECUTIVE SUMMARY
 
-We have developed a comprehensive autonomous AI agent platform ("Glass AI") with approximately 60,000 lines of production code, 30+ backend functions, and multiple novel architectural innovations. We have prepared a detailed patent draft, an addendum covering additional innovations discovered during internal review, and a prior art assessment covering all 31 proposed claims.
+We have developed a comprehensive autonomous AI agent platform ("Glass AI") with approximately 60,000 lines of production code, 30+ backend functions, a Tauri v2 native desktop application with Rust-level system access, and multiple novel architectural innovations. We have prepared a unified patent application draft, a prior art assessment covering all 26 proposed claims, and this engagement brief.
 
 **We need you to take this package and produce the strongest possible patent portfolio.**
 
@@ -17,6 +17,7 @@ This brief contains:
 2. The documents we're providing
 3. Our assessment of what we think is novel (for your validation or correction)
 4. Recommended filing strategy for your consideration
+5. A proposed "Patent Assistant" skill for automating future patent workflows (see Section G)
 
 ---
 
@@ -24,9 +25,9 @@ This brief contains:
 
 | # | Document | Contents |
 |---|----------|----------|
-| 1 | `patent-draft.md` | Full patent application draft — specification + Claims 1–19 (3 independent + 16 dependent) |
-| 2 | `patent-addendum-glass-layer.md` | Additional specification Sections 8–19 + Claims 20–31 (3 independent + 9 dependent) covering the Glass Layer architecture and other innovations missed in the original draft |
-| 3 | `patent-prior-art-assessment.md` | Prior art search results on all 31 claims with risk ratings, specific patent numbers, and differentiation analysis |
+| 1 | `patent-draft.md` | Complete unified patent application — specification (21 sections) + 26 claims (5 independent + 21 dependent), all figures listed, abstract |
+| 2 | `patent-prior-art-assessment.md` | Prior art search on all 26 claims with risk ratings, freedom-to-operate analysis, trade secret recommendations, and strategic guidance |
+| 3 | `patent-attorney-brief.md` | This document |
 | 4 | `product-brief.md` | Technical product architecture overview |
 | 5 | `glass-ai-overview.md` | Product vision, use cases, and competitive positioning |
 
@@ -38,162 +39,182 @@ This brief contains:
 
 **A1. Should this be filed as one patent application or multiple?**
 
-Our internal assessment suggests the innovations may be strong enough — and distinct enough — to warrant 3-4 separate applications rather than one omnibus filing. Our proposed split:
+Our internal assessment suggests 4 separate applications:
 
-- **Application A (Core Engine):** The autonomous outcome generation system — conversational intent resolution, multi-modal generation, browser-level execution, and earned trust escalation. (Current Claims 1–19)
-- **Application B (Glass Layer):** The removable simplification layer architecture, verifiable transparency mode, and multi-persona behavioral skinning. (Current Claims 20, 23, 24)
-- **Application C (Distribution):** Glass Native embeddable intelligence, coaching-to-tour persistence, and the viral remix infrastructure. (Current Claims 21, 25, 9, 17)
-- **Application D (Hybrid Execution & Intelligence):** The hybrid zero-integration execution architecture (DOM + Vision + Accessibility) and the cross-product ecosystem memory bridge. (Current Claims 22, 26)
+- **Application A (Core Engine):** Claims 1, 6–12, 20–24 — autonomous outcome generation, conversational intent, browser execution, earned trust, viral distribution, behavioral memory, outcome-centric paradigm, marketplace
+- **Application B (Glass Layer):** Claims 2, 13, 14 — removable simplification layer, multi-persona skinning, autonomy dial
+- **Application C (Distribution):** Claims 4, 25 — Glass Native embeddable intelligence, coaching-to-tour persistence, bidirectional analytics
+- **Application D (Hybrid Execution & Desktop):** Claims 3, 5, 15–19, 26 — hybrid zero-integration execution, desktop overlay, clipboard intelligence, cross-surface unification, global hotkey, file scanning
 
-**Please advise:** Is this the right split? Should any of these be combined or further divided? What's the cost/benefit tradeoff of multiple applications vs. one?
+**Please advise:** Is this the right split? Cost/benefit of multiple vs. one?
 
-**A2. Provisional vs. Non-Provisional — what's the right strategy?**
+**A2. Provisional vs. Non-Provisional?**
 
-Given that:
-- We have a working product with production code
-- At least one potential competitor (ActivationKit) has emerged in the Glass Native space (March 2026, no patent filing found)
-- The "Earned Autonomy" concept appeared in a public blog post (Ken Schachter, Feb 2026)
-- Google and Anthropic are actively patenting in the browser AI agent space
+Given:
+- Working product with production code
+- Competitor ActivationKit emerged March 2026 (no patent filing found)
+- "Earned Autonomy" concept in public blog post (Ken Schachter, Feb 2026)
+- Google and Anthropic actively patenting browser AI agents
 
-Should we file provisional applications immediately to establish priority dates, then follow with non-provisionals within 12 months? Or go straight to non-provisional?
+Should we file provisionals immediately for Claims 2 (Glass Layer) and 4 (Glass Native)?
 
-**A3. International filing — do we need PCT?**
+**A3. PCT Filing?**
 
-Our product is web-based and will serve global users. Is PCT filing warranted at this stage, or should we secure US protection first and evaluate international filing later?
+Web-based product serving global users. PCT now, or secure US first?
 
 ---
 
 ### B. Claims Assessment
 
-**B1. Which of our 31 claims are actually defensible?**
+**B1. Which claims are defensible?**
 
-Our internal prior art assessment (see Document 3) rated each claim as 🟢 LOW RISK, 🟡 MODERATE RISK, or 🟢 VERY LOW RISK. We need your professional validation of these ratings, particularly:
+Our strongest claims by internal assessment:
+1. **Claim 2 (Glass Layer)** — 🟢 VERY LOW prior art risk. No identified prior art covers a removable simplification layer with faithful subset property.
+2. **Claim 3 (Hybrid Execution + Overlay)** — 🟢 LOW risk. DOM + Vision + Accessibility + overlay projection is novel combination.
+3. **Claim 4 (Glass Native)** — 🟢 LOW risk but time-sensitive. Coaching-to-tour persistence is novel.
+4. **Claim 5 (Cross-Surface Unification)** — 🟢 LOW risk. Protocol-prefix session unification is novel.
+5. **Claim 1 (Core Engine)** — 🟡 MODERATE risk. Broad system claim needs careful narrowing.
 
-- **Claim 20 (Glass Layer):** We believe this is our strongest novel claim — a removable simplification layer over an autonomous engine with a verifiable faithful subset property. We found no prior art covering this combination. Do you agree?
-- **Claims 1-3 (Main System):** These are broad independent claims covering the entire system. Is it better to keep them broad and risk rejection, or narrow them preemptively?
-- **Claims 27, 28, 30:** These have moderate prior art risk. Should they be rewritten, narrowed, or dropped?
+**B2. Claims to DROP?**
 
-**B2. Are there any claims we should DROP entirely?**
+Should any be cut to strengthen the portfolio? We flag Claims 20 (intent prediction) and 22 (memory tiering) as closest to existing prior art.
 
-Some claims may be too close to prior art to be worth pursuing and could weaken the overall application. Which ones, if any, should we cut?
+**B3. Claims we're MISSING?**
 
-**B3. Are there claims we're MISSING?**
-
-You'll see the full product architecture in Documents 4 and 5. Are there patentable innovations we haven't identified? We're particularly interested in whether the following are worth claiming:
-- The invite-gated viral access model (single-use codes with tracking)
-- The "Definition of Done" concept on task profiles (configurable completion criteria)
-- The hub handoff mechanism (seamless mid-task transfer between execution surfaces)
-- The PII redaction pipeline as a standalone claim
+Review the product architecture (Document 4). Potentially patentable innovations not yet claimed:
+- Invite-gated viral access (single-use codes with tracking)
+- "Definition of Done" on task profiles (configurable completion criteria)
+- Hub handoff mechanism (mid-task surface transfer)
+- PII redaction pipeline as standalone claim
+- Patent Assistant skill (AI-automated patent workflow — see Section G)
 
 ---
 
 ### C. Language & Drafting
 
-**C1. "Circumventing API restrictions" — is this language safe?**
+**C1. "Operating independently of API availability" — is this safe?**
 
-Claims 1(c), 2(e), and 3(e) use the phrase "circumventing application programming interface (API) restrictions." We're concerned this could:
-- Be interpreted as facilitating Terms of Service violations
-- Create liability or enforceability issues
-- Be used against us in litigation
+We changed from "circumventing API restrictions" per internal review. Confirm this language is defensible.
 
-**Please advise on alternative language.** Our suggestion: "operating independently of application programming interface availability" or "executing actions without requiring application programming interface access."
+**C2. Numeric specificity — confirm our broadening is appropriate.**
 
-**C2. Numeric specificity — should we broaden?**
+We replaced all specific numbers with "a plurality of" / "a configurable threshold" / "a library of". Correct approach?
 
-Several claims use specific numbers:
-- "42 discrete skills" — should this be "at least thirty" or "a plurality of"?
-- "3 to 5 questions" — should this be "a plurality of clarifying questions"?
-- "80 pre-configured task templates" — should this be "at least fifty" or "a library of"?
-- "5 successful runs" (trust threshold) — should this be "a configurable threshold"?
+**C3. Are the independent claims well-scoped?**
 
-What's the right balance between specificity (harder to design around) and breadth (harder to invalidate)?
-
-**C3. Are the independent claims too broad?**
-
-Claims 1-3 combine six major subsystems (CIRE + MAIGP + BLAEE + Trust + Viral + Unified Surface) in single independent claims. Should these be broken into narrower independent claims per subsystem, each with their own dependent claims?
+We consolidated from the original 31 claims (6 independent) to 26 claims (5 independent). The original structure had redundant method/medium versions. Confirm this is cleaner.
 
 ---
 
-### D. Prior Art & Prosecution
+### D. Prior Art & Freedom-to-Operate
 
-**D1. Do you agree with our prior art assessment?**
+**D1. Validate our prior art assessment.**
 
-Please conduct your own prior art search and validate or correct our findings (Document 3). The most concerning prior art we identified:
+See Document 2. Most concerning:
 
 | Our Claim | Prior Art | Concern |
 |-----------|-----------|---------|
-| Trust Escalation (1d, 8) | US12235933B2 | Closest match — covers trust formation for autonomous agents |
-| Intent Resolution (1a, 4) | US12380881 (Microsoft) | Covers guided ML collaboration with generated questions |
-| Proactive Caching (28) | US11170777 (Google) | Covers proactive caching for assistant actions |
-| Behavioral Profiling (10) | US10505959B1 | Covers behavioral profiling services |
+| Claim 1 (trust) | US12235933B2 | Covers trust formation for autonomous agents |
+| Claim 1 (intent) | US12380881 (Microsoft) | Covers guided question generation |
+| Claim 20 (intent prediction) | US11170777 (Google) | Covers proactive caching for assistants |
+| Claim 11 (behavioral memory) | US10505959B1 | Covers behavioral profiling |
 
-**D2. What's our freedom-to-operate risk?**
+**D2. Freedom-to-operate assessment.**
 
-Separate from patentability — are any of our implemented features at risk of infringing existing patents? Specifically:
-- Browser DOM manipulation for AI automation (Google Jarvis patents)
-- Trust/autonomy escalation (US12235933B2)
-- Proactive intent prediction (Google's assistant caching patents)
+Are we at risk of infringing:
+- Google Jarvis/Mariner patents (browser DOM manipulation by AI)?
+- US12235933B2 (trust escalation)?
+- Google assistant caching patents?
 
-**D3. What's the expected prosecution timeline and cost?**
+**D3. Prosecution timeline and cost estimate.**
 
-For the filing strategy you recommend, what should we budget for:
-- Initial filing fees
-- Prosecution (office actions, amendments)
-- Maintenance fees
-- Total cost through grant for each application
+For your recommended strategy, budget for initial filing, prosecution, maintenance, and total cost through grant per application.
 
 ---
 
 ### E. Trade Secret vs. Patent
 
-**E1. Should any of these innovations be kept as trade secrets instead?**
+**E1. Which innovations should remain trade secrets?**
 
-Our internal assessment flagged these as potentially better protected via trade secret:
-- Sensitivity classification algorithms (how we determine PII vs. pattern vs. preference)
+Our candidates:
+- Sensitivity classification algorithms (how PII vs. pattern vs. preference is determined)
 - Intent prediction confidence scoring formulas
 - Trust promotion threshold calculation logic
-- Skill graph dependency topology (which skills depend on which)
+- Skill graph dependency topology
 
-**Please advise:** For each, is patent protection or trade secret protection the stronger long-term strategy? Consider that:
-- Our code is not open-source
-- Competitors would need to reverse-engineer these algorithms
-- Patent disclosure makes algorithms public
+Code is not open-source. Competitors must reverse-engineer. Patent disclosure makes algorithms public.
+
+---
+
+### F. Existing Patent Draft Review Service
+
+**F1. If we receive a patent draft from another source (attorney, inventor, AI tool), can you provide a review service?**
+
+We anticipate needing a review workflow for:
+- Third-party or AI-generated patent drafts
+- Identifying missing claims, weak language, prior art gaps
+- Suggesting specific claim rewrites and additions
+- Producing a redlined version with attorney annotations
+
+**Please confirm** if this is a service you offer and at what rate structure.
+
+---
+
+### G. Patent Assistant Skill — Proposed Agent Task
+
+We plan to build this patent workflow as an automated agent task within Glass AI itself — a "Patent Assistant" that guides users through the full patent preparation process. This is relevant to you because:
+
+1. **It demonstrates the Outcome-Centric paradigm (Claim 23)** — a user says "I want to patent my idea" and the system handles everything
+2. **The workflow itself may be patentable** as an application of the autonomous engine
+
+The proposed Patent Assistant workflow:
+
+| Step | Action | Output |
+|------|--------|--------|
+| 1 | **Idea Capture** | Structured interview (3–5 questions) capturing the invention concept, technical implementation, and market differentiation |
+| 2 | **Prior Art Search** | Automated search of patent databases, academic literature, and product announcements; risk rating per concept |
+| 3 | **Draft Application** | AI-generated patent specification with sections, claims (independent + dependent), figures list, and abstract |
+| 4 | **Prior Art Assessment** | Comprehensive analysis of each claim against identified prior art, with risk ratings and differentiation strategies |
+| 5 | **Attorney Brief** | Generated engagement brief with specific questions, filing strategy, priority order, and cost optimization guidance |
+| 6 | **Draft Review** (optional) | If user provides an existing patent draft, AI reviews and suggests improvements, missing claims, and language fixes |
+| 7 | **Merge & Finalize** | Combine all documents into a single attorney-ready package |
+
+**Question for attorney:** Would this AI-assisted patent preparation workflow itself be patentable? It represents an application of the Outcome-Centric paradigm where the system autonomously selects which AI models to use, which search databases to query, and what document structure to produce — all from a single user input of "I want to patent [concept]."
 
 ---
 
 ## OUR PRIORITIES (For Your Reference)
 
-If budget requires prioritization, here's what we care about most, in order:
+If budget requires prioritization:
 
-1. **Glass Layer Architecture (Claim 20)** — This is our brand identity and core differentiator. Protecting the "removable simplification layer with verifiable transparency" concept is our #1 priority.
-
-2. **Glass Native Distribution (Claim 21)** — Time-sensitive. Competitors are emerging. The coaching-to-tour persistence mechanism is highly novel.
-
-3. **Hybrid Zero-Integration Execution (Claim 22)** — The combination of DOM + Vision + Accessibility across unified surfaces. Google and Anthropic each do one modality; we do all three.
-
-4. **Outcome-Centric Paradigm (Claim 31)** — The "user only describes end-state, system handles everything" pattern. High strategic value.
-
-5. **Earned Trust System (Claim 1d/8)** — Per-task-type trust escalation with manual demotion. Closest to existing prior art but still defensible with narrowing.
+1. **Claim 2 — Glass Layer Architecture** — Brand identity and core differentiator. #1 priority.
+2. **Claim 4 — Glass Native Distribution** — Time-sensitive. Competitors emerging.
+3. **Claim 3 — Hybrid Execution + Desktop Overlay** — DOM + Vision + Accessibility + overlay projection.
+4. **Claim 23 — Outcome-Centric Paradigm** — "User describes end-state, system handles everything."
+5. **Claim 5 — Cross-Surface Unification** — Novel session unification across browser + desktop.
+6. **Claim 1 — Core Engine** — Broadest claim, needs most prosecution effort.
 
 ---
 
 ## REQUESTED DELIVERABLES
 
 1. **Filing recommendation** — One application or multiple? Provisional or non-provisional? Timeline?
-2. **Revised claims** — Rewritten claims addressing the language issues and prior art concerns we've identified
-3. **Prior art validation** — Your own search confirming or expanding on our findings
-4. **Freedom-to-operate assessment** — Are we at risk of infringing anything?
+2. **Revised claims** — Rewritten claims addressing any language or scope issues
+3. **Prior art validation** — Your own search confirming or expanding our findings
+4. **Freedom-to-operate assessment** — Are we at risk of infringing existing patents?
 5. **Trade secret recommendations** — Which innovations to patent vs. keep secret
 6. **Cost estimate** — For the recommended filing strategy
-7. **Figures** — Commission the 14 patent illustrations described in Documents 1 and 2
+7. **Figures** — Commission the 18 patent illustrations described in Document 1
+8. **Draft review service confirmation** — Rate structure for reviewing third-party/AI-generated drafts
 
 ---
 
 ## TIMELINE
 
-- **URGENT:** Claims 20 and 21 should be filed as soon as possible to establish priority dates
-- **Standard:** Remaining claims can follow standard prosecution timeline
-- **Product launch:** Planned within 30-60 days — any filing considerations related to public disclosure?
+- **URGENT:** Claims 2 (Glass Layer) and 4 (Glass Native) — file as soon as possible
+- **HIGH:** Claim 3 (Hybrid Execution) — active patent battleground with Google/Anthropic
+- **Standard:** Remaining claims follow standard prosecution timeline
+- **Product launch:** Planned within 30-60 days — any public disclosure considerations?
 
 ---
 
