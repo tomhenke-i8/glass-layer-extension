@@ -162,7 +162,7 @@ export default function TermsPage() {
               INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, OR NON-INFRINGEMENT.
             </p>
             <p className="text-muted-foreground leading-relaxed mt-2">
-              IN NO EVENT SHALL INNOV8 HEALTHCARE BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, 
+              IN NO EVENT SHALL INNOV8 HEALTH LLC BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, 
               INCLUDING BUT NOT LIMITED TO DAMAGES ARISING FROM: (a) AI-generated content that is inaccurate, incomplete, or misleading; 
               (b) agent actions you approved; (c) reliance on AI outputs without independent verification; (d) third-party service outages; 
               (e) data loss or corruption. Our total aggregate liability is limited to the amount you paid for the Service in the preceding 12 months, 
