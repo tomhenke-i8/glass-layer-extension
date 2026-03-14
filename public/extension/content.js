@@ -30,6 +30,8 @@
 
   // ===== P1: Session Continuity State =====
   const SESSION_KEY = "glassai_session";
+  const HISTORY_KEY = "glassai_session_history";
+  const MAX_HISTORY = 10;
 
   async function saveSessionState() {
     try {
@@ -44,6 +46,10 @@
         executionActive: executionActive,
       };
       await chrome.storage.session.set({ [SESSION_KEY]: state });
+      // Notify background that this tab has an active session
+      if (state.goal) {
+        chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ACTIVE" }).catch(() => {});
+      }
     } catch (e) {
       console.warn("[Glass AI] Failed to save session state:", e);
     }
@@ -67,6 +73,42 @@
 
   async function clearSessionState() {
     try { await chrome.storage.session.remove(SESSION_KEY); } catch (e) {}
+    chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ENDED" }).catch(() => {});
+  }
+
+  // ===== Session History (persisted to chrome.storage.local) =====
+  async function saveSessionToHistory(goal, messageCount, stepCount) {
+    try {
+      const result = await chrome.storage.local.get(HISTORY_KEY);
+      const history = result[HISTORY_KEY] || [];
+      
+      // Don't save empty or duplicate recent entries
+      if (!goal || (history.length > 0 && history[0].goal === goal && Date.now() - history[0].endedAt < 60000)) return;
+      
+      history.unshift({
+        goal: goal,
+        messageCount: messageCount,
+        stepCount: stepCount,
+        url: window.location.href,
+        title: document.title,
+        endedAt: Date.now(),
+        id: Date.now().toString(36),
+      });
+      
+      // Keep only last N entries
+      await chrome.storage.local.set({ [HISTORY_KEY]: history.slice(0, MAX_HISTORY) });
+    } catch (e) {
+      console.warn("[Glass AI] Failed to save session history:", e);
+    }
+  }
+
+  async function getSessionHistory() {
+    try {
+      const result = await chrome.storage.local.get(HISTORY_KEY);
+      return (result[HISTORY_KEY] || []).slice(0, MAX_HISTORY);
+    } catch (e) {
+      return [];
+    }
   }
 
   // ===== Reactive Continuation State =====
