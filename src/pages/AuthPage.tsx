@@ -9,6 +9,14 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
+import { Mail, ArrowLeft, CheckCircle2, RefreshCw } from "lucide-react";
+import { isDesktopApp } from "@/lib/desktop-bridge";
+import { lovable } from "@/integrations/lovable/index";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 
 // Known Glass AI extension IDs — add yours after loading in chrome://extensions
 const KNOWN_EXTENSION_IDS = [
