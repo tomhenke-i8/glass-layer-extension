@@ -81,4 +81,4 @@ jobs:
           releaseBody: 'Desktop installer for Glass AI'
           releaseDraft: true
           prerelease: false
-          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }}"
+          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --verbose"
