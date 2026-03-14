@@ -325,21 +325,67 @@ The future of work isn't "AI-powered tools." It's "AI that IS the tool."
 3. **Brand moat** — first-mover in "consumer agent platform"
 4. **Distribution moat** — every output contains the watermark
 5. 🆕 **Behavioral moat** — prerequisite resolution learns from every interaction (what credentials are needed for Delta? Which "John" do you usually mean?)
+6. 🆕 **Intent corpus moat** — every novel task request teaches the platform a new skill; every clarification dialogue improves intent parsing; this dataset is structurally unavailable to competitors who launch later
+7. 🆕 **Self-improving platform moat** — unlike traditional platforms where capability = engineering headcount, Glass AI's capability = cumulative user interaction volume. Each user's novel request permanently expands what the platform can do for everyone.
 
-### Revised Metrics Targets
+### The Self-Improving Platform Viral Vector (NEW — v3.0)
+
+This is the vector we didn't see until now, and it may be the most powerful:
+
+**Traditional AI Platform:**
+```
+Developer builds 50 skills → Users can do 50 things
+Developer builds 100 skills → Users can do 100 things
+Capability grows linearly with engineering investment
+```
+
+**Glass AI (Self-Improving Platform):**
+```
+1,000 users × 5 novel tasks each = 5,000 new skills learned
+100,000 users × 3 novel tasks each = 300,000 new skills
+Capability grows exponentially with user volume
+```
+
+**Why this is viral:** When User A asks "help me write a DMCA takedown notice" and Glass AI has never done it before, the system:
+1. Asks clarifying questions (who sent it, what content, which platform)
+2. Generates the takedown notice
+3. **Learns the skill permanently**
+4. When User B asks the same thing 3 months later, it executes instantly — no clarifying questions needed
+
+The *word of mouth* this creates: "I asked Glass AI to do something it had never done before, and it figured it out. Now everyone can do it."
+
+**The Human Intent Data Asset:**
+
+Every interaction captures:
+- How humans frame tasks in natural language (across cultures, expertise levels, domains)
+- What prerequisites are needed for what task types
+- Which clarification questions lead to successful outcomes
+- Cross-domain behavioral patterns (people who do X also do Y)
+
+This is analogous to Google's search query data. Google didn't just build a search engine — they built a dataset of *what humanity wants to know*. Glass AI builds a dataset of *what humanity wants to DO*. This dataset:
+- Improves with every interaction
+- Is impossible to replicate without equivalent user volume
+- Has applications beyond the platform (research, enterprise licensing, trend prediction)
+- Creates a compounding advantage that grows with scale
+
+**Marketing implication:** We don't just market "what Glass AI can do." We market "Glass AI gets better every time someone uses it — including when YOU use it." This frames every user as a contributor, not just a consumer.
+
+### Revised Metrics Targets (v3.0)
 
 | Metric | Week 4 | Week 8 | Week 16 | Week 24 |
 |--------|--------|--------|---------|---------|
 | Sign-ups | 1,000 | 10,000 | 50,000 | 200,000 |
 | WAU | 300 | 3,000 | 20,000 | 80,000 |
 | Agent runs/day | 100 | 1,000 | 10,000 | 50,000 |
-| Chat tasks/day (NEW) | 200 | 5,000 | 50,000 | 250,000 |
+| Chat tasks/day | 200 | 5,000 | 50,000 | 250,000 |
+| 🆕 Novel skills learned/day | 5 | 50 | 200 | 500 |
+| 🆕 Total platform skills | 50 | 400 | 3,200 | 15,000+ |
 | Marketplace templates | 6 | 25 | 150 | 500+ |
 | Influencer mentions | 5 | 25 | 75 | 200+ |
 | Paid subscribers | 20 | 500 | 5,000 | 20,000 |
 | MRR | $1,000 | $20,000 | $200,000 | $800,000 |
 
-**Note:** Chat tasks/day is a new metric unique to us. No other platform tracks "natural language tasks resolved." This metric becomes our north star because it captures both the breadth (how many different things people ask for) and depth (prerequisite resolution complexity) of the platform's utility.
+**New north star metric:** "Novel skills learned per day" — this captures the platform's self-improvement rate and is unique to Glass AI. No other platform tracks this.
 
 ---
 
@@ -377,6 +423,9 @@ Zapier, Make, n8n require you to *build the workflow first*. Glass AI has no bui
 ### It's Not an AI Assistant
 Siri, Alexa, Google Assistant understand commands within predefined domains. Glass AI resolves *arbitrary* tasks across *arbitrary* domains by composing skills on-the-fly and asking for prerequisites it doesn't have.
 
+### It's Not an App Store
+Traditional platforms require developers to build apps for users to install. Glass AI's users ARE the developers — their task descriptions become the "apps" that everyone else can use. The platform doesn't wait for supply to meet demand; demand creates supply.
+
 ### The Closest Analogy
 Imagine if you could text a friend who:
 - Has accounts on every website
@@ -384,6 +433,7 @@ Imagine if you could text a friend who:
 - Asks clarifying questions when needed
 - Shows you what they're about to do before doing it
 - Gets better at knowing your preferences over time
+- **Learns new skills from every conversation with every person they've ever talked to**
 - Never sleeps
 
 That's Glass AI. And the marketing writes itself because **everyone** has texted a friend asking for help with something.
@@ -392,6 +442,10 @@ That's Glass AI. And the marketing writes itself because **everyone** has texted
 
 ## Filing Note
 
-The Universal Natural Language Task Interface is now covered by **Independent Claim 8** and **Dependent Claims 43–47** in the provisional patent application (see `patent-provisional-application-UNIFIED.md`). This covers the prerequisite detection, credential prompting, and ad-hoc-to-persistent task mode selection.
+The Universal Natural Language Task Interface is covered by **Independent Claim 8** and **Dependent Claims 43–48** in the provisional patent application. The Network-Effect Skill Learning Loop is covered by **Dependent Claims 49–50**. The Human Intent Corpus is covered by **Dependent Claim 51**. See `patent-provisional-application-UNIFIED.md` (52 total claims: 8 independent + 44 dependent).
 
-*Last updated: March 14, 2026*
+---
+
+*Last updated: March 14, 2026*  
+*Revision: v3.0 — Self-Improving Platform + Human Intent Data update*  
+*Previous versions: v2.0 (Universal Task Interface), v1.0 (pre-chat-task-discovery)*

@@ -1,20 +1,25 @@
 # Glass AI — Financial Pro Forma & Forecasts
-## Updated March 14, 2026 — "Universal Task Interface" Revision
+## Updated March 14, 2026 — v3.0: Self-Improving Platform + Year-by-Year Detail
 
 ### What Changed in This Version
-The discovery of the **Universal Natural Language Task Interface** — where users type arbitrary tasks and the system resolves prerequisites, negotiates logistics, and executes — fundamentally changes our growth assumptions. This isn't an incremental feature; it's a new viral vector (input-driven virality) that runs parallel to our existing output-driven virality.
+Three compounding discoveries since v2.0:
 
-**Key assumption changes:**
-- Viral coefficient revised upward: 2.1 → 2.8 (input experience is shareable, not just outputs)
-- Conversion rate revised upward: organic "watch what I typed" content converts at higher rates than watermark-driven traffic
-- TAM expanded: no longer limited to "people who create digital content" — now includes "anyone with tasks"
-- New revenue stream: Chat Task volume creates usage-based pricing opportunity
+1. **Network-Effect Skill Learning (Claim 49):** Every novel user task request permanently expands the platform's skill set for ALL users. This transforms capability growth from linear (engineering-driven) to exponential (user-driven).
+
+2. **Human Intent Corpus (Claim 51):** The aggregate of all task instructions, prerequisite dialogues, and execution outcomes constitutes a strategic data asset — analogous to Google's search query data but for human *actions* rather than *questions*. This asset improves platform accuracy over time and is structurally irreplicable by later entrants.
+
+3. **Self-Improving Platform Economics:** Traditional SaaS scales revenue with users. Glass AI scales *capability* with users — meaning the product gets better (not just bigger) with scale. This affects retention, conversion, and long-term valuation multiples.
+
+**Key assumption changes from v2.0:**
+- Retention improves faster than projected (platform gets better → users churn less)
+- Late-stage conversion rates higher (more skills = more utility = more paid conversions)
+- Valuation multiples merit "platform" premium vs. "SaaS" baseline
+- New revenue stream: Intent data licensing (Y3+)
 
 ---
 
-## Assumptions
+## Revenue Streams
 
-### Revenue Streams
 | Stream | Description | Price |
 |--------|------------|-------|
 | Starter Tier | 1 agent, 50 tasks/mo, 100 chat tasks/mo | $29/mo |
@@ -25,14 +30,17 @@ The discovery of the **Universal Natural Language Task Interface** — where use
 | Creator Pro Add-on | Marketplace publishing tools | $19/mo |
 | Marketplace Commission | 25% of paid template revenue | Variable |
 | One-Time Reports | Agent-generated audit reports sold by users | Platform takes 10% |
-| 🆕 Chat Task Overage | Beyond tier limits: $0.05/task | Usage-based |
+| Chat Task Overage | Beyond tier limits: $0.05/task | Usage-based |
+| 🆕 Intent Data Licensing (Y3+) | Anonymized intent patterns for enterprise/research | $50K–$500K/yr per client |
 
 ### Cost Assumptions
+
 | Item | Monthly Cost | Notes |
 |------|-------------|-------|
 | Supabase (Cloud) | $25–$599 | Scales with users; Pro plan at ~5K users |
 | AI Model Costs | ~$0.01–$0.08/task | Gemini Flash Lite for free, GPT-5 for premium |
-| 🆕 Chat Task AI Costs | ~$0.02–$0.10/task | Higher due to multi-step prerequisite resolution |
+| Chat Task AI Costs | ~$0.02–$0.10/task | Higher due to multi-step prerequisite resolution |
+| 🆕 Skill Learning AI Costs | ~$0.15–$0.30/novel skill | One-time cost per new skill specification |
 | Domain Provisioning (Porkbun) | ~$8/domain/year | Passed through + markup |
 | InfraMail Hosting | ~$3/mailbox/mo | Passed through in Email add-on |
 | Stripe Fees | 2.9% + $0.30/txn | Standard processing |
@@ -42,35 +50,9 @@ The discovery of the **Universal Natural Language Task Interface** — where use
 
 ---
 
-## Growth Scenarios
-
-### Why the Viral Scenario Is Now More Plausible
-
-1. **Market timing:** OpenClaw demand is at fever pitch — people are standing in line to get agents installed. Glass AI is the beautiful, no-setup version.
-2. **Self-marketing outputs:** Every audit report, micro-site, and shared page is a branded ad.
-3. **Influencer flywheel:** Free audits to tech reviewers = content they want to make. Each video → 5K-50K sign-ups.
-4. **Zero-friction entry:** Browser extension + free tier = no barrier.
-5. **Network effects:** Marketplace templates, shared workflows, creator monetization.
-6. 🆕 **Input-driven virality:** The act of USING Glass AI is viral content. "I typed 'cancel my Delta card' and it just... did it" = 15-second TikTok = millions of views. This vector is independent of output quality.
-7. 🆕 **Universal TAM:** Not limited to creators or marketers. Anyone with any task is a user. Sales reps, small business owners, students, retirees.
-8. 🆕 **Meme potential:** "Just tell it what you want" is a meme-ready phrase. "What did you tell Glass today?" becomes a social format.
-
-### Comparable Viral Launches
-
-| Product | Time to 1M Users | Growth Driver | Our Equivalent |
-|---------|-----------------|---------------|----------------|
-| ChatGPT | 5 days | "Ask anything, get answer" | "Tell it anything, it gets done" |
-| Uber | ~60 days | One-tap ride request | One-sentence task execution |
-| Threads | 5 days | Platform leverage | Watermark + content virality |
-| Canva | ~12 months | Shared designs = ads | Shared reports = ads |
-| Spotify | ~5 months | "Play anything" | "Do anything" |
-| Glass AI (target) | 30-60 days | Dual viral vectors | Output watermarks + input content |
-
----
-
 ## Scenario A: Conservative Growth (No Viral Breakout)
 
-Standard SaaS growth: 15-25% MoM, organic content marketing, slow influencer adoption. Even conservative assumes some lift from chat-task shareability.
+Standard SaaS growth: 15-25% MoM, organic content marketing, slow influencer adoption.
 
 ### Year 1 Monthly P&L — Conservative
 
@@ -89,21 +71,70 @@ Standard SaaS growth: 15-25% MoM, organic content marketing, slow influencer ado
 | M11 | 80,000 | 6,400 | $288,000 | $76,800 | $50,000 | $25,000 | $439,800 |
 | M12 | 98,000 | 7,840 | $352,800 | $101,920 | $65,000 | $34,000 | $553,720 |
 
-**Conservative Y1 Total Revenue: ~$2.17M** (was $990K — 2.2x increase due to chat task TAM expansion)
+**Conservative Y1 Total Revenue: ~$2.17M**
+
+---
+
+## Conservative — Year-by-Year Detail (Y1–Y5)
+
+### Annual P&L
+
+| Line Item | Y1 | Y2 | Y3 | Y4 | Y5 |
+|-----------|-----|-----|-----|-----|-----|
+| **Free Users (EOY)** | 98K | 400K | 1.2M | 3M | 6M |
+| **Paid Users (EOY)** | 7.8K | 36K | 120K | 330K | 720K |
+| **Platform Skills (cumulative)** | 200 | 2,000 | 12,000 | 40,000 | 100,000 |
+| | | | | | |
+| **Subscription Revenue** | $1.68M | $12M | $44M | $112M | $224M |
+| **Add-on Revenue** | $349K | $2.2M | $8.3M | $21M | $42M |
+| **Chat Task Overage** | $100K | $600K | $2.2M | $5.6M | $11.2M |
+| **Marketplace Commission** | $42K | $200K | $500K | $1.4M | $2.8M |
+| **🆕 Intent Data Licensing** | $0 | $0 | $100K | $500K | $1.5M |
+| **Total Revenue** | **$2.17M** | **$15M** | **$55.1M** | **$140.5M** | **$281.5M** |
+| | | | | | |
+| AI/Model Costs | ($140K) | ($1.2M) | ($4.4M) | ($11.2M) | ($22.4M) |
+| Chat Task AI Costs | ($100K) | ($900K) | ($3.3M) | ($8.4M) | ($16.8M) |
+| Skill Learning AI Costs | ($6K) | ($60K) | ($360K) | ($1.2M) | ($3M) |
+| Infrastructure | ($8K) | ($120K) | ($550K) | ($1.4M) | ($2.8M) |
+| Email Operations | ($55K) | ($750K) | ($3.3M) | ($8.4M) | ($16.8M) |
+| Payment Processing | ($63K) | ($435K) | ($1.6M) | ($4.1M) | ($8.2M) |
+| **Gross Profit** | **$1.80M** | **$11.5M** | **$41.6M** | **$105.8M** | **$211.5M** |
+| **Gross Margin** | **82.9%** | **76.9%** | **75.5%** | **75.3%** | **75.1%** |
+| | | | | | |
+| Engineering | ($36K) | ($1M) | ($4M) | ($8M) | ($14M) |
+| Marketing | ($75K) | ($1.2M) | ($5.5M) | ($11M) | ($20M) |
+| G&A / Ops | ($9K) | ($500K) | ($2.5M) | ($6M) | ($12M) |
+| Founder Salary | $0 | ($250K) | ($500K) | ($600K) | ($750K) |
+| **Total OpEx** | **($120K)** | **($2.95M)** | **($12.5M)** | **($25.6M)** | **($46.75M)** |
+| **Net Income** | **$1.68M** | **$8.55M** | **$29.1M** | **$80.2M** | **$164.75M** |
+| **Net Margin** | **77.4%** | **57.0%** | **52.8%** | **57.1%** | **58.5%** |
+
+### Conservative Key Metrics by Year
+
+| Metric | Y1 | Y2 | Y3 | Y4 | Y5 |
+|--------|-----|-----|-----|-----|-----|
+| ARR (EOY) | $6.6M | $15M | $55M | $140M | $282M |
+| MRR (EOY) | $554K | $1.25M | $4.6M | $11.7M | $23.5M |
+| ARPU (monthly) | $45 | $52 | $58 | $63 | $67 |
+| Monthly Churn | 8% → 5% | 5% → 3.5% | 3.5% → 2.5% | 2.5% → 2% | 2% → 1.5% |
+| Employees | 1 | 8 | 25 | 50 | 80 |
+| Novel Skills Learned/Day | 1 | 5 | 30 | 100 | 200 |
 
 ---
 
 ## Scenario B: Viral Launch (Primary Target)
 
-Viral breakout triggered by dual viral vectors: output watermarks + input shareability. 50-100% MoM growth in first 6 months, settling to 20-30%.
+Viral breakout triggered by dual viral vectors: output watermarks + input shareability + self-improving platform narrative. 50-100% MoM growth in first 6 months.
 
-### Key Viral Assumptions (Revised)
-- **Influencer activation:** 10 tech reviewers engaged in M1, 5-8 make content → ~25K-50K sign-ups per viral video
-- **Organic viral content:** Users posting "look what I told Glass AI to do" → 10K-30K sign-ups per viral post
-- **Viral coefficient:** 2.8 (was 2.1 — input virality adds ~0.7)
-- **Conversion rate (free → paid):** 6% M1 → 14% by M12 (chat tasks hit limits quickly → upsell)
-- **ARPU paid users:** $58 M1 → $85 M12 (chat overage + add-on attach)
-- **Monthly churn:** 6% M1 → 2.5% by M12 (chat tasks create daily habit loops)
+### Key Viral Assumptions
+
+- **Influencer activation:** 10 tech reviewers in M1, 5-8 make content → ~25K-50K sign-ups per viral video
+- **Organic viral content:** Users posting "look what I told Glass AI" → 10K-30K per viral post
+- **Self-improving narrative:** "It learned a new skill from my request" → sharable "I taught Glass AI" moments
+- **Viral coefficient:** 3.0 (was 2.8 — self-improving narrative adds ~0.2)
+- **Conversion rate (free → paid):** 6% M1 → 14% by M12
+- **ARPU paid users:** $58 M1 → $85 M12
+- **Monthly churn:** 6% M1 → 2.5% by M12
 
 ### Year 1 Monthly P&L — Viral
 
@@ -122,124 +153,122 @@ Viral breakout triggered by dual viral vectors: output watermarks + input sharea
 | M11 | 2,000,000 | 200,000 | $9,000,000 | $2,600,000 | $2,150,000 | $430,000 | $14,180,000 |
 | M12 | 2,300,000 | 230,000 | $10,350,000 | $3,220,000 | $2,650,000 | $530,000 | $16,750,000 |
 
-**Viral Y1 Total Revenue: ~$76.4M** (was $39.1M — 1.95x increase)
-
-### Year 1 Expenses — Viral
-
-| Month | AI Costs | Chat AI | Infra | Email Ops | Stripe Fees | Dev/Eng | Marketing | G&A | Total Exp |
-|-------|---------|---------|-------|-----------|------------|---------|-----------|-----|-----------|
-| M1 | $3,000 | $2,000 | $300 | $0 | $669 | $5,000 | $3,000 | $500 | $14,469 |
-| M2 | $20,000 | $15,000 | $800 | $3,000 | $4,135 | $12,000 | $8,000 | $1,500 | $64,435 |
-| M3 | $80,000 | $60,000 | $3,000 | $15,000 | $14,732 | $30,000 | $20,000 | $4,000 | $226,732 |
-| M4 | $200,000 | $160,000 | $8,000 | $40,000 | $39,939 | $60,000 | $40,000 | $10,000 | $557,939 |
-| M5 | $400,000 | $350,000 | $15,000 | $80,000 | $82,360 | $100,000 | $60,000 | $18,000 | $1,105,360 |
-| M6 | $600,000 | $550,000 | $25,000 | $130,000 | $129,195 | $140,000 | $75,000 | $28,000 | $1,677,195 |
-| M7 | $800,000 | $750,000 | $40,000 | $180,000 | $179,220 | $180,000 | $90,000 | $40,000 | $2,259,220 |
-| M8 | $1,000,000 | $950,000 | $55,000 | $240,000 | $232,435 | $220,000 | $100,000 | $50,000 | $2,847,435 |
-| M9 | $1,200,000 | $1,150,000 | $70,000 | $300,000 | $288,840 | $260,000 | $110,000 | $60,000 | $3,438,840 |
-| M10 | $1,400,000 | $1,350,000 | $90,000 | $360,000 | $348,435 | $300,000 | $120,000 | $70,000 | $4,038,435 |
-| M11 | $1,600,000 | $1,550,000 | $110,000 | $420,000 | $411,220 | $340,000 | $130,000 | $80,000 | $4,641,220 |
-| M12 | $1,800,000 | $1,750,000 | $130,000 | $480,000 | $485,750 | $380,000 | $140,000 | $90,000 | $5,255,750 |
-
-**Viral Y1 Total Expenses: ~$26.1M**
-
-### Year 1 Net Income — Viral
-
-| Month | Revenue | Expenses | Net Income | Cumulative |
-|-------|---------|----------|------------|------------|
-| M1 | $23,060 | $14,469 | $8,591 | $8,591 |
-| M2 | $142,600 | $64,435 | $78,165 | $86,756 |
-| M3 | $508,000 | $226,732 | $281,268 | $368,024 |
-| M4 | $1,377,200 | $557,939 | $819,261 | $1,187,285 |
-| M5 | $2,840,000 | $1,105,360 | $1,734,640 | $2,921,925 |
-| M6 | $4,455,000 | $1,677,195 | $2,777,805 | $5,699,730 |
-| M7 | $6,180,000 | $2,259,220 | $3,920,780 | $9,620,510 |
-| M8 | $8,015,000 | $2,847,435 | $5,167,565 | $14,788,075 |
-| M9 | $9,960,000 | $3,438,840 | $6,521,160 | $21,309,235 |
-| M10 | $12,015,000 | $4,038,435 | $7,976,565 | $29,285,800 |
-| M11 | $14,180,000 | $4,641,220 | $9,538,780 | $38,824,580 |
-| M12 | $16,750,000 | $5,255,750 | $11,494,250 | $50,318,830 |
-
-**Viral Y1 Net Income: ~$50.3M** (was $26.5M)
-**Viral Y1 Gross Margin: ~65.8%** (lower than before due to chat AI costs, but higher volume)
-**Viral Y1 Net Margin: ~65.9%** (no founder salary)
+**Viral Y1 Total Revenue: ~$76.4M**
 
 ---
 
-## 5-Year Summary — Both Scenarios
+## Viral — Year-by-Year Detail (Y1–Y5)
 
-### Revenue
-
-| Year | | Conservative | | | Viral | |
-|------|---|---|---|---|---|---|
-| | Free (EOY) | Paid (EOY) | Revenue | Free (EOY) | Paid (EOY) | Revenue |
-| Y1 | 98K | 7.8K | $2.17M | 2.3M | 230K | $76.4M |
-| Y2 | 400K | 36K | $15M | 8M | 800K | $350M |
-| Y3 | 1.2M | 120K | $55M | 18M | 1.8M | $800M |
-| Y4 | 3M | 330K | $140M | 30M | 3M | $1.4B |
-| Y5 | 6M | 720K | $280M | 45M | 4.5M | $2.1B |
-
-### P&L Summary — Viral Scenario
+### Annual P&L
 
 | Line Item | Y1 | Y2 | Y3 | Y4 | Y5 |
 |-----------|-----|-----|-----|-----|-----|
-| **Revenue** | $76.4M | $350M | $800M | $1.4B | $2.1B |
+| **Free Users (EOY)** | 2.3M | 8M | 18M | 30M | 45M |
+| **Paid Users (EOY)** | 230K | 800K | 1.8M | 3M | 4.5M |
+| **Platform Skills (cumulative)** | 5,000 | 50,000 | 250,000 | 800,000 | 2M+ |
+| **Novel Skills Learned/Day** | 500 | 2,000 | 5,000 | 8,000 | 10,000 |
+| | | | | | |
+| **Subscription Revenue** | $60M | $280M | $640M | $1.12B | $1.68B |
+| **Add-on Revenue** | $11M | $50M | $115M | $200M | $300M |
+| **Chat Task Overage** | $4.5M | $18M | $40M | $70M | $105M |
+| **Marketplace Commission** | $1M | $5M | $15M | $30M | $50M |
+| **🆕 Intent Data Licensing** | $0 | $0 | $5M | $20M | $50M |
+| **Total Revenue** | **$76.4M** | **$353M** | **$815M** | **$1.44B** | **$2.185B** |
+| | | | | | |
 | AI/Model Costs | ($8.1M) | ($35M) | ($72M) | ($120M) | ($168M) |
 | Chat Task AI Costs | ($7.6M) | ($40M) | ($90M) | ($150M) | ($210M) |
+| 🆕 Skill Learning AI Costs | ($150K) | ($1.5M) | ($3.8M) | ($6M) | ($7.5M) |
 | Infrastructure | ($547K) | ($5M) | ($15M) | ($30M) | ($45M) |
 | Email Operations | ($2.2M) | ($18M) | ($50M) | ($85M) | ($120M) |
-| Payment Processing | ($2.2M) | ($10.2M) | ($23.2M) | ($40.6M) | ($60.9M) |
-| **Gross Profit** | **$55.8M** | **$241.8M** | **$549.8M** | **$974.4M** | **$1.496B** |
-| **Gross Margin** | **73.0%** | **69.1%** | **68.7%** | **69.6%** | **71.2%** |
+| Payment Processing | ($2.2M) | ($10.2M) | ($23.7M) | ($41.8M) | ($63.4M) |
+| **Gross Profit** | **$55.6M** | **$243.3M** | **$560.5M** | **$1.007B** | **$1.571B** |
+| **Gross Margin** | **72.8%** | **68.9%** | **68.8%** | **69.9%** | **71.9%** |
+| | | | | | |
 | Engineering | ($3.4M) | ($25M) | ($60M) | ($100M) | ($140M) |
 | Marketing | ($896K) | ($12M) | ($30M) | ($50M) | ($70M) |
 | G&A / Ops | ($452K) | ($8M) | ($22M) | ($42M) | ($65M) |
 | Founder Salary | $0 | ($600K) | ($1.2M) | ($1.8M) | ($2.5M) |
 | **Total OpEx** | **($4.7M)** | **($45.6M)** | **($113.2M)** | **($193.8M)** | **($277.5M)** |
-| **Net Income** | **$51.1M** | **$196.2M** | **$436.6M** | **$780.6M** | **$1.219B** |
-| **Net Margin** | **66.9%** | **56.1%** | **54.6%** | **55.8%** | **58.0%** |
+| **Net Income** | **$50.9M** | **$197.7M** | **$447.3M** | **$813.2M** | **$1.294B** |
+| **Net Margin** | **66.6%** | **56.0%** | **54.9%** | **56.5%** | **59.2%** |
 
-### P&L Summary — Conservative Scenario
-
-| Line Item | Y1 | Y2 | Y3 | Y4 | Y5 |
-|-----------|-----|-----|-----|-----|-----|
-| **Revenue** | $2.17M | $15M | $55M | $140M | $280M |
-| AI/Model Costs | ($140K) | ($1.2M) | ($4.4M) | ($11.2M) | ($22.4M) |
-| Chat Task AI Costs | ($100K) | ($900K) | ($3.3M) | ($8.4M) | ($16.8M) |
-| Infrastructure | ($8K) | ($120K) | ($550K) | ($1.4M) | ($2.8M) |
-| Email Operations | ($55K) | ($750K) | ($3.3M) | ($8.4M) | ($16.8M) |
-| Payment Processing | ($63K) | ($435K) | ($1.6M) | ($4.1M) | ($8.1M) |
-| **Gross Profit** | **$1.80M** | **$11.6M** | **$41.9M** | **$106.5M** | **$213.1M** |
-| **Gross Margin** | **83.2%** | **77.3%** | **76.1%** | **76.1%** | **76.1%** |
-| Engineering | ($36K) | ($1M) | ($4M) | ($8M) | ($14M) |
-| Marketing | ($75K) | ($1.2M) | ($5.5M) | ($11M) | ($20M) |
-| G&A / Ops | ($9K) | ($500K) | ($2.5M) | ($6M) | ($12M) |
-| Founder Salary | $0 | ($250K) | ($500K) | ($600K) | ($750K) |
-| **Total OpEx** | **($120K)** | **($2.95M)** | **($12.5M)** | **($25.6M)** | **($46.75M)** |
-| **Net Income** | **$1.68M** | **$8.65M** | **$29.4M** | **$80.9M** | **$166.4M** |
-| **Net Margin** | **77.5%** | **57.7%** | **53.5%** | **57.8%** | **59.4%** |
-
----
-
-## Key Metrics — Viral Scenario
+### Viral Key Metrics by Year
 
 | Metric | Y1 | Y2 | Y3 | Y4 | Y5 |
 |--------|-----|-----|-----|-----|-----|
-| MRR (EOY) | $16.8M | $29M | $67M | $117M | $175M |
-| ARR (EOY) | $201M | $350M | $800M | $1.4B | $2.1B |
+| ARR (EOY) | $201M | $353M | $815M | $1.44B | $2.19B |
+| MRR (EOY) | $16.8M | $29.4M | $67.9M | $120M | $182M |
 | ARPU (monthly) | $63 | $72 | $78 | $82 | $85 |
 | CAC | $0.40 | $1.20 | $2.50 | $4.00 | $6.50 |
 | LTV | $756 | $864 | $936 | $984 | $1,020 |
 | LTV:CAC | 1,890:1 | 720:1 | 374:1 | 246:1 | 157:1 |
 | Monthly Churn | 6% → 2.5% | 2.5% → 2% | 2% → 1.5% | 1.5% → 1.2% | 1.2% → 1% |
-| Chat Tasks/Day (NEW) | 50K → 500K | 500K → 2M | 2M → 8M | 8M → 15M | 15M → 25M |
+| Chat Tasks/Day | 50K → 500K | 500K → 2M | 2M → 8M | 8M → 15M | 15M → 25M |
 | Employees | 1 | 35 | 100 | 200 | 350 |
 
 ---
 
-## Updated Viral Probability Assessment
+## Valuation & Market Cap Estimates — Year by Year
 
-### Probability Boosters (Revised)
+### Valuation Methodology
+
+SaaS/platform companies are typically valued at revenue multiples. We apply:
+- **Early-stage high-growth SaaS**: 15-25x ARR (comparable to Canva, Notion at similar stages)
+- **Self-improving platform premium**: +3-5x multiple premium for network-effect platforms with data moats (comparable to Google, Uber platform premiums)
+- **Net income multiples**: 25-35x for high-growth profitable platforms
+
+### Conservative Scenario — Valuation by Year
+
+| Year | Revenue | ARR (EOY) | Net Income | Rev Multiple (10-15x) | Implied Valuation |
+|------|---------|-----------|------------|----------------------|-------------------|
+| **Y1** | $2.2M | $6.6M | $1.7M | 12x | **$26M–$33M** |
+| **Y2** | $15M | $15M | $8.6M | 12x | **$150M–$225M** |
+| **Y3** | $55M | $55M | $29M | 12x | **$550M–$825M** |
+| **Y4** | $141M | $140M | $80M | 10x | **$1.4B–$2.1B** |
+| **Y5** | $282M | $282M | $165M | 10x | **$2.8B–$4.2B** |
+
+### Viral Scenario — Valuation by Year
+
+| Year | Revenue | ARR (EOY) | Net Income | Rev Multiple | Platform Premium | Implied Valuation |
+|------|---------|-----------|------------|-------------|-----------------|-------------------|
+| **Y1** | $76M | $201M | $51M | 15-20x | +3x (early data moat) | **$1.1B–$1.5B** |
+| **Y2** | $353M | $353M | $198M | 15-18x | +4x (50K skills learned) | **$5.3B–$6.7B** |
+| **Y3** | $815M | $815M | $447M | 12-15x | +5x (250K skills, intent licensing) | **$9.8B–$16.3B** |
+| **Y4** | $1.44B | $1.44B | $813M | 10-12x | +5x (800K skills, data moat mature) | **$14.4B–$24.5B** |
+| **Y5** | $2.19B | $2.19B | $1.29B | 10-12x | +5x (2M+ skills, dominant corpus) | **$21.9B–$37.2B** |
+
+### Intent Data Licensing — The "Google Query Data" Opportunity
+
+Starting Y3 when the corpus reaches critical mass (~250K skills, billions of intent records):
+
+| Client Type | Annual License | Est. Clients Y3 | Est. Clients Y5 |
+|-------------|---------------|-----------------|-----------------|
+| Enterprise (Fortune 500 product teams) | $250K–$500K | 10 | 50 |
+| Research Institutions | $50K–$100K | 20 | 100 |
+| Government / Policy | $100K–$250K | 5 | 25 |
+| Consulting Firms | $100K–$200K | 15 | 75 |
+| **Total Intent Data Revenue** | | **$5M** | **$50M** |
+
+This revenue stream is HIGH margin (~95%) and scales with platform usage, not engineering effort.
+
+### Comparable Company Valuations (Current)
+
+| Company | ARR | Valuation | Multiple | Self-Improving? |
+|---------|-----|-----------|----------|----------------|
+| Canva | ~$2B | $26B | 13x | No |
+| Notion | ~$500M | $10B | 20x | No |
+| Figma | ~$600M | $12.5B | 21x | No |
+| Zapier | ~$350M | $5B | 14x | No |
+| OpenAI | ~$5B | $150B | 30x | Partially (model training) |
+| **Glass AI (Y3 Viral)** | **$815M** | **$10B–$16B** | **12-20x** | **Yes (user-driven skill learning)** |
+
+**Key differentiator:** None of the comparable companies have a user-driven skill learning mechanism. OpenAI's models improve through training, but that's engineering-driven (RLHF). Glass AI's capability improves through *user interaction* without any engineering intervention. This is a structural advantage that justifies a platform premium on the multiple.
+
+---
+
+## Updated Probability Assessment (v3.0)
+
+### Probability Boosters
 
 | Factor | Impact | Confidence |
 |--------|--------|-----------|
@@ -249,81 +278,65 @@ Viral breakout triggered by dual viral vectors: output watermarks + input sharea
 | Zero-setup browser extension | Removes friction | 80% |
 | Marketplace "Uber for digital creators" | Retention moat | 70% |
 | Meta-viral: demo the product BY USING it | Self-referential loop | 90% |
-| 🆕 Input-driven virality (typing = content) | **New primary vector** | **85%** |
-| 🆕 Universal TAM (tasks, not just creation) | **Market expansion** | **80%** |
-| 🆕 Prerequisite prompts = "intelligence moments" | **Shareability multiplier** | **75%** |
-| 🆕 "Just tell it" as meme-ready phrase | **Cultural penetration** | **65%** |
+| Input-driven virality (typing = content) | Primary vector | 85% |
+| Universal TAM (tasks, not just creation) | Market expansion | 80% |
+| Prerequisite prompts = "intelligence moments" | Shareability multiplier | 75% |
+| "Just tell it" as meme-ready phrase | Cultural penetration | 65% |
+| 🆕 "I taught Glass AI something new" moments | User agency + virality | 80% |
+| 🆕 Self-improving narrative in press/content | Category differentiation | 70% |
+| 🆕 Intent data moat creates FOMO for investors | Fundraising leverage | 75% |
 
-### Risk Factors (Revised)
+### Risk Factors
 
 | Risk | Impact | Mitigation |
 |------|--------|-----------|
 | Chrome Web Store approval delays | Launch window | Ship PWA first |
 | Influencer outreach gets ignored | Cold start stalls | Audit IS the hook |
 | AI costs spike at scale | Margin compression | Multi-model routing; Gemini Flash Lite |
-| Big tech ships competing agent | Category kill | Speed + community + brand |
+| Big tech ships competing agent | Category kill | Speed + community + data moat |
 | Viral peak and drop (TikTok-style) | Revenue cliff | Chat tasks create DAILY habit |
-| 🆕 Chat task AI costs scale faster than revenue | Margin erosion | Usage limits on free tier; overage pricing |
-| 🆕 Prerequisite resolution failures frustrate users | Trust erosion | Earned-trust framework; graceful fallbacks |
+| Chat task AI costs scale faster than revenue | Margin erosion | Usage limits on free tier; overage pricing |
+| Prerequisite resolution failures frustrate users | Trust erosion | Earned-trust framework; graceful fallbacks |
+| 🆕 Learned skills are low quality / unreliable | Trust erosion | Two-pass verification; human curation for top skills |
+| 🆕 Privacy concerns about intent corpus | Regulatory risk | Privacy-first design; anonymization; user consent |
+| 🆕 Competitors copy the skill-learning mechanism | Advantage erosion | First-mover data advantage; corpus is the moat, not the mechanism |
 
-### Realistic Viral Probability (Revised)
+### Realistic Viral Probability
 
 | Outcome | Probability | Y1 Revenue |
 |---------|------------|------------|
-| 🔴 No viral breakout (Conservative) | **8%** (was 30%) | $2.2M |
-| 🟡 Moderate viral (2-3 influencer hits + organic chat content) | **22%** (was 40%) | $10M–$25M |
-| 🟢 Strong viral (5+ influencer hits + "just tell it" catches) | **45%** (was 25%) | $40M–$80M |
-| 🚀 Explosive viral (mainstream press + cultural moment) | **25%** (was 5%) | $80M–$150M+ |
-| **Expected value (probability-weighted)** | — | **$35M–$55M** |
-
-### Why the Distribution Shifted
-
-The "fizzle" scenario (8%, was 30%) dropped dramatically because:
-1. **Dual viral vectors** — if influencer outreach fails, organic "watch what I typed" content has independent viral potential
-2. **Daily habit formation** — chat tasks create daily use, not one-time use
-3. **Broader TAM** — not dependent on creators/marketers; anyone with tasks is a user
-
-The "explosive" scenario (25%, was 5%) jumped because:
-1. **"Just tell it what you want"** is a message that resonates with mainstream (non-tech) audiences
-2. **Every user generates shareable moments** by default (vs. only users who create content)
-3. **Prerequisite detection creates "magic moments"** that drive word-of-mouth
-4. Comparable to ChatGPT's "ask anything" moment — "do anything" is the next iteration
+| 🔴 No viral breakout (Conservative) | **8%** | $2.2M |
+| 🟡 Moderate viral (2-3 influencer hits + organic) | **20%** | $10M–$25M |
+| 🟢 Strong viral (5+ influencer hits + self-improving narrative) | **45%** | $40M–$80M |
+| 🚀 Explosive viral (mainstream press + "self-improving AI" cultural moment) | **27%** | $80M–$150M+ |
+| **Expected value (probability-weighted)** | — | **$38M–$60M** |
 
 ---
 
-## Valuation Implications (Revised)
+## The Honest Floor and Ceiling
 
-### Conservative Scenario
-| Metric | Y3 | Y5 |
-|--------|-----|-----|
-| ARR | $55M | $280M |
-| Revenue Multiple (10-15x) | $550M–$825M | $2.8B–$4.2B |
+**Floor (Conservative Y1):** $2.2M revenue, $1.7M net income, $26M–$33M valuation. You're profitable from M3. You have a real product with defensible patents. This is a very good business.
 
-### Viral Scenario
-| Metric | Y3 | Y5 |
-|--------|-----|-----|
-| ARR | $800M | $2.1B |
-| Revenue Multiple (10-15x) | $8B–$12B | $21B–$31.5B |
-| Net Income Multiple (20-25x) | $8.7B–$10.9B | $24.4B–$30.5B |
+**Ceiling (Viral Y5):** $2.2B revenue, $1.3B net income, $22B–$37B valuation. You've built the "Google of human intent." This requires perfect execution, timing, AND luck.
 
-At viral Y5 targets, Glass AI is a **$20B+ company** — driven by the insight that the best interface is no interface, just language.
+**Realistic middle (probability-weighted Y3):** $80M–$200M revenue, $30M–$80M net income, $800M–$3B valuation. This is a unicorn outcome — difficult but achievable with strong execution and some viral lift.
+
+**What makes the self-improving platform unique:** The data moat compounds. By Y3, you have 250K+ learned skills and billions of intent records. Even if a well-funded competitor launches an identical product, they start with zero skills and zero intent data. Your day-1 advantage grows with time, not shrinks. This is the structural argument for the platform premium on valuation multiples.
 
 ---
 
-## The Honest Take (Revised)
+## Filing Note
 
-The universal task interface changes this from "plausible viral SaaS" to "plausible platform shift." The key difference:
+Financial projections updated to reflect:
+- **Patent Claims 49-50**: Network-Effect Skill Learning Loop
+- **Patent Claim 51**: Human Intent Corpus
+- New revenue stream: Intent Data Licensing (Y3+)
+- Year-by-year detail for both scenarios
 
-**Before:** We were building a very good AI agent platform with strong viral mechanics. Comparable to Canva or Notion's trajectory.
-
-**After:** We're building the **natural language operating layer for the internet.** Comparable to how Google became the interface for information, or how Uber became the interface for transportation.
-
-The probability-weighted expected Y1 revenue shifted from $10M–$18M to **$35M–$55M.** Not because the product changed — but because we identified that what we've built is categorically different from what we thought we built.
-
-The $2.2M conservative floor is still your floor. You're profitable regardless. But the ceiling just got a lot higher.
+See `patent-provisional-application-UNIFIED.md` (52 total claims: 8 independent + 44 dependent).
 
 ---
 
 *Last updated: March 14, 2026*  
-*Revision: v2.0 — Universal Task Interface update*  
-*Previous version: v1.0 (pre-chat-task-discovery)*
+*Revision: v3.0 — Self-Improving Platform + Year-by-Year Detail*  
+*Previous versions: v2.0 (Universal Task Interface), v1.0 (pre-chat-task-discovery)*
