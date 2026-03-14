@@ -16,6 +16,7 @@ import {
   ArrowRight,
   Eye,
 } from "lucide-react";
+import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
 import { startGuidance, endSession, isChromeExtension, showHighlightsViaExtension, clearHighlightsViaExtension } from "@/lib/extension-bridge";
 import { toast } from "sonner";
@@ -808,6 +809,10 @@ export default function FloatingChatPanel({
                   onKeyDown={(e) => e.key === "Enter" && handleSend()}
                   placeholder="Ask anything or describe your task..."
                   className="flex-1 px-3 py-2 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+                  disabled={isLoading}
+                />
+                <VoiceInputButton
+                  onTranscript={(text) => { setQuery(text); setTimeout(() => handleSend(), 100); }}
                   disabled={isLoading}
                 />
                 <button
