@@ -449,7 +449,7 @@ What if AI could just... watch me work and handle it?
 
 That's Glass AI.
 
-🔗 Try it free: innov8.healthcare
+🔗 Try it free: glassai.dev
 🏆 We're live on Product Hunt: [LINK]
 
 If you've ever felt like you spend more time managing your tools than doing actual work — this is for you.
