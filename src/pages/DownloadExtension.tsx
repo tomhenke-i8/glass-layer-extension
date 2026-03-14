@@ -3,7 +3,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { motion } from "framer-motion";
 import {
   Download, Chrome, FolderOpen, Puzzle, CheckCircle, ArrowLeft,
-  RefreshCw, AlertTriangle, Shield, Zap, Globe, ExternalLink, Clock, Sparkles
+  RefreshCw, AlertTriangle, Shield, Zap, Globe, ExternalLink, Clock, Sparkles,
+  Monitor, Apple, Laptop
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
