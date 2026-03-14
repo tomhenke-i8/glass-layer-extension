@@ -50,6 +50,7 @@ import RoadmapPage from "@/pages/RoadmapPage";
 import HelpButton from "@/components/HelpButton";
 import TermsPage from "@/pages/TermsPage";
 import ProductSpecsPage from "@/pages/ProductSpecsPage";
+import PlansPage from "@/pages/PlansPage";
 
 const queryClient = new QueryClient();
 
