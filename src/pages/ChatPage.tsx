@@ -99,6 +99,7 @@ export default function ChatPage() {
         steps: steps.length > 0 ? steps : undefined,
       };
       setMessages((prev) => [...prev, assistantMsg]);
+      triggerCascade("first_chat");
 
       // Auto-activate first step
       if (steps.length > 0) {
