@@ -253,7 +253,7 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
                     ))}
                   </ul>
                   {opt.note && active && (
-                    <p className="text-[10px] text-amber-500 mt-2 flex items-center gap-1">
+                    <p className="text-[10px] text-destructive mt-2 flex items-center gap-1">
                       <Shield className="w-3 h-3" /> {opt.note}
                     </p>
                   )}
