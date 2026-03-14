@@ -392,6 +392,9 @@ interface AgentRunRequest {
   template_json?: Record<string, unknown>;
   persona?: string;
   context?: string;
+  workflow_id?: string;
+  workflow_step_index?: number;
+  parent_run_id?: string;
 }
 
 // ═══════════════════════════════════════════════════════════════════
