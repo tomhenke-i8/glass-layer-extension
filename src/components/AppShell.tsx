@@ -224,9 +224,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <button
           onClick={() => setProMode(!proMode)}
           className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
+          title={proMode ? "Switch to simple mode with fewer menu items" : "Show all tools, insights, and settings"}
         >
           {proMode ? <ToggleRight className={cn("h-4 w-4", accent.activeText)} /> : <ToggleLeft className="h-4 w-4" />}
           <span>{proMode ? (isOpenClaw ? "Full Access" : "Advanced") : "Simple"}</span>
+          <span className="ml-auto text-[10px] text-muted-foreground/50">{proMode ? "all tools" : "core only"}</span>
         </button>
 
         <div className="flex items-center gap-1">

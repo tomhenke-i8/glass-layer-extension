@@ -150,7 +150,7 @@ export default function MarketplacePage() {
         ) : (
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <Lock className="h-4 w-4" />
-            <span>Publishing requires <Link to="/billing" className="text-primary underline">Pro+</Link></span>
+            <span>Publishing requires <Link to="/auth" className="text-primary underline">Pro+</Link></span>
           </div>
         )}
       </div>

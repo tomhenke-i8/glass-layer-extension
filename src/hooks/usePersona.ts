@@ -34,9 +34,9 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
     tagline: "Glass helps you live better",
     navLabels: {
       home: "Home",
-      contacts: "People",
+      contacts: "Friends & Family",
       tasks: "My Creations",
-      schedule: "Schedule",
+      schedule: "Calendar",
       chat: "Ask Glass",
     },
     navRoutes: {

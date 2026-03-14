@@ -47,6 +47,7 @@ import LaunchCommandPage from "@/pages/LaunchCommandPage";
 import SupportPage from "@/pages/SupportPage";
 import RoadmapPage from "@/pages/RoadmapPage";
 import HelpButton from "@/components/HelpButton";
+import TermsPage from "@/pages/TermsPage";
 
 const queryClient = new QueryClient();
 
@@ -68,6 +69,7 @@ const App = () => (
               <Route path="/download" element={<DownloadExtension />} />
               <Route path="/demo" element={<DemoPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
+              <Route path="/terms" element={<TermsPage />} />
               <Route path="/support" element={<SupportPage />} />
               <Route path="/roadmap" element={<RoadmapPage />} />
               <Route path="/book/:slug" element={<PublicBookingPage />} />

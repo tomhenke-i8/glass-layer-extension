@@ -18,7 +18,8 @@ const Navbar = () => {
     { href: "#features", label: "Features", isAnchor: true },
     { href: "#usecases", label: "Use Cases", isAnchor: true },
     { href: "/demo", label: "Demo", isAnchor: false },
-    { href: "/chat", label: "Chat", isAnchor: false },
+    { href: "/marketplace", label: "Marketplace", isAnchor: false },
+    { href: "/billing", label: "Pricing", isAnchor: false },
     ...(user ? [{ href: "/dashboard", label: "Dashboard", isAnchor: false }] : []),
   ];
 
