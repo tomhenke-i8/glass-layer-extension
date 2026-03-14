@@ -80,6 +80,13 @@ const artifacts: ArtifactItem[] = [
     icon: BarChart3,
     status: "complete" as const,
   },
+  {
+    title: "Influencer Outreach Templates",
+    path: "/docs/influencer-outreach-template.md",
+    description: "OpenClaw-first narrative — tech & non-tech variants, follow-up sequence, personalization checklist",
+    icon: Megaphone,
+    status: "complete" as const,
+  },
 ];
 
 const launchChecklist = [
