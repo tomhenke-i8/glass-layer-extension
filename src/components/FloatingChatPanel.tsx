@@ -16,6 +16,7 @@ import {
   ArrowRight,
   Eye,
 } from "lucide-react";
+import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
 import { startGuidance, endSession, isChromeExtension, showHighlightsViaExtension, clearHighlightsViaExtension } from "@/lib/extension-bridge";
 import { toast } from "sonner";
