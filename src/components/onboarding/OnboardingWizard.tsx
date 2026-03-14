@@ -54,8 +54,8 @@ export default function OnboardingWizard({ onComplete, onSkip, isSaving }: Onboa
   const back = () => setStepIndex((i) => Math.max(i - 1, 0));
 
   const finish = async () => {
-    // Only send fields that exist as DB columns — strip client-only suggestion toggles
-    const { suggest_tools, suggest_shortcuts, suggest_alternatives, suggest_agents, ...dbPrefs } = prefs;
+    // Only send fields that exist as DB columns — strip client-only toggles
+    const { suggest_tools, suggest_shortcuts, suggest_alternatives, suggest_agents, active_surfaces, ...dbPrefs } = prefs;
     await onComplete({
       ...dbPrefs,
       onboarding_completed: true,
