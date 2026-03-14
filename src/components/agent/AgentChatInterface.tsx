@@ -18,6 +18,7 @@ interface ChatMessage {
   role: "user" | "assistant" | "system";
   content: string;
   timestamp: Date;
+  outreachData?: any;
 }
 
 const QUICK_TASKS = [
