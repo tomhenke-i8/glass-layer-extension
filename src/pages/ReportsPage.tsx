@@ -1,11 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { fetchReports, generateDailyReport } from "@/lib/api";
-import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb, Settings2 } from "lucide-react";
+import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb, Settings2, ArrowRight, Bot } from "lucide-react";
 import ScribeActivity from "@/components/reports/ScribeActivity";
 import { ReportsSkeleton } from "@/components/PageSkeletons";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 interface TipSectionProps {
@@ -74,10 +74,29 @@ export default function ReportsPage() {
       {isLoading ? (
         <ReportsSkeleton />
       ) : reports.length === 0 ? (
-        <div className="rounded-xl border border-border/50 bg-card p-12 text-center">
-          <Sparkles className="mx-auto mb-4 h-8 w-8 text-accent" />
-          <p className="text-lg font-semibold">No reports yet</p>
-          <p className="mt-1 text-muted-foreground">Complete some coaching sessions, then generate your first daily report.</p>
+        <div className="rounded-xl border border-dashed border-border bg-card p-12 text-center space-y-4">
+          <div className="mx-auto w-14 h-14 rounded-2xl bg-primary/10 flex items-center justify-center">
+            <Sparkles className="w-7 h-7 text-primary" />
+          </div>
+          <div>
+            <h3 className="text-lg font-semibold text-foreground">No reports yet</h3>
+            <p className="text-sm text-muted-foreground max-w-sm mx-auto mt-1">
+              Reports are AI-generated summaries of your activity. Run a few agent tasks first, then generate your first daily briefing.
+            </p>
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2 justify-center">
+            <Button onClick={() => mutation.mutate()} disabled={mutation.isPending} className="gap-2">
+              <Sparkles className="h-4 w-4" />
+              {mutation.isPending ? "Generating..." : "Generate First Report"}
+            </Button>
+            <Link to="/agent">
+              <Button variant="outline" className="gap-2 w-full">
+                <Bot className="h-4 w-4" />
+                Run an Agent First
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          </div>
         </div>
       ) : (
         <div className="space-y-4">

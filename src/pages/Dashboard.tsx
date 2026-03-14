@@ -10,6 +10,7 @@ import PersonalHome from "@/components/home/PersonalHome";
 import ProfessionalHome from "@/components/home/ProfessionalHome";
 import OpenClawHome from "@/components/home/OpenClawHome";
 import { HubHandoffBanner } from "@/components/HubHandoffBanner";
+import FirstRunTour from "@/components/onboarding/FirstRunTour";
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -42,14 +43,13 @@ export default function Dashboard() {
     );
   }
 
-  // Go straight to persona-specific home — no gate, no empty shell
-  // New users default to Personal (most universal). They discover other modes organically.
   const HomeComponent = persona === "openclaw" ? OpenClawHome
     : persona === "professional" ? ProfessionalHome
     : PersonalHome;
 
   return (
     <>
+      <FirstRunTour />
       <HubHandoffBanner />
       <HomeComponent displayName={profile?.display_name || undefined} />
     </>
