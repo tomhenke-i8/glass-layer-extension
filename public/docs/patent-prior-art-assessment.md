@@ -1,4 +1,4 @@
-# COMPREHENSIVE PATENT CLAIMS — Prior Art Assessment & Unified List
+# COMPREHENSIVE PATENT CLAIMS — Prior Art Assessment & Strategy
 
 ## For Attorney Review
 
@@ -8,229 +8,156 @@
 
 ## PART 1: PRIOR ART ASSESSMENT — ALL CLAIMS
 
-### Original Claims 1–19 Prior Art Analysis
-
-#### Claim 1(a) / Claim 4 — Conversational Intent Resolution Engine (3–5 question clarification, 80+ task templates)
+### Claim 1 — Autonomous Outcome Generation System (Core Engine)
 
 **Prior Art Found:**
-- **US12057116** — "Intent Disambiguation within a Virtual Agent Platform" — Covers intent disambiguation in virtual agents but focuses on selecting among pre-existing intents from user utterance, NOT on structured multi-question clarification dialogues that *construct* a task specification from scratch.
-- **US12380881** (Microsoft, 2025) — "Prompt Generation for Guided Custom ML Collaboration" — Covers a system that generates questions based on a task and collaborates with users. **This is the closest prior art.** However, it focuses on ML model training collaboration, not autonomous task execution.
-- **US11983746B2** — "Intent Suggestion in Text-Based Conversational Experience" — Covers suggesting intents to users, not conducting structured clarification to build executable task specs.
+- **US12057116** — "Intent Disambiguation within a Virtual Agent Platform" — Covers selecting among pre-existing intents, NOT constructing task specifications from scratch via structured dialogue.
+- **US12380881** (Microsoft, 2025) — "Prompt Generation for Guided Custom ML Collaboration" — Covers question-generation for ML training collaboration. **Closest prior art** but different domain (ML model training vs. autonomous task execution).
+- **US12235933B2** — "Increasing Trust Formation for Autonomous Agents" — Covers statistical trust formation, NOT per-task-type escalation ladders with configurable thresholds and user-initiated demotion.
+- **Google Project Jarvis/Mariner** — DOM-injection browser automation. Single-surface only, no skill graph architecture.
+- **Anthropic Claude Computer Use** — Vision-only pixel-based approach. Single modality, no overlay projection.
 
-**Assessment:** 🟡 MODERATE RISK. The core concept of "ask clarifying questions → build task spec" is well-established in conversational AI. **Recommendation:** Narrow the claim to emphasize the *combination* of (a) selecting from 80+ pre-configured templates, (b) producing a structured JSON payload for autonomous execution, and (c) the specific 3–5 question adaptive dialogue with confidence thresholds. The template library aspect adds novelty.
+**Assessment:** 🟡 MODERATE RISK for individual components. 🟢 LOW RISK for the *combination* of all six subsystems in a unified independent claim. No prior art covers the complete system.
 
 ---
 
-#### Claim 1(b) / Claims 5, 13 — Multi-Modal AI Generation Pipeline (tiered models → functional outputs)
+### Claim 2 — Glass Layer (Removable Simplification Layer)
 
 **Prior Art Found:**
-- **US20230343044A1** — "Multimodal Procedural Guidance Content Creation" — Covers multimodal content creation but for procedural guidance documentation, not autonomous generation of functional web pages, legal docs, and videos from conversational input.
-- **US12536233B1** (Google, 2025) — "AI-Generated Content Page Tailored to a Specific User" — Covers dynamically generating content pages for search results. **Relevant** but differs in that Google's system generates pages from search queries for search result display, while our system generates self-contained shareable outputs from conversational task specifications.
-- **US11922550B1** — "Hierarchical Text-Conditional Image Generation" — Covers image generation, not multi-format output generation.
+- **US12210592B1** — "Transparently Encapsulated AI" — "Transparent" means "explainable" in their patent; in ours, it means "removable/see-through to the raw engine." Fundamentally different concept.
+- **US11270214B1** — "Ethical AI Through Explanations" — Adds explanation layers to AI, NOT a removable simplification layer.
+- **US9158438B2** — "Multi-level User Interface Theming Engine" — Covers visual theming only, NOT behavioral/tonal adaptation with faithful subset guarantee.
 
-**Assessment:** 🟢 LOW RISK. No prior art covers the specific combination of tiered AI model selection + structured task specification input + multiple output format generation (web pages, legal docs, video, workflows) as a unified pipeline. The tiered model selection based on subscription tier is novel.
+**Assessment:** 🟢 **VERY LOW RISK — STRONGEST NOVEL CLAIM.** No prior art covers: (a) a removable simplification layer, (b) over an autonomous execution engine, (c) with a verifiable faithful subset property, (d) where removing the layer exposes identical code paths. This is genuinely novel and non-obvious.
 
 ---
 
-#### Claim 1(c) / Claims 6, 14 — Browser-Level Action Execution Engine (42+ skill graph, DOM-level, circumventing API restrictions)
+### Claim 3 — Hybrid Zero-Integration Execution + Desktop Overlay
 
 **Prior Art Found:**
-- **Google Project Jarvis/Mariner** — Uses DOM-injection for browser automation. Well-documented but focuses on single-surface (browser only) execution. No patent filing found that claims the specific skill graph architecture.
-- **Anthropic Claude Computer Use** — Uses pixel/vision-based approach. Architecturally different (vision-only vs. our hybrid DOM + vision).
-- **WO2025024177A1** — "Browser Security via DOM Manipulation" — Covers browser security through DOM manipulation, not autonomous task execution.
-- **US12346713B1** — "Unified AI Agent, RPA Robot, and Agentic Orchestration" — Covers a unified agent framework but in the context of RPA process development, not browser-level consumer task execution.
-- **arxiv:2602.20867** — "SoK: Agentic Skills — Beyond Tool Use in LLM Agents" — Academic survey of agentic skills. Documents the concept of skill graphs but as a survey, not a specific implementation.
-- **ActionEngine (arxiv:2602.20502)** — "Reactive to Programmatic GUI Agents via State Machine Memory" — Covers GUI agent execution with state machine memory. Different architecture (state machines vs. skill graphs).
+- **Google Jarvis/Mariner** — DOM-only. No vision, no overlay projection.
+- **Anthropic Claude Computer Use** — Vision-only. No DOM interaction, no overlay.
+- **DirectShell** (Feb 2026) — Accessibility layer only. Single modality.
+- **AlphaBOLD** (Jan 2026) — Screen-reading AI. Vision-only, local-only.
 
-**Assessment:** 🟡 MODERATE RISK. Browser DOM automation by AI agents is an active patent battleground (Google vs. Anthropic). **Recommendation:** The specific claim of "42+ discrete skills" organized into cognitive and action categories, combined with the Shadow DOM overlay approach, provides differentiation. Emphasize the *structured skill graph topology* rather than just "DOM-level interaction." Consider whether "circumventing API restrictions" language could create enforcement issues — attorneys should review.
+**Assessment:** 🟢 LOW RISK. The *hybrid combination* of DOM + Vision + Accessibility + transparent overlay projection across browser + desktop surfaces is architecturally distinct from all identified prior art. Each does one modality; we combine three with a novel output mechanism (overlay projection).
 
 ---
 
-#### Claim 1(d) / Claims 8, 16 — Consent-Gated Trust Escalation (Manual → Supervised → Autonomous)
+### Claim 4 — Glass Native (Embeddable Intelligence Distribution)
 
 **Prior Art Found:**
-- **US12235933B2** — "Increasing Trust Formation and Reducing Oversight Costs for Autonomous Agents" — **MOST RELEVANT PRIOR ART.** This patent covers trust formation for autonomous agents with reduced oversight. However, it uses statistical/probabilistic trust scoring, NOT a per-task-type escalation ladder with configurable thresholds and user-initiated demotion.
-- **US20240371375A1** (Google) — "Semi-Delegated Calling by Automated Assistant" — Covers semi-delegated actions (some autonomous, some requiring human) in phone calls. Different domain (telephony vs. browser actions) and mechanism (pre-configured delegation vs. earned escalation).
-- **Ken Schachter "Earned Autonomy" (Feb 2026)** — Blog post describing a similar earned trust concept for AI agents. Not a patent but demonstrates the concept is becoming known. **File promptly.**
+- **ActivationKit** (HN, March 2026) — AI tours via script tag. Similar deployment but lacks: autonomous engine underneath, coaching-to-tour persistence, white-label branding. **No patent filing found.**
+- **D-ID Agents Embed** — Video avatar AI agents via script tag. Different domain (video avatars vs. browser automation).
+- **Embeddable.com** — AI agents for SaaS onboarding. API-based, not DOM-level.
 
-**Assessment:** 🟡 MODERATE RISK. US12235933B2 is close. **Recommendation:** Differentiate by emphasizing: (a) per-task-type granularity (not system-wide trust), (b) configurable threshold (default 5 successful runs), (c) user-initiated manual demotion at any time, (d) immutable audit trail with consent timestamps and screenshots per action, and (e) the three-tier model (Manual/Supervised/Autonomous) rather than a continuous trust score. The *combination* of these elements is novel.
+**Assessment:** 🟢 LOW RISK but ⚠️ **TIME-SENSITIVE**. The coaching-to-tour persistence mechanism is highly novel. File before ActivationKit patents similar approaches.
 
 ---
 
-#### Claim 1(e) / Claims 9, 17 — Viral Distribution Infrastructure (shareable URLs, OG meta tags, one-click remix)
+### Claim 5 — Cross-Surface Session Unification
 
 **Prior Art Found:**
-- **US10805367B2** — "Systems and Methods for Sharing Content" — Covers content sharing in social networking but focuses on sharing existing user content, not AI-generated functional outputs with embedded remix capability.
-- **US11106877B2** — "Dynamic Text Generation for Social Media Posts" — Covers generating social media text, not shareable functional outputs (web pages, documents) with derivative creation.
-- **US12536233B1** (Google) — "AI-Generated Content Page Tailored to Specific User" — Generates pages but for search results, not user-created shareable outputs with remix loops.
+- No direct prior art found for unifying browser and desktop AI coaching sessions in an identical schema with protocol-prefix convention.
+- **General cross-device sync** — Well-established concept but typically for data sync, not AI coaching session unification with trust score aggregation.
 
-**Assessment:** 🟢 LOW RISK. The specific viral loop of AI-generated functional output → shareable URL with OG tags → persistent attribution footer → one-click "remix" derivative creation → new user acquisition is novel. No prior art combines all these elements for autonomous AI-generated content.
-
----
-
-#### Claim 1(f) / Claims 7, 15 — Unified Multi-Surface Architecture (web + extension + desktop, common engine, seamless handoff)
-
-**Prior Art Found:**
-- **US11093200** — "Unified Desktop Triad Control UI" — Covers a unified interface for application launchers, not autonomous AI agent execution across surfaces.
-- **Fellou (March 2026)** — "Spatial Agentic AI Browser" — Covers a spatial browser with automation capabilities but is browser-only (no desktop native app with system-level access). No patent filing found.
-
-**Assessment:** 🟢 LOW RISK. No prior art covers the specific combination of web dashboard + browser extension (Shadow DOM) + native desktop application (with screen capture, clipboard, window detection) sharing a single autonomous execution engine and behavioral memory backend with seamless mid-task handoff between surfaces.
+**Assessment:** 🟢 LOW RISK. The specific combination of protocol-prefixed identifiers, identical schema, and unified trust/analytics is novel.
 
 ---
 
-#### Claim 10 / Claims 11, 18, 19 — Behavioral Memory & Intelligence Layer (interaction patterns, form values, intent prediction, entity extraction, HIPAA)
+### Dependent Claims Assessment Summary
 
-**Prior Art Found:**
-- **US10505959B1** — "Behavioral Profiling Services" — Covers behavioral profiling but for advertising/marketing targeting, not personal AI assistance.
-- **US20190188251A1** — "Cognitive Auto-Fill Content Recommendation" — Covers AI-powered form auto-fill but in a content recommendation context, not integrated with an autonomous agent execution engine.
-- **US11170777** (Google) — "Proactive Caching of Assistant Action Content" — Covers proactive caching for voice assistants. Related but different modality (voice vs. browser context).
-- **BrowserOS "Soul Memory" (March 2026)** — Local-first browser agent memory. Similar privacy-first approach but no autonomous execution engine, no cross-surface unification, no entity extraction/relationship mapping.
-- **Microsoft PlugMem (2026)** — Structured memory for AI agents. Academic research on converting interactions to reusable knowledge. Different architecture (agent-to-agent memory vs. user behavioral memory).
-
-**Assessment:** 🟡 MODERATE RISK for individual components (auto-fill, behavioral profiling are well-patented areas). 🟢 LOW RISK for the *combination* of all components within an autonomous agent context with HIPAA compliance and cross-surface memory sharing. **Recommendation:** The claim is strongest when emphasizing the integration of ALL components (patterns + form values + intent prediction + entity extraction + semantic search + HIPAA) into a unified intelligence layer for autonomous execution.
-
----
-
-### Addendum Claims 20–31 Prior Art Analysis
-
-#### Claim 20 — Glass Layer Architecture (removable simplification layer with verifiable transparency)
-
-**Prior Art Found:**
-- **US12210592B1** — "Transparently Encapsulated AI" — Covers transparent AI encapsulation for model explainability. Different concept: "transparent" means "explainable" in their patent; in ours, "transparent" means "removable/see-through to the raw engine."
-- **US11270214B1** — "Ethical AI Through Explanations by Coupling Non-Interpretable and Interpretable Systems" — Covers adding explanation layers to AI. Not a removable simplification layer over an autonomous engine.
-
-**Assessment:** 🟢 VERY LOW RISK. **This is your strongest novel claim.** No prior art covers: (a) a removable simplification layer, (b) over an autonomous execution engine, (c) with a verifiable faithful subset property, (d) where removing the layer exposes identical code paths. This is genuinely novel and non-obvious.
-
----
-
-#### Claim 21 — Embeddable Intelligence Distribution (Glass Native / script tag injection / coaching-to-tour)
-
-**Prior Art Found:**
-- **ActivationKit (HN, March 2026)** — AI agent replacing manual tooltip tours via script tag. Similar deployment model but lacks: autonomous engine underneath, coaching-to-tour persistence, white-label branding. No patent filing found.
-- **D-ID Agents Embed** — Single script tag AI agent embed. Focuses on video avatar agents, not browser automation or guided tours.
-- **Embeddable.com** — AI agents for SaaS onboarding. Similar concept but API-based, not DOM-level browser automation.
-
-**Assessment:** 🟢 LOW RISK but ⚠️ TIME-SENSITIVE. The coaching-to-tour persistence mechanism (converting live AI coaching into replayable tours) is highly novel. File before ActivationKit or similar companies patent similar approaches.
+| # | Claim Summary | Risk | Key Prior Art |
+|---|---------------|------|---------------|
+| 6 | Tiered model selection by subscription | 🟢 | No direct match |
+| 7 | Self-contained responsive HTML output | 🟢 | US12536233B1 (Google — different context) |
+| 8 | Proactive suggestions during clarification | 🟢 | US11983746B2 (different architecture) |
+| 9 | Screenshot audit after each skill invocation | 🟢 | Novel combination with skill graph |
+| 10 | Per-task trust tracking + immutable audit | 🟡 | US12235933B2 (different mechanism) |
+| 11 | Behavioral memory across surfaces | 🟡 | US10505959B1, BrowserOS Soul Memory |
+| 12 | View count tracking for outputs | 🟢 | Standard but novel in context |
+| 13 | Three persona configurations | 🟢 | US8037150B2 (comms only, not agents) |
+| 14 | Autonomy Dial as composable layer | 🟢 | Novel composability concept |
+| 15 | Desktop companion with overlay | 🟢 | No combined prior art |
+| 16 | Closed-loop retry/alternative | 🟢 | Novel self-correcting guidance |
+| 17 | Clipboard intelligence + source attribution | 🟢 | Novel provenance chain for AI |
+| 18 | Global hotkey invocation | 🟢 | Standard mechanism, novel context |
+| 19 | Cross-product ecosystem memory bridge | 🟢 | SAMEP (different — cross-agent vs cross-product) |
+| 20 | Proactive intent prediction + local cache | 🟡 | US11170777 (Google — different modality) |
+| 21 | Multi-agent daily synthesis | 🟢 | Novel in personal productivity context |
+| 22 | Sensitivity-based memory tiering | 🟡 | arxiv:2602.17913 (different focus) |
+| 23 | Outcome-centric interaction paradigm | 🟢 | Novel totality |
+| 24 | Agent marketplace with browser execution | 🟡 | Microsoft Copilot marketplace (API-level only) |
+| 25 | Bidirectional analytics for Glass Native | 🟢 | Standard analytics, novel context |
+| 26 | Local file system scanner | 🟢 | Novel safety-bounded approach |
 
 ---
 
-#### Claim 22 — Hybrid Zero-Integration Execution (DOM + Vision + Accessibility, no API required)
+## PART 2: PRIORITY FILING ORDER
 
-**Prior Art Found:**
-- **Google Jarvis/Mariner** — DOM-only approach
-- **Anthropic Claude Computer Use** — Vision-only approach
-- **DirectShell (Martin Gehrken, Feb 2026)** — "Universal Application Control Through the Accessibility Layer" — Uses accessibility layer for application control. Single modality.
-- **AlphaBOLD demo (Jan 2026)** — Screen-reading AI automation. Vision-only, local-only.
-
-**Assessment:** 🟢 LOW RISK. The *hybrid combination* of all three modalities (DOM + Vision + Accessibility) across two surfaces (browser + desktop) with a unified backend is novel. Each modality alone has prior art; the combination does not.
-
----
-
-#### Claims 23–31 — Dependent Claims
-
-**Assessment Summary:**
-- **Claim 23** (Three personas) — 🟢 LOW RISK. Prior art for UI personas exists but not over an autonomous agent engine.
-- **Claim 24** (Autonomy Dial as composable layer) — 🟢 LOW RISK. The concept of composable, independent trust layers is novel.
-- **Claim 25** (Bidirectional analytics for Glass Native) — 🟢 LOW RISK. Standard analytics but in novel context.
-- **Claim 26** (Cross-product ecosystem memory bridge) — 🟢 LOW RISK. Federated learning patents exist but cross-product behavioral memory bridging within a proprietary ecosystem is distinct.
-- **Claim 27** (Agent marketplace with browser-level execution) — 🟡 MODERATE RISK. Microsoft Copilot marketplace, MarketClaw exist. Differentiate via browser-level execution (not API-level) and trust inheritance model.
-- **Claim 28** (Proactive intent prediction with local cache) — 🟡 MODERATE RISK. US11170777 (Google) covers proactive caching. Differentiate via DOM-based page context analysis + IndexedDB + autonomous agent integration.
-- **Claim 29** (Multi-agent daily synthesis) — 🟢 LOW RISK. Multi-agent systems exist but automated daily behavioral synthesis with consensus aggregation for personal productivity is novel.
-- **Claim 30** (Memory tiering with sensitivity-based expiration) — 🟡 MODERATE RISK. Memory tiering exists in academic literature (arxiv:2602.17913). Differentiate via sensitivity classification tied to data type (PII, OTP, patterns) rather than query relevance.
-- **Claim 31** (Outcome-centric interaction paradigm) — 🟢 LOW RISK. "Outcome engine" concept is novel in its totality — system autonomously selects surface, model, skills, and format.
+| Priority | Claim | Rationale |
+|----------|-------|-----------|
+| 🔴 **IMMEDIATE** | Claim 2 (Glass Layer) | Strongest novelty, no meaningful prior art |
+| 🔴 **IMMEDIATE** | Claim 4 (Glass Native) | Time-sensitive — competitors emerging |
+| 🟠 **HIGH** | Claim 3 (Hybrid Execution + Overlay) | Strong novelty, active patent battleground |
+| 🟠 **HIGH** | Claim 5 (Cross-Surface Unification) | Novel, low risk |
+| 🟡 **STANDARD** | Claim 1 (Core Engine) | Broad claim needs careful prosecution |
+| 🟡 **STANDARD** | Claim 23 (Outcome-Centric) | High strategic value |
 
 ---
 
-## PART 2: UNIFIED CLAIMS LIST WITH RISK RATINGS
+## PART 3: LANGUAGE WARNINGS
 
-### Independent Claims
+1. **"Operating independently of API availability"** — Use instead of "circumventing API restrictions" throughout. Avoids ToS violation interpretation.
 
-| # | Claim | Risk | Key Prior Art to Distinguish From |
-|---|-------|------|----------------------------------|
-| 1 | System for autonomous outcome generation (CIRE + MAIGP + BLAEE + Earned Trust + Viral + Unified Surface) | 🟡 | US12235933B2 (trust), US12380881 (guided ML collab) |
-| 2 | Method for autonomous outcome generation (method version of Claim 1) | 🟡 | Same as Claim 1 |
-| 3 | Non-transitory computer-readable medium (medium version of Claim 1) | 🟡 | Same as Claim 1 |
-| **20** | **Glass Layer — removable simplification layer with verifiable transparency** | **🟢** | **US12210592B1 (different "transparency" definition)** |
-| **21** | **Embeddable Intelligence Distribution (Glass Native)** | **🟢⚠️** | **ActivationKit (no patent yet — FILE FAST)** |
-| **22** | **Hybrid Zero-Integration Execution (DOM + Vision + Accessibility)** | **🟢** | **Google Jarvis (DOM-only), Anthropic (Vision-only)** |
+2. **Numeric specificity** — Replace:
+   - "42 discrete skills" → "a plurality of discrete skills"
+   - "3 to 5 questions" → "a plurality of clarifying questions"
+   - "80 pre-configured task templates" → "a library of pre-configured task templates"
+   - "5 successful runs" → "a configurable threshold"
 
-### Dependent Claims
-
-| # | Depends On | Claim Summary | Risk |
-|---|-----------|---------------|------|
-| 4 | 1 | 80+ task templates with clarifying questions | 🟡 |
-| 5 | 1 | Responsive web pages with OG tags + WCAG | 🟢 |
-| 6 | 1 | Shadow DOM overlay for browser extension | 🟢 |
-| 7 | 1 | Desktop app: screen capture, clipboard, window detection | 🟢 |
-| 8 | 1 | Per-task-type trust tracking + immutable audit table | 🟡 |
-| 9 | 1 | Persistent footer with attribution + remix CTA | 🟢 |
-| 10 | 1 | Behavioral memory: patterns, form values, intent prediction, entities, semantic search | 🟡 |
-| 11 | 10 | HIPAA-compliant mode + PII masking + retention policies | 🟢 |
-| 12 | 2 | Method: 80+ task templates | 🟡 |
-| 13 | 2 | Method: responsive pages with OG + WCAG | 🟢 |
-| 14 | 2 | Method: Shadow DOM overlay | 🟢 |
-| 15 | 2 | Method: desktop system-level access | 🟢 |
-| 16 | 2 | Method: per-task trust + audit table | 🟡 |
-| 17 | 2 | Method: viral distribution infrastructure | 🟢 |
-| 18 | 2 | Method: behavioral memory layer | 🟡 |
-| 19 | 18 | Method: HIPAA + PII masking | 🟢 |
-| **23** | **20** | **Three personas (Personal/Professional/OpenClaw)** | **🟢** |
-| **24** | **20** | **Product-level Autonomy Dial (Companion → Co-Pilot → Autopilot) as composable layer** | **🟢** |
-| **25** | **21** | **Bidirectional analytics for Glass Native** | **🟢** |
-| **26** | **22** | **Cross-product ecosystem memory bridge** | **🟢** |
-| **27** | **1** | **Agent marketplace with browser-level execution + trust inheritance** | **🟡** |
-| **28** | **1** | **Proactive intent prediction with local IndexedDB cache** | **🟡** |
-| **29** | **1** | **Multi-agent daily intelligence synthesis** | **🟢** |
-| **30** | **10** | **Sensitivity-based memory tiering + monthly rollup summarization** | **🟡** |
-| **31** | **1** | **Outcome-centric interaction paradigm (end-state input only)** | **🟢** |
+3. **"Trojan Horse"** language in Section 12 — Remove from patent filing entirely. Marketing language, potential enforceability issue.
 
 ---
 
-## PART 3: STRATEGIC RECOMMENDATIONS
+## PART 4: TRADE SECRET VS. PATENT CONSIDERATIONS
 
-### Priority Filing Order
+**Better as trade secrets (don't disclose in patent):**
+- Sensitivity classification algorithms (how PII vs. pattern vs. preference is determined)
+- Intent prediction confidence scoring formulas
+- Trust promotion threshold calculation logic
+- Skill graph dependency topology details
 
-1. **Claim 20 (Glass Layer)** — Strongest novelty, no meaningful prior art. File first.
-2. **Claim 21 (Glass Native)** — Time-sensitive due to ActivationKit emergence. File immediately.
-3. **Claim 22 (Hybrid Zero-Integration)** — Strong novelty in combination claim. Google/Anthropic patent war makes this space hot.
-4. **Claim 31 (Outcome-Centric Paradigm)** — High strategic value, low prior art.
-5. **Claim 24 (Composable Autonomy Dial)** — Novel composability concept.
-
-### Claims Needing Narrowing
-
-- **Claims 1-3** (main independent claims): The breadth of claiming CIRE + MAIGP + BLAEE + Trust + Viral + Unified Surface in a single independent claim is ambitious. Consider whether prosecution would be easier with narrower independent claims for each major subsystem.
-- **Claims 4, 8, 10** (template library, trust tracking, behavioral memory): These overlap with more established prior art. Narrow language to emphasize what makes each specifically different from prior art.
-- **Claims 27, 28, 30** (marketplace, intent prediction, memory tiering): Moderate risk — ensure dependent claim language clearly differentiates from identified prior art.
-
-### Language Warnings
-
-1. **"Circumventing API restrictions"** (Claims 1c, 2e, 3e) — This language could be problematic. It could be interpreted as facilitating Terms of Service violations. Attorney should review and potentially soften to "operating independently of application programming interface availability."
-2. **"42 discrete skills"** — Tying a claim to a specific number may be unnecessarily limiting. Consider "a plurality of discrete skills" or "at least thirty discrete skills" unless the specific number is strategically important.
-3. **"3 to 5 questions"** — Similarly, consider "a plurality of clarifying questions" to avoid being designed around with 6-question systems.
-
-### Trade Secret vs. Patent Considerations
-
-The following may be better protected as trade secrets than disclosed in patent claims:
-- Specific sensitivity classification algorithms (Claim 30)
-- Proactive intent prediction confidence scoring formulas (Claim 28)
-- Trust promotion threshold calculation logic (Claim 8)
-- Skill graph dependency topology (Claim 1c)
-
-Disclosing these in a patent makes them public; trade secret protection may offer stronger long-term competitive advantage for algorithmic details.
+**Better as patents (disclose and claim):**
+- Glass Layer architecture (competitors could independently discover)
+- Hybrid execution architecture (competitors are actively developing single-modality solutions)
+- Overlay projection mechanism (visible to users, reverse-engineerable)
+- Coaching-to-tour persistence (visible feature, easily copied)
 
 ---
 
-## PART 4: DOCUMENTS FOR ATTORNEY
+## PART 5: FREEDOM-TO-OPERATE RISKS
 
-This assessment should be delivered alongside:
+| Area | Risk | Patent | Mitigation |
+|------|------|--------|------------|
+| Browser DOM manipulation | 🟡 | Google Jarvis patents (pending) | Our skill graph + overlay approach is architecturally distinct |
+| Trust escalation | 🟡 | US12235933B2 | Per-task granularity + manual demotion differentiates |
+| Proactive intent prediction | 🟡 | US11170777 (Google) | DOM-based context analysis vs. voice utterance caching |
+| Behavioral profiling | 🟡 | US10505959B1 | Personal AI assistance vs. advertising targeting |
 
-1. **Main Patent Draft** — `public/docs/patent-draft.md` (original Claims 1–19 + specification)
-2. **Patent Addendum** — `public/docs/patent-addendum-glass-layer.md` (Claims 20–31 + Sections 8–19 + additional figures)
-3. **This Document** — Comprehensive prior art assessment + unified claims list + strategic recommendations
-4. **Product Brief** — `public/docs/product-brief.md` (technical architecture reference)
-5. **Glass AI Overview** — `src/docs/glass-ai-overview.md` (product vision and use cases)
+---
 
-Total claim count: **31 claims** (6 independent + 25 dependent)
+## DOCUMENTS FOR ATTORNEY
+
+| # | Document | Contents |
+|---|----------|----------|
+| 1 | `patent-draft.md` | Complete unified patent application — specification (Sections 1–21) + 26 claims (5 independent + 21 dependent) |
+| 2 | `patent-prior-art-assessment.md` | This document — prior art search, risk ratings, strategic recommendations |
+| 3 | `patent-attorney-brief.md` | Attorney engagement brief — questions, filing strategy, priorities, deliverable requests |
+| 4 | `product-brief.md` | Technical product architecture overview |
+| 5 | `glass-ai-overview.md` | Product vision, use cases, competitive positioning |
+
+Total claim count: **26 claims** (5 independent + 21 dependent)
 
 ---
 
