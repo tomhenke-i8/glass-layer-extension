@@ -133,6 +133,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
       return {
         content: data.content || "I'm not sure how to help with that.",
         highlights: data.highlights || [],
+        documentAction: data.documentAction || null,
       };
     } catch (err) {
       console.warn("AI chat error:", err);
