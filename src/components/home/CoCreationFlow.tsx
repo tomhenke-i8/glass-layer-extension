@@ -290,6 +290,42 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
                   </Button>
                 ))}
               </div>
+            ) : q.type === "scenes" ? (
+              <div className="space-y-2">
+                {scenes.map((scene, i) => (
+                  <div key={i} className="flex items-start gap-2 group">
+                    <div className="flex items-center justify-center w-7 h-9 rounded-lg bg-primary/10 text-primary text-xs font-bold shrink-0 mt-0.5">
+                      {i + 1}
+                    </div>
+                    <Input
+                      value={scene}
+                      onChange={e => updateScene(i, e.target.value)}
+                      placeholder={q.scenePlaceholders?.[i] || `Describe scene ${i + 1}...`}
+                      className="flex-1"
+                    />
+                    {scenes.length > 1 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-9 w-9 p-0 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                        onClick={() => removeScene(i)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                {scenes.length < 8 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full text-xs text-muted-foreground border border-dashed border-border hover:border-primary/30 h-9"
+                    onClick={addScene}
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1" /> Add scene
+                  </Button>
+                )}
+              </div>
             ) : q.type === "textarea" ? (
               <Textarea
                 value={answers[q.id] || ""}
