@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ExternalLink, FileText, Shield, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, DollarSign, TrendingUp, Lightbulb } from "lucide-react";
+import { ExternalLink, FileText, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, TrendingUp, Lightbulb, ShieldCheck } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import ViralLaunchPlanner from "@/components/launch/ViralLaunchPlanner";
@@ -12,31 +12,10 @@ import { marked } from "marked";
 
 const artifacts = [
   {
-    title: "Patent Application (UNIFIED)",
-    path: "/docs/patent-provisional-application-UNIFIED.md",
-    description: "52 claims, 8 independent — Universal Task Interface, Glass Layer, Meta-Agent, Earned Trust, Skill Learning Loop, Intent Corpus",
-    icon: Shield,
-    status: "complete" as const,
-  },
-  {
-    title: "Financial Pro Forma v2",
-    path: "/docs/financial-pro-forma.md",
-    description: "Conservative & viral scenarios — updated with chat-task revenue stream",
-    icon: DollarSign,
-    status: "complete" as const,
-  },
-  {
     title: "Virality Marketing Plan v2",
     path: "/docs/virality-marketing-plan.md",
     description: "Dual viral vectors, influencer scripts, day-by-day execution plan",
     icon: TrendingUp,
-    status: "complete" as const,
-  },
-  {
-    title: "Sample Influencer Report (Matt Wolfe)",
-    path: "/docs/sample-influencer-report-matt-wolfe.md",
-    description: "Template report — thumbnail regression, content gaps, revenue opportunities",
-    icon: Lightbulb,
     status: "complete" as const,
   },
   {
@@ -47,38 +26,10 @@ const artifacts = [
     status: "complete" as const,
   },
   {
-    title: "Patent Draft (Original)",
-    path: "/docs/patent-draft.md",
-    description: "Original utility patent draft — superseded by UNIFIED application",
-    icon: Shield,
-    status: "draft" as const,
-  },
-  {
-    title: "Prior Art Assessment",
-    path: "/docs/patent-prior-art-assessment.md",
-    description: "Comprehensive prior art search and differentiation analysis",
-    icon: Shield,
-    status: "complete" as const,
-  },
-  {
-    title: "AI Cost Audit",
-    path: "/docs/ai-cost-audit.md",
-    description: "Model cost analysis and optimization recommendations",
-    icon: FileText,
-    status: "complete" as const,
-  },
-  {
     title: "Pricing Strategy",
     path: "/docs/pricing-strategy.md",
     description: "Hybrid billing model — base tiers, add-ons, competitive positioning",
     icon: FileText,
-    status: "complete" as const,
-  },
-  {
-    title: "Patent Attorney Brief",
-    path: "/docs/patent-attorney-brief.md",
-    description: "Filing instructions and strategy for patent counsel",
-    icon: Shield,
     status: "complete" as const,
   },
   {
@@ -89,9 +40,9 @@ const artifacts = [
     status: "complete" as const,
   },
   {
-    title: "Innovation Log (Patent Candidates)",
-    path: "/docs/innovation-log.md",
-    description: "Living tracker — 9 filed innovations, 3+ candidates for future provisionals",
+    title: "Hype Cycle Assessment",
+    path: "/docs/hype-cycle-assessment.md",
+    description: "Honest beta readiness assessment — what works, what's simulated, what's next",
     icon: Lightbulb,
     status: "complete" as const,
   },
@@ -139,7 +90,7 @@ const devResources = [
   },
   {
     title: "Security & Auth Hardening",
-    icon: Shield,
+    icon: ShieldCheck,
     description: "Check RLS, auth edge cases, input sanitization, and data isolation.",
     content: `Perform a security audit of this application: (1) RLS policies — review every table's Row Level Security. Are there tables with RLS disabled? Can user A access user B's data? Test by querying with different user contexts. (2) Auth edge cases — test expired tokens, password reset flow, double-submit on forms, session fixation. Does the app handle auth errors gracefully? (3) Input sanitization — check for XSS vectors in user-generated content, oversized payloads, SQL injection in search/filter inputs. (4) API exposure — are any edge functions callable without auth? Are there endpoints that return more data than the client needs? (5) Client-side secrets — scan for hardcoded API keys, service role keys, or admin credentials in client code or localStorage. (6) Role-based access — are admin/moderator features properly gated server-side, not just hidden in the UI? Report each finding with severity (Critical/High/Medium/Low) and a specific fix.`,
   },
@@ -169,7 +120,7 @@ const devResources = [
   },
   {
     title: "Legal & Compliance Check",
-    icon: Shield,
+    icon: ShieldCheck,
     description: "Privacy policy, ToS, GDPR, data deletion, and cookie consent.",
     content: `Audit the application for legal and compliance readiness: (1) Privacy policy — is it linked from the footer/settings? Does it accurately describe data collection, storage, third-party sharing, and user rights? (2) Terms of Service — are they accessible before sign-up? Do they cover liability, acceptable use, and termination? (3) Cookie/tracking consent — if using analytics or third-party scripts, is there a consent banner for EU users? Does the app respect "Do Not Track"? (4) Data deletion — can users request account deletion? Does deletion cascade to all user data including backups and third-party integrations? (5) Data portability — can users export their data in a standard format (JSON/CSV)? (6) Industry compliance — if handling health data (HIPAA), financial data (PCI), or children's data (COPPA), are the required safeguards in place? List each gap with regulatory reference and recommended action.`,
   },
