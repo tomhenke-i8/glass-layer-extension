@@ -80,6 +80,13 @@ const artifacts: ArtifactItem[] = [
     icon: BarChart3,
     status: "complete" as const,
   },
+  {
+    title: "Influencer Outreach Templates",
+    path: "/docs/influencer-outreach-template.md",
+    description: "OpenClaw-first narrative — tech & non-tech variants, follow-up sequence, personalization checklist",
+    icon: Megaphone,
+    status: "complete" as const,
+  },
 ];
 
 const launchChecklist = [
@@ -106,6 +113,7 @@ const launchChecklist = [
   { task: "OG meta tags / social previews verified", done: false },
   { task: "Desktop app (Tauri) signed & notarized", done: false },
   { task: "Demo video on landing page", done: false },
+  { task: "Influencer outreach templates finalized", done: true, note: "Tech & non-tech variants with OpenClaw-first narrative" },
   { task: "50 influencer targets scored & reports ready", done: false },
   { task: "Co-Creation → real AI generation wired", done: true, note: "generate-micro-site edge fn + Lovable AI" },
   { task: "Shareable micro-site viral loop (/s/:slug)", done: true, note: "Public route, view counting, share buttons" },
