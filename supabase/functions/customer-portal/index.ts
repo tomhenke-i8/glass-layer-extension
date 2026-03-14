@@ -46,7 +46,7 @@ serve(async (req) => {
     }
 
     const customerId = customers.data[0].id;
-    const origin = req.headers.get("origin") || "https://innov8.healthcare";
+    const origin = req.headers.get("origin") || "https://glassai.dev";
 
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: customerId,

@@ -539,7 +539,7 @@ Tech stack: React + Vite, Supabase (auth, DB, edge functions), Chrome Extension 
 
 The agent engine uses a goal → decompose → execute → verify loop with 42+ browser skills. All actions require user consent and are logged with screenshots.
 
-Live demo: innov8.healthcare
+Live demo: glassai.dev
 Extension: [Chrome Web Store link]
 
 I'd love technical feedback, especially on the privacy model and agent architecture. AMA.`,

@@ -129,7 +129,7 @@ FORMATTING RULES:
 - Use markdown with tables, bold, and emoji indicators (🔴 High, 🟡 Medium, 🟢 Low)
 - Start with "# Creator Intelligence Report" and "## [Creator Name] — [Niche] Ecosystem Audit"
 - Include "Prepared by Glass AI | [current month/year] | Confidential" subtitle
-- End with "About This Report" section mentioning Glass AI and linking to innov8.healthcare
+- End with "About This Report" section mentioning Glass AI and linking to glassai.dev
 - Be specific, data-driven, and actionable — avoid generic advice
 - Each recommendation should include an "Estimated monthly impact" line`;
 
