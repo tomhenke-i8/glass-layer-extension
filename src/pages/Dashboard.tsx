@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
@@ -7,8 +6,6 @@ import { useUserTier } from "@/hooks/useUserTier";
 import { useTierCelebration } from "@/hooks/useTierCelebration";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { usePersona } from "@/hooks/usePersona";
-import type { Persona } from "@/hooks/usePersona";
-import PersonaSelector from "@/components/onboarding/PersonaSelector";
 import PersonalHome from "@/components/home/PersonalHome";
 import ProfessionalHome from "@/components/home/ProfessionalHome";
 import OpenClawHome from "@/components/home/OpenClawHome";
@@ -20,7 +17,7 @@ export default function Dashboard() {
   useTierCelebration();
   usePageTitle("Dashboard");
   const { preferences, isLoading: prefsLoading } = useUserPreferences();
-  const { persona, setPersona, isLoading: personaLoading } = usePersona();
+  const { persona, isLoading: personaLoading } = usePersona();
 
   const { data: profile } = useQuery({
     queryKey: ["profile", user?.id],
@@ -36,22 +33,6 @@ export default function Dashboard() {
     enabled: !!user,
   });
 
-  const [personaSaving, setPersonaSaving] = useState(false);
-
-  // Check if user has explicitly chosen a persona
-  // The DB defaults persona to "personal", so we use a separate flag
-  const hasExplicitlyChosenPersona = localStorage.getItem("glass-persona-chosen") === "true";
-
-  const handlePersonaSelect = async (p: Persona) => {
-    setPersonaSaving(true);
-    try {
-      await setPersona(p);
-      localStorage.setItem("glass-persona-chosen", "true");
-    } finally {
-      setPersonaSaving(false);
-    }
-  };
-
   // Loading state
   if (prefsLoading || personaLoading) {
     return (
@@ -61,12 +42,8 @@ export default function Dashboard() {
     );
   }
 
-  // Step 1: First-time users pick their persona FIRST
-  if (!hasExplicitlyChosenPersona) {
-    return <PersonaSelector onSelect={handlePersonaSelect} isSaving={personaSaving} />;
-  }
-
-  // Step 2: Go straight to persona-specific home — no empty shell
+  // Go straight to persona-specific home — no gate, no empty shell
+  // New users default to Personal (most universal). They discover other modes organically.
   const HomeComponent = persona === "openclaw" ? OpenClawHome
     : persona === "professional" ? ProfessionalHome
     : PersonalHome;

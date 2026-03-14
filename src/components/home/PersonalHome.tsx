@@ -6,7 +6,7 @@ import {
   Search, ArrowRight, Star, Clock, Zap, MessageCircle,
   BookOpen, Home as HomeIcon, Car, Stethoscope, Globe,
   Camera, Rocket, Share2, Link2, PartyPopper, Library,
-  Film, Layers
+  Film, Layers, Briefcase, Terminal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -297,60 +297,45 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         </button>
       </motion.section>
 
-      {/* Discovery Module — "Not a lite version" */}
+      {/* Explore Modes — discover Professional & OpenClaw */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.5 }}
       >
-        <div className="rounded-2xl border border-primary/15 bg-gradient-to-r from-primary/5 via-accent/5 to-primary/5 p-5">
-          <div className="flex items-start gap-4">
-            <div className="rounded-xl bg-primary/10 p-2.5 shrink-0">
-              <Layers className="w-5 h-5 text-primary" />
+        <div className="rounded-2xl border border-border/60 bg-card/50 p-5">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Layers className="w-4 h-4 text-muted-foreground" />
+              <span className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Explore other modes</span>
             </div>
-            <div className="flex-1 min-w-0">
-              <h3 className="font-semibold text-foreground text-sm mb-1">
-                Full power. Reconfigured for you.
-              </h3>
-              <p className="text-xs text-muted-foreground leading-relaxed mb-3">
-                Everything the OpenClaw engine can do — agent runs, browser automation, entity graphs, skill libraries — is available here. 
-                This isn't a lite version. It's the same engine, presented the way you actually use it.
-              </p>
-              <div className="flex flex-wrap gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs h-7"
-                  onClick={() => navigate("/agent")}
-                >
-                  <Zap className="w-3 h-3 mr-1" /> Agent Engine
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs h-7"
-                  onClick={() => navigate("/contacts")}
-                >
-                  <Globe className="w-3 h-3 mr-1" /> Entity Graph
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="text-xs h-7"
-                  onClick={() => navigate("/marketplace")}
-                >
-                  <Rocket className="w-3 h-3 mr-1" /> Marketplace
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs h-7 text-muted-foreground"
-                  onClick={() => navigate("/settings")}
-                >
-                  Switch to OpenClaw view →
-                </Button>
+            <span className="text-[10px] text-muted-foreground/60">Same engine, different view</span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button
+              onClick={() => navigate("/settings")}
+              className="group flex items-start gap-3 rounded-xl border border-border/40 bg-background/50 p-3.5 text-left hover:border-primary/30 hover:bg-primary/5 transition-all"
+            >
+              <div className="rounded-lg bg-primary/10 p-2 shrink-0">
+                <Briefcase className="w-4 h-4 text-primary" />
               </div>
-            </div>
+              <div>
+                <p className="text-sm font-medium text-foreground">Professional</p>
+                <p className="text-xs text-muted-foreground mt-0.5">Pipeline, outreach, scheduling — mission control for deals</p>
+              </div>
+            </button>
+            <button
+              onClick={() => navigate("/settings")}
+              className="group flex items-start gap-3 rounded-xl border border-destructive/20 bg-background/50 p-3.5 text-left hover:border-destructive/40 hover:bg-destructive/5 transition-all"
+            >
+              <div className="rounded-lg bg-destructive/10 p-2 shrink-0">
+                <Terminal className="w-4 h-4 text-destructive" />
+              </div>
+              <div>
+                <p className="text-sm font-medium text-foreground">OpenClaw Mode</p>
+                <p className="text-xs text-destructive/80 mt-0.5">Raw engine, no abstraction — see everything under the hood</p>
+              </div>
+            </button>
           </div>
         </div>
       </motion.section>
