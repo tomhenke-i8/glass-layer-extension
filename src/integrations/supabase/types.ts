@@ -2154,6 +2154,63 @@ export type Database = {
           },
         ]
       }
+      user_email_connections: {
+        Row: {
+          created_at: string
+          email_address: string
+          id: string
+          is_active: boolean
+          is_default: boolean
+          label: string
+          last_send_at: string | null
+          last_verified_at: string | null
+          provider: string
+          smtp_host: string | null
+          smtp_password_encrypted: string | null
+          smtp_port: number | null
+          smtp_username: string | null
+          total_sends: number | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email_address: string
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          label?: string
+          last_send_at?: string | null
+          last_verified_at?: string | null
+          provider?: string
+          smtp_host?: string | null
+          smtp_password_encrypted?: string | null
+          smtp_port?: number | null
+          smtp_username?: string | null
+          total_sends?: number | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email_address?: string
+          id?: string
+          is_active?: boolean
+          is_default?: boolean
+          label?: string
+          last_send_at?: string | null
+          last_verified_at?: string | null
+          provider?: string
+          smtp_host?: string | null
+          smtp_password_encrypted?: string | null
+          smtp_port?: number | null
+          smtp_username?: string | null
+          total_sends?: number | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_preferences: {
         Row: {
           active_context: string
