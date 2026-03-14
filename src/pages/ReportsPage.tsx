@@ -1,11 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { fetchReports, generateDailyReport } from "@/lib/api";
-import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb, Settings2 } from "lucide-react";
+import { Sparkles, Calendar, Zap, Wrench, DollarSign, Lightbulb, Settings2, ArrowRight, Bot } from "lucide-react";
 import ScribeActivity from "@/components/reports/ScribeActivity";
 import { ReportsSkeleton } from "@/components/PageSkeletons";
 import { Button } from "@/components/ui/button";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 
 interface TipSectionProps {
