@@ -304,14 +304,8 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
     </div>
   );
 }
-      description: "Use Glass AI through the web dashboard — manage agents, view reports, create content, and chat with AI.",
-      benefits: ["No installation needed", "Works on any device with a browser", "Full dashboard and agent capabilities"],
-      always: true,
-    },
-    {
-      id: "browser",
-      icon: Chrome,
-      title: "Browser Extension",
+
+
       description: "Add the Glass AI Chrome extension to get real-time coaching, form assistance, and task detection while you browse.",
       benefits: ["Contextual AI coaching on any website", "Smart form detection and auto-fill", "Task templates triggered by browsing patterns"],
     },
