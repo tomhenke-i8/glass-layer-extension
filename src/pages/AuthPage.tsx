@@ -111,18 +111,12 @@ export default function AuthPage() {
           setLoading(false);
           return;
         }
-        const { data: invite, error: invErr } = await supabase
-          .from("waitlist")
-          .select("id, is_approved, used_at")
-          .eq("invite_code", inviteCode.trim().toLowerCase())
-          .maybeSingle();
-        if (invErr || !invite) {
-          toast.error("Invalid invite code");
-          setLoading(false);
-          return;
-        }
-        if (invite.used_at) {
-          toast.error("This invite code has already been used");
+        // Validate invite code via secure edge function
+        const { data: validateResult, error: valErr } = await supabase.functions.invoke("validate-invite", {
+          body: { action: "validate", invite_code: inviteCode.trim().toLowerCase() },
+        });
+        if (valErr || !validateResult?.valid) {
+          toast.error(validateResult?.reason || "Invalid invite code");
           setLoading(false);
           return;
         }
@@ -132,11 +126,10 @@ export default function AuthPage() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        // Mark invite as used
-        await supabase
-          .from("waitlist")
-          .update({ used_at: new Date().toISOString() })
-          .eq("id", invite.id);
+        // Mark invite as used via secure edge function
+        await supabase.functions.invoke("validate-invite", {
+          body: { action: "redeem", invite_code: inviteCode.trim().toLowerCase() },
+        });
         setSignupEmail(email);
         setShowVerification(true);
       } else {
