@@ -179,9 +179,6 @@ export function AgentChatInterface() {
                                 auditLink: msg.outreachData.audit_link,
                                 runId: activeRun?.id,
                               });
-                                auditLink: msg.outreachData.audit_link,
-                                runId: activeRun?.id,
-                              });
                               addMessage("system", `📋 CRM updated — contact, company, and deal created for ${msg.outreachData.target_name}.`);
                             } catch (e) {
                               console.error("CRM sync failed:", e);
