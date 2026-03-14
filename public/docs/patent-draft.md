@@ -467,5 +467,5 @@ An autonomous outcome generation system and method that converts natural languag
 5. **Trade secret review** — certain algorithms may be better protected as trade secrets (see assessment)
 6. **Provisional vs. non-provisional** decision — Claims 2 (Glass Layer) and 4 (Glass Native) are time-sensitive
 
-### Total Claims: 26 (5 independent + 21 dependent)
+### Total Claims: 29 (5 independent + 24 dependent)
 ### Supporting Documents: See `patent-prior-art-assessment.md`, `patent-attorney-brief.md`
