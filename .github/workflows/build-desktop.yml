@@ -18,24 +18,29 @@ jobs:
           - platform: windows-latest
             target: x86_64-pc-windows-msvc
             label: Windows
+            bundles: msi
           - platform: macos-latest
             target: aarch64-apple-darwin
             label: macOS-ARM
-          - platform: macos-14
+            bundles: app,dmg
+          - platform: macos-15-intel
             target: x86_64-apple-darwin
             label: macOS-Intel
+            bundles: app,dmg
 
     runs-on: ${{ matrix.platform }}
     name: Build ${{ matrix.label }}
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install Rust stable
@@ -72,4 +77,4 @@ jobs:
           releaseBody: 'Desktop installer for Glass AI'
           releaseDraft: true
           prerelease: false
-          args: --target ${{ matrix.target }}
+          args: --target ${{ matrix.target }} --bundles ${{ matrix.bundles }}
