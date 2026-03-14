@@ -126,7 +126,7 @@ const VIDEO_CREATOR_TEMPLATE: CoCreationTemplate = {
   questions: [
     { id: "purpose", question: "What's this video for?", placeholder: "", type: "choice", choices: ["YouTube Short", "Instagram Reel", "Explainer / How-To", "Announcement Video", "Slideshow / Montage", "Other"], required: true },
     { id: "title", question: "Give it a working title", placeholder: "e.g. Our Italy Trip, Product Launch, How to...", type: "text", required: true },
-    { id: "scenes", question: "Describe 3-5 scenes or key moments (one per line)", placeholder: "Scene 1: Opening shot of the beach at sunset\nScene 2: Family laughing at dinner\nScene 3: Fireworks over the water", type: "textarea", required: true },
+    { id: "scenes", question: "Build your storyboard — one scene at a time", placeholder: "", type: "scenes" as const, required: true, scenePlaceholders: ["Opening shot — set the mood", "The main moment or action", "Closing shot — the payoff"] },
     { id: "style", question: "What visual style?", placeholder: "", type: "choice", choices: ["Cinematic & Dramatic", "Warm & Personal", "Clean & Corporate", "Fun & Energetic", "Retro / Vintage"] },
     { id: "music_mood", question: "What music mood fits?", placeholder: "", type: "choice", choices: ["Upbeat & Happy", "Calm & Reflective", "Epic & Inspiring", "Playful & Fun", "No music preference"] },
   ],
