@@ -83,6 +83,13 @@ export function WorkflowComposer({ onClose, onWorkflowCreated }: WorkflowCompose
   const [saving, setSaving] = useState(false);
   const [presetFilter, setPresetFilter] = useState<string>("all");
 
+  const loadPresetWorkflow = (preset: typeof PRESET_WORKFLOWS[0]) => {
+    setName(preset.name);
+    setDescription(preset.description);
+    setSteps(preset.steps);
+    toast.success(`Loaded "${preset.name}" template`);
+  };
+
   const addStep = (preset?: typeof PRESET_STEPS[0]) => {
     const newStep: WorkflowStep = {
       step_index: steps.length,
@@ -134,6 +141,28 @@ export function WorkflowComposer({ onClose, onWorkflowCreated }: WorkflowCompose
       </CardHeader>
 
       <CardContent className="flex-1 overflow-y-auto space-y-4">
+        {/* Quick-start templates */}
+        {steps.length === 0 && (
+          <div className="space-y-2">
+            <h4 className="text-xs font-medium text-muted-foreground">Quick Start — Load a Template</h4>
+            <div className="grid grid-cols-1 gap-2">
+              {PRESET_WORKFLOWS.map(pw => (
+                <Button
+                  key={pw.name}
+                  variant="outline"
+                  className="h-auto py-2 px-3 justify-start text-left"
+                  onClick={() => loadPresetWorkflow(pw)}
+                >
+                  <div>
+                    <div className="text-xs font-medium">{pw.name}</div>
+                    <div className="text-[10px] text-muted-foreground">{pw.description} · {pw.steps.length} steps</div>
+                  </div>
+                </Button>
+              ))}
+            </div>
+          </div>
+        )}
+
         {/* Name + Description */}
         <div className="space-y-2">
           <Input
