@@ -4,10 +4,10 @@
   "version": "0.1.0",
   "identifier": "ai.glassai.desktop",
   "build": {
-    "frontendDist": "https://innov8.healthcare",
+    "frontendDist": "../dist",
     "devUrl": "http://localhost:8080",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": ""
+    "beforeBuildCommand": "npm run build"
   },
   "app": {
     "withGlobalTauri": true,
@@ -41,6 +41,7 @@
     ],
     "security": {
       "csp": "default-src 'self' https://innov8.healthcare; connect-src 'self' https://innov8.healthcare https://*.supabase.co https://*.lovable.app wss://*.supabase.co; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' https://innov8.healthcare; font-src 'self' https://innov8.healthcare data:"
+    }
   },
   "plugins": {
     "updater": {
@@ -50,7 +51,6 @@
       ],
       "dialog": true
     }
-  }
   },
   "bundle": {
     "active": true,
