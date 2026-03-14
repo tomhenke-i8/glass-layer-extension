@@ -362,6 +362,7 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "lead_search": "lead_search", "create_campaign": "create_campaign",
   "insert_booking_link": "insert_booking_link", "summarize_meeting": "summarize_meeting",
   "draft_meeting_followup": "draft_meeting_followup",
+  "channel_picker": "channel_picker", "outreach_draft": "outreach_draft", "send_outreach": "send_outreach",
   // AI-generated variations
   "analyze_data": "analysis", "draft_content": "drafting", "generate_report": "reporting",
   "research_and_analyze": "research", "score_and_rank_leads": "lead_scoring",
@@ -381,6 +382,13 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "schedule_meeting": "insert_booking_link", "book_meeting": "insert_booking_link",
   "meeting_summary": "summarize_meeting", "process_recording": "summarize_meeting",
   "followup_email": "draft_meeting_followup", "post_meeting_followup": "draft_meeting_followup",
+  // Multi-channel outreach variations
+  "pick_outreach_channel": "channel_picker", "select_channel": "channel_picker",
+  "choose_channel": "channel_picker", "best_channel": "channel_picker",
+  "draft_multi_channel_outreach": "outreach_draft", "draft_outreach": "outreach_draft",
+  "create_outreach": "outreach_draft", "multi_channel_draft": "outreach_draft",
+  "send_outreach_message": "send_outreach", "execute_outreach": "send_outreach",
+  "deliver_outreach": "send_outreach", "send_dm": "send_outreach",
 };
 
 // Resolve skill dependencies and inject missing prerequisites
