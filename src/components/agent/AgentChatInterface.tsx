@@ -22,9 +22,10 @@ interface ChatMessage {
 }
 
 const QUICK_TASKS = [
+  { label: "Influencer Outreach", goal: "Run an influencer outreach campaign: identify 5 relevant tech/AI influencers, generate a revenue-leak audit for each, pick the best outreach channel (X DM, LinkedIn, YouTube business email, or contact form), draft personalized messages with the audit attached, and queue them for my review before sending. Create CRM records for each target." },
   { label: "LinkedIn Outreach", goal: "Send personalized LinkedIn connection requests to 5 people in my industry" },
-  { label: "Weekly Backup", goal: "Back up my important documents to cloud storage" },
   { label: "Email Follow-ups", goal: "Draft follow-up emails for all unanswered emails from this week" },
+  { label: "Site Audit Lead Gen", goal: "Find 10 SaaS websites in my niche, run a quick site audit on each, identify the top 3 with the most improvement opportunities, and draft outreach emails offering our detailed audit report" },
   { label: "Calendar Cleanup", goal: "Review my calendar for the next week and suggest schedule optimizations" },
 ];
 

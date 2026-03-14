@@ -16,6 +16,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 
 const STAGES = [
   { key: "lead", label: "Lead", color: "bg-muted" },
+  { key: "outreach_sent", label: "Outreach Sent", color: "bg-sky-500/10 text-sky-400" },
+  { key: "audit_delivered", label: "Audit Delivered", color: "bg-cyan-500/10 text-cyan-400" },
   { key: "meeting_set", label: "Meeting Set", color: "bg-blue-500/10 text-blue-400" },
   { key: "proposal", label: "Proposal", color: "bg-amber-500/10 text-amber-400" },
   { key: "negotiation", label: "Negotiation", color: "bg-purple-500/10 text-purple-400" },
