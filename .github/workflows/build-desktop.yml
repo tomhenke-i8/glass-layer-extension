@@ -106,4 +106,4 @@ jobs:
           releaseDraft: true
           prerelease: false
           tauriScript: cargo tauri
-          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }}"
+          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --config {\"build\":{\"beforeBuildCommand\":\"\",\"beforeDevCommand\":\"\"}}"
