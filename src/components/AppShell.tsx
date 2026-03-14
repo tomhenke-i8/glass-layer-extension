@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, createContext, useContext } from "react";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation } from "react-router-dom";
 import {
@@ -21,6 +21,11 @@ import NotificationToast from "@/components/NotificationToast";
 import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 import { cn } from "@/lib/utils";
 import glassIcon from "@/assets/glass-ai-icon-purple.png";
+import CapabilityCascade, { useCapabilityCascade } from "@/components/onboarding/CapabilityCascade";
+
+// Export cascade context so child pages can trigger reveals
+const CascadeContext = createContext<{ triggerCascade: (trigger: string) => void }>({ triggerCascade: () => {} });
+export const useCascade = () => useContext(CascadeContext);
 
 interface NavItemData {
   to: string;
@@ -141,6 +146,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [proMode, setProMode] = useState(() => localStorage.getItem("glass-advanced-mode") === "true");
   useAchievementCelebration();
   const isBrowsing = useIsBrowsing();
+  const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
 
   const accent = getAccentClasses(persona);
 
@@ -266,6 +272,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
+    <CascadeContext.Provider value={{ triggerCascade }}>
     <div className="min-h-screen bg-background flex">
       {/* Desktop sidebar */}
       <aside className={cn(
@@ -334,6 +341,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <GlassActiveIndicator />
       <KeyboardShortcuts />
       <NotificationToast />
+      <CapabilityCascade reveal={activeReveal} onDismiss={dismissCascade} />
     </div>
+    </CascadeContext.Provider>
   );
 }

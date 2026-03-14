@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { useQueryTracker } from "@/hooks/useQueryTracker";
 import { useSearchParams } from "react-router-dom";
+import { useCascade } from "@/components/AppShell";
 
 interface GuidanceStep {
   description: string;
@@ -44,6 +45,7 @@ export default function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const conversationRef = useRef<{ role: string; content: string }[]>([]);
   const { trackQuery } = useQueryTracker();
+  const { triggerCascade } = useCascade();
 
   // Pre-fill from marketplace trending query click
   useEffect(() => {
@@ -97,6 +99,7 @@ export default function ChatPage() {
         steps: steps.length > 0 ? steps : undefined,
       };
       setMessages((prev) => [...prev, assistantMsg]);
+      triggerCascade("first_chat");
 
       // Auto-activate first step
       if (steps.length > 0) {
