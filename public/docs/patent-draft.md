@@ -451,9 +451,9 @@ An autonomous outcome generation system and method that converts natural languag
 
 ---
 
-*Inventor(s): [TO BE COMPLETED]*
-*Assignee: [TO BE COMPLETED]*
-*Filing Date: [TO BE COMPLETED]*
+*Inventor(s): Tom Henke, Henderson, Nevada, US*
+*Assignee: Tom Henke*
+*Filing Date: [TO BE COMPLETED — enter upon submission]*
 
 ---
 
