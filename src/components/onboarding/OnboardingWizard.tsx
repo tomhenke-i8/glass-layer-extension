@@ -91,6 +91,7 @@ export default function OnboardingWizard({ onComplete, onSkip, isSaving }: Onboa
               className="flex-1"
             >
               {step === "welcome" && <WelcomeStep />}
+              {step === "surfaces" && <SurfacesStep surfaces={prefs.active_surfaces} onChange={(v) => setPrefs((p) => ({ ...p, active_surfaces: v }))} />}
               {step === "monitoring" && <MonitoringStep value={prefs.monitoring_mode} onChange={(v) => setPrefs((p) => ({ ...p, monitoring_mode: v }))} />}
               {step === "consent" && <ConsentStep value={prefs.consent_tier} onChange={(v) => setPrefs((p) => ({ ...p, consent_tier: v }))} />}
               {step === "suggestions" && <SuggestionsStep prefs={prefs} onChange={(updates) => setPrefs((p) => ({ ...p, ...updates }))} />}
