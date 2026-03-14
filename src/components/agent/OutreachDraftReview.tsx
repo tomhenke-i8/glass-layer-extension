@@ -121,7 +121,7 @@ export default function OutreachDraftReview({ data, onApprove, onRegenerate, cla
               className="h-6 w-6"
               onClick={() => copyToClipboard(editedValue, fieldId)}
             >
-              {copiedField === fieldId ? <Check className="h-3 w-3 text-green-500" /> : <Copy className="h-3 w-3" />}
+              {copiedField === fieldId ? <Check className="h-3 w-3 text-primary" /> : <Copy className="h-3 w-3" />}
             </Button>
             <Button
               variant="ghost"
