@@ -155,6 +155,9 @@ export default function AgentDashboardPage() {
         </Card>
       </div>
 
+      {/* Creator Audit Quick Launch */}
+      <CreatorAuditTrigger />
+
       {/* Active Runs */}
       {activeRuns.length > 0 && (
         <Card className="border-primary/20">
