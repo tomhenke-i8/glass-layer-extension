@@ -120,7 +120,7 @@ const devResources = [
   },
   {
     title: "Legal & Compliance Check",
-    icon: Shield,
+    icon: ShieldCheck,
     description: "Privacy policy, ToS, GDPR, data deletion, and cookie consent.",
     content: `Audit the application for legal and compliance readiness: (1) Privacy policy — is it linked from the footer/settings? Does it accurately describe data collection, storage, third-party sharing, and user rights? (2) Terms of Service — are they accessible before sign-up? Do they cover liability, acceptable use, and termination? (3) Cookie/tracking consent — if using analytics or third-party scripts, is there a consent banner for EU users? Does the app respect "Do Not Track"? (4) Data deletion — can users request account deletion? Does deletion cascade to all user data including backups and third-party integrations? (5) Data portability — can users export their data in a standard format (JSON/CSV)? (6) Industry compliance — if handling health data (HIPAA), financial data (PCI), or children's data (COPPA), are the required safeguards in place? List each gap with regulatory reference and recommended action.`,
   },
