@@ -176,8 +176,8 @@ Requirements:
 - Beautiful responsive design, mobile-friendly
 - Tables should be styled and scrollable on mobile
 - Include subtle CSS animations (fade-ins)
-- Add a "Made with Glass AI" footer linking to https://innov8.healthcare
-- Add a "Get Your Free Audit →" CTA button linking to https://innov8.healthcare
+- Add a "Made with Glass AI" footer linking to https://glassai.dev
+- Add a "Get Your Free Audit →" CTA button linking to https://glassai.dev
 - Include print-friendly styles (@media print)
 - Return ONLY the complete HTML document, no markdown fences`;
 
