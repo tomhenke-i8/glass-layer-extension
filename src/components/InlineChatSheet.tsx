@@ -11,6 +11,7 @@ import {
   Download,
   ExternalLink,
   Copy,
+  Paperclip,
 } from "lucide-react";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
@@ -75,6 +76,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
   const [activeTab, setActiveTab] = useState<"chat" | "guidance">("chat");
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
 
   // Plan Preview state (guidance tab)
   const [guidancePhase, setGuidancePhase] = useState<GuidancePhase>("idle");
@@ -682,7 +684,34 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
 
           {/* Input bar */}
           <div className="border-t border-border p-3 shrink-0">
+            {attachedFile && (
+              <div className="flex items-center gap-2 mb-2 px-2 py-1.5 rounded-lg bg-secondary/60 border border-border/50 text-xs text-muted-foreground">
+                <Paperclip className="w-3 h-3" />
+                <span className="truncate flex-1">{attachedFile.name}</span>
+                <button onClick={() => setAttachedFile(null)} className="text-muted-foreground hover:text-foreground">✕</button>
+              </div>
+            )}
             <div className="flex gap-2">
+              <label className="px-2 py-2 rounded-lg bg-secondary/60 border border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary cursor-pointer transition-colors flex items-center">
+                <Paperclip className="w-4 h-4" />
+                <input
+                  type="file"
+                  className="hidden"
+                  accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      if (file.size > 20 * 1024 * 1024) {
+                        toast.error("File must be under 20MB");
+                        return;
+                      }
+                      setAttachedFile(file);
+                    }
+                    e.target.value = "";
+                  }}
+                  disabled={isLoading || guidancePhase === "researching"}
+                />
+              </label>
               <input
                 type="text"
                 value={query}
@@ -695,14 +724,13 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                     handleSend();
                   }
                 }}
-                placeholder={activeTab === "guidance" ? "Describe what you want to do…" : "Ask anything..."}
+                placeholder={attachedFile ? "Describe what to do with this file..." : activeTab === "guidance" ? "Describe what you want to do…" : "Ask anything..."}
                 className="flex-1 px-3 py-2 rounded-lg bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                 disabled={isLoading || guidancePhase === "researching"}
               />
               <VoiceInputButton
                 onTranscript={(text) => {
                   setQuery(text);
-                  // Auto-send after voice input
                   setTimeout(() => {
                     if (activeTab === "guidance" && guidancePhase === "idle") {
                       handleStartGuidance();
@@ -721,7 +749,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                     handleSend();
                   }
                 }}
-                disabled={isLoading || guidancePhase === "researching" || !query.trim()}
+                disabled={isLoading || guidancePhase === "researching" || (!query.trim() && !attachedFile)}
                 className="px-3 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {isLoading || guidancePhase === "researching" ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
