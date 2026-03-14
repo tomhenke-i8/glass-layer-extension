@@ -81,6 +81,28 @@ const OUTPUT_FORMAT_INSTRUCTIONS: Record<string, string> = {
   trend_analysis: `Identify industry insights worth posting about: controversies, emerging tech, thought leader debates.`,
   campaign_sequence: `Create a 3-step email outreach sequence. Each step has: subject (with {{first_name}}, {{company}} variables), body (personalized template), delay_days (0 for first, 3 for second, 7 for third). Return as JSON array.`,
   lead_search_results: `Present leads in a structured format: Name, Title, Company, Location, Email. Highlight top prospects.`,
+  // Multi-channel outreach
+  channel_recommendation: `Analyze the target and return a JSON object with:
+- "recommended_channel": one of "x_dm", "linkedin_message", "youtube_email", "contact_form", "direct_email"
+- "reasoning": why this channel is best for this target
+- "fallback_channel": second-best option
+- "all_channels": array of all viable channels ranked by likelihood of response
+- "target_signals": what data points informed the decision (e.g. "active on X with DMs open", "YouTube About page has business email")`,
+  outreach_draft: `Generate a multi-channel outreach package as JSON:
+{
+  "target_name": "...",
+  "recommended_channel": "x_dm|linkedin_message|youtube_email|contact_form|direct_email",
+  "drafts": {
+    "x_dm": { "message": "...", "char_count": N, "follow_up": "..." },
+    "linkedin_message": { "subject": "...", "body": "..." },
+    "youtube_email": { "subject": "...", "body": "...", "to": "business@email" },
+    "contact_form": { "url": "...", "fields": { "name": "...", "email": "...", "message": "..." } },
+    "direct_email": { "subject": "...", "body": "...", "to": "..." }
+  },
+  "personalization_notes": "what makes this outreach specific to the target",
+  "audit_link": "glassai.dev/audit/{slug} if available"
+}
+Only include drafts for channels that are viable for this target.`,
 };
 
 function getTier3FormatInstruction(action: { output_type?: string; skill: string; description: string }): string {
@@ -88,6 +110,9 @@ function getTier3FormatInstruction(action: { output_type?: string; skill: string
     return `\n\nOUTPUT FORMAT (${action.output_type}):\n${OUTPUT_FORMAT_INSTRUCTIONS[action.output_type]}`;
   }
   const descLower = action.description.toLowerCase();
+  // Multi-channel outreach
+  if (descLower.includes("channel") && (descLower.includes("pick") || descLower.includes("recommend"))) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.channel_recommendation}`;
+  if (descLower.includes("outreach") && descLower.includes("draft")) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.outreach_draft}`;
   if (descLower.includes("thread")) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.thread_content}`;
   if (descLower.includes("linkedin") && descLower.includes("research")) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.research_brief}`;
   if (descLower.includes("linkedin") && descLower.includes("post")) return `\n\nOUTPUT FORMAT:\n${OUTPUT_FORMAT_INSTRUCTIONS.linkedin_content}`;
@@ -272,6 +297,32 @@ const SKILL_DEFINITIONS: Record<string, SkillDefinition> = {
     requires: ["lead_search", "drafting"],
     consumes: ["lead_table", "email_draft"],
   },
+  // === MULTI-CHANNEL OUTREACH SKILLS ===
+  channel_picker: {
+    name: "pick_outreach_channel",
+    description: "Analyze a target person/company and recommend the best outreach channel (X DM, LinkedIn, YouTube business email, website contact form, or direct email). Considers target's platform activity, accessibility, and likelihood of response.",
+    parameters: { target_name: "person or company name", target_context: "what we know about them (URL, platform, industry)", outreach_goal: "what we want to achieve" },
+    type: "cognitive",
+    consumes: ["research_brief"],
+    produces: ["channel_recommendation"],
+  },
+  outreach_draft: {
+    name: "draft_multi_channel_outreach",
+    description: "Generate personalized outreach drafts for multiple channels (X DM, LinkedIn, YouTube email, contact form, direct email). Adapts tone and format per channel. Presents all viable options for user review before sending.",
+    parameters: { target_name: "person or company", channel_recommendation: "from channel_picker", personalization_context: "audit report, shared interests, specific value prop", sender_context: "who is reaching out and why" },
+    type: "cognitive",
+    requires: ["channel_picker"],
+    consumes: ["channel_recommendation", "research_brief"],
+    produces: ["outreach_draft"],
+  },
+  send_outreach: {
+    name: "send_outreach_message",
+    description: "Send an approved outreach message via the selected channel (X DM, email, LinkedIn, or contact form submission). Always requires explicit user consent before sending.",
+    parameters: { channel: "x_dm|linkedin_message|youtube_email|contact_form|direct_email", draft: "the approved message content", target: "recipient details" },
+    type: "action",
+    requires: ["outreach_draft"],
+    consumes: ["outreach_draft"],
+  },
   // === BOOKING & MEETING SKILLS — Full scheduling loop ===
   insert_booking_link: {
     name: "insert_booking_link",
@@ -314,6 +365,7 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "lead_search": "lead_search", "create_campaign": "create_campaign",
   "insert_booking_link": "insert_booking_link", "summarize_meeting": "summarize_meeting",
   "draft_meeting_followup": "draft_meeting_followup",
+  "channel_picker": "channel_picker", "outreach_draft": "outreach_draft", "send_outreach": "send_outreach",
   // AI-generated variations
   "analyze_data": "analysis", "draft_content": "drafting", "generate_report": "reporting",
   "research_and_analyze": "research", "score_and_rank_leads": "lead_scoring",
@@ -333,6 +385,13 @@ const SKILL_NAME_MAP: Record<string, string> = {
   "schedule_meeting": "insert_booking_link", "book_meeting": "insert_booking_link",
   "meeting_summary": "summarize_meeting", "process_recording": "summarize_meeting",
   "followup_email": "draft_meeting_followup", "post_meeting_followup": "draft_meeting_followup",
+  // Multi-channel outreach variations
+  "pick_outreach_channel": "channel_picker", "select_channel": "channel_picker",
+  "choose_channel": "channel_picker", "best_channel": "channel_picker",
+  "draft_multi_channel_outreach": "outreach_draft", "draft_outreach": "outreach_draft",
+  "create_outreach": "outreach_draft", "multi_channel_draft": "outreach_draft",
+  "send_outreach_message": "send_outreach", "execute_outreach": "send_outreach",
+  "deliver_outreach": "send_outreach", "send_dm": "send_outreach",
 };
 
 // Resolve skill dependencies and inject missing prerequisites
