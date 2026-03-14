@@ -169,7 +169,31 @@ async function copyMarkdown(path: string, title: string) {
   toast.success(`${title} copied to clipboard`);
 }
 
-async function downloadPdf(path: string, title: string) {
+async function downloadProtectedFile(storagePath: string, title: string) {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) {
+    toast.error("You must be logged in to download this document");
+    return;
+  }
+  toast.info(`Downloading ${title}...`);
+  const { data, error } = await supabase.storage
+    .from("sensitive-docs")
+    .download(storagePath);
+  if (error || !data) {
+    toast.error(`Download failed: ${error?.message || "Unknown error"}`);
+    return;
+  }
+  const url = URL.createObjectURL(data);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = storagePath.split("/").pop() || "document.pdf";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast.success(`${title} downloaded`);
+}
+
   toast.info(`Generating PDF for ${title}...`);
   const md = await fetchMarkdown(path);
   const htmlContent = await marked.parse(md);
