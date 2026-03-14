@@ -160,6 +160,8 @@ The present invention provides an autonomous outcome generation system comprisin
 - **FIG. 25** — Interactive specification preview card layout with annotated UI elements.
 - **FIG. 26** — Deployment decision flow showing one-shot execution vs. persistent profile paths.
 - **FIG. 27** — Universal task interface flow: NL chat input → prerequisite detection → inline credential/info/permission resolution → skill & surface selection → execution → persistent profile offer.
+- **FIG. 28** — Network-effect skill learning loop: novel task request → conversational skill specification → first execution → skill persistence → shared repository → availability to all users → platform capability growth.
+- **FIG. 29** — Human intent corpus architecture: NL task instructions + prerequisite dialogues + clarification exchanges + execution outcomes aggregated into structured intent dataset → ML training pipeline → improved intent resolution + prerequisite prediction + proactive suggestion.
 
 *(Drawings to be prepared by patent illustrator)*
 
