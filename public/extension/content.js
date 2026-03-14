@@ -3278,6 +3278,11 @@
   function closePanel(panel) {
     stopReactiveContinuation();
     stopExecution();
+    // Save to history before clearing
+    const goal = window.__glassai_goal || reactiveGoal || "";
+    if (goal) {
+      saveSessionToHistory(goal, chatMessages.length, steps.length);
+    }
     clearSessionState(); // P1: clear session on explicit close
     panel.classList.add("uc-closing");
     setTimeout(() => {
