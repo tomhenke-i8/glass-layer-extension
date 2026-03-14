@@ -1,8 +1,30 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /settings
+Disallow: /billing
+Disallow: /org
+Disallow: /sessions
+Disallow: /reports
+Disallow: /analytics
+Disallow: /followups
+Disallow: /coach
+Disallow: /extension
+Disallow: /sharing
+Disallow: /achievements
+Disallow: /creations
+Disallow: /contacts
+Disallow: /deals
+Disallow: /documents
+Disallow: /campaigns
+Disallow: /launch-command
+Disallow: /agent
+Disallow: /chat
+Disallow: /reports/config
 
 User-agent: Bingbot
 Allow: /
+Disallow: /settings
+Disallow: /billing
 
 User-agent: Twitterbot
 Allow: /
@@ -12,5 +34,8 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /settings
+Disallow: /billing
+Disallow: /org
 
 Sitemap: https://innov8.healthcare/sitemap.xml
