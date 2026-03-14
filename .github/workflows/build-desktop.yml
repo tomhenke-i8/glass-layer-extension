@@ -73,7 +73,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           tagName: ${{ github.ref_name || 'v0.1.0' }}
-          releaseName: 'Glass AI ${{ github.ref_name || "v0.1.0" }}'
+          releaseName: "Glass AI ${{ github.ref_name || 'v0.1.0' }}"
           releaseBody: 'Desktop installer for Glass AI'
           releaseDraft: true
           prerelease: false
