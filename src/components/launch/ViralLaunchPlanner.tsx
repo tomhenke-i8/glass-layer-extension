@@ -312,7 +312,7 @@ Would you be interested in featuring this in [NEWSLETTER NAME]? Happy to provide
 - Custom screenshots/GIFs
 
 Launch date: [DATE]
-Website: innov8.healthcare
+Website: glassai.dev
 
 Thanks for considering,
 [YOUR NAME]`,
