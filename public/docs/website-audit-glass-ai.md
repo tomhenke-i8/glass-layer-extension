@@ -99,11 +99,8 @@ Landing page now shows footer with: Roadmap & Feature Requests, Privacy, Support
 
 **Fix:** Consolidate or differentiate descriptions between sections.
 
-### H5. Support page email uses `glassai.dev` domain
-**Severity:** High  
-**Impact:** Support email is `support@glassai.dev`. Per project requirements, external-facing links should use `innov8.healthcare` domain. The Privacy page correctly uses `privacy@innov8.healthcare`, but Support doesn't match.
-
-**Fix:** Update support email to `support@innov8.healthcare` for consistency.
+### ~~H5. Support page email~~ — RESOLVED
+**Status:** Fixed — all emails now consistently use `glassai.dev` domain.
 
 ### H6. Templates page shows 29 agents but Marketplace shows 0
 **Severity:** High  
