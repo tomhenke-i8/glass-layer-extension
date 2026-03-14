@@ -81,6 +81,28 @@ const OUTPUT_FORMAT_INSTRUCTIONS: Record<string, string> = {
   trend_analysis: `Identify industry insights worth posting about: controversies, emerging tech, thought leader debates.`,
   campaign_sequence: `Create a 3-step email outreach sequence. Each step has: subject (with {{first_name}}, {{company}} variables), body (personalized template), delay_days (0 for first, 3 for second, 7 for third). Return as JSON array.`,
   lead_search_results: `Present leads in a structured format: Name, Title, Company, Location, Email. Highlight top prospects.`,
+  // Multi-channel outreach
+  channel_recommendation: `Analyze the target and return a JSON object with:
+- "recommended_channel": one of "x_dm", "linkedin_message", "youtube_email", "contact_form", "direct_email"
+- "reasoning": why this channel is best for this target
+- "fallback_channel": second-best option
+- "all_channels": array of all viable channels ranked by likelihood of response
+- "target_signals": what data points informed the decision (e.g. "active on X with DMs open", "YouTube About page has business email")`,
+  outreach_draft: `Generate a multi-channel outreach package as JSON:
+{
+  "target_name": "...",
+  "recommended_channel": "x_dm|linkedin_message|youtube_email|contact_form|direct_email",
+  "drafts": {
+    "x_dm": { "message": "...", "char_count": N, "follow_up": "..." },
+    "linkedin_message": { "subject": "...", "body": "..." },
+    "youtube_email": { "subject": "...", "body": "...", "to": "business@email" },
+    "contact_form": { "url": "...", "fields": { "name": "...", "email": "...", "message": "..." } },
+    "direct_email": { "subject": "...", "body": "...", "to": "..." }
+  },
+  "personalization_notes": "what makes this outreach specific to the target",
+  "audit_link": "glassai.dev/audit/{slug} if available"
+}
+Only include drafts for channels that are viable for this target.`,
 };
 
 function getTier3FormatInstruction(action: { output_type?: string; skill: string; description: string }): string {
