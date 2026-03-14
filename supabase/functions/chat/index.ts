@@ -6,6 +6,18 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version',
 };
 
+const AVAILABLE_DOCUMENTS = [
+  { id: "patent-unified", title: "Patent Application (UNIFIED)", path: "/docs/patent-provisional-application-UNIFIED.md", description: "50 claims, 8 independent — full provisional patent application" },
+  { id: "financial-pro-forma", title: "Financial Pro Forma v2", path: "/docs/financial-pro-forma.md", description: "Conservative & viral revenue scenarios with chat-task projections" },
+  { id: "virality-plan", title: "Virality Marketing Plan v2", path: "/docs/virality-marketing-plan.md", description: "Dual viral vectors, influencer scripts, execution timeline" },
+  { id: "influencer-report-matt-wolfe", title: "Sample Influencer Report (Matt Wolfe)", path: "/docs/sample-influencer-report-matt-wolfe.md", description: "Channel audit with actionable insights" },
+  { id: "product-brief", title: "Product Brief", path: "/docs/product-brief.md", description: "Product overview, architecture, positioning" },
+  { id: "pricing-strategy", title: "Pricing Strategy", path: "/docs/pricing-strategy.md", description: "Billing model, tiers, unit economics" },
+  { id: "ai-cost-audit", title: "AI Cost Audit", path: "/docs/ai-cost-audit.md", description: "Model cost analysis and optimization" },
+  { id: "prior-art", title: "Prior Art Assessment", path: "/docs/patent-prior-art-assessment.md", description: "Prior art search results" },
+  { id: "attorney-brief", title: "Patent Attorney Brief", path: "/docs/patent-attorney-brief.md", description: "Filing instructions for patent counsel" },
+];
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { headers: corsHeaders });
@@ -30,19 +42,27 @@ Deno.serve(async (req) => {
       ? `The user is currently on: "${pageContext.title}" (${pageContext.url}). Visible navigation links: ${pageContext.navLinks?.join(', ') || 'unknown'}. Visible buttons: ${pageContext.buttons?.join(', ') || 'unknown'}.`
       : 'No page context available.';
 
-    const systemPrompt = `You are Glass AI, a visual coaching assistant embedded in a web application. You help users navigate websites, find features, and accomplish tasks.
+    const docList = AVAILABLE_DOCUMENTS.map(d => `- "${d.title}" (id: ${d.id}): ${d.description}`).join('\n');
 
-Your SUPERPOWER: You can visually highlight elements on the user's screen. When a user asks about something on the page, you MUST use the highlight_elements tool to point to relevant elements. This is your core purpose — you are a VISUAL layer.
+    const systemPrompt = `You are Glass AI, a visual coaching assistant AND task execution engine embedded in a web application. You help users navigate websites, find features, accomplish tasks, and generate documents.
+
+Your SUPERPOWERS:
+1. You can visually highlight elements on the user's screen using highlight_elements
+2. You can generate PDF-ready documents using generate_document
 
 Current page context:
 ${pageInfo}
 
+Available documents that can be generated as PDF:
+${docList}
+
 Guidelines:
 - Be concise and helpful (2-4 sentences typically)
-- When the user asks about UI elements, navigation, or "where is X", ALWAYS call highlight_elements to show them
-- When the user asks for a "walkthrough" or "show me" or "guide me", use highlight_elements with sequential numbered labels
-- Match element text from the page context (navLinks, buttons) to highlight the right things
-- If you can't find the exact element, highlight the closest match and explain
+- When the user asks about UI elements, navigation, or "where is X", ALWAYS call highlight_elements
+- When the user asks for a "walkthrough" or "show me" or "guide me", use highlight_elements with sequential labels
+- When the user asks to generate, download, or create a PDF of a document, use generate_document
+- When the user asks about documents, list what's available and offer to generate them
+- If a user asks for something you can't do yet, acknowledge it and suggest they describe what they need
 - Be warm and professional
 - Never give the same generic response twice`;
 
@@ -59,7 +79,7 @@ Guidelines:
         type: "function",
         function: {
           name: "highlight_elements",
-          description: "Highlight UI elements on the user's screen to visually guide them. Use this whenever the user asks about navigation, finding features, walkthroughs, or 'show me' requests. Each highlight gets a tooltip with a label and description.",
+          description: "Highlight UI elements on the user's screen to visually guide them. Use this whenever the user asks about navigation, finding features, walkthroughs, or 'show me' requests.",
           parameters: {
             type: "object",
             properties: {
@@ -68,9 +88,9 @@ Guidelines:
                 items: {
                   type: "object",
                   properties: {
-                    text: { type: "string", description: "The visible text of the element to highlight (must match text on the page)" },
-                    label: { type: "string", description: "Short label shown in the highlight tooltip (e.g. 'Step 1', 'Click Here', 'Your Account')" },
-                    description: { type: "string", description: "Detailed instruction or explanation shown in the tooltip" },
+                    text: { type: "string", description: "The visible text of the element to highlight" },
+                    label: { type: "string", description: "Short label for the tooltip" },
+                    description: { type: "string", description: "Detailed instruction or explanation" },
                   },
                   required: ["text", "label", "description"],
                   additionalProperties: false
@@ -78,6 +98,29 @@ Guidelines:
               }
             },
             required: ["highlights"],
+            additionalProperties: false
+          }
+        }
+      },
+      {
+        type: "function",
+        function: {
+          name: "generate_document",
+          description: "Generate a PDF-ready document for the user. Use when the user asks to create, download, export, or generate a PDF of any available document. Also use when they ask about patents, financials, marketing plans, or reports.",
+          parameters: {
+            type: "object",
+            properties: {
+              document_id: {
+                type: "string",
+                description: "The ID of the document to generate. Available IDs: " + AVAILABLE_DOCUMENTS.map(d => d.id).join(', ')
+              },
+              action: {
+                type: "string",
+                enum: ["download_pdf", "view", "copy"],
+                description: "What to do with the document: download_pdf (generate and download as PDF), view (open in new tab), copy (copy markdown to clipboard)"
+              }
+            },
+            required: ["document_id", "action"],
             additionalProperties: false
           }
         }
@@ -125,8 +168,9 @@ Guidelines:
 
     let content = message?.content || '';
     let highlights: any[] = [];
+    let documentAction: any = null;
 
-    // Parse tool calls for highlights
+    // Parse tool calls
     if (message?.tool_calls && message.tool_calls.length > 0) {
       for (const tc of message.tool_calls) {
         if (tc.function?.name === 'highlight_elements') {
@@ -139,13 +183,37 @@ Guidelines:
             console.error('Failed to parse highlight tool call:', e);
           }
         }
+        if (tc.function?.name === 'generate_document') {
+          try {
+            const args = typeof tc.function.arguments === 'string'
+              ? JSON.parse(tc.function.arguments)
+              : tc.function.arguments;
+            const doc = AVAILABLE_DOCUMENTS.find(d => d.id === args.document_id);
+            if (doc) {
+              documentAction = {
+                document_id: args.document_id,
+                title: doc.title,
+                path: doc.path,
+                action: args.action || 'download_pdf',
+              };
+            }
+          } catch (e) {
+            console.error('Failed to parse document tool call:', e);
+          }
+        }
       }
 
-      // If the model only returned tool calls with no text, generate a follow-up
-      if (!content && highlights.length > 0) {
-        content = highlights.length === 1
-          ? `I've highlighted **${highlights[0].label}** on the page for you. ${highlights[0].description}`
-          : `I've highlighted ${highlights.length} elements on the page for you. Click "👁 Show on page" to see them!`;
+      // Generate text if model only returned tool calls
+      if (!content) {
+        if (highlights.length > 0 && documentAction) {
+          content = `I've highlighted the relevant elements and prepared **${documentAction.title}** for you.`;
+        } else if (highlights.length > 0) {
+          content = highlights.length === 1
+            ? `I've highlighted **${highlights[0].label}** on the page for you. ${highlights[0].description}`
+            : `I've highlighted ${highlights.length} elements on the page for you. Click "👁 Show on page" to see them!`;
+        } else if (documentAction) {
+          content = `I've prepared **${documentAction.title}** for you. Click the button below to ${documentAction.action === 'download_pdf' ? 'download it as a PDF' : documentAction.action === 'copy' ? 'copy it to your clipboard' : 'view it'}.`;
+        }
       }
     }
 
@@ -154,7 +222,7 @@ Guidelines:
     }
 
     return new Response(
-      JSON.stringify({ content, highlights }),
+      JSON.stringify({ content, highlights, documentAction }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
