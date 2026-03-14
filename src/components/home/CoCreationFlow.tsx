@@ -12,7 +12,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
   Palette, Type, Image, Layout, Check, Loader2, MessageCircle,
-  Video, Film, ExternalLink, Copy, Share2
+  Video, Film, ExternalLink, Copy, Share2, Plus, Trash2
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,9 +26,10 @@ export interface CoCreationQuestion {
   id: string;
   question: string;
   placeholder: string;
-  type: "text" | "textarea" | "choice";
+  type: "text" | "textarea" | "choice" | "scenes";
   choices?: string[];
   required?: boolean;
+  scenePlaceholders?: string[];
 }
 
 export interface CoCreationTemplate {
@@ -125,7 +126,7 @@ const VIDEO_CREATOR_TEMPLATE: CoCreationTemplate = {
   questions: [
     { id: "purpose", question: "What's this video for?", placeholder: "", type: "choice", choices: ["YouTube Short", "Instagram Reel", "Explainer / How-To", "Announcement Video", "Slideshow / Montage", "Other"], required: true },
     { id: "title", question: "Give it a working title", placeholder: "e.g. Our Italy Trip, Product Launch, How to...", type: "text", required: true },
-    { id: "scenes", question: "Describe 3-5 scenes or key moments (one per line)", placeholder: "Scene 1: Opening shot of the beach at sunset\nScene 2: Family laughing at dinner\nScene 3: Fireworks over the water", type: "textarea", required: true },
+    { id: "scenes", question: "Build your storyboard — one scene at a time", placeholder: "", type: "scenes" as const, required: true, scenePlaceholders: ["Opening shot — set the mood", "The main moment or action", "Closing shot — the payoff"] },
     { id: "style", question: "What visual style?", placeholder: "", type: "choice", choices: ["Cinematic & Dramatic", "Warm & Personal", "Clean & Corporate", "Fun & Energetic", "Retro / Vintage"] },
     { id: "music_mood", question: "What music mood fits?", placeholder: "", type: "choice", choices: ["Upbeat & Happy", "Calm & Reflective", "Epic & Inspiring", "Playful & Fun", "No music preference"] },
   ],
@@ -162,6 +163,7 @@ interface CoCreationFlowProps {
 export default function CoCreationFlow({ template, onComplete, onCancel }: CoCreationFlowProps) {
   const [currentQ, setCurrentQ] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [scenes, setScenes] = useState<string[]>(["", "", ""]);
   const [showPreview, setShowPreview] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [launchResult, setLaunchResult] = useState<{ slug: string } | null>(null);
@@ -175,7 +177,32 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
     setAnswers(prev => ({ ...prev, [q.id]: value }));
   }, [q?.id]);
 
-  const canContinue = !q?.required || (answers[q.id]?.trim().length > 0);
+  // For scenes type, sync scenes array to answers
+  const updateScene = useCallback((index: number, value: string) => {
+    setScenes(prev => {
+      const next = [...prev];
+      next[index] = value;
+      // Sync to answers as newline-delimited string
+      setAnswers(a => ({ ...a, scenes: next.filter(s => s.trim()).map((s, i) => `Scene ${i + 1}: ${s}`).join("\n") }));
+      return next;
+    });
+  }, []);
+
+  const addScene = useCallback(() => {
+    if (scenes.length < 8) setScenes(prev => [...prev, ""]);
+  }, [scenes.length]);
+
+  const removeScene = useCallback((index: number) => {
+    if (scenes.length > 1) {
+      setScenes(prev => {
+        const next = prev.filter((_, i) => i !== index);
+        setAnswers(a => ({ ...a, scenes: next.filter(s => s.trim()).map((s, i) => `Scene ${i + 1}: ${s}`).join("\n") }));
+        return next;
+      });
+    }
+  }, [scenes.length]);
+
+  const canContinue = !q?.required || (q.type === "scenes" ? scenes.some(s => s.trim().length > 0) : answers[q.id]?.trim().length > 0);
 
   const handleNext = () => {
     if (isLast) {
@@ -262,6 +289,42 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
                     {choice}
                   </Button>
                 ))}
+              </div>
+            ) : q.type === "scenes" ? (
+              <div className="space-y-2">
+                {scenes.map((scene, i) => (
+                  <div key={i} className="flex items-start gap-2 group">
+                    <div className="flex items-center justify-center w-7 h-9 rounded-lg bg-primary/10 text-primary text-xs font-bold shrink-0 mt-0.5">
+                      {i + 1}
+                    </div>
+                    <Input
+                      value={scene}
+                      onChange={e => updateScene(i, e.target.value)}
+                      placeholder={q.scenePlaceholders?.[i] || `Describe scene ${i + 1}...`}
+                      className="flex-1"
+                    />
+                    {scenes.length > 1 && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-9 w-9 p-0 opacity-0 group-hover:opacity-100 transition-opacity text-muted-foreground hover:text-destructive"
+                        onClick={() => removeScene(i)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+                {scenes.length < 8 && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="w-full text-xs text-muted-foreground border border-dashed border-border hover:border-primary/30 h-9"
+                    onClick={addScene}
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1" /> Add scene
+                  </Button>
+                )}
               </div>
             ) : q.type === "textarea" ? (
               <Textarea
