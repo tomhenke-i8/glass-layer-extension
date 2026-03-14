@@ -6,38 +6,14 @@ on:
       - 'v*'
   workflow_dispatch:
 
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
 permissions:
   contents: write
 
 jobs:
-  # Build frontend once, share with all platform jobs
-  build-frontend:
-    runs-on: ubuntu-latest
-    name: Build Frontend
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-
-      - name: Install npm dependencies
-        run: npm install
-
-      - name: Build frontend
-        run: npm run build
-
-      - name: Upload dist artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: frontend-dist
-          path: dist/
-          retention-days: 1
-
   build:
-    needs: build-frontend
     strategy:
       fail-fast: false
       matrix:
@@ -62,16 +38,14 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Download frontend dist
-        uses: actions/download-artifact@v4
-        with:
-          name: frontend-dist
-          path: dist/
-
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+
+      - name: Install npm dependencies
+        run: npm install
 
       - name: Install Rust stable
         uses: dtolnay/rust-toolchain@stable
@@ -106,6 +80,4 @@ jobs:
           releaseDraft: true
           prerelease: false
           tauriScript: cargo tauri
-          beforeBuildCommand: ""
-          beforeDevCommand: ""
-          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }}"
+          args: "--target ${{ matrix.target }} --bundles ${{ matrix.bundles }} --verbose"
