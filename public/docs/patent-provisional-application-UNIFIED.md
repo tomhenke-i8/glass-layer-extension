@@ -537,6 +537,48 @@ No identified prior art system combines all seven capabilities. The closest prio
 
 **Assessment:** 🟢 **LOW RISK — STRONG NOVEL CLAIM.** The specific combination of domain-agnostic NL input + automatic prerequisite detection + inline credential resolution + multi-surface execution + persistent profile conversion + earned trust integration, all within a single conversational interface accessible to non-technical users, is not covered by any identified prior art.
 
+### Section 26. Network-Effect Skill Learning Loop
+
+The system implements a network-effect skill learning mechanism wherein novel user requests that fall outside the platform's existing skill graph trigger a collaborative skill specification process:
+
+**(a) Novel Task Detection**: When the universal task interface (Section 25) receives a natural language task instruction for which no matching skill specification exists in the platform's skill graph, the system identifies the gap and transitions from execution mode to specification mode within the same conversational interface.
+
+**(b) Conversational Skill Specification**: The system initiates a structured dialogue — leveraging the meta-agent specification protocol (Section 23) — to collaboratively define the novel skill's parameters, prerequisites, execution steps, success criteria, and risk classification. The user is not required to understand that they are "building a skill"; from their perspective, they are simply answering clarifying questions about what they want done.
+
+**(c) First Execution and Validation**: Upon completing the specification dialogue, the system executes the newly specified skill in Manual consent mode (regardless of the user's general trust tier), capturing execution telemetry, success/failure outcomes, and user feedback.
+
+**(d) Skill Persistence**: Upon successful first execution, the system persists the complete skill specification — including the learned prerequisite requirements, execution sequence, verification criteria, and initial trust calibration — to a shared skill repository accessible to the platform's skill graph.
+
+**(e) Community Availability**: The persisted skill specification becomes available to all platform users through the marketplace (Section 21) or automatic skill discovery. When a subsequent user issues a similar natural language instruction, the system matches it to the learned skill specification rather than triggering a new specification dialogue.
+
+**(f) Progressive Refinement**: Each subsequent execution of a learned skill by any user contributes execution telemetry to the skill's quality metrics. Skills that accumulate sufficient successful executions across multiple users receive elevated trust scores, enabling faster trust promotion for new users of that skill.
+
+**(g) Network-Effect Dynamics**: The cumulative result is a platform whose total executable capability is a function of the collective volume and diversity of user interactions, rather than a fixed set of developer-authored skills. Each novel user request has the potential to permanently expand the platform's capabilities for all users — creating a positive network effect wherein the platform becomes more valuable with each additional user, independent of any engineering effort by the platform operator.
+
+This architecture is distinguished from conventional "plugin" or "app store" models in that:
+- The user who initiates the skill does not need to be a developer or understand that they are creating a reusable asset
+- The skill specification is generated through natural language dialogue, not through code, configuration files, or visual builders
+- The skill is automatically integrated into the platform's skill graph and available to other users without manual publishing, review, or installation steps
+- Trust calibration transfers across users — a skill proven reliable by early adopters requires less manual consent for subsequent users
+
+### Section 27. Human Intent Corpus as Emergent Intelligence Asset
+
+The aggregate of all natural language task instructions, prerequisite resolution dialogues, clarification exchanges, and execution outcomes across all users constitutes a continuously growing structured dataset — referred to herein as the "Human Intent Corpus."
+
+This corpus is distinguished from conventional user interaction logs in several respects:
+
+**(a) Structured Intent Data**: Each entry captures not merely a search query or click event, but a complete intent-to-outcome arc: the user's natural language statement of desired outcome, the system's clarification questions, the user's responses to those questions, the prerequisites that were detected and resolved, the execution steps that were taken, and the success or failure of the outcome. This provides rich, structured training data for intent resolution models.
+
+**(b) Cross-Domain Intent Patterns**: Because the universal task interface accepts tasks across all domains (personal, professional, financial, legal, creative, administrative), the corpus captures cross-domain patterns that are unavailable to domain-specific tools. For example, the system may learn that users who request financial tasks on Monday mornings frequently follow with administrative scheduling tasks — enabling proactive suggestion.
+
+**(c) Prerequisite Learning**: The corpus captures which prerequisites are needed for which task types, how users respond to prerequisite prompts, and which resolution paths succeed. This enables the system to progressively reduce the number of prerequisite prompts needed by predicting likely requirements before the user encounters them.
+
+**(d) Task Framing Conventions**: The corpus captures the natural language patterns that humans use to describe tasks across cultures, domains, and expertise levels. This linguistic asset improves the system's ability to parse novel instructions by recognizing paraphrase patterns, implied requirements, and cultural conventions.
+
+**(e) Privacy-Preserving Aggregation**: Individual user data is subject to the privacy controls described in Section 19. The intent corpus operates on anonymized, aggregated patterns — not individual user data. PII masking, sensitivity-based expiration, and HIPAA-compliant modes apply to all corpus entries.
+
+The Human Intent Corpus represents an emergent strategic asset that grows in value with platform scale. Analogous to how search engine query logs enabled progressive improvement of search relevance, the intent corpus enables progressive improvement of autonomous task execution — creating a compounding advantage that is structurally unavailable to competitors who lack equivalent interaction volume.
+
 ---
 
 ## CLAIMS
