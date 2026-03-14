@@ -595,8 +595,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                         filename: `${slug}.pdf`,
                                         html2canvas: { scale: 2, useCORS: true },
                                         jsPDF: { unit: "in", format: "letter", orientation: "portrait" },
-                                        pagebreak: { mode: ["avoid-all", "css", "legacy"] },
-                                      }).from(container).save();
+                                      } as any).from(container).save();
                                       document.body.removeChild(container);
                                       toast.success(`${da.title} downloaded`);
                                     }
