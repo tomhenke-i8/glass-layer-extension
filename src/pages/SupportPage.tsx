@@ -62,7 +62,7 @@ const SupportPage = () => {
       });
       return `✅ I've created a **${type === "bug" ? "bug report" : type === "feature" ? "feature request" : "support ticket"}** for you. Our team will review it and follow up. You can also track feature requests on the [Roadmap](/roadmap) page.`;
     } catch {
-      return "I wasn't able to create a ticket right now. Please email us at support@innov8.healthcare instead.";
+      return "I wasn't able to create a ticket right now. Please email us at support@glassai.dev instead.";
     }
   };
 
