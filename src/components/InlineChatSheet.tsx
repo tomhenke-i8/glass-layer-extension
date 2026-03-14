@@ -343,7 +343,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     try {
       const allMessages = [...messages, userMessage];
       const result = await callAIChat(allMessages);
-      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights };
+      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined };
       setMessages((prev) => [...prev, assistantMsg]);
       // Auto-show highlights
       if (result.highlights && result.highlights.length > 0) {
