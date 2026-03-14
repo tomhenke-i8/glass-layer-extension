@@ -869,6 +869,67 @@
         margin-top: 10px;
         flex-wrap: wrap;
       }
+
+      /* ===== Mini History Drawer ===== */
+      .uc-history-drawer {
+        position: absolute;
+        top: 52px;
+        left: 0;
+        right: 0;
+        max-height: 280px;
+        overflow-y: auto;
+        background: rgba(10, 12, 18, 0.95);
+        backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        z-index: 10;
+        animation: uc-slide-in 0.2s ease-out;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,0.1) transparent;
+      }
+      .uc-history-drawer-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px 6px;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #6b7280;
+      }
+      .uc-history-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 14px;
+        cursor: pointer;
+        transition: background 0.15s;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      }
+      .uc-history-item:hover { background: rgba(${ACCENT_RGB}, 0.08); }
+      .uc-history-item-icon {
+        width: 28px; height: 28px; border-radius: 8px;
+        background: rgba(${ACCENT_RGB}, 0.1);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 13px; flex-shrink: 0; margin-top: 1px;
+      }
+      .uc-history-item-active .uc-history-item-icon {
+        background: rgba(${ACCENT_RGB}, 0.2);
+        box-shadow: 0 0 0 2px rgba(${ACCENT_RGB}, 0.3);
+      }
+      .uc-history-item-body { flex: 1; min-width: 0; }
+      .uc-history-item-goal {
+        font-size: 12px; font-weight: 500; color: #e5e7eb;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .uc-history-item-meta {
+        font-size: 10px; color: #6b7280; margin-top: 2px;
+        display: flex; gap: 8px;
+      }
+      .uc-history-empty {
+        padding: 20px; text-align: center;
+        font-size: 12px; color: #6b7280;
+      }
     `;
   }
 
