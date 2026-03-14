@@ -8,12 +8,16 @@ import {
   CheckCircle2,
   ArrowRight,
   Eye,
+  Download,
+  ExternalLink,
+  Copy,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { endSession, isChromeExtension, showHighlightsViaExtension, clearHighlightsViaExtension } from "@/lib/extension-bridge";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
+import { marked } from "marked";
 import PageHighlights, { findPageElements, type HighlightTarget } from "./PageHighlights";
 import PlanPreview, { type PreviewStep } from "./coaching/PlanPreview";
 import TaskPlanCard, { type TaskPlan } from "./agent/TaskPlanCard";
@@ -27,6 +31,13 @@ import {
   SheetDescription,
 } from "@/components/ui/sheet";
 
+interface DocumentAction {
+  document_id: string;
+  title: string;
+  path: string;
+  action: "download_pdf" | "view" | "copy";
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -34,6 +45,7 @@ interface ChatMessage {
   timestamp: Date;
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
   plan?: TaskPlan;
+  documentAction?: DocumentAction;
 }
 
 interface Step {
@@ -91,7 +103,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     return { title: document.title, url: window.location.href, navLinks: navLinks.slice(0, 10), buttons: buttons.slice(0, 10) };
   }, []);
 
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"] }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null }> => {
     try {
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
@@ -125,6 +137,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
       return {
         content: data.content || "I'm not sure how to help with that.",
         highlights: data.highlights || [],
+        documentAction: data.documentAction || null,
       };
     } catch (err) {
       console.warn("AI chat error:", err);
@@ -295,7 +308,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         (async () => {
           try {
             const result = await callAIChat([userMessage]);
-            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights }]);
+            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined }]);
             if (result.highlights && result.highlights.length > 0) {
               setTimeout(() => {
                 const found = findPageElements(result.highlights!);
@@ -334,7 +347,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     try {
       const allMessages = [...messages, userMessage];
       const result = await callAIChat(allMessages);
-      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights };
+      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined };
       setMessages((prev) => [...prev, assistantMsg]);
       // Auto-show highlights
       if (result.highlights && result.highlights.length > 0) {
@@ -549,6 +562,37 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                   <Eye className="w-4 h-4" />
                                   Show me on page
                                   <span className="ml-auto text-[10px] opacity-80 bg-primary-foreground/20 px-1.5 py-0.5 rounded-full">{msg.highlights.length} spot{msg.highlights.length > 1 ? 's' : ''}</span>
+                                </button>
+                              )}
+                              {msg.documentAction && (
+                                <button
+                                  onClick={async () => {
+                                    const da = msg.documentAction!;
+                                    if (da.action === "view") {
+                                      window.open(da.path, "_blank");
+                                    } else if (da.action === "copy") {
+                                      const res = await fetch(da.path);
+                                      const md = await res.text();
+                                      await navigator.clipboard.writeText(md);
+                                      toast.success(`${da.title} copied to clipboard`);
+                                    } else {
+                                      // download_pdf
+                                      toast.info(`Generating PDF for ${da.title}...`);
+                                      const res = await fetch(da.path);
+                                      const md = await res.text();
+                                      const htmlContent = await marked.parse(md);
+                                      const pw = window.open("", "_blank");
+                                      if (!pw) { toast.error("Pop-up blocked — please allow pop-ups"); return; }
+                                      pw.document.write(`<html><head><title>${da.title}</title><style>@page{margin:.75in;size:letter}body{font-family:Georgia,serif;max-width:7in;margin:0 auto;padding:.5in 0;line-height:1.65;color:#1a1a1a;font-size:11pt}h1{font-size:22pt;font-weight:700;border-bottom:2px solid #7c3aed;padding-bottom:8px}h2{font-size:16pt;color:#4c1d95;margin-top:28px}h3{font-size:13pt;margin-top:20px}table{border-collapse:collapse;width:100%;margin:12px 0;font-size:10pt}th,td{border:1px solid #d1d5db;padding:6px 10px;text-align:left}th{background:#f3f0ff;color:#4c1d95}tr:nth-child(even){background:#faf9ff}code{background:#f3f4f6;padding:1px 4px;border-radius:3px;font-size:10pt}pre{background:#f3f4f6;padding:12px;border-radius:6px;font-size:9pt}blockquote{border-left:3px solid #7c3aed;padding:8px 16px;color:#4c1d95;background:#f5f3ff}hr{border:none;border-top:1px solid #e5e7eb;margin:24px 0}a{color:#7c3aed}.footer{margin-top:40px;padding-top:12px;border-top:1px solid #e5e7eb;font-size:9pt;color:#6b7280;text-align:center}</style></head><body>${htmlContent}<div class="footer">Generated by Glass AI — innov8.healthcare/glass</div></body></html>`);
+                                      pw.document.close();
+                                      setTimeout(() => pw.print(), 500);
+                                    }
+                                  }}
+                                  className="flex items-center gap-2 mt-2 w-full px-3 py-2 rounded-lg bg-accent text-accent-foreground text-xs font-semibold hover:bg-accent/80 transition-colors shadow-sm"
+                                >
+                                  {msg.documentAction.action === "download_pdf" ? <Download className="w-4 h-4" /> : msg.documentAction.action === "copy" ? <Copy className="w-4 h-4" /> : <ExternalLink className="w-4 h-4" />}
+                                  {msg.documentAction.action === "download_pdf" ? "Download PDF" : msg.documentAction.action === "copy" ? "Copy to Clipboard" : "View Document"}
+                                  <span className="ml-auto text-[10px] opacity-80 truncate max-w-[140px]">{msg.documentAction.title}</span>
                                 </button>
                               )}
                             </div>

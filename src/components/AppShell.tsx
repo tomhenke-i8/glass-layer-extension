@@ -52,6 +52,7 @@ const settingsNav: NavItemData[] = [
   { to: "/settings", icon: Settings, label: "Settings" },
   { to: "/billing", icon: CreditCard, label: "Billing" },
   { to: "/org", icon: Building2, label: "Team" },
+  { to: "/launch-command", icon: Play, label: "Launch HQ" },
   { to: "/download", icon: Download, label: "Get the App" },
   { to: "/sharing", icon: Share2, label: "Sharing" },
   { to: "/extension", icon: Puzzle, label: "Extension" },
