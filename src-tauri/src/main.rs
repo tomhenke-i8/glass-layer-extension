@@ -245,8 +245,6 @@ fn main() {
         .plugin(tauri_plugin_shell::init())
         // Clipboard access
         .plugin(tauri_plugin_clipboard_manager::init())
-        // Auto-updater — checks for updates from your release endpoint
-        .plugin(tauri_plugin_updater::Builder::new().build())
         // Setup: tray icon + global shortcut + clipboard polling
         .setup(move |app| {
             // ── System Tray ──
