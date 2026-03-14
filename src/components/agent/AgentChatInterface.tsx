@@ -3,12 +3,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Send, Bot, User, Loader2, Zap } from "lucide-react";
+import { Send, Bot, User, Loader2, Zap, Wand2 } from "lucide-react";
 import { useAgentRun } from "@/hooks/useAgentRun";
 import { useEarnedTrust } from "@/hooks/useEarnedTrust";
 import { ConsentModal } from "./ConsentModal";
 import { ActivityFeed } from "./ActivityFeed";
 import { TrustPromotionBanner } from "./TrustPromotionBanner";
+import AgentBuilderChat, { type AgentSpec } from "./AgentBuilderChat";
 
 interface ChatMessage {
   id: string;
@@ -25,6 +26,7 @@ const QUICK_TASKS = [
 ];
 
 export function AgentChatInterface() {
+  const [showBuilder, setShowBuilder] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: "welcome",
@@ -37,31 +39,18 @@ export function AgentChatInterface() {
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const {
-    activeRun,
-    actions,
-    isLoading,
-    pendingConsent,
-    startRun,
-    giveConsent,
-    pauseRun,
-    resumeRun,
-    cancelRun,
+    activeRun, actions, isLoading, pendingConsent,
+    startRun, giveConsent, pauseRun, resumeRun, cancelRun,
   } = useAgentRun();
 
   const {
-    pendingPromotion,
-    recordRun,
-    acceptPromotion,
-    dismissPromotion,
-    getConsentTier,
+    pendingPromotion, recordRun, acceptPromotion, dismissPromotion,
   } = useEarnedTrust();
 
-  // Auto-scroll
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, actions]);
 
-  // Add system messages when run status changes + record trust
   useEffect(() => {
     if (!activeRun) return;
     if (activeRun.status === "completed") {
@@ -76,16 +65,13 @@ export function AgentChatInterface() {
   const addMessage = (role: ChatMessage["role"], content: string) => {
     setMessages(prev => [...prev, {
       id: Date.now().toString(),
-      role,
-      content,
-      timestamp: new Date(),
+      role, content, timestamp: new Date(),
     }]);
   };
 
   const handleSend = async () => {
     const trimmed = input.trim();
     if (!trimmed || isLoading) return;
-
     addMessage("user", trimmed);
     setInput("");
     addMessage("assistant", `Got it! I'm planning how to execute: "${trimmed}". I'll break this into steps and ask for your approval before each action.`);
@@ -99,45 +85,51 @@ export function AgentChatInterface() {
     await startRun(goal);
   };
 
-  const handleConsent = async (actionId: string) => {
-    await giveConsent(actionId);
+  const handleBuilderDeploy = async (spec: AgentSpec) => {
+    setShowBuilder(false);
+    const goal = `[Custom Agent] ${spec.name}: ${spec.description}`;
+    addMessage("system", `🛠️ Deploying custom agent: "${spec.name}"`);
+    await startRun(goal, spec as unknown as Record<string, unknown>);
   };
 
+  // ── Builder mode ──
+  if (showBuilder) {
+    return (
+      <div className="h-full">
+        <AgentBuilderChat
+          onBack={() => setShowBuilder(false)}
+          onDeploy={handleBuilderDeploy}
+        />
+      </div>
+    );
+  }
+
+  // ── Normal agent chat ──
   return (
     <div className="flex flex-col lg:flex-row gap-4 h-full">
-      {/* Chat panel */}
       <div className="flex-1 flex flex-col">
         <Card className="flex-1 flex flex-col">
           <CardContent className="flex-1 flex flex-col p-4 gap-4">
-            {/* Trust promotion banner */}
             <TrustPromotionBanner
               promotion={pendingPromotion}
               onAccept={(taskType, newTier) => acceptPromotion({ taskType, newTier })}
               onDismiss={dismissPromotion}
             />
 
-            {/* Messages */}
             <ScrollArea className="flex-1 min-h-0">
               <div className="space-y-4 pr-4">
                 {messages.map((msg) => (
-                  <div
-                    key={msg.id}
-                    className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}
-                  >
+                  <div key={msg.id} className={`flex gap-3 ${msg.role === "user" ? "justify-end" : ""}`}>
                     {msg.role !== "user" && (
                       <div className="flex-shrink-0 h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
                         <Bot className="h-4 w-4 text-primary" />
                       </div>
                     )}
-                    <div
-                      className={`rounded-lg px-4 py-2 max-w-[80%] text-sm whitespace-pre-wrap ${
-                        msg.role === "user"
-                          ? "bg-primary text-primary-foreground"
-                          : msg.role === "system"
-                          ? "bg-muted text-muted-foreground italic"
-                          : "bg-muted"
-                      }`}
-                    >
+                    <div className={`rounded-lg px-4 py-2 max-w-[80%] text-sm whitespace-pre-wrap ${
+                      msg.role === "user" ? "bg-primary text-primary-foreground"
+                        : msg.role === "system" ? "bg-muted text-muted-foreground italic"
+                        : "bg-muted"
+                    }`}>
                       {msg.content}
                     </div>
                     {msg.role === "user" && (
@@ -151,30 +143,37 @@ export function AgentChatInterface() {
               </div>
             </ScrollArea>
 
-            {/* Quick tasks when no active run */}
+            {/* Quick tasks + Build Custom Agent button */}
             {!activeRun && (
-              <div className="flex flex-wrap gap-2">
-                {QUICK_TASKS.map((task) => (
-                  <Button
-                    key={task.label}
-                    variant="outline"
-                    size="sm"
-                    onClick={() => handleQuickTask(task.goal)}
-                    disabled={isLoading}
-                    className="text-xs"
-                  >
-                    <Zap className="h-3 w-3 mr-1" />
-                    {task.label}
-                  </Button>
-                ))}
+              <div className="space-y-2">
+                <div className="flex flex-wrap gap-2">
+                  {QUICK_TASKS.map((task) => (
+                    <Button
+                      key={task.label}
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleQuickTask(task.goal)}
+                      disabled={isLoading}
+                      className="text-xs"
+                    >
+                      <Zap className="h-3 w-3 mr-1" />
+                      {task.label}
+                    </Button>
+                  ))}
+                </div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => setShowBuilder(true)}
+                  className="w-full text-xs gap-1.5 border border-primary/20 bg-primary/5 hover:bg-primary/10"
+                >
+                  <Wand2 className="h-3.5 w-3.5 text-primary" />
+                  Build Custom Agent — co-design with AI
+                </Button>
               </div>
             )}
 
-            {/* Input */}
-            <form
-              className="flex gap-2"
-              onSubmit={(e) => { e.preventDefault(); handleSend(); }}
-            >
+            <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); handleSend(); }}>
               <Input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -190,7 +189,6 @@ export function AgentChatInterface() {
         </Card>
       </div>
 
-      {/* Activity feed sidebar */}
       <div className="w-full lg:w-80 flex-shrink-0">
         <ActivityFeed
           run={activeRun}
@@ -201,10 +199,9 @@ export function AgentChatInterface() {
         />
       </div>
 
-      {/* Consent modal */}
       <ConsentModal
         action={pendingConsent}
-        onConsent={handleConsent}
+        onConsent={giveConsent}
         onCancel={cancelRun}
         isLoading={isLoading}
       />
