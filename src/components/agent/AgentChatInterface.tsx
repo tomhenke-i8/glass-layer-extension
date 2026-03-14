@@ -50,6 +50,27 @@ export function AgentChatInterface() {
     pendingPromotion, recordRun, acceptPromotion, dismissPromotion,
   } = useEarnedTrust();
 
+  // Detect outreach_draft actions and surface the review UI
+  useEffect(() => {
+    const outreachAction = actions.find(
+      a => a.action_type === "outreach_draft" && a.result_status === "completed" && a.result_data
+    );
+    if (outreachAction?.result_data) {
+      const data = outreachAction.result_data as any;
+      // Only add if not already shown
+      const alreadyShown = messages.some(m => m.id === `outreach-${outreachAction.id}`);
+      if (!alreadyShown && data.target_name && data.drafts) {
+        setMessages(prev => [...prev, {
+          id: `outreach-${outreachAction.id}`,
+          role: "assistant",
+          content: `📨 Outreach drafts ready for **${data.target_name}** — review and edit before approving.`,
+          timestamp: new Date(),
+          outreachData: data,
+        }]);
+      }
+    }
+  }, [actions]);
+
   useEffect(() => {
     scrollRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, actions]);
