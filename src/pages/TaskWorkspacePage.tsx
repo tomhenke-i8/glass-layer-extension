@@ -1,0 +1,399 @@
+/**
+ * TaskWorkspacePage — Dedicated workspace for running a single task.
+ * 
+ * Shows the task template (steps, description, capabilities) on the left,
+ * and a chat panel on the right for the user to adjust the task before running it.
+ * Each suggestion card opens its own isolated workspace session.
+ */
+import { useState, useRef, useEffect } from "react";
+import { useSearchParams, useNavigate } from "react-router-dom";
+import { motion, AnimatePresence } from "framer-motion";
+import {
+  ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
+  Sparkles, ChevronRight, GripVertical
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Separator } from "@/components/ui/separator";
+import { usePageTitle } from "@/hooks/usePageTitle";
+import { useAuth } from "@/contexts/AuthContext";
+import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
+import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
+
+// Match suggested tasks to library entries
+const SUGGESTED_TASK_MAP: Record<string, { label: string; steps: string[]; description: string }> = {
+  "See who to reach out to": {
+    label: "Reconnect with someone",
+    description: "Glass looks at who you haven't talked to recently and suggests people worth reaching out to — with a draft message ready to send.",
+    steps: [
+      "Review your recent contacts and conversation history",
+      "Identify people you haven't connected with in 2+ weeks",
+      "Prioritize by relationship strength and recent life events",
+      "Draft a personalized message for each person",
+      "Send or schedule the messages on your behalf",
+    ],
+  },
+  "Start planning": {
+    label: "Plan your week",
+    description: "Block time for what matters before the week runs you. Glass helps you identify priorities, allocate time, and build a realistic plan.",
+    steps: [
+      "Review your calendar for the upcoming week",
+      "Identify your top 3 priorities for the week",
+      "Block focused time for each priority",
+      "Add buffer time for unexpected tasks",
+      "Set daily check-in reminders",
+    ],
+  },
+  "Draft replies": {
+    label: "Catch up on messages",
+    description: "Draft thoughtful replies to people waiting on you. Glass reads the context and writes drafts you can send as-is or tweak.",
+    steps: [
+      "Scan your inbox for unanswered messages",
+      "Prioritize by urgency and relationship",
+      "Draft a reply for each message",
+      "Review and adjust tone for each draft",
+      "Send all approved drafts",
+    ],
+  },
+};
+
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+}
+
+export default function TaskWorkspacePage() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const taskAction = searchParams.get("task") || "";
+  
+  const taskData = SUGGESTED_TASK_MAP[taskAction];
+  // Also try to find a matching consumer task for richer data
+  const consumerTask = CONSUMER_TASK_LIBRARY.find(t => 
+    t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
+    t.label.toLowerCase().includes((taskData?.label || "").toLowerCase())
+  );
+
+  usePageTitle(taskData?.label || "Task Workspace");
+
+  const [steps, setSteps] = useState<string[]>(taskData?.steps || []);
+  const [editingStep, setEditingStep] = useState<number | null>(null);
+  const [editValue, setEditValue] = useState("");
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [taskStarted, setTaskStarted] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
+
+  // Initialize with a welcome message
+  useEffect(() => {
+    if (taskData) {
+      setMessages([{
+        id: "welcome",
+        role: "assistant",
+        content: `Here's your **${taskData.label}** task — ${steps.length} steps ready to go.\n\nYou can run it as-is, or tell me what to change. For example:\n- "Skip step 3"\n- "Add a step to check my email first"\n- "Make it focus on work contacts only"\n\nWhat would you like to adjust?`,
+      }]);
+    }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const handleSend = async () => {
+    if (!input.trim() || sending) return;
+    const userMsg: ChatMessage = { id: Date.now().toString(), role: "user", content: input.trim() };
+    setMessages(prev => [...prev, userMsg]);
+    setInput("");
+    setSending(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke("chat", {
+        body: {
+          message: `The user is customizing a task called "${taskData?.label}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nUser says: ${userMsg.content}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`,
+          context: "task-workspace",
+        },
+      });
+
+      const reply = data?.content || data?.reply || data?.message || "I couldn't process that. Try again?";
+      
+      // Try to detect step modifications in the response
+      setMessages(prev => [...prev, { id: (Date.now() + 1).toString(), role: "assistant", content: reply }]);
+    } catch {
+      setMessages(prev => [...prev, {
+        id: (Date.now() + 1).toString(),
+        role: "assistant",
+        content: "Something went wrong. Try rephrasing your request.",
+      }]);
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const handleEditStep = (index: number) => {
+    setEditingStep(index);
+    setEditValue(steps[index]);
+  };
+
+  const saveStepEdit = () => {
+    if (editingStep === null) return;
+    const updated = [...steps];
+    updated[editingStep] = editValue;
+    setSteps(updated);
+    setEditingStep(null);
+    setEditValue("");
+  };
+
+  const removeStep = (index: number) => {
+    setSteps(prev => prev.filter((_, i) => i !== index));
+  };
+
+  const addStep = () => {
+    setSteps(prev => [...prev, "New step — click to edit"]);
+    setEditingStep(steps.length);
+    setEditValue("New step — click to edit");
+  };
+
+  const handleRunTask = () => {
+    setTaskStarted(true);
+    toast.success("Task started! Glass is working on it.", { duration: 3000 });
+    // In production this would invoke the agent-run edge function
+  };
+
+  if (!taskData) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+        <p className="text-muted-foreground">Task not found.</p>
+        <Button variant="ghost" onClick={() => navigate("/dashboard")}>
+          <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-6xl mx-auto space-y-6 animate-slide-up">
+      {/* Header */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="flex items-center gap-3"
+      >
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </Button>
+        <Separator orientation="vertical" className="h-5" />
+        <div className="flex-1">
+          <h1 className="text-xl font-bold text-foreground">{taskData.label}</h1>
+          <p className="text-sm text-muted-foreground">{taskData.description}</p>
+        </div>
+        <Button
+          onClick={handleRunTask}
+          disabled={taskStarted}
+          className="gap-2"
+        >
+          {taskStarted ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin" /> Running...
+            </>
+          ) : (
+            <>
+              <Play className="w-4 h-4" /> Run Task
+            </>
+          )}
+        </Button>
+      </motion.div>
+
+      {/* Main content: Task Steps + Chat */}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        {/* Task Steps Panel */}
+        <motion.div
+          initial={{ opacity: 0, x: -10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.1 }}
+          className="lg:col-span-2 space-y-4"
+        >
+          <div className="rounded-2xl border border-border bg-card p-5">
+            <div className="flex items-center justify-between mb-4">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary" />
+                <h2 className="text-sm font-semibold text-foreground">Task Steps</h2>
+              </div>
+              <Badge variant="secondary" className="text-[10px]">
+                {steps.length} steps
+              </Badge>
+            </div>
+
+            <div className="space-y-2">
+              <AnimatePresence mode="popLayout">
+                {steps.map((step, i) => (
+                  <motion.div
+                    key={`${i}-${step.slice(0, 20)}`}
+                    layout
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, x: -20 }}
+                    transition={{ delay: i * 0.05 }}
+                    className="group flex items-start gap-3 p-3 rounded-xl border border-border/50 bg-background/50 hover:border-primary/20 transition-all"
+                  >
+                    <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                      <GripVertical className="w-3 h-3 text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity" />
+                      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                        {i + 1}
+                      </div>
+                    </div>
+
+                    {editingStep === i ? (
+                      <div className="flex-1 flex gap-2">
+                        <input
+                          value={editValue}
+                          onChange={(e) => setEditValue(e.target.value)}
+                          onKeyDown={(e) => e.key === "Enter" && saveStepEdit()}
+                          className="flex-1 text-sm bg-transparent border-b border-primary/30 outline-none text-foreground"
+                          autoFocus
+                        />
+                        <Button size="sm" variant="ghost" onClick={saveStepEdit} className="h-6 px-2 text-xs">
+                          Save
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="flex-1 flex items-start justify-between gap-2">
+                        <span className="text-sm text-foreground/90 leading-relaxed">{step}</span>
+                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                          <button
+                            onClick={() => handleEditStep(i)}
+                            className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors"
+                          >
+                            <Pencil className="w-3 h-3" />
+                          </button>
+                          <button
+                            onClick={() => removeStep(i)}
+                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                          >
+                            ×
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </div>
+
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={addStep}
+              className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground gap-1"
+            >
+              + Add a step
+            </Button>
+          </div>
+
+          {/* Capabilities if from consumer library */}
+          {consumerTask?.capabilities && (
+            <div className="rounded-2xl border border-border/50 bg-card/50 p-4">
+              <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-3">What this task can do</h3>
+              <ul className="space-y-2">
+                {consumerTask.capabilities.map((cap, i) => (
+                  <li key={i} className="flex items-start gap-2 text-sm text-foreground/80">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-primary mt-0.5 shrink-0" />
+                    {cap}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </motion.div>
+
+        {/* Chat Panel */}
+        <motion.div
+          initial={{ opacity: 0, x: 10 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.15 }}
+          className="lg:col-span-3"
+        >
+          <div className="rounded-2xl border border-border bg-card flex flex-col h-[520px]">
+            {/* Chat header */}
+            <div className="flex items-center gap-2 p-4 border-b border-border">
+              <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
+                <Sparkles className="w-3.5 h-3.5 text-primary" />
+              </div>
+              <span className="text-sm font-medium text-foreground">Adjust this task</span>
+              <Badge variant="outline" className="text-[10px] ml-auto">Isolated session</Badge>
+            </div>
+
+            {/* Messages */}
+            <ScrollArea className="flex-1 p-4">
+              <div className="space-y-4">
+                {messages.map((msg) => (
+                  <div
+                    key={msg.id}
+                    className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                  >
+                    <div
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-sm leading-relaxed ${
+                        msg.role === "user"
+                          ? "bg-primary text-primary-foreground rounded-br-md"
+                          : "bg-muted text-foreground rounded-bl-md"
+                      }`}
+                    >
+                      {msg.role === "assistant" ? (
+                        <div className="prose prose-sm dark:prose-invert max-w-none">
+                          <ReactMarkdown>{msg.content}</ReactMarkdown>
+                        </div>
+                      ) : (
+                        msg.content
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {sending && (
+                  <div className="flex justify-start">
+                    <div className="bg-muted rounded-2xl rounded-bl-md px-4 py-3">
+                      <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                    </div>
+                  </div>
+                )}
+                <div ref={chatEndRef} />
+              </div>
+            </ScrollArea>
+
+            {/* Input */}
+            <div className="p-4 border-t border-border">
+              <div className="flex gap-2">
+                <Textarea
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !e.shiftKey) {
+                      e.preventDefault();
+                      handleSend();
+                    }
+                  }}
+                  placeholder="Tell me what to change about this task..."
+                  className="min-h-[44px] max-h-[120px] resize-none rounded-xl"
+                  rows={1}
+                />
+                <Button
+                  onClick={handleSend}
+                  disabled={!input.trim() || sending}
+                  size="icon"
+                  className="shrink-0 rounded-xl h-[44px] w-[44px]"
+                >
+                  <Send className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      </div>
+    </div>
+  );
+}
