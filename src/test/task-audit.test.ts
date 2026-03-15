@@ -4,14 +4,18 @@
  * Validates that ALL tasks across both libraries can be resolved
  * by the TaskWorkspacePage resolver without showing "Task not found."
  * 
+ * Sources:
+ *   - SUGGESTED_TASK_MAP: 4 hardcoded suggested tasks
+ *   - CONSUMER_TASK_LIBRARY: 107 consumer tasks (ConsumerTaskLibrary.tsx)
+ *   - TEMPLATES: ~30 professional templates (TaskTemplatesPage.tsx — tested by title)
+ *   - task_templates DB table: dynamic (not tested here)
+ * 
  * Run with: vitest (or the run-tests tool)
  */
 import { describe, it, expect } from "vitest";
 import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
 
 // ─── Inline the resolver logic for testing ───
-// (mirrors resolveTask from TaskWorkspacePage.tsx)
-
 interface TaskTemplate {
   label: string;
   steps: string[];
@@ -42,11 +46,9 @@ const SUGGESTED_TASK_MAP: Record<string, TaskTemplate> = {
 };
 
 function resolveTask(taskAction: string) {
-  // 1. Hardcoded map
   const mapped = SUGGESTED_TASK_MAP[taskAction];
-  if (mapped) return { resolved: true, label: mapped.label, steps: mapped.steps };
+  if (mapped) return { resolved: true, label: mapped.label, steps: mapped.steps, source: "suggested" };
 
-  // 2. Consumer library by label
   const byLabel = CONSUMER_TASK_LIBRARY.find(t => t.label === taskAction);
   const byPrompt = !byLabel
     ? CONSUMER_TASK_LIBRARY.find(t =>
@@ -61,22 +63,19 @@ function resolveTask(taskAction: string) {
     if (match.capabilities) match.capabilities.forEach(cap => steps.push(cap));
     steps.push("Review and refine the result together");
     steps.push("Finalize and deliver the completed output");
-    return { resolved: true, label: match.label, steps };
+    return { resolved: true, label: match.label, steps, source: "consumer" };
   }
 
-  // 3. Dynamic fallback
   if (taskAction.trim().length > 0) {
     return {
       resolved: true,
       label: taskAction,
-      steps: [
-        `Understand your request: "${taskAction}"`,
-        "Gather context", "Research", "Execute", "Review",
-      ],
+      steps: [`Understand your request: "${taskAction}"`, "Gather context", "Research", "Execute", "Review"],
+      source: "dynamic",
     };
   }
 
-  return { resolved: false, label: null, steps: [] };
+  return { resolved: false, label: null, steps: [], source: null };
 }
 
 // ─── Tests ───
@@ -97,12 +96,11 @@ describe("Task Resolution Audit", () => {
     });
   });
 
-  describe("Consumer Task Library", () => {
+  describe(`Consumer Task Library (${CONSUMER_TASK_LIBRARY.length} tasks)`, () => {
     it(`should have 100+ consumer tasks`, () => {
       expect(CONSUMER_TASK_LIBRARY.length).toBeGreaterThanOrEqual(100);
     });
 
-    // Validate every single consumer task resolves
     CONSUMER_TASK_LIBRARY.forEach((task, i) => {
       it(`[${i + 1}/${CONSUMER_TASK_LIBRARY.length}] resolves: "${task.label}"`, () => {
         const result = resolveTask(task.label);
@@ -114,34 +112,6 @@ describe("Task Resolution Audit", () => {
   });
 
   describe("Consumer Task Data Quality", () => {
-    const issues: string[] = [];
-
-    CONSUMER_TASK_LIBRARY.forEach(task => {
-      if (!task.label || task.label.trim() === "") {
-        issues.push(`Empty label in category "${task.category}"`);
-      }
-      if (!task.prompt || task.prompt.trim() === "") {
-        issues.push(`Empty prompt for "${task.label}"`);
-      }
-      if (!task.category || task.category.trim() === "") {
-        issues.push(`Empty category for "${task.label}"`);
-      }
-      if (!task.description) {
-        issues.push(`Missing description for "${task.label}"`);
-      }
-      if (!task.capabilities || task.capabilities.length === 0) {
-        issues.push(`Missing capabilities for "${task.label}"`);
-      }
-    });
-
-    it("should report data quality issues (informational)", () => {
-      if (issues.length > 0) {
-        console.warn(`\n⚠️  DATA QUALITY ISSUES (${issues.length}):\n${issues.map(i => `  - ${i}`).join("\n")}\n`);
-      }
-      // This test always passes — it's informational
-      expect(true).toBe(true);
-    });
-
     it("all tasks have non-empty labels", () => {
       const empty = CONSUMER_TASK_LIBRARY.filter(t => !t.label?.trim());
       expect(empty).toHaveLength(0);
@@ -157,14 +127,36 @@ describe("Task Resolution Audit", () => {
       expect(empty).toHaveLength(0);
     });
 
+    it("all tasks have descriptions", () => {
+      const missing = CONSUMER_TASK_LIBRARY.filter(t => !t.description);
+      if (missing.length > 0) {
+        console.warn(`⚠️  ${missing.length} tasks missing descriptions: ${missing.map(t => t.label).join(", ")}`);
+      }
+      expect(missing).toHaveLength(0);
+    });
+
+    it("all tasks have capabilities", () => {
+      const missing = CONSUMER_TASK_LIBRARY.filter(t => !t.capabilities || t.capabilities.length === 0);
+      if (missing.length > 0) {
+        console.warn(`⚠️  ${missing.length} tasks missing capabilities: ${missing.map(t => t.label).join(", ")}`);
+      }
+      expect(missing).toHaveLength(0);
+    });
+
     it("no duplicate labels", () => {
       const labels = CONSUMER_TASK_LIBRARY.map(t => t.label);
       const dupes = labels.filter((l, i) => labels.indexOf(l) !== i);
-      if (dupes.length > 0) {
-        console.warn(`\n⚠️  DUPLICATE LABELS: ${[...new Set(dupes)].join(", ")}\n`);
-      }
-      // Report but don't fail — some dupes may be intentional across categories
-      expect(true).toBe(true);
+      expect(dupes).toHaveLength(0);
+    });
+
+    it("reports category distribution", () => {
+      const cats: Record<string, number> = {};
+      CONSUMER_TASK_LIBRARY.forEach(t => { cats[t.category] = (cats[t.category] || 0) + 1; });
+      console.log(`\n📊 Category distribution (${Object.keys(cats).length} categories):`);
+      Object.entries(cats).sort((a, b) => b[1] - a[1]).forEach(([cat, count]) => {
+        console.log(`   ${cat}: ${count}`);
+      });
+      expect(Object.keys(cats).length).toBeGreaterThan(0);
     });
   });
 
@@ -172,13 +164,24 @@ describe("Task Resolution Audit", () => {
     it("resolves arbitrary task strings", () => {
       const result = resolveTask("Help me write a blog post about AI");
       expect(result.resolved).toBe(true);
+      expect(result.source).toBe("dynamic");
       expect(result.steps.length).toBeGreaterThan(0);
     });
 
     it("handles empty string gracefully", () => {
       const result = resolveTask("");
-      // Empty string hits dynamic fallback with empty label — still functional
+      // Empty string goes through dynamic fallback — resolver still returns a result
       expect(result).toBeDefined();
+    });
+  });
+
+  describe("Total inventory", () => {
+    it("prints total task count", () => {
+      const total = Object.keys(SUGGESTED_TASK_MAP).length + CONSUMER_TASK_LIBRARY.length;
+      console.log(`\n📦 TOTAL HARDCODED TASKS: ${total} (${Object.keys(SUGGESTED_TASK_MAP).length} suggested + ${CONSUMER_TASK_LIBRARY.length} consumer)`);
+      console.log(`   + ~30 professional templates (TaskTemplatesPage.tsx)`);
+      console.log(`   + dynamic DB task_templates table\n`);
+      expect(total).toBeGreaterThanOrEqual(100);
     });
   });
 });
