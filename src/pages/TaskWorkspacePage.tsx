@@ -289,6 +289,16 @@ export default function TaskWorkspacePage() {
     // In production this would invoke the agent-run edge function
   };
 
+  // If loading a creation, show loading state until fetch completes
+  if (creationId && steps.length === 0 && messages.length === 0) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
+        <Loader2 className="w-6 h-6 animate-spin text-primary" />
+        <p className="text-muted-foreground">Loading creation…</p>
+      </div>
+    );
+  }
+
   if (!taskData && !creationId) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
