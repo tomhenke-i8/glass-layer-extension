@@ -10,7 +10,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
-  Sparkles, ChevronRight, GripVertical
+  Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText, Image as ImageIcon
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -89,7 +89,9 @@ export default function TaskWorkspacePage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [taskStarted, setTaskStarted] = useState(false);
+  const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -106,24 +108,63 @@ export default function TaskWorkspacePage() {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+    Array.from(files).forEach(file => {
+      if (file.size > 10 * 1024 * 1024) {
+        toast.error(`${file.name} is too large (max 10MB)`);
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const isImage = file.type.startsWith("image/");
+        setAttachments(prev => [...prev, {
+          name: file.name,
+          content: isImage ? `[Image: ${file.name}]` : (reader.result as string).slice(0, 5000),
+          type: file.type,
+        }]);
+      };
+      if (file.type.startsWith("image/")) {
+        reader.readAsDataURL(file);
+      } else {
+        reader.readAsText(file);
+      }
+    });
+    e.target.value = "";
+  };
+
+  const removeAttachment = (index: number) => {
+    setAttachments(prev => prev.filter((_, i) => i !== index));
+  };
+
   const handleSend = async () => {
-    if (!input.trim() || sending) return;
-    const userMsg: ChatMessage = { id: Date.now().toString(), role: "user", content: input.trim() };
+    if ((!input.trim() && attachments.length === 0) || sending) return;
+    
+    const attachmentText = attachments.length > 0
+      ? `\n\n[Attached files: ${attachments.map(a => a.name).join(", ")}]\n${attachments.map(a => a.content).join("\n")}`
+      : "";
+    
+    const fullContent = (input.trim() + attachmentText).trim();
+    const userMsg: ChatMessage = { id: Date.now().toString(), role: "user", content: input.trim() || `Uploaded: ${attachments.map(a => a.name).join(", ")}` };
     setMessages(prev => [...prev, userMsg]);
     setInput("");
+    setAttachments([]);
     setSending(true);
 
     try {
+      const taskContext = `The user is customizing a task called "${taskData?.label}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nUser says: ${fullContent}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`;
+      
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
-          message: `The user is customizing a task called "${taskData?.label}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nUser says: ${userMsg.content}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`,
-          context: "task-workspace",
+          messages: [{ role: "user", content: taskContext }],
+          pageContext: { title: `Task: ${taskData?.label}`, url: "/task-workspace" },
         },
       });
 
+      if (error) throw error;
       const reply = data?.content || data?.reply || data?.message || "I couldn't process that. Try again?";
       
-      // Try to detect step modifications in the response
       setMessages(prev => [...prev, { id: (Date.now() + 1).toString(), role: "assistant", content: reply }]);
     } catch {
       setMessages(prev => [...prev, {
@@ -366,8 +407,41 @@ export default function TaskWorkspacePage() {
             </ScrollArea>
 
             {/* Input */}
-            <div className="p-4 border-t border-border">
-              <div className="flex gap-2">
+            <div className="p-4 border-t border-border space-y-2">
+              {/* Attachments preview */}
+              {attachments.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {attachments.map((att, i) => (
+                    <div key={i} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted text-xs text-foreground/80">
+                      {att.type.startsWith("image/") ? (
+                        <ImageIcon className="w-3 h-3 text-primary" />
+                      ) : (
+                        <FileText className="w-3 h-3 text-primary" />
+                      )}
+                      <span className="truncate max-w-[120px]">{att.name}</span>
+                      <button onClick={() => removeAttachment(i)} className="hover:text-destructive transition-colors">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-end gap-3">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.pptx"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="shrink-0 h-11 w-11 rounded-full flex items-center justify-center border border-border hover:border-primary/30 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all"
+                  title="Attach a file"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </button>
                 <Textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -378,17 +452,16 @@ export default function TaskWorkspacePage() {
                     }
                   }}
                   placeholder="Tell me what to change about this task..."
-                  className="min-h-[44px] max-h-[120px] resize-none rounded-xl"
+                  className="min-h-[44px] max-h-[120px] resize-none rounded-2xl flex-1"
                   rows={1}
                 />
-                <Button
+                <button
                   onClick={handleSend}
-                  disabled={!input.trim() || sending}
-                  size="icon"
-                  className="shrink-0 rounded-xl h-[44px] w-[44px]"
+                  disabled={(!input.trim() && attachments.length === 0) || sending}
+                  className="shrink-0 h-11 w-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-md"
                 >
                   <Send className="w-4 h-4" />
-                </Button>
+                </button>
               </div>
             </div>
           </div>

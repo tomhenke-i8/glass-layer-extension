@@ -105,7 +105,11 @@ function classifyMessage(message: string): ChatSignal[] {
 async function logSignals(supabase: any, userId: string, signals: ChatSignal[]) {
   if (signals.length === 0) return;
   const rows = signals.map(s => ({ user_id: userId, ...s }));
-  await supabase.from("chat_signals").insert(rows).catch((e: any) => console.error("Signal log error:", e));
+  try {
+    await supabase.from("chat_signals").insert(rows);
+  } catch (e: any) {
+    console.error("Signal log error:", e);
+  }
 }
 
 function getUserIdFromAuth(req: Request): string | null {
