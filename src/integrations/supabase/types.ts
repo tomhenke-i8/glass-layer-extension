@@ -2292,6 +2292,54 @@ export type Database = {
         }
         Relationships: []
       }
+      task_audit_results: {
+        Row: {
+          alignment_notes: string | null
+          alignment_score: number | null
+          created_at: string
+          error_message: string | null
+          id: string
+          input_prompt: string
+          input_steps: string[] | null
+          output_response: string | null
+          run_id: string
+          status: string
+          task_category: string | null
+          task_label: string
+          task_source: string
+        }
+        Insert: {
+          alignment_notes?: string | null
+          alignment_score?: number | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          input_prompt: string
+          input_steps?: string[] | null
+          output_response?: string | null
+          run_id: string
+          status?: string
+          task_category?: string | null
+          task_label: string
+          task_source?: string
+        }
+        Update: {
+          alignment_notes?: string | null
+          alignment_score?: number | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          input_prompt?: string
+          input_steps?: string[] | null
+          output_response?: string | null
+          run_id?: string
+          status?: string
+          task_category?: string | null
+          task_label?: string
+          task_source?: string
+        }
+        Relationships: []
+      }
       task_submissions: {
         Row: {
           category: string
