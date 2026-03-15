@@ -149,6 +149,12 @@ function resolveTask(taskAction: string): { taskData: TaskTemplate | null; consu
 
   return { taskData: null, consumerTask: null };
 }
+  const resolved = resolveTask(taskAction);
+  const taskData = resolved.taskData;
+  const consumerTask = resolved.consumerTask;
+  const coCreationTemplate = taskData?.coCreationTemplateId
+    ? CO_CREATION_TEMPLATES.find(t => t.id === taskData.coCreationTemplateId) || null
+    : null;
 
   const [creationTitle, setCreationTitle] = useState("");
   const [steps, setSteps] = useState<string[]>(taskData?.steps || []);
