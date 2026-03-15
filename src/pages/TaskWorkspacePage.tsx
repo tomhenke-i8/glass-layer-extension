@@ -397,8 +397,28 @@ export default function TaskWorkspacePage() {
               <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
                 <Sparkles className="w-3.5 h-3.5 text-primary" />
               </div>
-              <span className="text-sm font-medium text-foreground">Adjust this task</span>
-              <Badge variant="outline" className="text-[10px] ml-auto">Isolated session</Badge>
+              {focusedStep !== null ? (
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <span className="text-sm font-medium text-primary">
+                    Editing Step {focusedStep + 1}
+                  </span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {steps[focusedStep]?.slice(0, 40)}…
+                  </span>
+                  <button
+                    onClick={() => setFocusedStep(null)}
+                    className="ml-auto shrink-0 p-1 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                    title="Clear step focus"
+                  >
+                    <XCircle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <span className="text-sm font-medium text-foreground">Adjust this task</span>
+                  <Badge variant="outline" className="text-[10px] ml-auto">Click a step to focus</Badge>
+                </>
+              )}
             </div>
 
             {/* Messages */}
