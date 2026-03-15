@@ -149,7 +149,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">10. No Professional Advice</h2>
+            <h2 className="text-xl font-semibold text-foreground">12. No Professional Advice</h2>
             <p className="text-muted-foreground leading-relaxed">
               Nothing produced by Glass AI constitutes legal, medical, financial, tax, or other professional advice. 
               AI-generated legal documents (including but not limited to wills, powers of attorney, contracts, and patent drafts) are 
