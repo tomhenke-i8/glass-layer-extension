@@ -4,7 +4,7 @@ import {
   TrendingUp, Users, Mail, Calendar, Target, ArrowRight,
   BarChart3, Clock, Search, MessageCircle,
   FileText, Sparkles, Phone, DollarSign, Zap, Globe,
-  Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale
+  Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale, Megaphone
 } from "lucide-react";
 import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
