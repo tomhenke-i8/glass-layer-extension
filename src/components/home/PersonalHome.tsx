@@ -112,6 +112,10 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   };
 
   const handleFlagshipClick = (task: typeof FLAGSHIP_AGENT_TASKS[number]) => {
+    if (task.workspaceTaskKey) {
+      navigate(`/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`);
+      return;
+    }
     if (task.coCreationTemplateId) {
       const template = CO_CREATION_TEMPLATES.find(t => t.id === task.coCreationTemplateId);
       if (template) {
