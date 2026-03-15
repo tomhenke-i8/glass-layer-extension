@@ -2,10 +2,10 @@
  * Co-Creation Flow — StoryCoPilot-inspired conversational task builder.
  * 
  * Pattern: AI asks 3-5 questions → generates a storyboard/preview → 
- * user tweaks → launches as a micro-site / shareable page.
+ * user tweaks → launches as a micro-site / shareable page / video.
  * 
- * This is rendered inside the InlineChatSheet when a "Create & Share"
- * type task is selected, providing guided creation instead of a blank prompt.
+ * Video templates generate AI images per scene, then render to WebM
+ * using the Canvas-based videoRenderer pipeline.
  */
 import { useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
