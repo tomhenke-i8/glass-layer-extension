@@ -1,90 +1,133 @@
-# Glass AI — Full Session Audit & Implementation Plan
-
-**Audit Date:** 2026-03-15  
-**Source:** Original project (dom-navigator-buddy), single session March 14, 20:02–23:00  
-**Total Messages:** 100 (entire project history — no prior sessions exist)
-
----
-
-## Session Context
-
-The original project had exactly ONE session (~3 hours). A remix was created, which carried the codebase but NOT the conversation history. This audit reconciles every user request against what's actually in code.
+# Glass AI — Launch Readiness Audit
+**Date:** 2026-03-15  
+**Auditor:** Lovable AI  
+**Scope:** Full codebase, database, edge functions, RLS policies
 
 ---
 
-## COMPLETE REQUEST LOG
+## P0 — BLOCKS LAUNCH (Must fix before any user touches this)
 
-### ✅ Successfully Implemented (in code)
+### 1. STRIPE_SECRET_KEY Missing
+- **Impact:** `check-subscription`, `create-checkout`, `customer-portal` all throw immediately
+- **Symptom:** AuthContext calls `check-subscription` every 60s → silent console errors for every user
+- **Fix:** Add STRIPE_SECRET_KEY via secrets tool. 5 minutes.
 
-| # | Time | Request | Evidence |
-|---|------|---------|----------|
-| 1 | 20:02 | Desktop download on website | `DownloadExtension.tsx` has desktop section |
-| 2 | 20:05 | CI/CD workflow for desktop builds | `.github/workflows/build-desktop.yml` |
-| 3 | 20:11–23:00 | ~15 CI/CD build error fixes | Workflow iterated through many fixes |
-| 4 | 20:26 | Risk mitigation strategy document | `public/docs/risk-mitigation-strategy.md` |
-| 5 | 20:26 | PDF download on artifact cards | `LaunchCommandPage.tsx` has `downloadPdf` |
-| 6 | 20:31 | Matt Wolfe sample influencer report | `public/docs/sample-influencer-report-matt-wolfe.md` |
-| 7 | 21:52 | ToS: AI hallucination disclaimer | Added — but then overwritten (see failures) |
-| 8 | 21:55 | ToS: Desktop/browser sections + onboarding surfaces step | `TermsPage.tsx` sections 3-4, `OnboardingWizard.tsx` surfaces step |
-| 9 | 22:04 | Surface benefits/limitations comparison | `OnboardingWizard.tsx` benefits arrays |
-| 10 | 22:38 | Influencer outreach email templates | `public/docs/influencer-outreach-template.md` |
-| 11 | 22:41 | Creator audit edge function | `supabase/functions/creator-audit/index.ts` |
-| 12 | 22:41 | Creator audit trigger UI | `src/components/agent/CreatorAuditTrigger.tsx` |
-| 13 | 22:55 | Landing page SEO/CTA polish | `index.html`, `SocialProof.tsx`, `CTA.tsx` |
-| 14 | 22:55 | Email campaign template library | `CampaignTemplateLibrary.tsx` |
-| 15 | 22:55 | Batch audit runner component | `src/components/agent/BatchAuditRunner.tsx` |
+### 2. SharedPage View Count Update Fails Silently
+- **File:** `src/pages/SharedPageView.tsx:23-27`
+- **Issue:** Anon/public viewers hit `shared_pages.update()` to increment `view_count`, but RLS only allows `owner_id = auth.uid()` for writes. Update silently fails for every non-owner visitor.
+- **Fix:** Add an RPC function `increment_page_view(slug)` with SECURITY DEFINER, or add anon UPDATE policy scoped to `view_count` column only.
 
-### ❌ Failed / Not Implemented
+### 3. ConnectorWizards Are Fake
+- **File:** `src/components/settings/ConnectorWizards.tsx`
+- **Issue:** Gmail, Twilio, WhatsApp, Telegram connector flows show success UI but don't actually connect anything. No OAuth, no API key storage, no backend integration.
+- **Impact:** Users click "Connect Gmail" → see green checkmark → nothing works.
+- **Fix:** Either remove the connectors from UI until real, or add "Coming Soon" badges and disable the connect buttons.
 
-| # | Time | Request | What Happened |
-|---|------|---------|---------------|
-| **1** | 21:52 | **ToS AI Hallucination Disclaimer** | Added as Section 3, then **overwritten 3 minutes later** at 21:55 when Desktop/Browser ToS sections were added. The hallucination text is completely gone. |
-| **2** | 21:55 | **ToS Section Numbering** | The 21:55 edit created **two sections both numbered "6"** (Agent Actions & Data Usage). Bug persists. |
-| **3** | 21:37 | **Chat File Upload Button** | User said "main chat still doesn't have upload files button." AI responded "yes, absolutely. Want me to add?" but **never built it** — immediately pivoted to release title guidance. |
-| **4** | 21:25 & 22:55 | **Generate 50 Influencer Audit Reports** | Requested twice. The BatchAuditRunner tool was built, but **no reports were ever generated**. The tool exists but was never used. |
-
-### ⏸️ Discussed but Mutually Deferred
-
-| # | Time | Request | What Happened |
-|---|------|---------|---------------|
-| 5 | 22:24 & 22:36 | **Referral/Rev-Share System** | User asked "should we have rev share?" AI recommended deferring to focus on outreach. User agreed. No tables, no tracking links, no code. |
-| 6 | 22:36 | **Video Creator Tool Polish** | Mentioned as "partial" (`videoRenderer.ts` exists). Never prioritized. |
-
-### 🆕 Not in Session History (User-Reported Missing)
-
-| # | Request | Notes |
-|---|---------|-------|
-| **7** | **Trademark Assessment Document** | User confirms this was requested but it does NOT appear anywhere in the 100-message history. Either from a different project, a different session that's no longer accessible, or a verbal/mental note. Needs to be created fresh. |
+### 4. Email Campaign System Has No Send Infrastructure
+- **Issue:** CampaignsPage fetches real DB data and UI is functional, but `campaign-runner` edge function requires `send-email-proxy` which needs configured email infrastructure (SMTP or VTB bridge).
+- **Impact:** Users can create campaigns but emails never send.
+- **Fix:** Wire up email domain + transactional email infrastructure.
 
 ---
 
-## IMPLEMENTATION PLAN (Priority Order)
+## P1 — DEGRADES LAUNCH (Causes bad first impressions)
 
-### Phase 1: Fix Regressions (Quick Wins)
-1. **Restore ToS AI Hallucination Disclaimer** — Re-add Section 3 with hallucination language
-2. **Fix ToS Section Numbering** — Renumber sections sequentially (currently two "6"s)
+### 5. Non-Semantic Color Classes (25 files)
+- **Files:** DealsPage, CampaignsPage, BatchAuditRunner, ConnectorWizards, PublicBookingPage, PersonaSelector, etc.
+- **Issue:** ~219 instances of `bg-green-500`, `text-yellow-600`, `bg-red-500`, etc. instead of semantic tokens
+- **Impact:** Breaks dark/light theme consistency
+- **Fix:** Replace with semantic tokens. Batch find-replace.
 
-### Phase 2: Build Missing Features
-3. **Add Chat File Upload Button** — Add attachment/upload button to `ChatPage.tsx` and `FloatingChatPanel.tsx`
-4. **Create Trademark Assessment Document** — New `public/docs/trademark-assessment.md` covering OpenClaw positioning, "Glass AI" name, brand protection strategy
+### 6. File Upload in Chat Does Nothing Useful
+- **File:** `src/pages/ChatPage.tsx:370-397`
+- **Issue:** Image attachments just append `[Attached image: filename]` as text — file content never sent to AI.
+- **Fix:** Either upload to storage and pass URL, or remove the paperclip button.
 
-### Phase 3: Execute Pending Tasks
-5. **Generate 50 Influencer Audit Reports** — Use the existing BatchAuditRunner with the target list from the virality marketing plan
+### 7. TODO: Shared Count in Achievements
+- **File:** `src/pages/AchievementsPage.tsx:117`
+- **Code:** `sharedCount: 0, // TODO: wire up when sharing table exists`
+- **Fix:** Query `user_creations` or `shared_pages` count.
 
-### Phase 4: Deferred Items (When Ready)
-6. **Referral/Rev-Share System** — Database tables, tracking links, affiliate dashboard
-7. **Video Creator Tool Polish** — UX improvements to `videoRenderer.ts`
+### 8. Quick Chips in Chat Are Generic/Stale
+- **File:** `src/pages/ChatPage.tsx:135-141`
+- **Issue:** "SkyMiles" Delta Airlines chip feels like test data. Should match Glass AI's value prop.
+- **Fix:** Replace with Glass AI-relevant quick tasks.
 
-### Phase 5: Process Improvement
-8. **Build Session Review Automation** — End-of-session edge function that compares requests vs. code changes to catch drift
+### 9. No Remix Button on SharedPageView
+- **File:** `src/pages/SharedPageView.tsx:73-92`
+- **Issue:** Shows "Create Yours Free" but no actual **Remix** flow to clone and customize. This is the core viral loop.
+- **Fix:** Add "Remix This" button that pre-fills CoCreationFlow with original answers.
+
+### 10. Dashboard Uses BrowsableRoute
+- **File:** `src/App.tsx:86`
+- **Issue:** Unauthenticated users can see dashboard (with empty data). Confusing UX if not intentional.
+
+### 11. Video Pipeline Uses Placeholder Images
+- **File:** `src/components/home/CoCreationFlow.tsx:416-424`
+- **Code:** `image_url: null` — video renders as text cards, not AI images.
+
+### 12. Empty KNOWN_EXTENSION_IDS
+- **File:** `src/pages/AuthPage.tsx:16-18`
+- **Issue:** Extension auth token push never fires via `chrome.runtime.sendMessage`.
 
 ---
 
-## LESSON LEARNED
+## P2 — POST-LAUNCH (Polish, tech debt, performance)
 
-High-frequency editing (100 messages in 3 hours) causes:
-- **Overwrites**: One edit clobbers a previous edit's work (ToS hallucination disclaimer)
-- **Context loss**: AI pivots to urgent errors (CI) and forgets acknowledged-but-unbuilt features (upload button)
-- **Execution gaps**: Tools get built but never used (BatchAuditRunner)
+### 13. Unvirtualized Lists
+- ContactsPage, AgentRunHistory, CampaignsPage render all items. Sluggish at 100+.
 
-**Mitigation**: End-of-session review comparing requests to actual file changes.
+### 14. OpenClaw Hardcoded Colors
+- `AppShell.tsx:281,321` uses `bg-black/60`, `border-red-500/20`.
+
+### 15. Subscription Table vs Stripe Drift
+- `generate-micro-site` checks local table, `check-subscription` checks Stripe directly.
+- Fix: Stripe webhook → sync.
+
+### 16. Agent Execution Scope Unclear
+- Dashboard agent is plan-only. Web automation requires extension.
+- Fix: Clear UX messaging.
+
+---
+
+## Security Summary
+
+| Area | Status | Notes |
+|------|--------|-------|
+| RLS on all tables | ✅ | Every table has user_id scoped policies |
+| Auth gating | ✅ | ProtectedRoute on sensitive pages |
+| Client-side role checks | ✅ | None found |
+| Edge function auth | ✅ | All check Authorization header |
+| Exposed keys | ✅ | Only anon key in client |
+| SharedPages view_count | ⚠️ | Anon can't update (silent fail) |
+| ConnectorWizards | ⚠️ | Fake OAuth flows |
+
+## Data Integration Summary
+
+| Component | Source | Status |
+|-----------|--------|--------|
+| Dashboard | Real DB | ✅ |
+| Contacts/Deals | Real DB | ✅ |
+| Campaigns | Real DB | ✅ (can't send) |
+| Chat/Agent | Real API | ✅ |
+| Billing | Stripe API | ❌ No key |
+| Co-Creation | Real API | ✅ |
+| Shared Pages | Real DB | ✅ |
+| Task Templates | Hardcoded TSX | ⚠️ Static |
+| Achievements | Partial (1 TODO) | ⚠️ |
+
+---
+
+## Recommended Fix Order
+
+1. **Add STRIPE_SECRET_KEY** (5 min)
+2. **Fix SharedPage view_count RLS** (10 min)
+3. **Disable ConnectorWizards** (15 min)
+4. **Add email infrastructure** (30 min)
+5. **Replace chat quick chips** (5 min)
+6. **Wire achievements sharedCount** (5 min)
+7. **Add Remix button to SharedPageView** (30 min)
+8. **Batch replace non-semantic colors** (1-2 hrs)
+9. **Clarify agent execution scope** (15 min)
+
+**Total: ~4-5 hours for all P0 + P1 fixes.**
