@@ -10,7 +10,8 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
-  Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText, Image as ImageIcon
+  Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
+  Image as ImageIcon, MessageCircle, XCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -90,6 +91,7 @@ export default function TaskWorkspacePage() {
   const [sending, setSending] = useState(false);
   const [taskStarted, setTaskStarted] = useState(false);
   const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
+  const [focusedStep, setFocusedStep] = useState<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -153,7 +155,10 @@ export default function TaskWorkspacePage() {
     setSending(true);
 
     try {
-      const taskContext = `The user is customizing a task called "${taskData?.label}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}\n\nUser says: ${fullContent}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`;
+      const stepFocus = focusedStep !== null
+        ? `\n\nIMPORTANT: The user is specifically focused on Step ${focusedStep + 1}: "${steps[focusedStep]}". Their message is about THIS step only. Respond specifically about this step.`
+        : "";
+      const taskContext = `The user is customizing a task called "${taskData?.label}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}${stepFocus}\n\nUser says: ${fullContent}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`;
       
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
@@ -281,17 +286,30 @@ export default function TaskWorkspacePage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ delay: i * 0.05 }}
-                    className="group flex items-start gap-3 p-3 rounded-xl border border-border/50 bg-background/50 hover:border-primary/20 transition-all"
+                    className={`group flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+                      focusedStep === i
+                        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                        : "border-border/50 bg-background/50 hover:border-primary/20"
+                    }`}
+                    onClick={() => {
+                      if (focusedStep === i) {
+                        setFocusedStep(null);
+                      } else {
+                        setFocusedStep(i);
+                      }
+                    }}
                   >
                     <div className="flex items-center gap-2 shrink-0 pt-0.5">
                       <GripVertical className="w-3 h-3 text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                        focusedStep === i ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+                      }`}>
                         {i + 1}
                       </div>
                     </div>
 
                     {editingStep === i ? (
-                      <div className="flex-1 flex gap-2">
+                      <div className="flex-1 flex gap-2" onClick={(e) => e.stopPropagation()}>
                         <input
                           value={editValue}
                           onChange={(e) => setEditValue(e.target.value)}
@@ -306,16 +324,29 @@ export default function TaskWorkspacePage() {
                     ) : (
                       <div className="flex-1 flex items-start justify-between gap-2">
                         <span className="text-sm text-foreground/90 leading-relaxed">{step}</span>
-                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                        <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => {
+                              setFocusedStep(focusedStep === i ? null : i);
+                            }}
+                            className={`p-1 rounded transition-colors ${
+                              focusedStep === i
+                                ? "bg-primary/20 text-primary"
+                                : "opacity-0 group-hover:opacity-100 hover:bg-primary/10 text-muted-foreground hover:text-primary"
+                            }`}
+                            title={focusedStep === i ? "Unfocus this step" : "Chat about this step"}
+                          >
+                            <MessageCircle className="w-3 h-3" />
+                          </button>
                           <button
                             onClick={() => handleEditStep(i)}
-                            className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors"
+                            className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
                           <button
                             onClick={() => removeStep(i)}
-                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
                           >
                             ×
                           </button>
@@ -366,8 +397,28 @@ export default function TaskWorkspacePage() {
               <div className="w-6 h-6 rounded-full bg-primary/20 flex items-center justify-center">
                 <Sparkles className="w-3.5 h-3.5 text-primary" />
               </div>
-              <span className="text-sm font-medium text-foreground">Adjust this task</span>
-              <Badge variant="outline" className="text-[10px] ml-auto">Isolated session</Badge>
+              {focusedStep !== null ? (
+                <div className="flex items-center gap-2 flex-1 min-w-0">
+                  <span className="text-sm font-medium text-primary">
+                    Editing Step {focusedStep + 1}
+                  </span>
+                  <span className="text-xs text-muted-foreground truncate">
+                    {steps[focusedStep]?.slice(0, 40)}…
+                  </span>
+                  <button
+                    onClick={() => setFocusedStep(null)}
+                    className="ml-auto shrink-0 p-1 rounded-full hover:bg-muted text-muted-foreground hover:text-foreground transition-colors"
+                    title="Clear step focus"
+                  >
+                    <XCircle className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <span className="text-sm font-medium text-foreground">Adjust this task</span>
+                  <Badge variant="outline" className="text-[10px] ml-auto">Click a step to focus</Badge>
+                </>
+              )}
             </div>
 
             {/* Messages */}
@@ -460,7 +511,7 @@ export default function TaskWorkspacePage() {
                       handleSend();
                     }
                   }}
-                  placeholder="Tell me what to change about this task..."
+                  placeholder={focusedStep !== null ? `How should Step ${focusedStep + 1} work differently?` : "Tell me what to change about this task..."}
                   className="min-h-[36px] max-h-[120px] resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 px-1 py-1 flex-1 text-sm"
                   rows={1}
                 />
