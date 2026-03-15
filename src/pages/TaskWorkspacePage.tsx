@@ -82,29 +82,73 @@ const SUGGESTED_TASK_MAP: Record<string, TaskTemplate> = {
   },
 };
 
-interface ChatMessage {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-}
+/**
+ * Resolve a task from any source:
+ * 1. Hardcoded SUGGESTED_TASK_MAP (for suggested-for-you cards)
+ * 2. Consumer task library (500+ tasks matched by label or prompt)
+ * 3. Falls back to generating a dynamic task from the raw task string
+ */
+function resolveTask(taskAction: string): { taskData: TaskTemplate | null; consumerTask: ConsumerTask | null } {
+  // 1. Check hardcoded map first
+  const mapped = SUGGESTED_TASK_MAP[taskAction];
+  if (mapped) {
+    const ct = CONSUMER_TASK_LIBRARY.find(t =>
+      t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
+      t.label.toLowerCase().includes((mapped.label || "").toLowerCase())
+    );
+    return { taskData: mapped, consumerTask: ct || null };
+  }
 
-export default function TaskWorkspacePage() {
-  const [searchParams] = useSearchParams();
-  const navigate = useNavigate();
-  const { user } = useAuth();
-  const taskAction = searchParams.get("task") || "";
-  const creationId = searchParams.get("creation") || "";
-  const initialMode = searchParams.get("mode") === "form" ? "form" : "chat";
-  
-  const taskData = SUGGESTED_TASK_MAP[taskAction];
-  const coCreationTemplate = taskData?.coCreationTemplateId
-    ? CO_CREATION_TEMPLATES.find(t => t.id === taskData.coCreationTemplateId) || null
+  // 2. Search consumer task library by label (exact), then prompt substring
+  const byLabel = CONSUMER_TASK_LIBRARY.find(t => t.label === taskAction);
+  const byPrompt = !byLabel
+    ? CONSUMER_TASK_LIBRARY.find(t =>
+        t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
+        t.label.toLowerCase().includes(taskAction.toLowerCase())
+      )
     : null;
-  // Also try to find a matching consumer task for richer data
-  const consumerTask = CONSUMER_TASK_LIBRARY.find(t => 
-    t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
-    t.label.toLowerCase().includes((taskData?.label || "").toLowerCase())
-  );
+  const consumerMatch = byLabel || byPrompt;
+
+  if (consumerMatch) {
+    // Auto-generate steps from consumer task capabilities + description
+    const autoSteps: string[] = [];
+    autoSteps.push(`Understand what you need: ${consumerMatch.prompt}`);
+    if (consumerMatch.capabilities) {
+      consumerMatch.capabilities.forEach(cap => autoSteps.push(cap));
+    }
+    autoSteps.push("Review and refine the result together");
+    autoSteps.push("Finalize and deliver the completed output");
+
+    return {
+      taskData: {
+        label: consumerMatch.label,
+        description: consumerMatch.description || consumerMatch.prompt,
+        steps: autoSteps,
+      },
+      consumerTask: consumerMatch,
+    };
+  }
+
+  // 3. Dynamic fallback — create a generic task from the raw string
+  if (taskAction.trim().length > 0) {
+    return {
+      taskData: {
+        label: taskAction,
+        description: `Glass AI will help you with: ${taskAction}`,
+        steps: [
+          `Understand your request: "${taskAction}"`,
+          "Gather any additional context needed",
+          "Research and plan the approach",
+          "Execute and produce the result",
+          "Review and refine together",
+        ],
+      },
+      consumerTask: null,
+    };
+  }
+
+  return { taskData: null, consumerTask: null };
+}
 
   const [creationTitle, setCreationTitle] = useState("");
   const [steps, setSteps] = useState<string[]>(taskData?.steps || []);
