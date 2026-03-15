@@ -180,7 +180,7 @@ function ArtifactPanel({
                         setEditValue(section.content);
                       }}
                     >
-                      <Pencil className="h-2.5 w-2.5 mr-0.5" /> Edit
+                      <Check className="h-2.5 w-2.5 mr-0.5" /> Edit
                     </Button>
                     <Button
                       variant="ghost"
