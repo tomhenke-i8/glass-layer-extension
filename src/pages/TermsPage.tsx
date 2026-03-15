@@ -92,7 +92,18 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">6. Data Usage, Learning & Platform Improvement</h2>
+            <h2 className="text-xl font-semibold text-foreground">7. AI-Generated Content Disclaimer</h2>
+            <p className="text-muted-foreground leading-relaxed">
+              Glass AI uses artificial intelligence models that may produce inaccurate, incomplete, misleading, or fabricated information 
+              ("hallucinations"). <strong className="text-foreground">All AI-generated content — including but not limited to text, summaries, legal drafts, 
+              emails, reports, financial analyses, and recommendations — must be independently verified by you before reliance or use.</strong> 
+              Glass AI and Innov8 Health LLC make no representations or warranties regarding the accuracy, completeness, or reliability 
+              of any AI-generated output. You assume full responsibility for reviewing, validating, and acting upon any content produced by the Service.
+            </p>
+          </section>
+
+          <section>
+            <h2 className="text-xl font-semibold text-foreground">8. Data Usage, Learning & Platform Improvement</h2>
             <p className="text-muted-foreground leading-relaxed">
               By using the Service, you grant Innov8 Health LLC a non-exclusive, worldwide, royalty-free, perpetual, irrevocable license to use, reproduce, modify, adapt, and create derivative works from:
             </p>
