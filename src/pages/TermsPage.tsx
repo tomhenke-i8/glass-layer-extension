@@ -211,7 +211,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">16. Changes to Terms</h2>
+            <h2 className="text-xl font-semibold text-foreground">18. Changes to Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
               We may update these terms from time to time. We will notify you of material changes via email or in-app notification. 
               Continued use of the Service after changes constitutes acceptance of the updated terms.
