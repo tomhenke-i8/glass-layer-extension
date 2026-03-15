@@ -73,6 +73,7 @@ export default function TaskWorkspacePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const taskAction = searchParams.get("task") || "";
+  const creationId = searchParams.get("creation") || "";
   
   const taskData = SUGGESTED_TASK_MAP[taskAction];
   // Also try to find a matching consumer task for richer data
@@ -81,8 +82,7 @@ export default function TaskWorkspacePage() {
     t.label.toLowerCase().includes((taskData?.label || "").toLowerCase())
   );
 
-  usePageTitle(taskData?.label || "Task Workspace");
-
+  const [creationTitle, setCreationTitle] = useState("");
   const [steps, setSteps] = useState<string[]>(taskData?.steps || []);
   const [editingStep, setEditingStep] = useState<number | null>(null);
   const [editValue, setEditValue] = useState("");
@@ -95,13 +95,47 @@ export default function TaskWorkspacePage() {
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  usePageTitle(creationTitle || taskData?.label || "Task Workspace");
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  // Initialize with a welcome message
+  // Load creation from DB if creation param is present
   useEffect(() => {
-    if (taskData) {
+    if (!creationId || !user) return;
+    (async () => {
+      const { data, error } = await supabase
+        .from("user_creations")
+        .select("*")
+        .eq("id", creationId)
+        .eq("user_id", user.id)
+        .single();
+      if (error || !data) {
+        toast.error("Could not load creation");
+        return;
+      }
+      setCreationTitle(data.title);
+      // Extract steps from content
+      const content = data.content as any;
+      if (content?.artifact?.sections) {
+        setSteps(content.artifact.sections.map((s: any) => `${s.heading}: ${s.content?.slice(0, 120)}...`));
+      } else if (content?.items) {
+        setSteps(content.items.map((item: any) => item.text));
+      } else if (Array.isArray(content)) {
+        setSteps(content.map((s: any) => typeof s === "string" ? s : JSON.stringify(s)));
+      }
+      setMessages([{
+        id: "welcome",
+        role: "assistant",
+        content: `Welcome back to **${data.title}**. You can continue editing, adjust any step, or run the task.\n\n- Click a step to focus on it\n- Tell me what to change\n- Hit **Run Task** when ready`,
+      }]);
+    })();
+  }, [creationId, user]);
+
+  // Initialize with a welcome message for new tasks
+  useEffect(() => {
+    if (taskData && !creationId) {
       setMessages([{
         id: "welcome",
         role: "assistant",

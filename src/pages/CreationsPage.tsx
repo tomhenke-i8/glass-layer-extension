@@ -200,7 +200,7 @@ export default function CreationsPage() {
               >
                 <Card
                   className="group hover:border-primary/30 transition-all overflow-hidden cursor-pointer"
-                  onClick={() => setPreviewCreation(creation)}
+                  onClick={() => navigate(`/task-workspace?creation=${creation.id}`)}
                 >
                   {/* Thumbnail / Placeholder */}
                   <div className="h-32 bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center border-b border-border">
@@ -235,9 +235,15 @@ export default function CreationsPage() {
                         <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
                           <DropdownMenuItem
                             className="gap-2 text-xs"
+                            onClick={() => navigate(`/task-workspace?creation=${creation.id}`)}
+                          >
+                            <Pencil className="h-3.5 w-3.5" /> Edit / Continue
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            className="gap-2 text-xs"
                             onClick={() => setPreviewCreation(creation)}
                           >
-                            <Eye className="h-3.5 w-3.5" /> Preview
+                            <Eye className="h-3.5 w-3.5" /> Quick Preview
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="gap-2 text-xs"
