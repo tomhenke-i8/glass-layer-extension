@@ -123,87 +123,93 @@ const handler = async (req: Request): Promise<Response> => {
     // 2. Call VTB's domain-setup to purchase + configure DNS
     // This is the cross-project call to shared infrastructure
     const vtbUrl = Deno.env.get("VTB_SUPABASE_URL");
-    const vtbKey = Deno.env.get("VTB_SERVICE_ROLE_KEY");
+    const vtbKey = Deno.env.get("VTB_API_KEY");
 
     if (vtbUrl && vtbKey) {
       try {
-        const setupResp = await fetch(`${vtbUrl}/functions/v1/domain-setup`, {
+        // 2. Call VTB provision-email-domain endpoint
+        const setupResp = await fetch(`${vtbUrl}/functions/v1/provision-email-domain`, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
             Authorization: `Bearer ${vtbKey}`,
           },
           body: JSON.stringify({
-            domains: [{ domain: domainToProvision, registrar: "porkbun" }],
-            user_id,
+            domain: domainToProvision,
+            dns_records: { spf: true, dkim: true, dmarc: true },
           }),
         });
 
         const setupResult = await setupResp.json();
         
-        if (setupResult.results?.[0]?.status === "completed") {
+        if (setupResult.domain_id || setupResult.status === "active") {
           await supabase.from("email_domains").update({
             dns_verified: true,
             dkim_verified: true,
+            dmarc_verified: true,
             status: "warming",
           }).eq("id", domainRecord.id);
 
-          // 3. Provision mailboxes via inframail-sync
-          const inframailResp = await fetch(`${vtbUrl}/functions/v1/inframail-sync`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${vtbKey}`,
-            },
-            body: JSON.stringify({
-              action: "provision_domain",
-              domain: domainToProvision,
-              user_id,
-              mailbox_count,
-            }),
-          });
+          // 3. Provision mailboxes via VTB provision-mailbox
+          const firstNames = ["Alex", "Jordan", "Taylor", "Morgan", "Casey"];
+          const lastNames = ["Rivers", "Stone", "Blake", "Quinn", "Reed"];
+          const provisionedIdentities: Array<{ email_address: string; first_name: string; last_name: string }> = [];
 
-          if (inframailResp.ok) {
-            await supabase.from("email_domains").update({
-              inframail_hosted: true,
-            }).eq("id", domainRecord.id);
-          }
+          for (let i = 0; i < mailbox_count; i++) {
+            const firstName = firstNames[i % firstNames.length];
+            const lastName = lastNames[i % lastNames.length];
+            const emailAddr = `${firstName.toLowerCase()}.${lastName.toLowerCase()}@${domainToProvision}`;
 
-          // 4. Create identities via warmup-factory
-          const warmupResp = await fetch(`${vtbUrl}/functions/v1/warmup-factory`, {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              Authorization: `Bearer ${vtbKey}`,
-            },
-            body: JSON.stringify({
-              user_id,
-              count: mailbox_count,
-              domain_id: domainRecord.id,
-              start_warming: true,
-            }),
-          });
+            const mbResp = await fetch(`${vtbUrl}/functions/v1/provision-mailbox`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${vtbKey}`,
+              },
+              body: JSON.stringify({
+                domain_id: setupResult.domain_id || domainRecord.id,
+                first_name: firstName,
+                last_name: lastName,
+                email_address: emailAddr,
+              }),
+            });
 
-          if (warmupResp.ok) {
-            const warmupResult = await warmupResp.json();
-            // Register identities in Glass AI's table
-            const identities = warmupResult.identities || [];
-            for (const identity of identities) {
-              await supabase.from("email_identities").insert({
-                user_id,
-                domain_id: domainRecord.id,
-                email_address: identity.email_address,
-                first_name: identity.first_name,
-                last_name: identity.last_name,
-                warming_status: "warming",
-              });
+            if (mbResp.ok) {
+              provisionedIdentities.push({ email_address: emailAddr, first_name: firstName, last_name: lastName });
+              await supabase.from("email_domains").update({ inframail_hosted: true }).eq("id", domainRecord.id);
             }
           }
+
+          // 4. Start warmup for each provisioned mailbox via VTB start-warmup
+          for (const identity of provisionedIdentities) {
+            const warmResp = await fetch(`${vtbUrl}/functions/v1/start-warmup`, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${vtbKey}`,
+              },
+              body: JSON.stringify({
+                email_address: identity.email_address,
+                daily_limit: 15,
+              }),
+            });
+
+            const warmResult = warmResp.ok ? await warmResp.json() : null;
+
+            await supabase.from("email_identities").insert({
+              user_id,
+              domain_id: domainRecord.id,
+              email_address: identity.email_address,
+              first_name: identity.first_name,
+              last_name: identity.last_name,
+              warming_status: "warming",
+              daily_send_limit: 15,
+            });
+          }
         } else {
-          // Domain purchase may have failed — mark for manual review
           await supabase.from("email_domains").update({
             status: "provisioning",
-            notes: `Setup pending: ${setupResult.results?.[0]?.error || "in progress"}`,
+            notes: `Setup pending: ${setupResult.error || "in progress"}`,
           }).eq("id", domainRecord.id);
         }
       } catch (vtbErr) {
@@ -213,7 +219,6 @@ const handler = async (req: Request): Promise<Response> => {
         }).eq("id", domainRecord.id);
       }
     } else {
-      // No VTB credentials — mark for manual provisioning
       await supabase.from("email_domains").update({
         notes: "VTB credentials not configured. Domain requires manual provisioning.",
       }).eq("id", domainRecord.id);
