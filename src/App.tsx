@@ -54,6 +54,7 @@ import PlansPage from "@/pages/PlansPage";
 import PatentDownloadPage from "@/pages/PatentDownloadPage";
 import SessionArchivePage from "@/pages/SessionArchivePage";
 import AdminTaskReviewPage from "@/pages/AdminTaskReviewPage";
+import TaskWorkspacePage from "@/pages/TaskWorkspacePage";
 
 const queryClient = new QueryClient();
 
