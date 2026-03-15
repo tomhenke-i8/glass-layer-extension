@@ -4,7 +4,7 @@ import {
   TrendingUp, Users, Mail, Calendar, Target, ArrowRight,
   BarChart3, Clock, Search, MessageCircle,
   FileText, Sparkles, Phone, DollarSign, Zap, Globe,
-  Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale
+  Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale, Megaphone
 } from "lucide-react";
 import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
@@ -39,6 +39,13 @@ const FLAGSHIP_AGENT_TASKS = [
     description: "Is your site outdated? Glass audits it against modern standards, then rebuilds it — same domain, better everything.",
     action: "Analyze my current website against modern standards and propose a complete refresh",
     tag: "Coming Soon",
+  },
+  {
+    icon: Megaphone,
+    title: "Influencer Outreach",
+    description: "Find, research, and draft personalized outreach to influencers in your niche. Includes channel analysis, talking points, and email drafts.",
+    action: "Run an influencer outreach campaign: research top influencers in my industry, analyze their content and audience, then draft personalized outreach emails with talking points and a compelling offer",
+    tag: "Agent Task",
   },
 ];
 
