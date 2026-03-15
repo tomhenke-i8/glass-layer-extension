@@ -283,10 +283,58 @@ export default function TaskWorkspacePage() {
     setWorkspaceMode("chat");
   };
 
-  const handleRunTask = () => {
+  const handleRunTask = async () => {
     setTaskStarted(true);
-    toast.success("Task started! Glass is working on it.", { duration: 3000 });
-    // In production this would invoke the agent-run edge function
+    
+    // Add a "running" message to the chat
+    const runningMsgId = `run-${Date.now()}`;
+    setMessages(prev => [...prev, {
+      id: runningMsgId,
+      role: "assistant",
+      content: `⏳ **Running task: ${workspaceLabel}**\n\nExecuting ${steps.length} steps…`,
+    }]);
+
+    try {
+      const taskPrompt = `You are Glass AI, executing a task for the user. The task is "${workspaceLabel}".
+
+Here are the steps to execute:
+${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}
+
+Execute each step and provide concrete, actionable results. For each step:
+- Show what you found or did
+- Provide specific details, names, drafts, or recommendations
+- Use markdown formatting for readability
+
+If a step requires access to external services you don't have (like email or calendar), describe what WOULD happen and provide the draft content ready to use.
+
+Deliver the full results now.`;
+
+      const { data, error } = await supabase.functions.invoke("chat", {
+        body: {
+          messages: [{ role: "user", content: taskPrompt }],
+          pageContext: { title: `Task: ${workspaceLabel}`, url: "/task-workspace" },
+        },
+      });
+
+      if (error) throw error;
+      const reply = data?.content || data?.reply || data?.message || "Task completed but no output was generated.";
+
+      // Replace the "running" message with the actual results
+      setMessages(prev => prev.map(msg =>
+        msg.id === runningMsgId
+          ? { ...msg, content: `✅ **Task Complete: ${workspaceLabel}**\n\n${reply}` }
+          : msg
+      ));
+      toast.success("Task complete — results are in the chat.");
+    } catch (err) {
+      setMessages(prev => prev.map(msg =>
+        msg.id === runningMsgId
+          ? { ...msg, content: `❌ **Task failed**\n\nSomething went wrong while running the task. You can try again or adjust the steps.\n\n${err instanceof Error ? err.message : "Unknown error"}` }
+          : msg
+      ));
+      setTaskStarted(false);
+      toast.error("Task failed — check the chat for details.");
+    }
   };
 
   // If loading a creation, show loading state until fetch completes
