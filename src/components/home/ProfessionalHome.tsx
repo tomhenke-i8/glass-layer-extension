@@ -40,6 +40,13 @@ const FLAGSHIP_AGENT_TASKS = [
     action: "Analyze my current website against modern standards and propose a complete refresh",
     tag: "Coming Soon",
   },
+  {
+    icon: Megaphone,
+    title: "Influencer Outreach",
+    description: "Find, research, and draft personalized outreach to influencers in your niche. Includes channel analysis, talking points, and email drafts.",
+    action: "Run an influencer outreach campaign: research top influencers in my industry, analyze their content and audience, then draft personalized outreach emails with talking points and a compelling offer",
+    tag: "Agent Task",
+  },
 ];
 
 // Benefits Broker specific tasks
