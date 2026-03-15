@@ -388,7 +388,7 @@ export default function CoCreationChat({
 
     try {
       // Save creation to DB
-      await supabase.from("user_creations").insert({
+      await (supabase.from("user_creations") as any).insert({
         user_id: user.id,
         title: currentArtifact.title,
         creation_type: currentArtifact.type,
