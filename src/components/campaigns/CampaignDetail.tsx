@@ -11,8 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { 
   ArrowLeft, Play, Pause, Users, Mail, MessageSquare, 
   Calendar, CheckCircle2, Clock, AlertCircle, Send,
-  Eye, Reply, Zap, Shield, Timer, ChevronRight
+  Eye, Reply, Zap, Shield, Timer, ChevronRight, UserCircle
 } from "lucide-react";
+import InfluencerJourneyPreview from "./InfluencerJourneyPreview";
 
 const LEAD_STATUS_COLORS: Record<string, string> = {
   preview: "bg-muted text-muted-foreground",
@@ -33,6 +34,7 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("contacts");
+  const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
 
   const { data: campaign } = useQuery({
     queryKey: ["campaign", campaignId],
@@ -81,6 +83,35 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
   }
 
   const steps = Array.isArray(campaign.steps) ? campaign.steps : [];
+
+  // Show single-contact journey preview
+  const selectedContact = selectedContactId
+    ? contacts.find((c: any) => c.id === selectedContactId)
+    : null;
+
+  if (selectedContact) {
+    // Try to find audit slug from contact metadata
+    const auditSlug = (selectedContact as any)?.metadata?.audit_slug || null;
+
+    return (
+      <InfluencerJourneyPreview
+        contact={selectedContact as any}
+        campaignName={campaign.name}
+        campaignStatus={campaign.status}
+        steps={steps as any[]}
+        autonomyMode={campaign.autonomy_mode || "guardian"}
+        auditSlug={auditSlug}
+        onBack={() => setSelectedContactId(null)}
+        onLaunch={() => {
+          toggleCampaignStatus.mutate();
+        }}
+        onPause={() => {
+          toggleCampaignStatus.mutate();
+        }}
+      />
+    );
+  }
+
   const sent = campaign.emails_sent || 0;
   const opened = campaign.emails_opened || 0;
   const replied = campaign.emails_replied || 0;
@@ -188,7 +219,11 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
           ) : (
             <div className="space-y-2">
               {contacts.map((contact: any) => (
-                <Card key={contact.id} className="border-border/50">
+                <Card 
+                  key={contact.id} 
+                  className="border-border/50 hover:border-primary/30 transition-colors cursor-pointer"
+                  onClick={() => setSelectedContactId(contact.id)}
+                >
                   <CardContent className="p-3 flex items-center justify-between">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
@@ -203,8 +238,11 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
                         {contact.title && `${contact.title} • `}{contact.company_name || ""} • {contact.email}
                       </p>
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {contact.current_step || "not started"}
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        {contact.current_step || "not started"}
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                     </div>
                   </CardContent>
                 </Card>
