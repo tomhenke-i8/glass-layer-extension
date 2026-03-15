@@ -9,9 +9,11 @@ import {
   Check,
   SkipForward,
   CheckCircle2,
+  Paperclip,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { useQueryTracker } from "@/hooks/useQueryTracker";
@@ -360,7 +362,41 @@ export default function ChatPage() {
 
         {/* Input bar */}
         <div className="border-t border-border/50 p-4 shrink-0 bg-card/40 backdrop-blur-sm">
-          <div className="flex gap-3">
+          <div className="flex gap-3 items-center">
+            <label
+              className="p-2.5 rounded-xl bg-secondary/60 border border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer"
+              title="Attach file"
+            >
+              <Paperclip className="w-4 h-4" />
+              <input
+                type="file"
+                className="hidden"
+                accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.gif,.webp"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    if (file.size > 10 * 1024 * 1024) {
+                      toast.error("File must be under 10 MB");
+                      return;
+                    }
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                      const content = reader.result as string;
+                      const prefix = file.type.startsWith("image/")
+                        ? `[Attached image: ${file.name}]`
+                        : `[Attached file: ${file.name}]\n\`\`\`\n${content.slice(0, 4000)}\n\`\`\``;
+                      setQuery((prev) => (prev ? `${prev}\n${prefix}` : prefix));
+                    };
+                    if (file.type.startsWith("image/")) {
+                      setQuery((prev) => (prev ? `${prev}\n[Attached image: ${file.name}]` : `[Attached image: ${file.name}]`));
+                    } else {
+                      reader.readAsText(file);
+                    }
+                  }
+                  e.target.value = "";
+                }}
+              />
+            </label>
             <input
               type="text"
               value={query}
