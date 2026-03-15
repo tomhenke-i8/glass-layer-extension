@@ -159,7 +159,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">11. Privacy & Data</h2>
+            <h2 className="text-xl font-semibold text-foreground">13. Privacy & Data</h2>
             <p className="text-muted-foreground leading-relaxed">
               Your use of the Service is also governed by our <Link to="/privacy" className="text-primary underline">Privacy Policy</Link>. 
               We take data security seriously and offer PII masking, HIPAA mode, and configurable data retention periods.
