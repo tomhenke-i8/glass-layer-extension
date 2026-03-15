@@ -59,6 +59,7 @@ const FLAGSHIP_AGENT_TASKS = [
     action: "Create a shareable page for something I want to share with people",
     tag: "Agent Task",
     gradient: "from-primary/25 to-accent/15",
+    workspaceTaskKey: "share-something",
     coCreationTemplateId: "announcement",
   },
   {

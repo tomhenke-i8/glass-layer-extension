@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
   Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
-  Image as ImageIcon, MessageCircle, XCircle
+  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,9 +24,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
+import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
+
+interface TaskTemplate {
+  label: string;
+  steps: string[];
+  description: string;
+  coCreationTemplateId?: string;
+}
 
 // Match suggested tasks to library entries
-const SUGGESTED_TASK_MAP: Record<string, { label: string; steps: string[]; description: string }> = {
+const SUGGESTED_TASK_MAP: Record<string, TaskTemplate> = {
   "See who to reach out to": {
     label: "Reconnect with someone",
     description: "Glass looks at who you haven't talked to recently and suggests people worth reaching out to — with a draft message ready to send.",
@@ -59,6 +67,18 @@ const SUGGESTED_TASK_MAP: Record<string, { label: string; steps: string[]; descr
       "Review and adjust tone for each draft",
       "Send all approved drafts",
     ],
+  },
+  "share-something": {
+    label: "Share Something",
+    description: "Start with a strong structure, refine it in chat, and generate a polished shareable page.",
+    steps: [
+      "Define what you're sharing and who it is for",
+      "Draft the core message and key details",
+      "Choose the tone and style for the page",
+      "Refine sections with chat-based edits",
+      "Generate and publish the final shareable result",
+    ],
+    coCreationTemplateId: "announcement",
   },
 };
 
