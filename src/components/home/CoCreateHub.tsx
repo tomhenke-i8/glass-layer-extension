@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import CoCreationChat from "@/components/home/CoCreationChat";
@@ -33,12 +34,14 @@ interface CoCreateHubProps {
 
 export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [activeCreation, setActiveCreation] = useState<{ id: string; label: string } | null>(null);
 
   const handleComplete = (artifact: any) => {
-    const prompt = `I just finished co-creating a ${artifact.type} called "${artifact.title}". Here's the final artifact: ${JSON.stringify(artifact)}. Please help me generate and publish it.`;
+    // Creation is already saved to DB by CoCreationChat — just navigate to creations page
     setActiveCreation(null);
-    onLaunch(prompt);
+    toast.success("Your creation has been saved!", { duration: 3000 });
+    navigate("/creations");
   };
 
   if (activeCreation) {
