@@ -121,7 +121,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">7. Subscription & Billing</h2>
+            <h2 className="text-xl font-semibold text-foreground">9. Subscription & Billing</h2>
             <p className="text-muted-foreground leading-relaxed">
               Certain features require a paid subscription. Subscription fees are billed in advance on a monthly or annual basis. 
               You may cancel at any time, and your subscription will remain active until the end of the billing period. 
