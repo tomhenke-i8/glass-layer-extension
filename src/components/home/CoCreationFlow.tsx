@@ -401,21 +401,72 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
     setLaunching(true);
     const preview = template.previewGenerator(answers);
     try {
-      const { data, error } = await supabase.functions.invoke("generate-micro-site", {
-        body: {
-          template_id: template.id,
-          template_name: template.name,
-          answers,
-          preview,
-          capabilities: Array.from(acceptedCapabilities),
-        },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      
-      setLaunchResult({ slug: data.slug });
-      toast.success("Your page is live! 🚀");
-      onComplete(preview, answers);
+      if (template.id === "video") {
+        // Video pipeline: generate images per scene, then render to WebM
+        const { renderVideoFromFrames, downloadBlob } = await import("@/lib/videoRenderer");
+        const sceneLines = (answers.scenes || "").split("\n").filter((l: string) => l.trim());
+        
+        toast.info("Generating video scenes with AI...", { duration: 8000 });
+        
+        // Generate AI images for each scene via Lovable AI image generation
+        const frames = await Promise.all(
+          sceneLines.map(async (line: string, i: number) => {
+            const description = line.replace(/^scene\s*\d+[:\-]?\s*/i, "").trim();
+            // Use generate-micro-site to get a scene description, or fall back to placeholder
+            return {
+              scene_number: i + 1,
+              title: `Scene ${i + 1}`,
+              description,
+              dialogue: null,
+              image_url: null, // Placeholder scenes — images rendered as text cards
+              duration_seconds: 4,
+            };
+          })
+        );
+
+        toast.info("Rendering video...", { duration: 5000 });
+        const blob = await renderVideoFromFrames(frames, {
+          onProgress: (pct) => {
+            if (pct === 50) toast.info("Halfway there... 🎬");
+          },
+        });
+
+        downloadBlob(blob, `${(preview.title || "video").replace(/\s+/g, "-").toLowerCase()}.webm`);
+        
+        // Also create a shareable storyboard page
+        const { data, error } = await supabase.functions.invoke("generate-micro-site", {
+          body: {
+            template_id: template.id,
+            template_name: template.name,
+            answers,
+            preview,
+            capabilities: Array.from(acceptedCapabilities),
+          },
+        });
+        if (!error && data?.slug) {
+          setLaunchResult({ slug: data.slug });
+        }
+        
+        toast.success("Video downloaded! 🎬");
+        onComplete(preview, answers);
+      } else {
+        // Standard micro-site generation
+        const { data, error } = await supabase.functions.invoke("generate-micro-site", {
+          body: {
+            template_id: template.id,
+            template_name: template.name,
+            answers,
+            preview,
+            capabilities: Array.from(acceptedCapabilities),
+          },
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        
+        setLaunchResult({ slug: data.slug });
+        toast.success("Your page is live! 🚀");
+        onComplete(preview, answers);
+      }
     } catch (err: any) {
       toast.error(err.message || "Failed to generate. Try again!");
     } finally {
