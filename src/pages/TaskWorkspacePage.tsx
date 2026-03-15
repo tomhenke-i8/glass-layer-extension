@@ -11,12 +11,13 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
   Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
-  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal
+  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
@@ -181,6 +182,10 @@ export default function TaskWorkspacePage() {
   const [taskStarted, setTaskStarted] = useState(false);
   const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
   const [focusedStep, setFocusedStep] = useState<number | null>(null);
+  // Automation toggles: all steps auto except the last one
+  const [autoSteps, setAutoSteps] = useState<boolean[]>(() =>
+    (taskData?.steps || []).map((_, i, arr) => i < arr.length - 1)
+  );
   const [workspaceMode, setWorkspaceMode] = useState<"chat" | "form">(initialMode);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -329,9 +334,32 @@ export default function TaskWorkspacePage() {
 
   const addStep = () => {
     setSteps(prev => [...prev, "New step — click to edit"]);
+    // New step becomes the last, so set it to manual; previous last becomes auto
+    setAutoSteps(prev => {
+      const updated = [...prev];
+      if (updated.length > 0) updated[updated.length - 1] = true; // previous last → auto
+      return [...updated, false]; // new last → manual
+    });
     setEditingStep(steps.length);
     setEditValue("New step — click to edit");
   };
+
+  const toggleAutoStep = (index: number) => {
+    setAutoSteps(prev => {
+      const updated = [...prev];
+      updated[index] = !updated[index];
+      return updated;
+    });
+  };
+
+  // Keep autoSteps in sync when steps change length (e.g. removal)
+  useEffect(() => {
+    setAutoSteps(prev => {
+      if (prev.length === steps.length) return prev;
+      const updated = steps.map((_, i) => prev[i] ?? i < steps.length - 1);
+      return updated;
+    });
+  }, [steps.length]);
 
   const handleFormComplete = (preview: CoCreationPreview) => {
     const generatedSteps = preview.sections.map((section) => `${section.heading}: ${section.content}`);
@@ -579,7 +607,17 @@ Deliver the full results now.`;
                     ) : (
                       <div className="flex-1 flex items-start justify-between gap-2">
                         <span className="text-sm text-foreground/90 leading-relaxed">{step}</span>
-                        <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          {/* Automation toggle */}
+                          <div className="flex items-center gap-1" title={autoSteps[i] ? "Auto — will run automatically" : "Manual — requires your approval"}>
+                            <Zap className={`w-3 h-3 transition-colors ${autoSteps[i] ? "text-emerald-400" : "text-muted-foreground/40"}`} />
+                            <Switch
+                              checked={autoSteps[i] ?? false}
+                              onCheckedChange={() => toggleAutoStep(i)}
+                              className="h-4 w-8 data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-muted"
+                            />
+                          </div>
+                          <div className="w-px h-4 bg-border/50" />
                           <button
                             onClick={() => {
                               setFocusedStep(focusedStep === i ? null : i);
