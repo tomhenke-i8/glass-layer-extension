@@ -407,8 +407,41 @@ export default function TaskWorkspacePage() {
             </ScrollArea>
 
             {/* Input */}
-            <div className="p-4 border-t border-border">
-              <div className="flex gap-2">
+            <div className="p-4 border-t border-border space-y-2">
+              {/* Attachments preview */}
+              {attachments.length > 0 && (
+                <div className="flex flex-wrap gap-2">
+                  {attachments.map((att, i) => (
+                    <div key={i} className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted text-xs text-foreground/80">
+                      {att.type.startsWith("image/") ? (
+                        <ImageIcon className="w-3 h-3 text-primary" />
+                      ) : (
+                        <FileText className="w-3 h-3 text-primary" />
+                      )}
+                      <span className="truncate max-w-[120px]">{att.name}</span>
+                      <button onClick={() => removeAttachment(i)} className="hover:text-destructive transition-colors">
+                        <X className="w-3 h-3" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
+              <div className="flex items-end gap-3">
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  multiple
+                  accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.pptx"
+                  onChange={handleFileUpload}
+                  className="hidden"
+                />
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  className="shrink-0 h-11 w-11 rounded-full flex items-center justify-center border border-border hover:border-primary/30 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all"
+                  title="Attach a file"
+                >
+                  <Paperclip className="w-4 h-4" />
+                </button>
                 <Textarea
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
@@ -419,17 +452,16 @@ export default function TaskWorkspacePage() {
                     }
                   }}
                   placeholder="Tell me what to change about this task..."
-                  className="min-h-[44px] max-h-[120px] resize-none rounded-xl"
+                  className="min-h-[44px] max-h-[120px] resize-none rounded-2xl flex-1"
                   rows={1}
                 />
-                <Button
+                <button
                   onClick={handleSend}
-                  disabled={!input.trim() || sending}
-                  size="icon"
-                  className="shrink-0 rounded-xl h-[44px] w-[44px]"
+                  disabled={(!input.trim() && attachments.length === 0) || sending}
+                  className="shrink-0 h-11 w-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-md"
                 >
                   <Send className="w-4 h-4" />
-                </Button>
+                </button>
               </div>
             </div>
           </div>
