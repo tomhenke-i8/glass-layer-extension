@@ -91,6 +91,7 @@ export default function TaskWorkspacePage() {
   const [sending, setSending] = useState(false);
   const [taskStarted, setTaskStarted] = useState(false);
   const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
+  const [focusedStep, setFocusedStep] = useState<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
