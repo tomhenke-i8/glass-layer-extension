@@ -169,7 +169,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">14. Limitation of Liability</h2>
             <p className="text-muted-foreground leading-relaxed">
-              TO THE MAXIMUM EXTENT PERMITTED BY LAW, GLASS AI AND INNOV8 HEALTH LLC ARE PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, 
+              TO THE MAXIMUM EXTENT PERMITTED BY LAW, GLASS AI AND INNOV8HEALTH LLC ARE PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, 
               INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, OR NON-INFRINGEMENT.
             </p>
             <p className="text-muted-foreground leading-relaxed mt-2">
