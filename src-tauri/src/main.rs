@@ -67,7 +67,6 @@ fn get_active_window() -> Result<serde_json::Value, String> {
 /// Used for local file indexing — sends file data to the index-files edge function.
 #[tauri::command]
 fn scan_directory(dir_path: String, extensions: Option<Vec<String>>) -> Result<serde_json::Value, String> {
-    use std::fs;
     use std::path::Path;
 
     let path = Path::new(&dir_path);
