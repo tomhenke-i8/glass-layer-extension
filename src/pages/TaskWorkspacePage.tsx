@@ -220,12 +220,12 @@ export default function TaskWorkspacePage() {
       const stepFocus = focusedStep !== null
         ? `\n\nIMPORTANT: The user is specifically focused on Step ${focusedStep + 1}: "${steps[focusedStep]}". Their message is about THIS step only. Respond specifically about this step.`
         : "";
-      const taskContext = `The user is customizing a task called "${taskData?.label}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}${stepFocus}\n\nUser says: ${fullContent}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`;
+      const taskContext = `The user is customizing a task called "${workspaceLabel}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}${stepFocus}\n\nUser says: ${fullContent}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`;
       
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
           messages: [{ role: "user", content: taskContext }],
-          pageContext: { title: `Task: ${taskData?.label}`, url: "/task-workspace" },
+          pageContext: { title: `Task: ${workspaceLabel}`, url: "/task-workspace" },
         },
       });
 
