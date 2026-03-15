@@ -26,6 +26,17 @@ interface DiscoveryCard {
   gradient: string;
 }
 
+interface FlagshipTask {
+  icon: React.ElementType;
+  title: string;
+  description: string;
+  action: string;
+  tag: string;
+  gradient: string;
+  coCreationTemplateId?: string;
+  workspaceTaskKey?: string;
+}
+
 const SUGGESTED_FOR_YOU: DiscoveryCard[] = [
   {
     icon: Phone,
