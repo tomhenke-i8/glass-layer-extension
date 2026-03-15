@@ -11,8 +11,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { 
   ArrowLeft, Play, Pause, Users, Mail, MessageSquare, 
   Calendar, CheckCircle2, Clock, AlertCircle, Send,
-  Eye, Reply, Zap, Shield, Timer, ChevronRight
+  Eye, Reply, Zap, Shield, Timer, ChevronRight, UserCircle
 } from "lucide-react";
+import InfluencerJourneyPreview from "./InfluencerJourneyPreview";
 
 const LEAD_STATUS_COLORS: Record<string, string> = {
   preview: "bg-muted text-muted-foreground",
