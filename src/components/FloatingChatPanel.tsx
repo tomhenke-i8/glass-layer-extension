@@ -22,6 +22,7 @@ import { startGuidance, endSession, isChromeExtension, showHighlightsViaExtensio
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
+import GuideMeButton, { type GuidanceStep } from "./chat/GuideMeButton";
 import PageHighlights, {
   findPageElements,
   type HighlightTarget,
