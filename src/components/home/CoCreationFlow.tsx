@@ -7,12 +7,13 @@
  * This is rendered inside the InlineChatSheet when a "Create & Share"
  * type task is selected, providing guided creation instead of a blank prompt.
  */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
   Palette, Type, Image, Layout, Check, Loader2, MessageCircle,
-  Video, Film, ExternalLink, Copy, Share2, Plus, Trash2
+  Video, Film, ExternalLink, Copy, Share2, Plus, Trash2,
+  Mail, Phone, Mic, Globe, Bell, Zap, Gift, Calendar
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
