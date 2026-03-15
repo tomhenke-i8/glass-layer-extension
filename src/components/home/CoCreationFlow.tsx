@@ -7,12 +7,13 @@
  * This is rendered inside the InlineChatSheet when a "Create & Share"
  * type task is selected, providing guided creation instead of a blank prompt.
  */
-import { useState, useCallback } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
   Palette, Type, Image, Layout, Check, Loader2, MessageCircle,
-  Video, Film, ExternalLink, Copy, Share2, Plus, Trash2
+  Video, Film, ExternalLink, Copy, Share2, Plus, Trash2,
+  Mail, Phone, Mic, Globe, Bell, Zap, Gift, Calendar
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -152,6 +153,138 @@ export const CO_CREATION_TEMPLATES: CoCreationTemplate[] = [
   VIDEO_CREATOR_TEMPLATE,
 ];
 
+// ── Capability Suggestion Engine ──
+// Contextual "power-up" nudges that appear between questions.
+// These are the "Wait, what? Glass can do THAT?" moments.
+
+interface CapabilitySuggestion {
+  id: string;
+  icon: React.ElementType;
+  label: string;
+  description: string;
+  color: string; // tailwind bg class using design tokens
+  /** Which template+question combos trigger this */
+  triggers: { templateId: string; afterQuestionIndex: number }[];
+  /** Optional: only show if a specific answer was given */
+  condition?: (answers: Record<string, string>) => boolean;
+}
+
+const CAPABILITY_SUGGESTIONS: CapabilitySuggestion[] = [
+  {
+    id: "sms_invites",
+    icon: Phone,
+    label: "Send SMS invites",
+    description: "Glass can text your guest list with a link — they RSVP right from their phone.",
+    color: "bg-primary/10 text-primary border-primary/20",
+    triggers: [
+      { templateId: "event", afterQuestionIndex: 2 },
+    ],
+  },
+  {
+    id: "email_announce",
+    icon: Mail,
+    label: "Email it to everyone",
+    description: "One click sends a beautiful email version to your contact list.",
+    color: "bg-accent/10 text-accent-foreground border-accent/20",
+    triggers: [
+      { templateId: "announcement", afterQuestionIndex: 1 },
+    ],
+  },
+  {
+    id: "voice_update",
+    icon: Mic,
+    label: "Record a voice message",
+    description: "Add a personal voice note that plays when people view your page.",
+    color: "bg-primary/10 text-primary border-primary/20",
+    triggers: [
+      { templateId: "announcement", afterQuestionIndex: 2 },
+      { templateId: "gallery", afterQuestionIndex: 1 },
+    ],
+  },
+  {
+    id: "auto_remind",
+    icon: Bell,
+    label: "Auto-remind guests",
+    description: "Glass sends a friendly reminder 24 hours before your event — no nagging required.",
+    color: "bg-accent/10 text-accent-foreground border-accent/20",
+    triggers: [
+      { templateId: "event", afterQuestionIndex: 3 },
+    ],
+  },
+  {
+    id: "social_share",
+    icon: Globe,
+    label: "Auto-share to social",
+    description: "Publish to Instagram, Facebook, or X with one tap when you launch.",
+    color: "bg-primary/10 text-primary border-primary/20",
+    triggers: [
+      { templateId: "video", afterQuestionIndex: 1 },
+      { templateId: "gallery", afterQuestionIndex: 2 },
+    ],
+  },
+  {
+    id: "gift_registry",
+    icon: Gift,
+    label: "Add a gift registry",
+    description: "Link a registry or fund — Glass adds a tasteful section to your page.",
+    color: "bg-accent/10 text-accent-foreground border-accent/20",
+    triggers: [
+      { templateId: "announcement", afterQuestionIndex: 3 },
+    ],
+    condition: (answers) => ["New Baby", "Engagement", "Wedding", "Graduation"].includes(answers.type || ""),
+  },
+  {
+    id: "calendar_sync",
+    icon: Calendar,
+    label: "Add to Calendar button",
+    description: "Guests get a one-tap 'Add to Calendar' — Google, Apple, Outlook.",
+    color: "bg-primary/10 text-primary border-primary/20",
+    triggers: [
+      { templateId: "event", afterQuestionIndex: 1 },
+    ],
+  },
+];
+
+function CapabilitySuggestionCard({ suggestion, onAccept, onDismiss }: {
+  suggestion: CapabilitySuggestion;
+  onAccept: () => void;
+  onDismiss: () => void;
+}) {
+  const Icon = suggestion.icon;
+  return (
+    <motion.div
+      initial={{ opacity: 0, scale: 0.95, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      exit={{ opacity: 0, scale: 0.95, y: -10 }}
+      transition={{ type: "spring", stiffness: 400, damping: 25 }}
+      className={`rounded-xl border p-4 ${suggestion.color} relative overflow-hidden`}
+    >
+      <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-bl from-primary/5 to-transparent rounded-bl-full" />
+      <div className="flex items-start gap-3 relative">
+        <div className="flex items-center justify-center w-9 h-9 rounded-lg bg-background/80 backdrop-blur-sm border border-border/50 shrink-0">
+          <Icon className="h-4.5 w-4.5" />
+        </div>
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-1.5 mb-0.5">
+            <Zap className="h-3 w-3 text-primary" />
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Wait, did you know?</span>
+          </div>
+          <p className="text-sm font-semibold text-foreground">{suggestion.label}</p>
+          <p className="text-xs text-muted-foreground mt-0.5 leading-relaxed">{suggestion.description}</p>
+          <div className="flex items-center gap-2 mt-3">
+            <Button size="sm" variant="default" className="h-7 text-xs px-3" onClick={onAccept}>
+              <Sparkles className="h-3 w-3 mr-1" /> Yes, add this
+            </Button>
+            <Button size="sm" variant="ghost" className="h-7 text-xs px-3 text-muted-foreground" onClick={onDismiss}>
+              Maybe later
+            </Button>
+          </div>
+        </div>
+      </div>
+    </motion.div>
+  );
+}
+
 // ── Main Component ──
 
 interface CoCreationFlowProps {
@@ -167,6 +300,9 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
   const [showPreview, setShowPreview] = useState(false);
   const [launching, setLaunching] = useState(false);
   const [launchResult, setLaunchResult] = useState<{ slug: string } | null>(null);
+  const [activeSuggestion, setActiveSuggestion] = useState<CapabilitySuggestion | null>(null);
+  const [acceptedCapabilities, setAcceptedCapabilities] = useState<Set<string>>(new Set());
+  const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
 
   const questions = template.questions;
   const q = questions[currentQ];
@@ -204,13 +340,62 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
 
   const canContinue = !q?.required || (q.type === "scenes" ? scenes.some(s => s.trim().length > 0) : answers[q.id]?.trim().length > 0);
 
+  // Check for capability suggestions when moving to next question
+  const getSuggestionForTransition = useCallback((fromIndex: number): CapabilitySuggestion | null => {
+    return CAPABILITY_SUGGESTIONS.find(s =>
+      s.triggers.some(t => t.templateId === template.id && t.afterQuestionIndex === fromIndex) &&
+      !dismissedSuggestions.has(s.id) &&
+      !acceptedCapabilities.has(s.id) &&
+      (!s.condition || s.condition(answers))
+    ) || null;
+  }, [template.id, dismissedSuggestions, acceptedCapabilities, answers]);
+
   const handleNext = () => {
+    if (isLast) {
+      // Check for suggestion before preview too
+      const suggestion = getSuggestionForTransition(currentQ);
+      if (suggestion) {
+        setActiveSuggestion(suggestion);
+        return;
+      }
+      setShowPreview(true);
+    } else {
+      const suggestion = getSuggestionForTransition(currentQ);
+      if (suggestion) {
+        setActiveSuggestion(suggestion);
+      } else {
+        setCurrentQ(prev => prev + 1);
+      }
+    }
+  };
+
+  const handleAcceptSuggestion = useCallback(() => {
+    if (activeSuggestion) {
+      setAcceptedCapabilities(prev => new Set(prev).add(activeSuggestion.id));
+      toast.success(`"${activeSuggestion.label}" will be added to your page!`, {
+        icon: <Sparkles className="h-4 w-4 text-primary" />,
+      });
+    }
+    // Continue to next question or preview
     if (isLast) {
       setShowPreview(true);
     } else {
       setCurrentQ(prev => prev + 1);
     }
-  };
+    setActiveSuggestion(null);
+  }, [activeSuggestion, isLast]);
+
+  const handleDismissSuggestion = useCallback(() => {
+    if (activeSuggestion) {
+      setDismissedSuggestions(prev => new Set(prev).add(activeSuggestion.id));
+    }
+    if (isLast) {
+      setShowPreview(true);
+    } else {
+      setCurrentQ(prev => prev + 1);
+    }
+    setActiveSuggestion(null);
+  }, [activeSuggestion, isLast]);
 
   const handleLaunch = async () => {
     setLaunching(true);
@@ -222,6 +407,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
           template_name: template.name,
           answers,
           preview,
+          capabilities: Array.from(acceptedCapabilities),
         },
       });
       if (error) throw error;
@@ -259,8 +445,33 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
         </div>
       </div>
 
+      {/* Accepted capabilities badges */}
+      {acceptedCapabilities.size > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {Array.from(acceptedCapabilities).map(capId => {
+            const cap = CAPABILITY_SUGGESTIONS.find(s => s.id === capId);
+            if (!cap) return null;
+            const CapIcon = cap.icon;
+            return (
+              <Badge key={capId} variant="secondary" className="text-[10px] gap-1">
+                <CapIcon className="h-2.5 w-2.5" />
+                {cap.label}
+              </Badge>
+            );
+          })}
+        </div>
+      )}
+
       <AnimatePresence mode="wait">
-        {!showPreview ? (
+        {/* Capability suggestion interstitial */}
+        {activeSuggestion ? (
+          <CapabilitySuggestionCard
+            key={`suggestion-${activeSuggestion.id}`}
+            suggestion={activeSuggestion}
+            onAccept={handleAcceptSuggestion}
+            onDismiss={handleDismissSuggestion}
+          />
+        ) : !showPreview ? (
           <motion.div
             key={`q-${currentQ}`}
             initial={{ opacity: 0, x: 20 }}
