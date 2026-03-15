@@ -88,8 +88,21 @@ const artifacts: ArtifactItem[] = [
     icon: Megaphone,
     status: "complete" as const,
   },
+  {
+    title: "Deal Room & Investor Overview",
+    path: "/docs/deal-room-investor-overview.md",
+    description: "Consolidated vision, SWOT, market sizing, financial projections, and technical moats",
+    icon: TrendingUp,
+    status: "complete" as const,
+  },
+  {
+    title: "Strategic Analysis (March 2026)",
+    path: "/docs/strategic-analysis-march-2026.md",
+    description: "5-year proforma, market analysis, low/mid/high growth scenarios",
+    icon: BarChart3,
+    status: "complete" as const,
+  },
 ];
-
 const launchChecklist = [
   { task: "Product brief finalized", done: true },
   { task: "Provisional patent filed (Patent Pending)", done: false, priority: "critical" },
