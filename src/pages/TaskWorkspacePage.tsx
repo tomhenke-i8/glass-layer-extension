@@ -355,8 +355,41 @@ export default function TaskWorkspacePage() {
         </Button>
       </motion.div>
 
-      {/* Main content: Task Steps + Chat */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      {coCreationTemplate && !creationId && (
+        <div className="sm:hidden flex items-center gap-2 rounded-xl border border-border bg-card p-1">
+          <Button
+            type="button"
+            size="sm"
+            variant={workspaceMode === "chat" ? "default" : "ghost"}
+            className="h-8 px-3 text-xs gap-1.5"
+            onClick={() => setWorkspaceMode("chat")}
+          >
+            <MessageCircle className="w-3.5 h-3.5" /> Co-create
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={workspaceMode === "form" ? "default" : "ghost"}
+            className="h-8 px-3 text-xs gap-1.5"
+            onClick={() => setWorkspaceMode("form")}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" /> Form
+          </Button>
+        </div>
+      )}
+
+      {workspaceMode === "form" && coCreationTemplate && !creationId ? (
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+          <CoCreationFlow
+            template={coCreationTemplate}
+            onComplete={(preview) => handleFormComplete(preview)}
+            onCancel={() => setWorkspaceMode("chat")}
+          />
+        </div>
+      ) : (
+        <>
+          {/* Main content: Task Steps + Chat */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Task Steps Panel */}
         <motion.div
           initial={{ opacity: 0, x: -10 }}
