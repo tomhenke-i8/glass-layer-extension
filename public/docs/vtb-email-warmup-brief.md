@@ -1,25 +1,38 @@
-# Change Brief: VTB Email Warmup Integration
+# VTB Integration Brief for Glass AI
 
-**Source Project:** Glass AI  
-**Target Project:** Virtual Team Builder (VTB)  
-**Change Type:** new_capability  
-**Priority:** HIGH  
-**Date:** 2026-03-15  
-**Assessment Required:** Yes  
+**Source Project:** Virtual Team Builder (tbvedtvlrnsqjriqgtsd)  
+**VTB URL:** https://tbvedtvlrnsqjriqgtsd.supabase.co  
+**Last Updated:** 2026-03-15  
 
 ---
 
-## Summary
+## 4 Provisioning API Endpoints (Live)
 
-Glass AI needs email warmup integration via VTB's email engine. Glass AI will proxy requests through a local edge function to VTB's Supabase endpoints for domain operations, mailbox provisioning, and warmup management.
+All require `Authorization: Bearer <VTB_API_KEY>` header.
 
-## Architecture
+| Endpoint | Purpose |
+|----------|---------|
+| `provision-email-domain` | Purchase + configure DNS for outreach domains (Porkbun) |
+| `provision-mailbox` | Create mailbox on domain (InfraMail) |
+| `start-warmup` | Enroll mailbox in warming pool (Instantly) |
+| `warmup-status` | Check warmup health score + readiness |
 
-- **Glass AI handles locally:** campaign-runner, send-email, receive-email, validate-emails (Reoon API)
-- **VTB provides as shared services:** Domain ops (Porkbun), mailbox provisioning (InfraMail), warmup management (Instantly)
-- **Communication:** Glass AI proxy edge function → VTB edge functions via service_role JWT auth
+## Authentication
 
-## Required VTB Endpoints
+Set `VTB_API_KEY` in Glass AI secrets to match VTB's `CROSS_PROJECT_API_KEY`.  
+Both that key and the service role key are accepted.
+
+**Glass AI Secrets (configured):**
+- `VTB_API_KEY` ✅
+- `VTB_SUPABASE_URL` ✅
+
+## Email Fleet Model
+
+- **High-account/low-send:** 10-15 emails/day/mailbox
+- **20-30 mailboxes/domain**
+- **14-21 day warmup** before graduation (score 50+)
+
+## Endpoint Schemas
 
 ### 1. `provision-email-domain`
 - **Input:** `{ domain: string, dns_records: object }`
@@ -41,35 +54,26 @@ Glass AI needs email warmup integration via VTB's email engine. Glass AI will pr
 - **Action:** Query Instantly for warmup progress
 - **Returns:** `{ warming_score: number, health: string, daily_sends: number, reputation: string }`
 
-## Authentication
+## Skill Engine
 
-All endpoints should accept service_role JWT auth for cross-project calls:
-```
-Authorization: Bearer {VTB_SERVICE_ROLE_KEY}
-```
+Already ported to Glass AI's `agent-run` — 30+ skills, smart model routing, persona system, parallel group support.
 
-## Secrets Required on Glass AI Side
+## Shared Memory
 
-| Secret | Purpose |
-|--------|---------|
-| `VTB_SUPABASE_URL` | VTB project URL for endpoint calls |
-| `VTB_SERVICE_ROLE_KEY` | Service role key for authenticated cross-project calls |
+VTB subscribes to `shared_memory` (source: `glassai`) for `extracted_entity` and `intent_signal` events.  
+Observer deduplication: VTB defers if `copilotEnabled: true` in localStorage.
+
+## Partner Skill Proxy
+
+Marketplace skills (e.g., SiteElev8 audits) route through `partner-skill-proxy` on the shared Supabase backend (`ymfmheg…`) with tier-gating (free teaser vs. paid full reports).
 
 ## Tier Structure
 
 - **$79/mo flat rate:** 3 warmed mailboxes (~4,500 sends/mo), 1 domain, unlimited contacts
 - **Expansion packs:** +$49/mailbox, +$29/campaign, +$15/domain
-- **Domain strategy:** Separate TLDs (e.g., glassaimail.com) to isolate sending reputation from primary brand
-
-## Recommended Actions for VTB
-
-1. Expose `provision-email-domain` edge function with Porkbun API integration
-2. Expose `provision-mailbox` edge function with InfraMail API integration
-3. Expose `start-warmup` edge function with Instantly API integration
-4. Expose `warmup-status` edge function for health monitoring
-5. All endpoints accept service_role JWT auth for cross-project calls
-6. Add rate limiting per caller project to prevent abuse
+- **Domain strategy:** Separate TLDs to isolate sending reputation from primary brand
 
 ## Contact Validation
 
-All contacts must pass mandatory Reoon validation before being eligible for campaigns. This is handled on the Glass AI side via the existing `validate-emails` edge function.
+All contacts must pass mandatory Reoon validation before being eligible for campaigns.  
+Handled on Glass AI side via `validate-emails` edge function.
