@@ -256,9 +256,9 @@ const Hero = () => {
               <p className="text-xs text-muted-foreground mb-1">One-click task templates</p>
               <div className="flex flex-wrap gap-2">
                 {[
-                  "Cancel subscriptions",
-                  "Book an Uber",
-                  "Pay my electric bill",
+                  "Run cold outreach",
+                  "Manage your CRM",
+                  "Schedule meetings",
                 ].map((task) => (
                   <span
                     key={task}
