@@ -817,7 +817,39 @@ export default function FloatingChatPanel({
 
             {/* Input bar */}
             <div className="border-t border-border p-3 shrink-0">
-              <div className="flex gap-2">
+              <div className="flex gap-2 items-center">
+                <label
+                  className="p-2 rounded-lg bg-secondary/60 border border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/80 transition-colors cursor-pointer shrink-0"
+                  title="Attach file"
+                >
+                  <Paperclip className="w-4 h-4" />
+                  <input
+                    type="file"
+                    className="hidden"
+                    accept=".txt,.md,.csv,.json,.pdf,.png,.jpg,.jpeg,.gif,.webp"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        if (file.size > 10 * 1024 * 1024) {
+                          toast.error("File must be under 10 MB");
+                          return;
+                        }
+                        if (file.type.startsWith("image/")) {
+                          setQuery((prev) => (prev ? `${prev}\n[Attached image: ${file.name}]` : `[Attached image: ${file.name}]`));
+                        } else {
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            const content = reader.result as string;
+                            const prefix = `[Attached file: ${file.name}]\n\`\`\`\n${content.slice(0, 4000)}\n\`\`\``;
+                            setQuery((prev) => (prev ? `${prev}\n${prefix}` : prefix));
+                          };
+                          reader.readAsText(file);
+                        }
+                      }
+                      e.target.value = "";
+                    }}
+                  />
+                </label>
                 <input
                   type="text"
                   value={query}
