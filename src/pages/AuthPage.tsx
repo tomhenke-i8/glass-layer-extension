@@ -57,6 +57,7 @@ export default function AuthPage() {
   const [isForgot, setIsForgot] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Invite code only used when attached to specific campaigns
   const [inviteCode, setInviteCode] = useState(searchParams.get("invite") || "");
   const [loading, setLoading] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
@@ -105,20 +106,16 @@ export default function AuthPage() {
         toast.success("Check your email for a reset link");
         setIsForgot(false);
       } else if (isSignUp) {
-        // Validate invite code for private release
-        if (!inviteCode.trim()) {
-          toast.error("An invite code is required to sign up during private beta");
-          setLoading(false);
-          return;
-        }
-        // Validate invite code via secure edge function
-        const { data: validateResult, error: valErr } = await supabase.functions.invoke("validate-invite", {
-          body: { action: "validate", invite_code: inviteCode.trim().toLowerCase() },
-        });
-        if (valErr || !validateResult?.valid) {
-          toast.error(validateResult?.reason || "Invalid invite code");
-          setLoading(false);
-          return;
+        // If an invite code was provided (e.g. from a campaign), validate it
+        if (inviteCode.trim()) {
+          const { data: validateResult, error: valErr } = await supabase.functions.invoke("validate-invite", {
+            body: { action: "validate", invite_code: inviteCode.trim().toLowerCase() },
+          });
+          if (valErr || !validateResult?.valid) {
+            toast.error(validateResult?.reason || "Invalid invite code");
+            setLoading(false);
+            return;
+          }
         }
         const { error } = await supabase.auth.signUp({
           email,
@@ -126,10 +123,12 @@ export default function AuthPage() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        // Mark invite as used via secure edge function
-        await supabase.functions.invoke("validate-invite", {
-          body: { action: "redeem", invite_code: inviteCode.trim().toLowerCase() },
-        });
+        // Mark invite as used if one was provided
+        if (inviteCode.trim()) {
+          await supabase.functions.invoke("validate-invite", {
+            body: { action: "redeem", invite_code: inviteCode.trim().toLowerCase() },
+          });
+        }
         setSignupEmail(email);
         setShowVerification(true);
       } else {
@@ -224,8 +223,8 @@ export default function AuthPage() {
           {isDesktop && !isForgot && !isSignUp && (
             <p className="mt-3 text-xs text-muted-foreground/80 bg-secondary/50 rounded-lg px-4 py-2 border border-border/50">
               💡 Signed up with Google? Set a password first at{" "}
-              <a href="https://glassai.dev" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                glassai.dev
+              <a href="https://innov8.healthcare" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                innov8.healthcare
               </a>{" "}
               → Settings → Set Password for Desktop
             </p>
@@ -275,19 +274,17 @@ export default function AuthPage() {
               />
             </div>
 
-            {isSignUp && !isForgot && (
+            {isSignUp && !isForgot && inviteCode && (
               <div>
-                <Label htmlFor="invite">Invite Code</Label>
+                <Label htmlFor="invite">Invite Code (optional)</Label>
                 <Input
                   id="invite"
                   type="text"
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value)}
-                  placeholder="Enter your invite code"
-                  required
+                  placeholder="Have an invite code?"
                   className="mt-1 font-mono"
                 />
-                <p className="text-[10px] text-muted-foreground mt-1">Private beta — invite code required</p>
               </div>
             )}
 
