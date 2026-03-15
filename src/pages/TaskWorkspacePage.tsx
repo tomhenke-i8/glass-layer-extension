@@ -283,17 +283,30 @@ export default function TaskWorkspacePage() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, x: -20 }}
                     transition={{ delay: i * 0.05 }}
-                    className="group flex items-start gap-3 p-3 rounded-xl border border-border/50 bg-background/50 hover:border-primary/20 transition-all"
+                    className={`group flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+                      focusedStep === i
+                        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+                        : "border-border/50 bg-background/50 hover:border-primary/20"
+                    }`}
+                    onClick={() => {
+                      if (focusedStep === i) {
+                        setFocusedStep(null);
+                      } else {
+                        setFocusedStep(i);
+                      }
+                    }}
                   >
                     <div className="flex items-center gap-2 shrink-0 pt-0.5">
                       <GripVertical className="w-3 h-3 text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+                        focusedStep === i ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+                      }`}>
                         {i + 1}
                       </div>
                     </div>
 
                     {editingStep === i ? (
-                      <div className="flex-1 flex gap-2">
+                      <div className="flex-1 flex gap-2" onClick={(e) => e.stopPropagation()}>
                         <input
                           value={editValue}
                           onChange={(e) => setEditValue(e.target.value)}
@@ -308,16 +321,29 @@ export default function TaskWorkspacePage() {
                     ) : (
                       <div className="flex-1 flex items-start justify-between gap-2">
                         <span className="text-sm text-foreground/90 leading-relaxed">{step}</span>
-                        <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                        <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          <button
+                            onClick={() => {
+                              setFocusedStep(focusedStep === i ? null : i);
+                            }}
+                            className={`p-1 rounded transition-colors ${
+                              focusedStep === i
+                                ? "bg-primary/20 text-primary"
+                                : "opacity-0 group-hover:opacity-100 hover:bg-primary/10 text-muted-foreground hover:text-primary"
+                            }`}
+                            title={focusedStep === i ? "Unfocus this step" : "Chat about this step"}
+                          >
+                            <MessageCircle className="w-3 h-3" />
+                          </button>
                           <button
                             onClick={() => handleEditStep(i)}
-                            className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors"
+                            className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
                           >
                             <Pencil className="w-3 h-3" />
                           </button>
                           <button
                             onClick={() => removeStep(i)}
-                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors"
+                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
                           >
                             ×
                           </button>
