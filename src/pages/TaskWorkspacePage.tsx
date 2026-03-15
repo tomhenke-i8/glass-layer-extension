@@ -182,6 +182,10 @@ export default function TaskWorkspacePage() {
   const [taskStarted, setTaskStarted] = useState(false);
   const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
   const [focusedStep, setFocusedStep] = useState<number | null>(null);
+  // Automation toggles: all steps auto except the last one
+  const [autoSteps, setAutoSteps] = useState<boolean[]>(() =>
+    (taskData?.steps || []).map((_, i, arr) => i < arr.length - 1)
+  );
   const [workspaceMode, setWorkspaceMode] = useState<"chat" | "form">(initialMode);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
