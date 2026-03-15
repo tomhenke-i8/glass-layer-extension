@@ -22,6 +22,7 @@ import { startGuidance, endSession, isChromeExtension, showHighlightsViaExtensio
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
+import GuideMeButton, { type GuidanceStep } from "./chat/GuideMeButton";
 import PageHighlights, {
   findPageElements,
   type HighlightTarget,
@@ -691,7 +692,7 @@ export default function FloatingChatPanel({
                               <div className="prose prose-sm prose-invert max-w-none [&_p]:mb-2 [&_p:last-child]:mb-0">
                                 <ReactMarkdown>{msg.content}</ReactMarkdown>
                               </div>
-                              {msg.highlights && msg.highlights.length > 0 && (
+                                {msg.highlights && msg.highlights.length > 0 && (
                                 <button
                                   onClick={() => showHighlights(msg)}
                                   className="flex items-center gap-2 mt-3 w-full px-3 py-2 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors shadow-sm"
@@ -701,6 +702,20 @@ export default function FloatingChatPanel({
                                   <span className="ml-auto text-[10px] opacity-80 bg-primary-foreground/20 px-1.5 py-0.5 rounded-full">{msg.highlights.length} spot{msg.highlights.length > 1 ? 's' : ''}</span>
                                 </button>
                               )}
+                              <GuideMeButton
+                                content={msg.content}
+                                onStartGuidance={(guidanceSteps) => {
+                                  const activeSteps: Step[] = guidanceSteps.map((s, i) => ({
+                                    instruction: s.instruction,
+                                    selector: s.selector,
+                                    targetText: s.targetText,
+                                    status: i === 0 ? "active" as const : "pending" as const,
+                                  }));
+                                  setSteps(activeSteps);
+                                  setActiveTab("guidance");
+                                  toast.success("Visual walkthrough started!");
+                                }}
+                              />
                             </div>
                           ) : (
                             msg.content
