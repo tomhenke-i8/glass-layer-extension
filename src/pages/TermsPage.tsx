@@ -184,7 +184,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">15. Indemnification</h2>
             <p className="text-muted-foreground leading-relaxed">
-              You agree to indemnify, defend, and hold harmless Innov8 Health LLC and its officers, directors, employees, and agents from 
+              You agree to indemnify, defend, and hold harmless Innov8Health LLC and its officers, directors, employees, and agents from 
               any claims, damages, losses, or expenses (including reasonable attorneys' fees) arising from: (a) your use of the Service; 
               (b) your reliance on AI-generated content; (c) agent actions you approved; (d) your violation of these Terms; 
               or (e) your infringement of any third-party rights.
