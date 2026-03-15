@@ -140,7 +140,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">9. Intellectual Property</h2>
+            <h2 className="text-xl font-semibold text-foreground">11. Intellectual Property</h2>
             <p className="text-muted-foreground leading-relaxed">
               Content you create using Glass AI (micro-sites, documents, images, videos) belongs to you, subject to the licenses granted herein. 
               The Glass AI platform, including its software, architecture, design, documentation, and underlying AI models, is the intellectual property of 
