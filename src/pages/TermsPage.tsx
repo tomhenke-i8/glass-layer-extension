@@ -192,7 +192,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">14. Termination</h2>
+            <h2 className="text-xl font-semibold text-foreground">16. Termination</h2>
             <p className="text-muted-foreground leading-relaxed">
               We may suspend or terminate your account for violations of these terms. You may delete your account at any time 
               through Settings. Upon termination, your data will be retained per our data retention policy and then deleted. 
