@@ -511,7 +511,7 @@ export default function TaskWorkspacePage() {
                       handleSend();
                     }
                   }}
-                  placeholder="Tell me what to change about this task..."
+                  placeholder={focusedStep !== null ? `How should Step ${focusedStep + 1} work differently?` : "Tell me what to change about this task..."}
                   className="min-h-[36px] max-h-[120px] resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 px-1 py-1 flex-1 text-sm"
                   rows={1}
                 />
