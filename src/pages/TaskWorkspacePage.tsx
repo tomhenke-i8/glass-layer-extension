@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
   Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
-  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal
+  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
