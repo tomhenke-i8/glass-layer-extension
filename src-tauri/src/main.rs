@@ -68,7 +68,6 @@ fn get_active_window() -> Result<serde_json::Value, String> {
 #[tauri::command]
 fn scan_directory(dir_path: String, extensions: Option<Vec<String>>) -> Result<serde_json::Value, String> {
     use std::path::Path;
-    use std::path::Path;
 
     let path = Path::new(&dir_path);
     if !path.is_dir() {
