@@ -130,7 +130,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">8. Marketplace & User-Created Agents</h2>
+            <h2 className="text-xl font-semibold text-foreground">10. Marketplace & User-Created Agents</h2>
             <p className="text-muted-foreground leading-relaxed">
               Users may publish agent templates to the Glass AI Marketplace. By publishing, you grant Glass AI a non-exclusive, 
               worldwide, perpetual, irrevocable license to distribute, display, sublicense, modify, and create derivative works from your template 
