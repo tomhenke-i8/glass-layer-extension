@@ -4,10 +4,11 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
-import { ExternalLink, FileText, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, TrendingUp, Lightbulb, ShieldCheck, Lock, BarChart3 } from "lucide-react";
+import { ExternalLink, FileText, BookOpen, Rocket, CheckCircle2, Circle, Clock, Download, Copy, Check, Terminal, Wrench, Megaphone, TrendingUp, Lightbulb, ShieldCheck, Lock, BarChart3, ListChecks } from "lucide-react";
 import { toast } from "@/components/ui/sonner";
 import { Textarea } from "@/components/ui/textarea";
 import ViralLaunchPlanner from "@/components/launch/ViralLaunchPlanner";
+import DynamicLaunchChecklist from "@/components/launch/DynamicLaunchChecklist";
 import { marked } from "marked";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -87,8 +88,21 @@ const artifacts: ArtifactItem[] = [
     icon: Megaphone,
     status: "complete" as const,
   },
+  {
+    title: "Deal Room & Investor Overview",
+    path: "/docs/deal-room-investor-overview.md",
+    description: "Consolidated vision, SWOT, market sizing, financial projections, and technical moats",
+    icon: TrendingUp,
+    status: "complete" as const,
+  },
+  {
+    title: "Strategic Analysis (March 2026)",
+    path: "/docs/strategic-analysis-march-2026.md",
+    description: "5-year proforma, market analysis, low/mid/high growth scenarios",
+    icon: BarChart3,
+    status: "complete" as const,
+  },
 ];
-
 const launchChecklist = [
   { task: "Product brief finalized", done: true },
   { task: "Provisional patent filed (Patent Pending)", done: false, priority: "critical" },
@@ -280,8 +294,11 @@ export default function LaunchCommandPage() {
         <p className="text-muted-foreground">Private launch management dashboard — not linked in navigation.</p>
       </div>
 
-      <Tabs defaultValue="planner" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+      <Tabs defaultValue="checklist" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="checklist" className="gap-1.5">
+            <ListChecks className="w-4 h-4" /> Checklist
+          </TabsTrigger>
           <TabsTrigger value="planner" className="gap-1.5">
             <Megaphone className="w-4 h-4" /> Viral Launch
           </TabsTrigger>
@@ -292,6 +309,11 @@ export default function LaunchCommandPage() {
             <Terminal className="w-4 h-4" /> Dev Resources
           </TabsTrigger>
         </TabsList>
+
+        {/* Dynamic Checklist Tab */}
+        <TabsContent value="checklist">
+          <DynamicLaunchChecklist />
+        </TabsContent>
 
         {/* Viral Launch Planner Tab */}
         <TabsContent value="planner">

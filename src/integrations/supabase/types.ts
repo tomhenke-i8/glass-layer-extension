@@ -1411,6 +1411,51 @@ export type Database = {
         }
         Relationships: []
       }
+      launch_tasks: {
+        Row: {
+          category: string
+          created_at: string
+          done_at: string | null
+          id: string
+          is_done: boolean
+          notes: string | null
+          priority: string
+          sort_order: number
+          source: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          is_done?: boolean
+          notes?: string | null
+          priority?: string
+          sort_order?: number
+          source?: string | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          done_at?: string | null
+          id?: string
+          is_done?: boolean
+          notes?: string | null
+          priority?: string
+          sort_order?: number
+          source?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       marketplace_agents: {
         Row: {
           category: string
