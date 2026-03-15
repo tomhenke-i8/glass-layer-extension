@@ -8,6 +8,7 @@ import {
   Send,
   Sparkles,
   Loader2,
+  Paperclip,
   Settings,
   LayoutDashboard,
   GripVertical,
