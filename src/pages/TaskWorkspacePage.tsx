@@ -289,7 +289,7 @@ export default function TaskWorkspacePage() {
     // In production this would invoke the agent-run edge function
   };
 
-  if (!taskData) {
+  if (!taskData && !creationId) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <p className="text-muted-foreground">Task not found.</p>
