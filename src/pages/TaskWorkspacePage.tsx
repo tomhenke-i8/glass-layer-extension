@@ -94,8 +94,12 @@ export default function TaskWorkspacePage() {
   const { user } = useAuth();
   const taskAction = searchParams.get("task") || "";
   const creationId = searchParams.get("creation") || "";
+  const initialMode = searchParams.get("mode") === "form" ? "form" : "chat";
   
   const taskData = SUGGESTED_TASK_MAP[taskAction];
+  const coCreationTemplate = taskData?.coCreationTemplateId
+    ? CO_CREATION_TEMPLATES.find(t => t.id === taskData.coCreationTemplateId) || null
+    : null;
   // Also try to find a matching consumer task for richer data
   const consumerTask = CONSUMER_TASK_LIBRARY.find(t => 
     t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
@@ -112,10 +116,14 @@ export default function TaskWorkspacePage() {
   const [taskStarted, setTaskStarted] = useState(false);
   const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
   const [focusedStep, setFocusedStep] = useState<number | null>(null);
+  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "form">(initialMode);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  usePageTitle(creationTitle || taskData?.label || "Task Workspace");
+  const workspaceLabel = creationTitle || taskData?.label || "Task Workspace";
+  const workspaceDescription = taskData?.description || "Refine the framework and run it when ready.";
+
+  usePageTitle(workspaceLabel);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
