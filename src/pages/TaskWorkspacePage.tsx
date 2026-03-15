@@ -396,18 +396,27 @@ export default function TaskWorkspacePage() {
                   </div>
                 ))}
                 {sending && (
-                  <div className="flex justify-start">
-                    <div className="bg-muted rounded-2xl rounded-bl-md px-4 py-3">
-                      <Loader2 className="w-4 h-4 animate-spin text-muted-foreground" />
+                  <motion.div
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="flex justify-start"
+                  >
+                    <div className="bg-muted rounded-2xl rounded-bl-md px-5 py-4 flex items-center gap-3">
+                      <div className="flex gap-1">
+                        <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "0ms" }} />
+                        <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "150ms" }} />
+                        <span className="w-2 h-2 rounded-full bg-primary/60 animate-bounce" style={{ animationDelay: "300ms" }} />
+                      </div>
+                      <span className="text-xs text-muted-foreground">Glass is thinking...</span>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
                 <div ref={chatEndRef} />
               </div>
             </ScrollArea>
 
             {/* Input */}
-            <div className="p-4 border-t border-border space-y-2">
+            <div className="px-5 py-4 border-t border-border space-y-3">
               {/* Attachments preview */}
               {attachments.length > 0 && (
                 <div className="flex flex-wrap gap-2">
@@ -426,7 +435,7 @@ export default function TaskWorkspacePage() {
                   ))}
                 </div>
               )}
-              <div className="flex items-end gap-3">
+              <div className="flex items-end gap-2 rounded-2xl border border-border bg-background/50 px-3 py-2 focus-within:border-primary/30 transition-colors">
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -437,7 +446,7 @@ export default function TaskWorkspacePage() {
                 />
                 <button
                   onClick={() => fileInputRef.current?.click()}
-                  className="shrink-0 h-11 w-11 rounded-full flex items-center justify-center border border-border hover:border-primary/30 hover:bg-primary/5 text-muted-foreground hover:text-primary transition-all"
+                  className="shrink-0 h-9 w-9 rounded-full flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/5 transition-all"
                   title="Attach a file"
                 >
                   <Paperclip className="w-4 h-4" />
@@ -452,15 +461,19 @@ export default function TaskWorkspacePage() {
                     }
                   }}
                   placeholder="Tell me what to change about this task..."
-                  className="min-h-[44px] max-h-[120px] resize-none rounded-2xl flex-1"
+                  className="min-h-[36px] max-h-[120px] resize-none border-0 bg-transparent shadow-none focus-visible:ring-0 px-1 py-1 flex-1 text-sm"
                   rows={1}
                 />
                 <button
                   onClick={handleSend}
                   disabled={(!input.trim() && attachments.length === 0) || sending}
-                  className="shrink-0 h-11 w-11 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-md"
+                  className="shrink-0 h-9 w-9 rounded-full bg-primary text-primary-foreground flex items-center justify-center hover:bg-primary/90 disabled:opacity-30 disabled:cursor-not-allowed transition-all"
                 >
-                  <Send className="w-4 h-4" />
+                  {sending ? (
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4" />
+                  )}
                 </button>
               </div>
             </div>
