@@ -201,7 +201,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">15. Governing Law & Dispute Resolution</h2>
+            <h2 className="text-xl font-semibold text-foreground">17. Governing Law & Dispute Resolution</h2>
             <p className="text-muted-foreground leading-relaxed">
               These Terms are governed by the laws of the State of Delaware, without regard to conflict of law principles. 
               Any disputes shall be resolved through binding arbitration administered by the American Arbitration Association, 
