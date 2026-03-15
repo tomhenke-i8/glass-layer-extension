@@ -24,7 +24,7 @@ export default function TermsPage() {
             <h2 className="text-xl font-semibold text-foreground">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
               By accessing or using Glass AI ("the Service"), you agree to be bound by these Terms of Service. 
-              If you do not agree to these terms, do not use the Service. Glass AI is operated by Innov8 Health LLC ("we", "us", "our").
+              If you do not agree to these terms, do not use the Service. Glass AI is operated by Innov8Health LLC ("we", "us", "our").
             </p>
           </section>
 
@@ -97,7 +97,7 @@ export default function TermsPage() {
               Glass AI uses artificial intelligence models that may produce inaccurate, incomplete, misleading, or fabricated information 
               ("hallucinations"). <strong className="text-foreground">All AI-generated content — including but not limited to text, summaries, legal drafts, 
               emails, reports, financial analyses, and recommendations — must be independently verified by you before reliance or use.</strong> 
-              Glass AI and Innov8 Health LLC make no representations or warranties regarding the accuracy, completeness, or reliability 
+              Glass AI and Innov8Health LLC make no representations or warranties regarding the accuracy, completeness, or reliability 
               of any AI-generated output. You assume full responsibility for reviewing, validating, and acting upon any content produced by the Service.
             </p>
           </section>
@@ -105,7 +105,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">8. Data Usage, Learning & Platform Improvement</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By using the Service, you grant Innov8 Health LLC a non-exclusive, worldwide, royalty-free, perpetual, irrevocable license to use, reproduce, modify, adapt, and create derivative works from:
+              By using the Service, you grant Innov8Health LLC a non-exclusive, worldwide, royalty-free, perpetual, irrevocable license to use, reproduce, modify, adapt, and create derivative works from:
             </p>
             <ul className="list-disc pl-6 text-muted-foreground space-y-1 mt-2">
               <li>Interaction patterns, usage data, and behavioral signals generated through your use of the Service</li>
@@ -144,7 +144,7 @@ export default function TermsPage() {
             <p className="text-muted-foreground leading-relaxed">
               Content you create using Glass AI (micro-sites, documents, images, videos) belongs to you, subject to the licenses granted herein. 
               The Glass AI platform, including its software, architecture, design, documentation, and underlying AI models, is the intellectual property of 
-              Innov8 Health LLC and is protected by applicable copyright, patent, and trade secret laws. Patent Pending.
+              Innov8Health LLC and is protected by applicable copyright, patent, and trade secret laws. Patent Pending.
             </p>
           </section>
 
@@ -169,11 +169,11 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">14. Limitation of Liability</h2>
             <p className="text-muted-foreground leading-relaxed">
-              TO THE MAXIMUM EXTENT PERMITTED BY LAW, GLASS AI AND INNOV8 HEALTH LLC ARE PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, 
+              TO THE MAXIMUM EXTENT PERMITTED BY LAW, GLASS AI AND INNOV8HEALTH LLC ARE PROVIDED "AS IS" WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED, 
               INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, ACCURACY, OR NON-INFRINGEMENT.
             </p>
             <p className="text-muted-foreground leading-relaxed mt-2">
-              IN NO EVENT SHALL INNOV8 HEALTH LLC BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, 
+              IN NO EVENT SHALL INNOV8HEALTH LLC BE LIABLE FOR ANY INDIRECT, INCIDENTAL, SPECIAL, CONSEQUENTIAL, OR PUNITIVE DAMAGES, 
               INCLUDING BUT NOT LIMITED TO DAMAGES ARISING FROM: (a) AI-generated content that is inaccurate, incomplete, or misleading; 
               (b) agent actions you approved; (c) reliance on AI outputs without independent verification; (d) third-party service outages; 
               (e) data loss or corruption. Our total aggregate liability is limited to the amount you paid for the Service in the preceding 12 months, 
@@ -184,7 +184,7 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">15. Indemnification</h2>
             <p className="text-muted-foreground leading-relaxed">
-              You agree to indemnify, defend, and hold harmless Innov8 Health LLC and its officers, directors, employees, and agents from 
+              You agree to indemnify, defend, and hold harmless Innov8Health LLC and its officers, directors, employees, and agents from 
               any claims, damages, losses, or expenses (including reasonable attorneys' fees) arising from: (a) your use of the Service; 
               (b) your reliance on AI-generated content; (c) agent actions you approved; (d) your violation of these Terms; 
               or (e) your infringement of any third-party rights.

@@ -223,8 +223,8 @@ export default function AuthPage() {
           {isDesktop && !isForgot && !isSignUp && (
             <p className="mt-3 text-xs text-muted-foreground/80 bg-secondary/50 rounded-lg px-4 py-2 border border-border/50">
               💡 Signed up with Google? Set a password first at{" "}
-              <a href="https://innov8.healthcare" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                innov8.healthcare
+              <a href="https://glassai.dev" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                glassai.dev
               </a>{" "}
               → Settings → Set Password for Desktop
             </p>

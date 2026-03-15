@@ -299,7 +299,7 @@ export default function ProductSpecsPage() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground mt-6">
-            © 2026 Glass AI by Innov8 Healthcare. All rights reserved. · Patent Pending
+            © 2026 Glass AI. A product of Innov8Health LLC. All rights reserved. · Patent Pending
           </p>
         </section>
       </div>
