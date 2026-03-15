@@ -281,8 +281,11 @@ export default function LaunchCommandPage() {
         <p className="text-muted-foreground">Private launch management dashboard — not linked in navigation.</p>
       </div>
 
-      <Tabs defaultValue="planner" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-3">
+      <Tabs defaultValue="checklist" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-4">
+          <TabsTrigger value="checklist" className="gap-1.5">
+            <ListChecks className="w-4 h-4" /> Checklist
+          </TabsTrigger>
           <TabsTrigger value="planner" className="gap-1.5">
             <Megaphone className="w-4 h-4" /> Viral Launch
           </TabsTrigger>
