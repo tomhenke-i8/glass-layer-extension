@@ -737,6 +737,42 @@ export type Database = {
           },
         ]
       }
+      chat_signals: {
+        Row: {
+          actioned: boolean | null
+          confidence: number | null
+          created_at: string
+          id: string
+          metadata: Json | null
+          signal_type: string
+          signal_value: string
+          source_message: string | null
+          user_id: string
+        }
+        Insert: {
+          actioned?: boolean | null
+          confidence?: number | null
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          signal_type?: string
+          signal_value: string
+          source_message?: string | null
+          user_id: string
+        }
+        Update: {
+          actioned?: boolean | null
+          confidence?: number | null
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          signal_type?: string
+          signal_value?: string
+          source_message?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       coaching_sessions: {
         Row: {
           completed_steps: number | null
@@ -2255,6 +2291,77 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      task_submissions: {
+        Row: {
+          category: string
+          created_at: string
+          description: string | null
+          id: string
+          original_task_id: string | null
+          price_cents: number | null
+          pricing_type: string
+          review_status: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reviewer_notes: string | null
+          source_workflow_id: string | null
+          submission_type: string
+          tags: string[] | null
+          task_config: Json
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          original_task_id?: string | null
+          price_cents?: number | null
+          pricing_type?: string
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          source_workflow_id?: string | null
+          submission_type?: string
+          tags?: string[] | null
+          task_config?: Json
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          description?: string | null
+          id?: string
+          original_task_id?: string | null
+          price_cents?: number | null
+          pricing_type?: string
+          review_status?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reviewer_notes?: string | null
+          source_workflow_id?: string | null
+          submission_type?: string
+          tags?: string[] | null
+          task_config?: Json
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_submissions_source_workflow_id_fkey"
+            columns: ["source_workflow_id"]
+            isOneToOne: false
+            referencedRelation: "agent_workflows"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       task_templates: {
         Row: {
