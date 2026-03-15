@@ -3,22 +3,28 @@ import { motion } from "framer-motion";
 import {
   FolderHeart, Plus, Share2, ExternalLink, Eye, MoreHorizontal,
   Image, FileText, Film, Globe, Calendar, Search,
-  ArrowRight, Sparkles, Clock
+  Sparkles, Clock, Pencil, Trash2, Copy
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent } from "@/components/ui/card";
 import {
-  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle,
+} from "@/components/ui/dialog";
+import { ScrollArea } from "@/components/ui/scroll-area";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate } from "react-router-dom";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
+import { toast } from "sonner";
+import ReactMarkdown from "react-markdown";
 
 // Type icons by creation category
 const TYPE_ICONS: Record<string, React.ElementType> = {
@@ -27,6 +33,11 @@ const TYPE_ICONS: Record<string, React.ElementType> = {
   "photo-album": Image,
   "document": FileText,
   "video": Film,
+  "page": Globe,
+  "story": FileText,
+  "music": Film,
+  "image": Image,
+  "campaign": FileText,
 };
 
 type CreationStatus = "all" | "published" | "draft";
@@ -34,9 +45,11 @@ type CreationStatus = "all" | "published" | "draft";
 export default function CreationsPage() {
   usePageTitle("My Creations");
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   const { user } = useAuth();
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState<CreationStatus>("all");
+  const [previewCreation, setPreviewCreation] = useState<any | null>(null);
 
   const { data: creations = [], isLoading } = useQuery({
     queryKey: ["user-creations", user?.id],
@@ -61,6 +74,43 @@ export default function CreationsPage() {
   const formatDate = (iso: string) => {
     const d = new Date(iso);
     return d.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from("user_creations").delete().eq("id", id);
+    if (error) {
+      toast.error("Failed to delete");
+    } else {
+      toast.success("Creation deleted");
+      queryClient.invalidateQueries({ queryKey: ["user-creations"] });
+    }
+  };
+
+  const handleCopyLink = (creation: any) => {
+    const url = creation.share_url || `${window.location.origin}/shared/${creation.shared_page_id || creation.id}`;
+    navigator.clipboard.writeText(url);
+    toast.success("Link copied to clipboard");
+  };
+
+  const getCreationContent = (creation: any): string => {
+    const content = creation.content as any;
+    if (!content) return "No content available.";
+    
+    // If it has artifact with sections
+    if (content.artifact?.sections) {
+      return content.artifact.sections
+        .map((s: any, i: number) => `### ${i + 1}. ${s.heading}\n${s.content}`)
+        .join("\n\n");
+    }
+    
+    // If it has items (plan type)
+    if (content.items) {
+      return content.items.map((item: any) => `- ${item.done ? "✅" : "⬜"} ${item.text}`).join("\n");
+    }
+
+    // Fallback: stringify
+    if (typeof content === "string") return content;
+    return JSON.stringify(content, null, 2);
   };
 
   return (
@@ -148,7 +198,10 @@ export default function CreationsPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: 0.2 + i * 0.06 }}
               >
-                <Card className="group hover:border-primary/30 transition-all overflow-hidden">
+                <Card
+                  className="group hover:border-primary/30 transition-all overflow-hidden cursor-pointer"
+                  onClick={() => setPreviewCreation(creation)}
+                >
                   {/* Thumbnail / Placeholder */}
                   <div className="h-32 bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center border-b border-border">
                     {creation.thumbnail_url ? (
@@ -170,22 +223,43 @@ export default function CreationsPage() {
                       </div>
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="h-7 w-7 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                            onClick={(e) => e.stopPropagation()}
+                          >
                             <MoreHorizontal className="h-4 w-4" />
                           </Button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="gap-2 text-xs">
+                        <DropdownMenuContent align="end" onClick={(e) => e.stopPropagation()}>
+                          <DropdownMenuItem
+                            className="gap-2 text-xs"
+                            onClick={() => setPreviewCreation(creation)}
+                          >
                             <Eye className="h-3.5 w-3.5" /> Preview
                           </DropdownMenuItem>
-                          <DropdownMenuItem className="gap-2 text-xs">
-                            <Share2 className="h-3.5 w-3.5" /> Share
+                          <DropdownMenuItem
+                            className="gap-2 text-xs"
+                            onClick={() => handleCopyLink(creation)}
+                          >
+                            <Copy className="h-3.5 w-3.5" /> Copy Link
                           </DropdownMenuItem>
                           {creation.share_url && (
-                            <DropdownMenuItem className="gap-2 text-xs">
+                            <DropdownMenuItem
+                              className="gap-2 text-xs"
+                              onClick={() => window.open(creation.share_url, "_blank")}
+                            >
                               <ExternalLink className="h-3.5 w-3.5" /> Open Link
                             </DropdownMenuItem>
                           )}
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem
+                            className="gap-2 text-xs text-destructive focus:text-destructive"
+                            onClick={() => handleDelete(creation.id)}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Delete
+                          </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </div>
@@ -261,6 +335,54 @@ export default function CreationsPage() {
           </Badge>
         </div>
       </motion.div>
+
+      {/* Preview Dialog */}
+      <Dialog open={!!previewCreation} onOpenChange={(open) => !open && setPreviewCreation(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh]">
+          {previewCreation && (
+            <>
+              <DialogHeader>
+                <div className="flex items-center gap-2">
+                  {(() => {
+                    const TypeIcon = TYPE_ICONS[previewCreation.creation_type] || Globe;
+                    return <TypeIcon className="h-5 w-5 text-primary" />;
+                  })()}
+                  <DialogTitle className="text-lg">{previewCreation.title}</DialogTitle>
+                </div>
+                <div className="flex items-center gap-2 mt-1">
+                  <Badge
+                    variant={previewCreation.status === "published" ? "default" : "secondary"}
+                    className="text-[10px]"
+                  >
+                    {previewCreation.status}
+                  </Badge>
+                  <span className="text-xs text-muted-foreground">
+                    {formatDate(previewCreation.created_at)}
+                  </span>
+                  <Badge variant="outline" className="text-[10px]">
+                    {previewCreation.creation_type}
+                  </Badge>
+                </div>
+              </DialogHeader>
+              <ScrollArea className="max-h-[55vh] mt-4">
+                <div className="prose prose-sm dark:prose-invert max-w-none">
+                  <ReactMarkdown>{getCreationContent(previewCreation)}</ReactMarkdown>
+                </div>
+              </ScrollArea>
+              <div className="flex gap-2 justify-end mt-4 pt-3 border-t border-border">
+                <Button variant="outline" size="sm" onClick={() => handleCopyLink(previewCreation)} className="gap-1.5 text-xs">
+                  <Copy className="h-3.5 w-3.5" /> Copy Link
+                </Button>
+                {previewCreation.share_url && (
+                  <Button size="sm" onClick={() => window.open(previewCreation.share_url, "_blank")} className="gap-1.5 text-xs">
+                    <ExternalLink className="h-3.5 w-3.5" /> Open Live Page
+                  </Button>
+                )}
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
