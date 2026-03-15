@@ -1908,6 +1908,54 @@ export type Database = {
         }
         Relationships: []
       }
+      session_archives: {
+        Row: {
+          created_at: string
+          decisions_made: Json | null
+          files_changed: string[] | null
+          id: string
+          metadata: Json | null
+          raw_transcript: string | null
+          requests_log: Json | null
+          session_date: string
+          session_title: string
+          summary: string | null
+          topics: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          decisions_made?: Json | null
+          files_changed?: string[] | null
+          id?: string
+          metadata?: Json | null
+          raw_transcript?: string | null
+          requests_log?: Json | null
+          session_date?: string
+          session_title?: string
+          summary?: string | null
+          topics?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          decisions_made?: Json | null
+          files_changed?: string[] | null
+          id?: string
+          metadata?: Json | null
+          raw_transcript?: string | null
+          requests_log?: Json | null
+          session_date?: string
+          session_title?: string
+          summary?: string | null
+          topics?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       shared_memory: {
         Row: {
           created_at: string
