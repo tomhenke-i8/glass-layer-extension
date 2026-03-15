@@ -340,13 +340,62 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
 
   const canContinue = !q?.required || (q.type === "scenes" ? scenes.some(s => s.trim().length > 0) : answers[q.id]?.trim().length > 0);
 
+  // Check for capability suggestions when moving to next question
+  const getSuggestionForTransition = useCallback((fromIndex: number): CapabilitySuggestion | null => {
+    return CAPABILITY_SUGGESTIONS.find(s =>
+      s.triggers.some(t => t.templateId === template.id && t.afterQuestionIndex === fromIndex) &&
+      !dismissedSuggestions.has(s.id) &&
+      !acceptedCapabilities.has(s.id) &&
+      (!s.condition || s.condition(answers))
+    ) || null;
+  }, [template.id, dismissedSuggestions, acceptedCapabilities, answers]);
+
   const handleNext = () => {
+    if (isLast) {
+      // Check for suggestion before preview too
+      const suggestion = getSuggestionForTransition(currentQ);
+      if (suggestion) {
+        setActiveSuggestion(suggestion);
+        return;
+      }
+      setShowPreview(true);
+    } else {
+      const suggestion = getSuggestionForTransition(currentQ);
+      if (suggestion) {
+        setActiveSuggestion(suggestion);
+      } else {
+        setCurrentQ(prev => prev + 1);
+      }
+    }
+  };
+
+  const handleAcceptSuggestion = useCallback(() => {
+    if (activeSuggestion) {
+      setAcceptedCapabilities(prev => new Set(prev).add(activeSuggestion.id));
+      toast.success(`"${activeSuggestion.label}" will be added to your page!`, {
+        icon: <Sparkles className="h-4 w-4 text-primary" />,
+      });
+    }
+    // Continue to next question or preview
     if (isLast) {
       setShowPreview(true);
     } else {
       setCurrentQ(prev => prev + 1);
     }
-  };
+    setActiveSuggestion(null);
+  }, [activeSuggestion, isLast]);
+
+  const handleDismissSuggestion = useCallback(() => {
+    if (activeSuggestion) {
+      setDismissedSuggestions(prev => new Set(prev).add(activeSuggestion.id));
+    }
+    if (isLast) {
+      setShowPreview(true);
+    } else {
+      setCurrentQ(prev => prev + 1);
+    }
+    setActiveSuggestion(null);
+  }, [activeSuggestion, isLast]);
 
   const handleLaunch = async () => {
     setLaunching(true);
