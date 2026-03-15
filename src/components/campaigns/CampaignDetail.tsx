@@ -219,7 +219,11 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
           ) : (
             <div className="space-y-2">
               {contacts.map((contact: any) => (
-                <Card key={contact.id} className="border-border/50">
+                <Card 
+                  key={contact.id} 
+                  className="border-border/50 hover:border-primary/30 transition-colors cursor-pointer"
+                  onClick={() => setSelectedContactId(contact.id)}
+                >
                   <CardContent className="p-3 flex items-center justify-between">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
@@ -234,8 +238,11 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
                         {contact.title && `${contact.title} • `}{contact.company_name || ""} • {contact.email}
                       </p>
                     </div>
-                    <div className="text-xs text-muted-foreground">
-                      {contact.current_step || "not started"}
+                    <div className="flex items-center gap-2">
+                      <span className="text-xs text-muted-foreground">
+                        {contact.current_step || "not started"}
+                      </span>
+                      <ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
                     </div>
                   </CardContent>
                 </Card>
