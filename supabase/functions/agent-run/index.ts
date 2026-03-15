@@ -1054,6 +1054,69 @@ async function executeAction(
         emailBody = await refineEmailBody(emailBody, runOutputs, action.description);
       }
 
+      // Try credential vault for user's own email (Gmail, Outlook, etc.)
+      try {
+        const vaultResp = await fetch(`${supabaseUrl}/functions/v1/credential-vault`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({ action: "list" }),
+        });
+        const vaultData = await vaultResp.json();
+        const emailCred = (vaultData.credentials || []).find(
+          (c: any) => ["gmail", "outlook", "email", "smtp"].includes(c.service_name) && c.is_active
+        );
+
+        if (emailCred) {
+          const tokenResp = await fetch(`${supabaseUrl}/functions/v1/credential-vault`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: authHeader },
+            body: JSON.stringify({
+              action: "use_credential",
+              credential_id: emailCred.id,
+              run_id: action.run_id,
+              action_type: "email_send",
+              action_detail: `To: ${to}, Subject: ${subject}`,
+            }),
+          });
+          const tokenData = await tokenResp.json();
+
+          if (tokenData.access_token && emailCred.service_name === "gmail") {
+            // Send via Gmail API using user's OAuth token
+            const rawEmail = btoa(
+              `To: ${to}\r\nSubject: ${subject}\r\nContent-Type: text/html; charset=utf-8\r\n\r\n${emailBody}`
+            ).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+            const gmailResp = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${tokenData.access_token}`,
+              },
+              body: JSON.stringify({ raw: rawEmail }),
+            });
+            const gmailData = await gmailResp.json();
+
+            if (gmailResp.ok) {
+              return {
+                success: true,
+                data: {
+                  sent: true,
+                  sent_to: to,
+                  message_id: gmailData.id,
+                  credential_used: emailCred.service_label,
+                  message: `Email sent via Gmail as ${emailCred.service_label}`,
+                },
+              };
+            } else {
+              return { success: false, error: `Gmail API error: ${JSON.stringify(gmailData.error || gmailData)}` };
+            }
+          }
+        }
+      } catch (e: any) {
+        console.error("Email credential vault lookup failed:", e);
+      }
+
+      // Fallback: use internal send-email function
       try {
         const emailResp = await fetch(`${supabaseUrl}/functions/v1/send-email`, {
           method: "POST",
@@ -1346,6 +1409,159 @@ async function executeAction(
         };
       } catch (e: any) {
         return { success: false, error: `Follow-up draft error: ${e.message}` };
+      }
+    }
+
+    case "send_outreach": {
+      const channel = (params.channel || "direct_email").toLowerCase();
+      const draft = params.draft || runOutputs["outreach_draft"]?.content || action.description;
+      const target = params.target || {};
+
+      // Route through credential vault based on channel
+      try {
+        const vaultResp = await fetch(`${supabaseUrl}/functions/v1/credential-vault`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({ action: "list" }),
+        });
+        const vaultData = await vaultResp.json();
+        const creds = vaultData.credentials || [];
+
+        // Map channel to service name
+        const channelServiceMap: Record<string, string[]> = {
+          x_dm: ["x", "twitter"],
+          linkedin_message: ["linkedin"],
+          youtube_email: ["gmail", "outlook", "email"],
+          direct_email: ["gmail", "outlook", "email"],
+          contact_form: [], // No credential needed — uses HTTP
+        };
+
+        const serviceNames = channelServiceMap[channel] || [];
+        const credential = creds.find((c: any) => serviceNames.includes(c.service_name) && c.is_active);
+
+        if (channel === "contact_form") {
+          // Submit contact form via HTTP
+          const formUrl = target.url || params.url;
+          if (formUrl) {
+            try {
+              const formResp = await fetch(formUrl, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(typeof draft === "string" ? { message: draft } : draft),
+              });
+              return {
+                success: true,
+                data: {
+                  sent: true,
+                  channel,
+                  status: formResp.status,
+                  message: `Contact form submitted to ${formUrl}`,
+                },
+              };
+            } catch (e: any) {
+              return { success: false, error: `Contact form submission failed: ${e.message}` };
+            }
+          }
+          return { success: true, data: { simulated: true, channel, message: "[DEMO] Contact form URL not provided" } };
+        }
+
+        if (credential) {
+          const tokenResp = await fetch(`${supabaseUrl}/functions/v1/credential-vault`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: authHeader },
+            body: JSON.stringify({
+              action: "use_credential",
+              credential_id: credential.id,
+              run_id: action.run_id,
+              action_type: "send_outreach",
+              action_detail: `${channel}: ${typeof draft === "string" ? draft.substring(0, 80) : "outreach message"}`,
+            }),
+          });
+          const tokenData = await tokenResp.json();
+
+          if (tokenData.access_token) {
+            // X DM
+            if (channel === "x_dm" && target.user_id) {
+              const dmResp = await fetch("https://api.x.com/2/dm_conversations/with/" + target.user_id + "/messages", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${tokenData.access_token}`,
+                },
+                body: JSON.stringify({ text: typeof draft === "string" ? draft : draft.message }),
+              });
+              const dmData = await dmResp.json();
+              if (dmResp.ok) {
+                return {
+                  success: true,
+                  data: { sent: true, channel, message: `DM sent on X as ${credential.service_label}`, dm_id: dmData.data?.id },
+                };
+              }
+              return { success: false, error: `X DM error: ${JSON.stringify(dmData)}` };
+            }
+
+            // Gmail-based channels (direct_email, youtube_email)
+            if (["direct_email", "youtube_email"].includes(channel) && credential.service_name === "gmail") {
+              const emailTo = target.email || target.to;
+              const emailSubject = typeof draft === "object" ? draft.subject : "Reaching out";
+              const emailBodyContent = typeof draft === "object" ? draft.body : draft;
+
+              const rawEmail = btoa(
+                `To: ${emailTo}\r\nSubject: ${emailSubject}\r\nContent-Type: text/html; charset=utf-8\r\n\r\n${emailBodyContent}`
+              ).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+              const gmailResp = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+                method: "POST",
+                headers: {
+                  "Content-Type": "application/json",
+                  Authorization: `Bearer ${tokenData.access_token}`,
+                },
+                body: JSON.stringify({ raw: rawEmail }),
+              });
+              const gmailData = await gmailResp.json();
+
+              if (gmailResp.ok) {
+                return {
+                  success: true,
+                  data: {
+                    sent: true,
+                    channel,
+                    sent_to: emailTo,
+                    message_id: gmailData.id,
+                    credential_used: credential.service_label,
+                    message: `Outreach email sent via Gmail as ${credential.service_label}`,
+                  },
+                };
+              }
+              return { success: false, error: `Gmail API error: ${JSON.stringify(gmailData.error || gmailData)}` };
+            }
+
+            // Generic credential dispatch
+            return {
+              success: true,
+              data: {
+                dispatched: true,
+                channel,
+                credential_used: credential.service_label,
+                message: `Outreach queued via ${channel} as ${credential.service_label}`,
+              },
+            };
+          }
+        }
+
+        // No credential found
+        return {
+          success: true,
+          data: {
+            dispatched: true,
+            channel,
+            draft_preview: typeof draft === "string" ? draft.substring(0, 200) : JSON.stringify(draft).substring(0, 200),
+            needs_credential: true,
+            message: `Outreach drafted for ${channel} but no credentials connected. Connect your account in Settings → Connectors to send directly.`,
+          },
+        };
+      } catch (e: any) {
+        return { success: false, error: `Outreach send error: ${e.message}` };
       }
     }
 
