@@ -34,6 +34,7 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState("contacts");
+  const [selectedContactId, setSelectedContactId] = useState<string | null>(null);
 
   const { data: campaign } = useQuery({
     queryKey: ["campaign", campaignId],
