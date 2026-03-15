@@ -662,7 +662,9 @@ export default function TaskWorkspacePage() {
             </div>
           </div>
         </motion.div>
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }
