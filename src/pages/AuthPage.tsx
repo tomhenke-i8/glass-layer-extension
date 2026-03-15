@@ -106,20 +106,16 @@ export default function AuthPage() {
         toast.success("Check your email for a reset link");
         setIsForgot(false);
       } else if (isSignUp) {
-        // Validate invite code for private release
-        if (!inviteCode.trim()) {
-          toast.error("An invite code is required to sign up during private beta");
-          setLoading(false);
-          return;
-        }
-        // Validate invite code via secure edge function
-        const { data: validateResult, error: valErr } = await supabase.functions.invoke("validate-invite", {
-          body: { action: "validate", invite_code: inviteCode.trim().toLowerCase() },
-        });
-        if (valErr || !validateResult?.valid) {
-          toast.error(validateResult?.reason || "Invalid invite code");
-          setLoading(false);
-          return;
+        // If an invite code was provided (e.g. from a campaign), validate it
+        if (inviteCode.trim()) {
+          const { data: validateResult, error: valErr } = await supabase.functions.invoke("validate-invite", {
+            body: { action: "validate", invite_code: inviteCode.trim().toLowerCase() },
+          });
+          if (valErr || !validateResult?.valid) {
+            toast.error(validateResult?.reason || "Invalid invite code");
+            setLoading(false);
+            return;
+          }
         }
         const { error } = await supabase.auth.signUp({
           email,
@@ -127,10 +123,12 @@ export default function AuthPage() {
           options: { emailRedirectTo: window.location.origin },
         });
         if (error) throw error;
-        // Mark invite as used via secure edge function
-        await supabase.functions.invoke("validate-invite", {
-          body: { action: "redeem", invite_code: inviteCode.trim().toLowerCase() },
-        });
+        // Mark invite as used if one was provided
+        if (inviteCode.trim()) {
+          await supabase.functions.invoke("validate-invite", {
+            body: { action: "redeem", invite_code: inviteCode.trim().toLowerCase() },
+          });
+        }
         setSignupEmail(email);
         setShowVerification(true);
       } else {
