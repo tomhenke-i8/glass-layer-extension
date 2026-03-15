@@ -53,6 +53,7 @@ import ProductSpecsPage from "@/pages/ProductSpecsPage";
 import PlansPage from "@/pages/PlansPage";
 import PatentDownloadPage from "@/pages/PatentDownloadPage";
 import SessionArchivePage from "@/pages/SessionArchivePage";
+import AdminTaskReviewPage from "@/pages/AdminTaskReviewPage";
 
 const queryClient = new QueryClient();
 
