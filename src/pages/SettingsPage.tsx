@@ -441,6 +441,7 @@ export default function SettingsPage() {
 
         {/* ===== Connectors Tab ===== */}
         <TabsContent value="connectors" className="space-y-6 mt-6">
+          <AgentCredentialManager />
           <EmailConnectionManager />
           <ConnectorWizards />
         </TabsContent>
