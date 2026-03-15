@@ -82,6 +82,12 @@ const SUGGESTED_TASK_MAP: Record<string, TaskTemplate> = {
   },
 };
 
+interface ChatMessage {
+  id: string;
+  role: "user" | "assistant";
+  content: string;
+}
+
 /**
  * Resolve a task from any source:
  * 1. Hardcoded SUGGESTED_TASK_MAP (for suggested-for-you cards)
