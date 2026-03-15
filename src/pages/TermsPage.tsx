@@ -219,7 +219,7 @@ export default function TermsPage() {
           </section>
 
           <section>
-            <h2 className="text-xl font-semibold text-foreground">17. Contact</h2>
+            <h2 className="text-xl font-semibold text-foreground">19. Contact</h2>
             <p className="text-muted-foreground leading-relaxed">
               For questions about these terms, contact us at <a href="mailto:support@glassai.dev" className="text-primary underline">support@glassai.dev</a>.
             </p>
