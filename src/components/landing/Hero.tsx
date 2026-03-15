@@ -219,11 +219,11 @@ const Hero = () => {
             >
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-success/20 bg-success/5">
                 <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                <span className="text-success font-medium">Runs locally on your Mac</span>
+                <span className="text-success font-medium">Replaces 6+ tools</span>
               </span>
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/20 bg-primary/5">
                 <span className="w-2 h-2 rounded-full bg-primary" />
-                <span className="text-primary font-medium">No exposed ports</span>
+                <span className="text-primary font-medium">Save $200+/mo</span>
               </span>
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-accent/20 bg-accent/5">
                 <span className="w-2 h-2 rounded-full bg-accent" />
