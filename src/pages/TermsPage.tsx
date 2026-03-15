@@ -97,7 +97,7 @@ export default function TermsPage() {
               Glass AI uses artificial intelligence models that may produce inaccurate, incomplete, misleading, or fabricated information 
               ("hallucinations"). <strong className="text-foreground">All AI-generated content — including but not limited to text, summaries, legal drafts, 
               emails, reports, financial analyses, and recommendations — must be independently verified by you before reliance or use.</strong> 
-              Glass AI and Innov8 Health LLC make no representations or warranties regarding the accuracy, completeness, or reliability 
+              Glass AI and Innov8Health LLC make no representations or warranties regarding the accuracy, completeness, or reliability 
               of any AI-generated output. You assume full responsibility for reviewing, validating, and acting upon any content produced by the Service.
             </p>
           </section>
