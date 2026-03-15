@@ -162,14 +162,23 @@ Consumer/SMB layer (our focus) is the most viral and underserved segment.
 
 ## Financial Projections
 
+*Updated March 15, 2026 — incorporates point-solution fatigue uplift (+15-20% from savings-driven virality and retention)*
+
 | Year | Low (niche) | Medium (emergence) | High (viral) | Moonshot |
 |------|-------------|---------------------|--------------|----------|
-| Y1 2026 | $2.6M ARR | $6.2M ARR | $15.5M ARR | $28M ARR |
+| Y1 2026 | $2.6M ARR (3.5K paying) | $6.2M ARR (9K paying) | $15.5M ARR (22K paying) | $28M ARR (40K paying + creator fees) |
 | Y2 2027 | $8M ARR | $27M ARR | $78M ARR | $110M ARR |
 | Y3 2028 | $13M ARR | $50M ARR | $170M ARR | $280M ARR |
-| Y5 2030 | $38M ARR | $175M ARR | $720M ARR | $1.2B+ ARR |
+| Y5 2030 | $38M ARR (~60K users) | $175M ARR (~250K users) | $720M ARR (1M+ users) | $1.2B+ ARR (1.5M+ users + $300M creator economy layer) |
+
+**Uplift drivers (from point-solution fatigue narrative):**
+- Higher free-to-paid (12–15% vs 10%) — users feel savings immediately
+- Lower churn (4–6% vs 5–8%) — once they cancel other tools, switching cost is real
+- Organic acquisition multiplier — every "I cancelled Calendly" post brings 2–3 signups
 
 Gross margins 65–75% at scale. Break-even on free users at ~7–8% conversion.
+
+**Key PMF metric (from strategic analysis):** % of beta users who cancel or downgrade ≥2 paid tools within 14 days. Target: 35%+.
 
 ---
 
