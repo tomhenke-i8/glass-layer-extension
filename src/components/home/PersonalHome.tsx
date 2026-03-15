@@ -122,7 +122,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
     }
   };
 
-  const handleFlagshipClick = (task: typeof FLAGSHIP_AGENT_TASKS[number]) => {
+  const handleFlagshipClick = (task: FlagshipTask) => {
     if (task.workspaceTaskKey) {
       navigate(`/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`);
       return;
