@@ -268,6 +268,21 @@ export default function TaskWorkspacePage() {
     setEditValue("New step — click to edit");
   };
 
+  const handleFormComplete = (preview: CoCreationPreview) => {
+    const generatedSteps = preview.sections.map((section) => `${section.heading}: ${section.content}`);
+    if (generatedSteps.length > 0) {
+      setSteps(generatedSteps);
+      setFocusedStep(null);
+      setMessages(prev => [...prev, {
+        id: `form-${Date.now()}`,
+        role: "assistant",
+        content: `Great — I converted your form into a framework with ${generatedSteps.length} steps. Now we can refine anything in chat before you run it.`,
+      }]);
+      toast.success("Framework generated from form");
+    }
+    setWorkspaceMode("chat");
+  };
+
   const handleRunTask = () => {
     setTaskStarted(true);
     toast.success("Task started! Glass is working on it.", { duration: 3000 });
