@@ -44,7 +44,13 @@ serve(async (req) => {
     const { action } = body;
 
     if (action === "save") {
-      const { session_title, summary, topics, decisions_made, files_changed, requests_log, raw_transcript, metadata } = body;
+      const { session_title, summary, topics, decisions_made, files_changed, requests_log, raw_transcript, metadata, feature_inventory_updates } = body;
+
+      // Build enriched metadata with feature inventory updates
+      const enrichedMetadata = {
+        ...(metadata || {}),
+        feature_inventory_updates: feature_inventory_updates || null,
+      };
 
       const { data, error } = await supabase.from("session_archives").insert({
         user_id: userId,
@@ -56,7 +62,7 @@ serve(async (req) => {
         files_changed: files_changed || [],
         requests_log: requests_log || [],
         raw_transcript,
-        metadata: metadata || {},
+        metadata: enrichedMetadata,
       }).select().single();
 
       if (error) throw error;
