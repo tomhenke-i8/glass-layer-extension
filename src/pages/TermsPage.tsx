@@ -196,7 +196,7 @@ export default function TermsPage() {
             <p className="text-muted-foreground leading-relaxed">
               We may suspend or terminate your account for violations of these terms. You may delete your account at any time 
               through Settings. Upon termination, your data will be retained per our data retention policy and then deleted. 
-              The licenses you grant under Sections 6 and 8 survive termination.
+              The licenses you grant under Sections 8 and 10 survive termination.
             </p>
           </section>
 
