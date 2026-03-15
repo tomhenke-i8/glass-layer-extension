@@ -79,6 +79,102 @@ export type Database = {
           },
         ]
       }
+      agent_credential_usage: {
+        Row: {
+          action_detail: string | null
+          action_type: string
+          created_at: string
+          credential_id: string
+          id: string
+          run_id: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          action_detail?: string | null
+          action_type: string
+          created_at?: string
+          credential_id: string
+          id?: string
+          run_id?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          action_detail?: string | null
+          action_type?: string
+          created_at?: string
+          credential_id?: string
+          id?: string
+          run_id?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "agent_credential_usage_credential_id_fkey"
+            columns: ["credential_id"]
+            isOneToOne: false
+            referencedRelation: "agent_credentials"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "agent_credential_usage_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "agent_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      agent_credentials: {
+        Row: {
+          access_token: string
+          created_at: string
+          id: string
+          is_active: boolean | null
+          last_used_at: string | null
+          metadata: Json | null
+          refresh_token: string | null
+          scopes: string[] | null
+          service_label: string | null
+          service_name: string
+          token_expires_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          last_used_at?: string | null
+          metadata?: Json | null
+          refresh_token?: string | null
+          scopes?: string[] | null
+          service_label?: string | null
+          service_name: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          id?: string
+          is_active?: boolean | null
+          last_used_at?: string | null
+          metadata?: Json | null
+          refresh_token?: string | null
+          scopes?: string[] | null
+          service_label?: string | null
+          service_name?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       agent_runs: {
         Row: {
           completed_at: string | null
@@ -153,6 +249,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      agent_tier_limits: {
+        Row: {
+          created_at: string
+          features: Json | null
+          id: string
+          max_autonomy_level: string
+          max_connected_services: number
+          max_daily_actions: number
+          tier: string
+        }
+        Insert: {
+          created_at?: string
+          features?: Json | null
+          id?: string
+          max_autonomy_level?: string
+          max_connected_services?: number
+          max_daily_actions?: number
+          tier: string
+        }
+        Update: {
+          created_at?: string
+          features?: Json | null
+          id?: string
+          max_autonomy_level?: string
+          max_connected_services?: number
+          max_daily_actions?: number
+          tier?: string
+        }
+        Relationships: []
       }
       agent_workflows: {
         Row: {
