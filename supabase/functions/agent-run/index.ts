@@ -1054,6 +1054,69 @@ async function executeAction(
         emailBody = await refineEmailBody(emailBody, runOutputs, action.description);
       }
 
+      // Try credential vault for user's own email (Gmail, Outlook, etc.)
+      try {
+        const vaultResp = await fetch(`${supabaseUrl}/functions/v1/credential-vault`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({ action: "list" }),
+        });
+        const vaultData = await vaultResp.json();
+        const emailCred = (vaultData.credentials || []).find(
+          (c: any) => ["gmail", "outlook", "email", "smtp"].includes(c.service_name) && c.is_active
+        );
+
+        if (emailCred) {
+          const tokenResp = await fetch(`${supabaseUrl}/functions/v1/credential-vault`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: authHeader },
+            body: JSON.stringify({
+              action: "use_credential",
+              credential_id: emailCred.id,
+              run_id: action.run_id,
+              action_type: "email_send",
+              action_detail: `To: ${to}, Subject: ${subject}`,
+            }),
+          });
+          const tokenData = await tokenResp.json();
+
+          if (tokenData.access_token && emailCred.service_name === "gmail") {
+            // Send via Gmail API using user's OAuth token
+            const rawEmail = btoa(
+              `To: ${to}\r\nSubject: ${subject}\r\nContent-Type: text/html; charset=utf-8\r\n\r\n${emailBody}`
+            ).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+
+            const gmailResp = await fetch("https://gmail.googleapis.com/gmail/v1/users/me/messages/send", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${tokenData.access_token}`,
+              },
+              body: JSON.stringify({ raw: rawEmail }),
+            });
+            const gmailData = await gmailResp.json();
+
+            if (gmailResp.ok) {
+              return {
+                success: true,
+                data: {
+                  sent: true,
+                  sent_to: to,
+                  message_id: gmailData.id,
+                  credential_used: emailCred.service_label,
+                  message: `Email sent via Gmail as ${emailCred.service_label}`,
+                },
+              };
+            } else {
+              return { success: false, error: `Gmail API error: ${JSON.stringify(gmailData.error || gmailData)}` };
+            }
+          }
+        }
+      } catch (e: any) {
+        console.error("Email credential vault lookup failed:", e);
+      }
+
+      // Fallback: use internal send-email function
       try {
         const emailResp = await fetch(`${supabaseUrl}/functions/v1/send-email`, {
           method: "POST",
