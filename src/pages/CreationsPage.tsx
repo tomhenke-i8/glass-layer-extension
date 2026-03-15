@@ -200,7 +200,7 @@ export default function CreationsPage() {
               >
                 <Card
                   className="group hover:border-primary/30 transition-all overflow-hidden cursor-pointer"
-                  onClick={() => setPreviewCreation(creation)}
+                  onClick={() => navigate(`/task-workspace?creation=${creation.id}`)}
                 >
                   {/* Thumbnail / Placeholder */}
                   <div className="h-32 bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center border-b border-border">
