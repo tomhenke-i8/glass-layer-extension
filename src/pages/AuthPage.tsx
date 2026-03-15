@@ -57,6 +57,7 @@ export default function AuthPage() {
   const [isForgot, setIsForgot] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  // Invite code only used when attached to specific campaigns
   const [inviteCode, setInviteCode] = useState(searchParams.get("invite") || "");
   const [loading, setLoading] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
