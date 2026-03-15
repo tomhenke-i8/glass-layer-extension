@@ -334,9 +334,32 @@ export default function TaskWorkspacePage() {
 
   const addStep = () => {
     setSteps(prev => [...prev, "New step — click to edit"]);
+    // New step becomes the last, so set it to manual; previous last becomes auto
+    setAutoSteps(prev => {
+      const updated = [...prev];
+      if (updated.length > 0) updated[updated.length - 1] = true; // previous last → auto
+      return [...updated, false]; // new last → manual
+    });
     setEditingStep(steps.length);
     setEditValue("New step — click to edit");
   };
+
+  const toggleAutoStep = (index: number) => {
+    setAutoSteps(prev => {
+      const updated = [...prev];
+      updated[index] = !updated[index];
+      return updated;
+    });
+  };
+
+  // Keep autoSteps in sync when steps change length (e.g. removal)
+  useEffect(() => {
+    setAutoSteps(prev => {
+      if (prev.length === steps.length) return prev;
+      const updated = steps.map((_, i) => prev[i] ?? i < steps.length - 1);
+      return updated;
+    });
+  }, [steps.length]);
 
   const handleFormComplete = (preview: CoCreationPreview) => {
     const generatedSteps = preview.sections.map((section) => `${section.heading}: ${section.content}`);
