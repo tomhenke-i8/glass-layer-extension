@@ -11,7 +11,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
   Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
-  Image as ImageIcon, MessageCircle, XCircle
+  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,9 +24,17 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
+import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
+
+interface TaskTemplate {
+  label: string;
+  steps: string[];
+  description: string;
+  coCreationTemplateId?: string;
+}
 
 // Match suggested tasks to library entries
-const SUGGESTED_TASK_MAP: Record<string, { label: string; steps: string[]; description: string }> = {
+const SUGGESTED_TASK_MAP: Record<string, TaskTemplate> = {
   "See who to reach out to": {
     label: "Reconnect with someone",
     description: "Glass looks at who you haven't talked to recently and suggests people worth reaching out to — with a draft message ready to send.",
@@ -60,6 +68,18 @@ const SUGGESTED_TASK_MAP: Record<string, { label: string; steps: string[]; descr
       "Send all approved drafts",
     ],
   },
+  "share-something": {
+    label: "Share Something",
+    description: "Start with a strong structure, refine it in chat, and generate a polished shareable page.",
+    steps: [
+      "Define what you're sharing and who it is for",
+      "Draft the core message and key details",
+      "Choose the tone and style for the page",
+      "Refine sections with chat-based edits",
+      "Generate and publish the final shareable result",
+    ],
+    coCreationTemplateId: "announcement",
+  },
 };
 
 interface ChatMessage {
@@ -74,8 +94,12 @@ export default function TaskWorkspacePage() {
   const { user } = useAuth();
   const taskAction = searchParams.get("task") || "";
   const creationId = searchParams.get("creation") || "";
+  const initialMode = searchParams.get("mode") === "form" ? "form" : "chat";
   
   const taskData = SUGGESTED_TASK_MAP[taskAction];
+  const coCreationTemplate = taskData?.coCreationTemplateId
+    ? CO_CREATION_TEMPLATES.find(t => t.id === taskData.coCreationTemplateId) || null
+    : null;
   // Also try to find a matching consumer task for richer data
   const consumerTask = CONSUMER_TASK_LIBRARY.find(t => 
     t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
@@ -92,10 +116,14 @@ export default function TaskWorkspacePage() {
   const [taskStarted, setTaskStarted] = useState(false);
   const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
   const [focusedStep, setFocusedStep] = useState<number | null>(null);
+  const [workspaceMode, setWorkspaceMode] = useState<"chat" | "form">(initialMode);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  usePageTitle(creationTitle || taskData?.label || "Task Workspace");
+  const workspaceLabel = creationTitle || taskData?.label || "Task Workspace";
+  const workspaceDescription = taskData?.description || "Refine the framework and run it when ready.";
+
+  usePageTitle(workspaceLabel);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -192,12 +220,12 @@ export default function TaskWorkspacePage() {
       const stepFocus = focusedStep !== null
         ? `\n\nIMPORTANT: The user is specifically focused on Step ${focusedStep + 1}: "${steps[focusedStep]}". Their message is about THIS step only. Respond specifically about this step.`
         : "";
-      const taskContext = `The user is customizing a task called "${taskData?.label}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}${stepFocus}\n\nUser says: ${fullContent}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`;
+      const taskContext = `The user is customizing a task called "${workspaceLabel}". Current steps:\n${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}${stepFocus}\n\nUser says: ${fullContent}\n\nRespond helpfully. If they want to change steps, describe the changes you'd make. Keep responses concise.`;
       
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
           messages: [{ role: "user", content: taskContext }],
-          pageContext: { title: `Task: ${taskData?.label}`, url: "/task-workspace" },
+          pageContext: { title: `Task: ${workspaceLabel}`, url: "/task-workspace" },
         },
       });
 
@@ -240,13 +268,28 @@ export default function TaskWorkspacePage() {
     setEditValue("New step — click to edit");
   };
 
+  const handleFormComplete = (preview: CoCreationPreview) => {
+    const generatedSteps = preview.sections.map((section) => `${section.heading}: ${section.content}`);
+    if (generatedSteps.length > 0) {
+      setSteps(generatedSteps);
+      setFocusedStep(null);
+      setMessages(prev => [...prev, {
+        id: `form-${Date.now()}`,
+        role: "assistant",
+        content: `Great — I converted your form into a framework with ${generatedSteps.length} steps. Now we can refine anything in chat before you run it.`,
+      }]);
+      toast.success("Framework generated from form");
+    }
+    setWorkspaceMode("chat");
+  };
+
   const handleRunTask = () => {
     setTaskStarted(true);
     toast.success("Task started! Glass is working on it.", { duration: 3000 });
     // In production this would invoke the agent-run edge function
   };
 
-  if (!taskData) {
+  if (!taskData && !creationId) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-4">
         <p className="text-muted-foreground">Task not found.</p>
@@ -270,9 +313,31 @@ export default function TaskWorkspacePage() {
         </Button>
         <Separator orientation="vertical" className="h-5" />
         <div className="flex-1">
-          <h1 className="text-xl font-bold text-foreground">{taskData.label}</h1>
-          <p className="text-sm text-muted-foreground">{taskData.description}</p>
+          <h1 className="text-xl font-bold text-foreground">{workspaceLabel}</h1>
+          <p className="text-sm text-muted-foreground">{workspaceDescription}</p>
         </div>
+        {coCreationTemplate && !creationId && (
+          <div className="hidden sm:flex items-center gap-2 rounded-xl border border-border bg-card p-1">
+            <Button
+              type="button"
+              size="sm"
+              variant={workspaceMode === "chat" ? "default" : "ghost"}
+              className="h-8 px-3 text-xs gap-1.5"
+              onClick={() => setWorkspaceMode("chat")}
+            >
+              <MessageCircle className="w-3.5 h-3.5" /> Co-create
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={workspaceMode === "form" ? "default" : "ghost"}
+              className="h-8 px-3 text-xs gap-1.5"
+              onClick={() => setWorkspaceMode("form")}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" /> Form
+            </Button>
+          </div>
+        )}
         <Button
           onClick={handleRunTask}
           disabled={taskStarted}
@@ -290,8 +355,41 @@ export default function TaskWorkspacePage() {
         </Button>
       </motion.div>
 
-      {/* Main content: Task Steps + Chat */}
-      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+      {coCreationTemplate && !creationId && (
+        <div className="sm:hidden flex items-center gap-2 rounded-xl border border-border bg-card p-1">
+          <Button
+            type="button"
+            size="sm"
+            variant={workspaceMode === "chat" ? "default" : "ghost"}
+            className="h-8 px-3 text-xs gap-1.5"
+            onClick={() => setWorkspaceMode("chat")}
+          >
+            <MessageCircle className="w-3.5 h-3.5" /> Co-create
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={workspaceMode === "form" ? "default" : "ghost"}
+            className="h-8 px-3 text-xs gap-1.5"
+            onClick={() => setWorkspaceMode("form")}
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" /> Form
+          </Button>
+        </div>
+      )}
+
+      {workspaceMode === "form" && coCreationTemplate && !creationId ? (
+        <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
+          <CoCreationFlow
+            template={coCreationTemplate}
+            onComplete={(preview) => handleFormComplete(preview)}
+            onCancel={() => setWorkspaceMode("chat")}
+          />
+        </div>
+      ) : (
+        <>
+          {/* Main content: Task Steps + Chat */}
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Task Steps Panel */}
         <motion.div
           initial={{ opacity: 0, x: -10 }}
@@ -564,7 +662,9 @@ export default function TaskWorkspacePage() {
             </div>
           </div>
         </motion.div>
-      </div>
+          </div>
+        </>
+      )}
     </div>
   );
 }

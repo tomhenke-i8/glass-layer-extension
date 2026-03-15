@@ -26,6 +26,17 @@ interface DiscoveryCard {
   gradient: string;
 }
 
+interface FlagshipTask {
+  icon: React.ElementType;
+  title: string;
+  description: string;
+  action: string;
+  tag: string;
+  gradient: string;
+  coCreationTemplateId?: string;
+  workspaceTaskKey?: string;
+}
+
 const SUGGESTED_FOR_YOU: DiscoveryCard[] = [
   {
     icon: Phone,
@@ -51,7 +62,7 @@ const SUGGESTED_FOR_YOU: DiscoveryCard[] = [
 ];
 
 // Flagship AGENT TASKS — pre-configured but run through the same agent engine
-const FLAGSHIP_AGENT_TASKS = [
+const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
   {
     icon: Share2,
     title: "Share Something",
@@ -59,6 +70,7 @@ const FLAGSHIP_AGENT_TASKS = [
     action: "Create a shareable page for something I want to share with people",
     tag: "Agent Task",
     gradient: "from-primary/25 to-accent/15",
+    workspaceTaskKey: "share-something",
     coCreationTemplateId: "announcement",
   },
   {
@@ -110,7 +122,11 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
     }
   };
 
-  const handleFlagshipClick = (task: typeof FLAGSHIP_AGENT_TASKS[number]) => {
+  const handleFlagshipClick = (task: FlagshipTask) => {
+    if (task.workspaceTaskKey) {
+      navigate(`/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`);
+      return;
+    }
     if (task.coCreationTemplateId) {
       const template = CO_CREATION_TEMPLATES.find(t => t.id === task.coCreationTemplateId);
       if (template) {
