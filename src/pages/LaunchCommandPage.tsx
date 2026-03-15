@@ -297,6 +297,11 @@ export default function LaunchCommandPage() {
           </TabsTrigger>
         </TabsList>
 
+        {/* Dynamic Checklist Tab */}
+        <TabsContent value="checklist">
+          <DynamicLaunchChecklist />
+        </TabsContent>
+
         {/* Viral Launch Planner Tab */}
         <TabsContent value="planner">
           <ViralLaunchPlanner />
