@@ -407,6 +407,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
           template_name: template.name,
           answers,
           preview,
+          capabilities: Array.from(acceptedCapabilities),
         },
       });
       if (error) throw error;
