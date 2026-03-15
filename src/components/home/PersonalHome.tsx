@@ -62,7 +62,7 @@ const SUGGESTED_FOR_YOU: DiscoveryCard[] = [
 ];
 
 // Flagship AGENT TASKS — pre-configured but run through the same agent engine
-const FLAGSHIP_AGENT_TASKS = [
+const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
   {
     icon: Share2,
     title: "Share Something",
