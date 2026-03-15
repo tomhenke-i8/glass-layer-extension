@@ -166,7 +166,7 @@ function ArtifactPanel({
               </div>
               <div className="flex items-center gap-1">
                 {section.status === "approved" ? (
-                  <Badge variant="default" className="text-[9px] gap-0.5 bg-green-500/10 text-green-600 border-green-500/20">
+                  <Badge variant="default" className="text-[9px] gap-0.5 bg-primary/10 text-primary border-primary/20">
                     <Check className="h-2.5 w-2.5" /> Approved
                   </Badge>
                 ) : (
