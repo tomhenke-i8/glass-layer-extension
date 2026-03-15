@@ -1115,7 +1115,84 @@ async function executeAction(
       if (!text) {
         return { success: false, error: "No post content available. Draft content first." };
       }
-      // For Glass AI, social posts are logged as intents (no direct X API keys by default)
+
+      // Try to use credential vault for real posting
+      try {
+        const vaultResp = await fetch(`${supabaseUrl}/functions/v1/credential-vault`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: authHeader },
+          body: JSON.stringify({ action: "list" }),
+        });
+        const vaultData = await vaultResp.json();
+        const credential = (vaultData.credentials || []).find(
+          (c: any) => c.service_name === platform && c.is_active
+        );
+
+        if (credential) {
+          // Get the actual token via use_credential
+          const tokenResp = await fetch(`${supabaseUrl}/functions/v1/credential-vault`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", Authorization: authHeader },
+            body: JSON.stringify({
+              action: "use_credential",
+              credential_id: credential.id,
+              run_id: action.run_id,
+              action_type: "social_post",
+              action_detail: text.substring(0, 100),
+            }),
+          });
+          const tokenData = await tokenResp.json();
+
+          if (tokenData.access_token && platform === "x") {
+            // Post to X using user's credentials
+            const xResp = await fetch("https://api.x.com/2/tweets", {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${tokenData.access_token}`,
+              },
+              body: JSON.stringify({ text }),
+            });
+            const xData = await xResp.json();
+
+            if (xResp.ok) {
+              return {
+                success: true,
+                data: {
+                  posted: true,
+                  platform,
+                  tweet_id: xData.data?.id,
+                  credential_used: credential.service_label,
+                  text_preview: text.substring(0, 100),
+                  message: `Posted to X as ${credential.service_label}`,
+                },
+              };
+            } else {
+              return {
+                success: false,
+                error: `X API error: ${JSON.stringify(xData.detail || xData.errors || xData)}`,
+              };
+            }
+          }
+
+          // Generic credential-based post for other platforms
+          return {
+            success: true,
+            data: {
+              dispatched: true,
+              execution_target: "cloud",
+              platform,
+              credential_used: credential.service_label,
+              text_preview: text.substring(0, 100),
+              message: `Post queued for ${platform} as ${credential.service_label}`,
+            },
+          };
+        }
+      } catch (e: any) {
+        console.error("Credential vault lookup failed:", e);
+      }
+
+      // Fallback: no credentials connected, log as intent
       return {
         success: true,
         data: {
@@ -1123,7 +1200,8 @@ async function executeAction(
           execution_target: "cloud",
           platform,
           text_preview: text.substring(0, 100),
-          message: `Social post queued for ${platform}: "${text.substring(0, 80)}..."`,
+          message: `Social post queued for ${platform} (no credentials connected). Connect your ${platform} account in Settings → Connectors to post directly.`,
+          needs_credential: true,
         },
       };
     }
