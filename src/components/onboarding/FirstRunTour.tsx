@@ -37,7 +37,7 @@ const TOUR_STEPS: TourStep[] = [
   },
   {
     title: "Help is Always Here",
-    description: "Hit the ? button anytime for page-specific guidance, quick navigation, or to chat directly with Glass AI about anything.",
+    description: "Hit the ? button anytime for page-specific guidance and quick navigation. You can also ask for help directly in the Chat — just describe what you need. Want a new feature? Submit ideas from Chat or the Roadmap page and we'll prioritize the most-requested ones.",
     icon: HelpCircle,
     position: "top-right",
   },
