@@ -185,7 +185,7 @@ function ArtifactPanel({
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="h-6 px-2 text-[10px] text-green-600 opacity-0 group-hover:opacity-100 transition-opacity"
+                      className="h-6 px-2 text-[10px] text-primary opacity-0 group-hover:opacity-100 transition-opacity"
                       onClick={() => onApproveSection(section.id)}
                     >
                       <Check className="h-2.5 w-2.5 mr-0.5" /> Approve
