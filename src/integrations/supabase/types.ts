@@ -2081,13 +2081,18 @@ export type Database = {
       }
       session_archives: {
         Row: {
+          changes_made: Json | null
           created_at: string
           decisions_made: Json | null
+          features_documented: Json | null
           files_changed: string[] | null
           id: string
           metadata: Json | null
+          next_session_context: string | null
+          pending_tasks: Json | null
           raw_transcript: string | null
           requests_log: Json | null
+          sentiment_signals: Json | null
           session_date: string
           session_title: string
           summary: string | null
@@ -2096,13 +2101,18 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          changes_made?: Json | null
           created_at?: string
           decisions_made?: Json | null
+          features_documented?: Json | null
           files_changed?: string[] | null
           id?: string
           metadata?: Json | null
+          next_session_context?: string | null
+          pending_tasks?: Json | null
           raw_transcript?: string | null
           requests_log?: Json | null
+          sentiment_signals?: Json | null
           session_date?: string
           session_title?: string
           summary?: string | null
@@ -2111,13 +2121,18 @@ export type Database = {
           user_id: string
         }
         Update: {
+          changes_made?: Json | null
           created_at?: string
           decisions_made?: Json | null
+          features_documented?: Json | null
           files_changed?: string[] | null
           id?: string
           metadata?: Json | null
+          next_session_context?: string | null
+          pending_tasks?: Json | null
           raw_transcript?: string | null
           requests_log?: Json | null
+          sentiment_signals?: Json | null
           session_date?: string
           session_title?: string
           summary?: string | null
