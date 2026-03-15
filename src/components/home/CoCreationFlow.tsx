@@ -680,7 +680,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
               </>
             )}
           </motion.div>
-        ) : null}
+        ) : null)}
       </AnimatePresence>
     </div>
   );
