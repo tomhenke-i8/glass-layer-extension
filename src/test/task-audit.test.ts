@@ -98,8 +98,8 @@ describe("Task Resolution Audit", () => {
   });
 
   describe("Consumer Task Library", () => {
-    it(`should have 100+ consumer tasks`, () => {
-      expect(CONSUMER_TASK_LIBRARY.length).toBeGreaterThanOrEqual(100);
+    it(`should have 400+ consumer tasks (actual: ${CONSUMER_TASK_LIBRARY.length})`, () => {
+      expect(CONSUMER_TASK_LIBRARY.length).toBeGreaterThanOrEqual(400);
     });
 
     // Validate every single consumer task resolves
