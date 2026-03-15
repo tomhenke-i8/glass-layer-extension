@@ -595,6 +595,24 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                   <span className="ml-auto text-[10px] opacity-80 bg-primary-foreground/20 px-1.5 py-0.5 rounded-full">{msg.highlights.length} spot{msg.highlights.length > 1 ? 's' : ''}</span>
                                 </button>
                               )}
+                              <GuideMeButton
+                                content={msg.content}
+                                onStartGuidance={(guidanceSteps) => {
+                                  const mapped: PreviewStep[] = guidanceSteps.map((s) => ({
+                                    instruction: s.instruction,
+                                    selector: s.selector,
+                                    targetText: s.targetText,
+                                    confidence: s.confidence,
+                                    expectedOutcome: s.expectedOutcome,
+                                  }));
+                                  setPreviewSteps(mapped);
+                                  setPreviewGoal(guidanceSteps[0]?.instruction || "Guided walkthrough");
+                                  setPreviewMessage("Steps extracted from our conversation");
+                                  setPreviewFeasible(true);
+                                  setGuidancePhase("preview");
+                                  setActiveTab("guidance");
+                                }}
+                              />
                               {msg.documentAction && (
                                 <button
                                   onClick={async () => {
