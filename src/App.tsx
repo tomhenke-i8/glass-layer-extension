@@ -53,6 +53,7 @@ import ProductSpecsPage from "@/pages/ProductSpecsPage";
 import PlansPage from "@/pages/PlansPage";
 import PatentDownloadPage from "@/pages/PatentDownloadPage";
 import SessionArchivePage from "@/pages/SessionArchivePage";
+import AdminTaskReviewPage from "@/pages/AdminTaskReviewPage";
 
 const queryClient = new QueryClient();
 
@@ -111,6 +112,7 @@ const App = () => (
               <Route path="/launch-command" element={<ProtectedRoute><AppShell><ErrorBoundary><LaunchCommandPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/plans" element={<ProtectedRoute><AppShell><ErrorBoundary><PlansPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/session-archives" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionArchivePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/admin/task-review" element={<ProtectedRoute><ErrorBoundary><AdminTaskReviewPage /></ErrorBoundary></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

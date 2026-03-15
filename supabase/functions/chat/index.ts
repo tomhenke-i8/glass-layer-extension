@@ -1,5 +1,8 @@
 // Glass AI — Chat Edge Function
 // Receives conversation messages + page context, returns AI response with optional visual highlights
+// Also performs real-time sentiment detection and support request classification
+
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -17,6 +20,106 @@ const AVAILABLE_DOCUMENTS = [
   { id: "prior-art", title: "Prior Art Assessment", path: "/docs/patent-prior-art-assessment.md", description: "Prior art search results" },
   { id: "attorney-brief", title: "Patent Attorney Brief", path: "/docs/patent-attorney-brief.md", description: "Filing instructions for patent counsel" },
 ];
+
+// ─── Sentiment & Signal Detection ───────────────────────────────────────────
+const POSITIVE_PATTERNS = [
+  /i love this/i, /this is great/i, /amazing/i, /perfect/i, /awesome/i,
+  /well done/i, /nice work/i, /that's exactly/i, /brilliant/i, /fantastic/i,
+  /love it/i, /nailed it/i, /beautiful/i, /excellent/i, /this is incredible/i,
+  /so cool/i, /this rocks/i, /impressed/i, /thank you/i,
+];
+const NEGATIVE_PATTERNS = [
+  /ugh/i, /this is wrong/i, /doesn't work/i, /broken/i, /hate this/i,
+  /not what i/i, /frustrat/i, /terrible/i, /awful/i, /disappointed/i,
+  /that's not right/i, /please fix/i, /still broken/i, /annoying/i,
+  /this sucks/i, /why doesn't/i, /can't believe/i,
+];
+const FEATURE_REQUEST_PATTERNS = [
+  /can (?:we|you|it) (?:add|build|create|implement|make|do|have|support)\b/i,
+  /(?:i want|i need|i'd like|we need|we should|it would be (?:great|nice|cool))\b/i,
+  /(?:feature request|enhancement|suggestion)\b/i,
+  /(?:would be awesome if|wish (?:it|this) could)\b/i,
+];
+const SUPPORT_PATTERNS = [
+  /(?:how do i|how can i|where is|where do i|help me)\b/i,
+  /(?:i'm stuck|can't figure|not sure how|doesn't seem to)\b/i,
+  /(?:is there a way|any way to)\b/i,
+];
+const BUG_PATTERNS = [
+  /(?:bug|error|crash|glitch|not loading|white screen|blank page)\b/i,
+  /(?:something (?:went wrong|broke)|keeps failing)\b/i,
+];
+
+interface ChatSignal {
+  signal_type: 'sentiment' | 'feature_request' | 'support_request' | 'bug_report';
+  signal_value: string;
+  source_message: string;
+  confidence: number;
+}
+
+function classifyMessage(message: string): ChatSignal[] {
+  const signals: ChatSignal[] = [];
+  const trimmed = message.trim().slice(0, 500);
+
+  // Check sentiment
+  for (const p of POSITIVE_PATTERNS) {
+    if (p.test(message)) {
+      signals.push({ signal_type: 'sentiment', signal_value: 'positive', source_message: trimmed, confidence: 0.85 });
+      break;
+    }
+  }
+  for (const p of NEGATIVE_PATTERNS) {
+    if (p.test(message)) {
+      signals.push({ signal_type: 'sentiment', signal_value: 'negative', source_message: trimmed, confidence: 0.85 });
+      break;
+    }
+  }
+
+  // Check feature requests
+  for (const p of FEATURE_REQUEST_PATTERNS) {
+    if (p.test(message)) {
+      signals.push({ signal_type: 'feature_request', signal_value: trimmed, source_message: trimmed, confidence: 0.7 });
+      break;
+    }
+  }
+
+  // Check support requests
+  for (const p of SUPPORT_PATTERNS) {
+    if (p.test(message)) {
+      signals.push({ signal_type: 'support_request', signal_value: trimmed, source_message: trimmed, confidence: 0.7 });
+      break;
+    }
+  }
+
+  // Check bug reports
+  for (const p of BUG_PATTERNS) {
+    if (p.test(message)) {
+      signals.push({ signal_type: 'bug_report', signal_value: trimmed, source_message: trimmed, confidence: 0.75 });
+      break;
+    }
+  }
+
+  return signals;
+}
+
+async function logSignals(supabase: any, userId: string, signals: ChatSignal[]) {
+  if (signals.length === 0) return;
+  const rows = signals.map(s => ({ user_id: userId, ...s }));
+  await supabase.from("chat_signals").insert(rows).catch((e: any) => console.error("Signal log error:", e));
+}
+
+function getUserIdFromAuth(req: Request): string | null {
+  const authHeader = req.headers.get("authorization");
+  if (!authHeader?.startsWith("Bearer ")) return null;
+  // Decode JWT payload to get user id (no verification needed, edge function trusts Supabase auth)
+  const token = authHeader.replace("Bearer ", "");
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload.sub || null;
+  } catch {
+    return null;
+  }
+}
 
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
@@ -38,6 +141,23 @@ Deno.serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
+    // ─── Real-time signal classification on user messages ───────────────
+    const userId = getUserIdFromAuth(req);
+    if (userId) {
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+      const supabase = createClient(supabaseUrl, supabaseKey);
+
+      // Classify the latest user message
+      const lastUserMsg = [...messages].reverse().find((m: any) => m.role === 'user');
+      if (lastUserMsg?.content) {
+        const signals = classifyMessage(lastUserMsg.content);
+        // Fire-and-forget — don't block the AI response
+        logSignals(supabase, userId, signals);
+      }
+    }
+
+    // ─── AI Response Generation ────────────────────────────────────────
     const pageInfo = pageContext
       ? `The user is currently on: "${pageContext.title}" (${pageContext.url}). Visible navigation links: ${pageContext.navLinks?.join(', ') || 'unknown'}. Visible buttons: ${pageContext.buttons?.join(', ') || 'unknown'}.`
       : 'No page context available.';
@@ -62,7 +182,8 @@ Guidelines:
 - When the user asks for a "walkthrough" or "show me" or "guide me", use highlight_elements with sequential labels
 - When the user asks to generate, download, or create a PDF of a document, use generate_document
 - When the user asks about documents, list what's available and offer to generate them
-- If a user asks for something you can't do yet, acknowledge it and suggest they describe what they need
+- If a user reports a bug or issue, acknowledge it warmly and let them know it's been logged
+- If a user makes a feature request, acknowledge it and confirm it's been captured
 - Be warm and professional
 - Never give the same generic response twice`;
 
