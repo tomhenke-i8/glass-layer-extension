@@ -313,9 +313,31 @@ export default function TaskWorkspacePage() {
         </Button>
         <Separator orientation="vertical" className="h-5" />
         <div className="flex-1">
-          <h1 className="text-xl font-bold text-foreground">{taskData.label}</h1>
-          <p className="text-sm text-muted-foreground">{taskData.description}</p>
+          <h1 className="text-xl font-bold text-foreground">{workspaceLabel}</h1>
+          <p className="text-sm text-muted-foreground">{workspaceDescription}</p>
         </div>
+        {coCreationTemplate && !creationId && (
+          <div className="hidden sm:flex items-center gap-2 rounded-xl border border-border bg-card p-1">
+            <Button
+              type="button"
+              size="sm"
+              variant={workspaceMode === "chat" ? "default" : "ghost"}
+              className="h-8 px-3 text-xs gap-1.5"
+              onClick={() => setWorkspaceMode("chat")}
+            >
+              <MessageCircle className="w-3.5 h-3.5" /> Co-create
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={workspaceMode === "form" ? "default" : "ghost"}
+              className="h-8 px-3 text-xs gap-1.5"
+              onClick={() => setWorkspaceMode("form")}
+            >
+              <SlidersHorizontal className="w-3.5 h-3.5" /> Form
+            </Button>
+          </div>
+        )}
         <Button
           onClick={handleRunTask}
           disabled={taskStarted}
