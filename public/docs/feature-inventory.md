@@ -8,7 +8,21 @@
 
 ## How to Keep This Document Updated
 
-At the end of each development session, tell the AI: **"Update the feature inventory"**. The AI will scan the codebase for new routes, components, edge functions, and database tables, then append or revise entries below. You can also trigger a full re-audit by saying **"Re-audit the feature inventory from scratch."**
+This document is **automatically maintained** via the session archive system. When a session is archived (via the `session-archive` edge function), include a `feature_inventory_updates` array in the save payload:
+
+```json
+{
+  "action": "save",
+  "feature_inventory_updates": [
+    { "action": "add", "category": "CRM", "feature": "Lead Scoring v2", "route": "/contacts", "component": "LeadScoreWidget.tsx", "maturity": "Live" },
+    { "action": "update", "feature": "AI Chat", "field": "maturity", "old": "Built", "new": "Live" }
+  ]
+}
+```
+
+These updates are stored in the archive's `metadata.feature_inventory_updates` field for historical tracking. After archiving, tell the AI: **"Update the feature inventory"** to apply the logged diffs to this document.
+
+For a full re-audit from scratch, say: **"Re-audit the feature inventory from scratch."**
 
 ---
 
