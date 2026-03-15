@@ -486,6 +486,14 @@ export default function CoCreationChat({
 
           {/* Input */}
           <div className="p-3 border-t border-border shrink-0">
+            {/* Helper text when no messages sent yet */}
+            {messages.length <= 1 && !currentArtifact && (
+              <div className="text-center mb-3 px-2">
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  Tell me what you're making and why — I'll build the plan, you shape it, and we'll bring it to life together.
+                </p>
+              </div>
+            )}
             <div className="flex gap-2">
               <Textarea
                 ref={textareaRef}
@@ -497,7 +505,7 @@ export default function CoCreationChat({
                     sendMessage();
                   }
                 }}
-                placeholder={currentArtifact ? "Tell me what to change..." : "Describe your vision..."}
+                placeholder={currentArtifact ? "Tell me what to change..." : "What are you creating and what should it achieve?"}
                 rows={2}
                 className="resize-none text-sm flex-1"
               />
