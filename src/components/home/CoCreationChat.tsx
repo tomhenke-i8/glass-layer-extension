@@ -324,7 +324,7 @@ export default function CoCreationChat({
 
       if (error) throw error;
 
-      const rawReply = data?.reply || data?.message || "I'm having trouble responding. Try again?";
+      const rawReply = data?.content || data?.reply || data?.message || "I'm having trouble responding. Try again?";
       const { cleanText, artifact } = parseArtifact(rawReply);
 
       if (artifact) {
