@@ -149,6 +149,15 @@ function resolveTask(taskAction: string): { taskData: TaskTemplate | null; consu
 
   return { taskData: null, consumerTask: null };
 }
+
+export default function TaskWorkspacePage() {
+  const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const taskAction = searchParams.get("task") || "";
+  const creationId = searchParams.get("creation") || "";
+  const initialMode = searchParams.get("mode") === "form" ? "form" : "chat";
+
   const resolved = resolveTask(taskAction);
   const taskData = resolved.taskData;
   const consumerTask = resolved.consumerTask;
