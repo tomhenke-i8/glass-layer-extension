@@ -607,7 +607,17 @@ Deliver the full results now.`;
                     ) : (
                       <div className="flex-1 flex items-start justify-between gap-2">
                         <span className="text-sm text-foreground/90 leading-relaxed">{step}</span>
-                        <div className="flex gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          {/* Automation toggle */}
+                          <div className="flex items-center gap-1" title={autoSteps[i] ? "Auto — will run automatically" : "Manual — requires your approval"}>
+                            <Zap className={`w-3 h-3 transition-colors ${autoSteps[i] ? "text-emerald-400" : "text-muted-foreground/40"}`} />
+                            <Switch
+                              checked={autoSteps[i] ?? false}
+                              onCheckedChange={() => toggleAutoStep(i)}
+                              className="h-4 w-8 data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-muted"
+                            />
+                          </div>
+                          <div className="w-px h-4 bg-border/50" />
                           <button
                             onClick={() => {
                               setFocusedStep(focusedStep === i ? null : i);
