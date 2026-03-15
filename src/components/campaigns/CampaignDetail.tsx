@@ -83,6 +83,35 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
   }
 
   const steps = Array.isArray(campaign.steps) ? campaign.steps : [];
+
+  // Show single-contact journey preview
+  const selectedContact = selectedContactId
+    ? contacts.find((c: any) => c.id === selectedContactId)
+    : null;
+
+  if (selectedContact) {
+    // Try to find audit slug from contact metadata
+    const auditSlug = (selectedContact as any)?.metadata?.audit_slug || null;
+
+    return (
+      <InfluencerJourneyPreview
+        contact={selectedContact as any}
+        campaignName={campaign.name}
+        campaignStatus={campaign.status}
+        steps={steps as any[]}
+        autonomyMode={campaign.autonomy_mode || "guardian"}
+        auditSlug={auditSlug}
+        onBack={() => setSelectedContactId(null)}
+        onLaunch={() => {
+          toggleCampaignStatus.mutate();
+        }}
+        onPause={() => {
+          toggleCampaignStatus.mutate();
+        }}
+      />
+    );
+  }
+
   const sent = campaign.emails_sent || 0;
   const opened = campaign.emails_opened || 0;
   const replied = campaign.emails_replied || 0;
