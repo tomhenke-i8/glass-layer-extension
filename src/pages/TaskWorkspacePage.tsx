@@ -89,7 +89,9 @@ export default function TaskWorkspacePage() {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [taskStarted, setTaskStarted] = useState(false);
+  const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
   const chatEndRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
