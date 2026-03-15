@@ -445,8 +445,33 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
         </div>
       </div>
 
+      {/* Accepted capabilities badges */}
+      {acceptedCapabilities.size > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {Array.from(acceptedCapabilities).map(capId => {
+            const cap = CAPABILITY_SUGGESTIONS.find(s => s.id === capId);
+            if (!cap) return null;
+            const CapIcon = cap.icon;
+            return (
+              <Badge key={capId} variant="secondary" className="text-[10px] gap-1">
+                <CapIcon className="h-2.5 w-2.5" />
+                {cap.label}
+              </Badge>
+            );
+          })}
+        </div>
+      )}
+
       <AnimatePresence mode="wait">
-        {!showPreview ? (
+        {/* Capability suggestion interstitial */}
+        {activeSuggestion ? (
+          <CapabilitySuggestionCard
+            key={`suggestion-${activeSuggestion.id}`}
+            suggestion={activeSuggestion}
+            onAccept={handleAcceptSuggestion}
+            onDismiss={handleDismissSuggestion}
+          />
+        ) : !showPreview ? (
           <motion.div
             key={`q-${currentQ}`}
             initial={{ opacity: 0, x: 20 }}
