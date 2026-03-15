@@ -135,7 +135,7 @@ serve(async (req: Request) => {
     // ─── Managed Pool Path (VTB Bridge) ───
     if (send_mode === "managed") {
       const vtbUrl = Deno.env.get("VTB_SUPABASE_URL");
-      const vtbKey = Deno.env.get("VTB_SERVICE_ROLE_KEY");
+      const vtbKey = Deno.env.get("VTB_API_KEY");
 
       if (!vtbUrl || !vtbKey) {
         return new Response(JSON.stringify({
