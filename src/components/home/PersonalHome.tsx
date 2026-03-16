@@ -16,6 +16,7 @@ import InlineChatSheet from "@/components/InlineChatSheet";
 import ConsumerTaskLibrary from "@/components/home/ConsumerTaskLibrary";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 import CoCreateHub from "@/components/home/CoCreateHub";
+import CreationStudioOverlay from "@/components/creation/CreationStudioOverlay";
 import StreakTracker from "@/components/StreakTracker";
 
 interface DiscoveryCard {
