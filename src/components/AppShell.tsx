@@ -220,9 +220,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
-  // Sync proMode when persona changes — professional/openclaw should always show full nav
+  // Wrap persona switch: navigate home + reset to simple mode (except OpenClaw)
+  const handlePersonaSwitch = (newPersona: Persona) => {
+    setPersona(newPersona);
+    if (newPersona !== "openclaw") {
+      setProMode(false);
+    }
+    navigate("/dashboard");
+  };
+
+  // Sync proMode when persona changes — openclaw should always show full nav
   useEffect(() => {
-    if (persona !== "personal" && !proMode) {
+    if (persona === "openclaw" && !proMode) {
       setProMode(true);
     }
   }, [persona]);
