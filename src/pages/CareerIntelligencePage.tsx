@@ -15,7 +15,7 @@ import CareerRecruiterFinder from "@/components/career/CareerRecruiterFinder";
 import type { ResumeAnalysis } from "@/types/career";
 import {
   ArrowLeft, FileText, MessageSquare, Users,
-  Compass, GraduationCap, FileSignature, Map
+  Compass, GraduationCap, FileSignature, Map, Briefcase
 } from "lucide-react";
 
 type AppState = "discovery" | "upload" | "results";
