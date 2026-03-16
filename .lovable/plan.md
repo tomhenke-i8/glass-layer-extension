@@ -98,7 +98,7 @@ Glass AI — Consumer-friendly autonomous AI agent that turns "what you're tryin
 ---
 
 ### Sprint 8B: The Shareable Link (the viral object)
-**Status: 🔲 Planned**
+**Status: ✅ Complete**
 
 Every output needs a real, live URL that recipients can open.
 
