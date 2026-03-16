@@ -2251,6 +2251,149 @@ export type Database = {
           },
         ]
       }
+      product_listings: {
+        Row: {
+          category: string | null
+          created_at: string
+          currency: string
+          description: string | null
+          id: string
+          is_active: boolean
+          is_recurring: boolean
+          masking_config: Json
+          price_cents: number
+          product_type: string
+          purchase_count: number
+          recurring_interval: string | null
+          seller_id: string
+          source_report_id: string | null
+          source_shared_page_id: string | null
+          stripe_price_id: string | null
+          stripe_product_id: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          view_count: number
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_recurring?: boolean
+          masking_config?: Json
+          price_cents?: number
+          product_type?: string
+          purchase_count?: number
+          recurring_interval?: string | null
+          seller_id: string
+          source_report_id?: string | null
+          source_shared_page_id?: string | null
+          stripe_price_id?: string | null
+          stripe_product_id?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          view_count?: number
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          currency?: string
+          description?: string | null
+          id?: string
+          is_active?: boolean
+          is_recurring?: boolean
+          masking_config?: Json
+          price_cents?: number
+          product_type?: string
+          purchase_count?: number
+          recurring_interval?: string | null
+          seller_id?: string
+          source_report_id?: string | null
+          source_shared_page_id?: string | null
+          stripe_price_id?: string | null
+          stripe_product_id?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          view_count?: number
+        }
+        Relationships: []
+      }
+      product_purchases: {
+        Row: {
+          amount_cents: number
+          buyer_account_created: boolean
+          buyer_email: string
+          buyer_user_id: string | null
+          created_at: string
+          currency: string
+          id: string
+          is_recurring: boolean
+          listing_id: string
+          platform_fee_cents: number
+          referral_source: string | null
+          seller_earning_cents: number
+          seller_id: string
+          status: string
+          stripe_payment_id: string | null
+          stripe_subscription_id: string | null
+          unlocked_page_id: string | null
+          updated_at: string
+        }
+        Insert: {
+          amount_cents: number
+          buyer_account_created?: boolean
+          buyer_email: string
+          buyer_user_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          is_recurring?: boolean
+          listing_id: string
+          platform_fee_cents?: number
+          referral_source?: string | null
+          seller_earning_cents?: number
+          seller_id: string
+          status?: string
+          stripe_payment_id?: string | null
+          stripe_subscription_id?: string | null
+          unlocked_page_id?: string | null
+          updated_at?: string
+        }
+        Update: {
+          amount_cents?: number
+          buyer_account_created?: boolean
+          buyer_email?: string
+          buyer_user_id?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          is_recurring?: boolean
+          listing_id?: string
+          platform_fee_cents?: number
+          referral_source?: string | null
+          seller_earning_cents?: number
+          seller_id?: string
+          status?: string
+          stripe_payment_id?: string | null
+          stripe_subscription_id?: string | null
+          unlocked_page_id?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "product_purchases_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "product_listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           avatar_url: string | null

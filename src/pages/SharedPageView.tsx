@@ -5,6 +5,7 @@ import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import ReportGate from "@/components/storefront/ReportGate";
 
 export default function SharedPageView() {
   const { slug } = useParams<{ slug: string }>();
@@ -32,6 +33,21 @@ export default function SharedPageView() {
       return data;
     },
     enabled: !!slug,
+  });
+
+  // Check if this page has a product listing (gated content)
+  const { data: listing } = useQuery({
+    queryKey: ["product-listing-for-page", page?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("product_listings")
+        .select("*")
+        .eq("source_shared_page_id", page!.id)
+        .eq("is_active", true)
+        .single();
+      return data;
+    },
+    enabled: !!page?.id,
   });
 
   // Set OG meta tags dynamically for client-side rendering
@@ -112,6 +128,11 @@ export default function SharedPageView() {
         style={{ height: bannerDismissed ? "100vh" : "calc(100vh - 56px)" }}
         sandbox="allow-scripts allow-same-origin"
       />
+
+      {/* Product gating overlay */}
+      {listing && (
+        <ReportGate listing={listing as any} />
+      )}
 
       {/* Viral CTA banner */}
       <AnimatePresence>
