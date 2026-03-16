@@ -37,6 +37,21 @@ interface ChatMessage {
   steps?: GuidanceStep[];
 }
 
+const GUEST_MESSAGE_LIMIT = 3;
+const GUEST_MSG_KEY = "glass-guest-msgs";
+
+function getGuestMessageCount(): number {
+  try {
+    return parseInt(localStorage.getItem(GUEST_MSG_KEY) || "0", 10);
+  } catch { return 0; }
+}
+
+function incrementGuestMessageCount(): number {
+  const next = getGuestMessageCount() + 1;
+  try { localStorage.setItem(GUEST_MSG_KEY, String(next)); } catch {}
+  return next;
+}
+
 export default function ChatPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -46,10 +61,12 @@ export default function ChatPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [activeStepMap, setActiveStepMap] = useState<Record<string, number>>({});
   const [fontSize, setFontSize] = useState(14);
+  const [showActivation, setShowActivation] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const conversationRef = useRef<{ role: string; content: string }[]>([]);
   const { trackQuery } = useQueryTracker();
   const { triggerCascade } = useCascade();
+  const isBrowsing = useIsBrowsing();
 
   // Pre-fill from marketplace trending query click
   useEffect(() => {
