@@ -448,6 +448,16 @@ export default function AdminTaskReviewPage() {
             )}
           </TabsContent>
 
+          {/* ─── Sessions Tab ─── */}
+          <TabsContent value="sessions">
+            <SessionsPanel />
+          </TabsContent>
+
+          {/* ─── Artifacts Tab ─── */}
+          <TabsContent value="artifacts">
+            <ArtifactsPanel />
+          </TabsContent>
+
           {/* ─── Batch Audit Tab ─── */}
           <TabsContent value="audit" className="space-y-4 mt-4">
             <Card>
