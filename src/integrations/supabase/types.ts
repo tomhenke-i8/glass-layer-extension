@@ -773,6 +773,77 @@ export type Database = {
         }
         Relationships: []
       }
+      client_email_configs: {
+        Row: {
+          client_name: string
+          client_slug: string
+          created_at: string
+          dkim_configured: boolean | null
+          domain: string
+          domain_id: string | null
+          id: string
+          imap_host: string | null
+          imap_port: number | null
+          mailbox_count: number
+          mailcow_domain_id: string | null
+          metadata: Json | null
+          owner_user_id: string
+          provider: string
+          smtp_host: string | null
+          smtp_port: number | null
+          status: string
+          updated_at: string
+        }
+        Insert: {
+          client_name: string
+          client_slug: string
+          created_at?: string
+          dkim_configured?: boolean | null
+          domain: string
+          domain_id?: string | null
+          id?: string
+          imap_host?: string | null
+          imap_port?: number | null
+          mailbox_count?: number
+          mailcow_domain_id?: string | null
+          metadata?: Json | null
+          owner_user_id: string
+          provider?: string
+          smtp_host?: string | null
+          smtp_port?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          client_name?: string
+          client_slug?: string
+          created_at?: string
+          dkim_configured?: boolean | null
+          domain?: string
+          domain_id?: string | null
+          id?: string
+          imap_host?: string | null
+          imap_port?: number | null
+          mailbox_count?: number
+          mailcow_domain_id?: string | null
+          metadata?: Json | null
+          owner_user_id?: string
+          provider?: string
+          smtp_host?: string | null
+          smtp_port?: number | null
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "client_email_configs_domain_id_fkey"
+            columns: ["domain_id"]
+            isOneToOne: false
+            referencedRelation: "email_domains"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       coaching_sessions: {
         Row: {
           completed_steps: number | null
@@ -1852,6 +1923,122 @@ export type Database = {
           visit_count?: number
         }
         Relationships: []
+      }
+      mesh_warming_messages: {
+        Row: {
+          body_preview: string | null
+          created_at: string
+          delivered: boolean | null
+          direction: string
+          id: string
+          opened: boolean | null
+          pair_id: string
+          replied: boolean | null
+          sent_at: string
+          subject: string | null
+          user_id: string
+        }
+        Insert: {
+          body_preview?: string | null
+          created_at?: string
+          delivered?: boolean | null
+          direction?: string
+          id?: string
+          opened?: boolean | null
+          pair_id: string
+          replied?: boolean | null
+          sent_at?: string
+          subject?: string | null
+          user_id: string
+        }
+        Update: {
+          body_preview?: string | null
+          created_at?: string
+          delivered?: boolean | null
+          direction?: string
+          id?: string
+          opened?: boolean | null
+          pair_id?: string
+          replied?: boolean | null
+          sent_at?: string
+          subject?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mesh_warming_messages_pair_id_fkey"
+            columns: ["pair_id"]
+            isOneToOne: false
+            referencedRelation: "mesh_warming_pairs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      mesh_warming_pairs: {
+        Row: {
+          created_at: string
+          id: string
+          last_exchange_at: string | null
+          pair_created_at: string
+          status: string
+          total_exchanges: number
+          updated_at: string
+          user_id: string
+          warmee_domain_id: string | null
+          warmee_email: string
+          warmee_score_at_start: number | null
+          warmee_score_current: number | null
+          warmer_domain_id: string | null
+          warmer_email: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          last_exchange_at?: string | null
+          pair_created_at?: string
+          status?: string
+          total_exchanges?: number
+          updated_at?: string
+          user_id: string
+          warmee_domain_id?: string | null
+          warmee_email: string
+          warmee_score_at_start?: number | null
+          warmee_score_current?: number | null
+          warmer_domain_id?: string | null
+          warmer_email: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          last_exchange_at?: string | null
+          pair_created_at?: string
+          status?: string
+          total_exchanges?: number
+          updated_at?: string
+          user_id?: string
+          warmee_domain_id?: string | null
+          warmee_email?: string
+          warmee_score_at_start?: number | null
+          warmee_score_current?: number | null
+          warmer_domain_id?: string | null
+          warmer_email?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "mesh_warming_pairs_warmee_domain_id_fkey"
+            columns: ["warmee_domain_id"]
+            isOneToOne: false
+            referencedRelation: "email_domains"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "mesh_warming_pairs_warmer_domain_id_fkey"
+            columns: ["warmer_domain_id"]
+            isOneToOne: false
+            referencedRelation: "email_domains"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       nudge_notifications: {
         Row: {
