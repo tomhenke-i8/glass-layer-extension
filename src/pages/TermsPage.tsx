@@ -23,8 +23,8 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By accessing or using Glass AI ("the Service"), you agree to be bound by these Terms of Service. 
-              If you do not agree to these terms, do not use the Service. Glass AI is operated by Innov8Health LLC ("we", "us", "our").
+               By accessing or using Glass AI™ ("the Service"), you agree to be bound by these Terms of Service. 
+               If you do not agree to these terms, do not use the Service. Glass AI is operated by Innov8Health LLC ("we", "us", "our").
             </p>
           </section>
 
@@ -144,7 +144,7 @@ export default function TermsPage() {
             <p className="text-muted-foreground leading-relaxed">
               Content you create using Glass AI (micro-sites, documents, images, videos) belongs to you, subject to the licenses granted herein. 
               The Glass AI platform, including its software, architecture, design, documentation, and underlying AI models, is the intellectual property of 
-              Innov8Health LLC and is protected by applicable copyright, patent, and trade secret laws. Patent Pending.
+              Innov8Health LLC and is protected by applicable copyright, patent, and trade secret laws. Multiple Patents Pending.
             </p>
           </section>
 

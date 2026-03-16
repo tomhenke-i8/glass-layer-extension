@@ -249,7 +249,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               "text-base font-bold tracking-tight text-foreground",
               isOpenClaw && "text-sm tracking-wider uppercase"
             )}>
-              {isOpenClaw ? "GLASS // OC" : "Glass AI"}
+              {isOpenClaw ? "GLASS // OC" : <>Glass AI<sup className="text-[7px] align-super font-normal">™</sup></>}
             </h1>
             <p className={cn("text-[10px]", accent.tagline)}>
               {config.tagline}
@@ -389,7 +389,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 <img src={glassIcon} alt="Glass AI" className="h-6 w-6 object-contain" />
               </div>
               <span className={cn("text-base font-bold", isOpenClaw && "font-mono text-sm uppercase tracking-wider")}>
-                {isOpenClaw ? "GLASS//OC" : "Glass AI"}
+                {isOpenClaw ? "GLASS//OC" : <>Glass AI<sup className="text-[7px] align-super font-normal">™</sup></>}
               </span>
             </Link>
             <div className="flex items-center gap-2">

@@ -159,10 +159,10 @@ export default function ProductSpecsPage() {
         {/* Header */}
         <div className="mb-12">
           <div className="flex items-center gap-2 mb-4">
-            <Badge variant="secondary" className="text-xs">Patent Pending</Badge>
+            <Badge variant="secondary" className="text-xs">Multiple Patents Pending</Badge>
             <Badge variant="outline" className="text-xs">v0.6</Badge>
           </div>
-          <h1 className="text-4xl font-bold mb-3">Glass AI — Product Specifications</h1>
+          <h1 className="text-4xl font-bold mb-3">Glass AI™ — Product Specifications</h1>
           <p className="text-lg text-muted-foreground max-w-3xl">
             A comprehensive, fact-based overview of Glass AI's architecture, capabilities, and differentiators.
             Built for developers, evaluators, and partners who want to understand what's under the hood.
@@ -299,7 +299,7 @@ export default function ProductSpecsPage() {
             </Button>
           </div>
           <p className="text-xs text-muted-foreground mt-6">
-            © 2026 Glass AI. A product of Innov8Health LLC. All rights reserved. · Patent Pending
+            © 2026 Glass AI™. A product of Innov8Health LLC. All rights reserved. · Multiple Patents Pending
           </p>
         </section>
       </div>
