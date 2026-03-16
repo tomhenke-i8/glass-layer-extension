@@ -148,11 +148,16 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   // If co-creation flow is active, show it
   if (coCreationTemplate) {
     return (
-      <div className="max-w-xl mx-auto py-8 px-4">
-        <CoCreationFlow
-          template={coCreationTemplate}
-          onComplete={handleCoCreationComplete}
-          onCancel={() => setCoCreationTemplate(null)}
+      <div className="max-w-6xl mx-auto py-4 px-4">
+        <CreationStudioOverlay
+          title={coCreationTemplate.name}
+          artifactType="page"
+          onClose={() => setCoCreationTemplate(null)}
+          onPublish={(sections) => {
+            const prompt = `I just designed a "${coCreationTemplate.name}" page with ${sections.length} sections. Please generate this.`;
+            setCoCreationTemplate(null);
+            openChat(prompt);
+          }}
         />
       </div>
     );
