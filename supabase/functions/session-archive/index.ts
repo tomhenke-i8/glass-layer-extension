@@ -124,7 +124,17 @@ serve(async (req) => {
       // 2. Extract feature requests from transcript
       const featureRequests = raw_transcript ? extractFeatureRequests(raw_transcript) : [];
 
-      // 3. Save to session_archives
+      // 3. Same-day merge: check if an archive already exists for today
+      const today = new Date().toISOString().split("T")[0];
+      const { data: existingArchive } = await supabase
+        .from("session_archives")
+        .select("*")
+        .eq("user_id", userId)
+        .eq("session_date", today)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .single();
+
       const enrichedMetadata = {
         ...(metadata || {}),
         feature_inventory_updates: feature_inventory_updates || null,
@@ -132,25 +142,66 @@ serve(async (req) => {
         archived_at: new Date().toISOString(),
       };
 
-      const { data: archive, error: archiveError } = await supabase.from("session_archives").insert({
-        user_id: userId,
-        session_date: new Date().toISOString().split("T")[0],
-        session_title: session_title || `Session ${new Date().toLocaleDateString()}`,
-        summary,
-        topics: topics || [],
-        decisions_made: decisions_made || [],
-        files_changed: files_changed || [],
-        requests_log: requests_log || [],
-        raw_transcript,
-        metadata: enrichedMetadata,
-        pending_tasks: pending_tasks || [],
-        features_documented: features_documented || [],
-        changes_made: changes_made || [],
-        sentiment_signals: sentimentSignals,
-        next_session_context: next_session_context || null,
-      }).select().single();
+      let archive;
 
-      if (archiveError) throw archiveError;
+      if (existingArchive) {
+        // Merge into existing same-day archive
+        const mergedTopics = [...new Set([...(existingArchive.topics || []), ...(topics || [])])];
+        const mergedFiles = [...new Set([...(existingArchive.files_changed || []), ...(files_changed || [])])];
+        const mergedDecisions = [...(existingArchive.decisions_made as any[] || []), ...(decisions_made || [])];
+        const mergedRequests = [...(existingArchive.requests_log as any[] || []), ...(requests_log || [])];
+        const mergedPending = pending_tasks || existingArchive.pending_tasks || [];
+        const mergedFeatures = [...(existingArchive.features_documented as any[] || []), ...(features_documented || [])];
+        const mergedChanges = [...(existingArchive.changes_made as any[] || []), ...(changes_made || [])];
+        const mergedTranscript = [existingArchive.raw_transcript, raw_transcript].filter(Boolean).join("\n\n--- Session Update ---\n\n");
+        const mergedSummary = [existingArchive.summary, summary].filter(Boolean).join("\n\n---\n\n");
+
+        const { data: updated, error: updateError } = await supabase
+          .from("session_archives")
+          .update({
+            session_title: session_title || existingArchive.session_title,
+            summary: mergedSummary,
+            topics: mergedTopics,
+            decisions_made: mergedDecisions,
+            files_changed: mergedFiles,
+            requests_log: mergedRequests,
+            raw_transcript: mergedTranscript,
+            metadata: { ...existingArchive.metadata as any, ...enrichedMetadata, merge_count: ((existingArchive.metadata as any)?.merge_count || 0) + 1 },
+            pending_tasks: mergedPending,
+            features_documented: mergedFeatures,
+            changes_made: mergedChanges,
+            sentiment_signals: [...(existingArchive.sentiment_signals as any[] || []), ...sentimentSignals],
+            next_session_context: next_session_context || existingArchive.next_session_context,
+          })
+          .eq("id", existingArchive.id)
+          .select()
+          .single();
+
+        if (updateError) throw updateError;
+        archive = updated;
+      } else {
+        // Create new archive
+        const { data: newArchive, error: archiveError } = await supabase.from("session_archives").insert({
+          user_id: userId,
+          session_date: today,
+          session_title: session_title || `Session ${new Date().toLocaleDateString()}`,
+          summary,
+          topics: topics || [],
+          decisions_made: decisions_made || [],
+          files_changed: files_changed || [],
+          requests_log: requests_log || [],
+          raw_transcript,
+          metadata: enrichedMetadata,
+          pending_tasks: pending_tasks || [],
+          features_documented: features_documented || [],
+          changes_made: changes_made || [],
+          sentiment_signals: sentimentSignals,
+          next_session_context: next_session_context || null,
+        }).select().single();
+
+        if (archiveError) throw archiveError;
+        archive = newArchive;
+      }
 
       // 4. Store sentiment signals in behavioral_memory
       if (sentimentSignals.length > 0) {
