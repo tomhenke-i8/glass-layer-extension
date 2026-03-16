@@ -83,6 +83,16 @@ export default function ChatPage() {
   const handleSend = async () => {
     if (!query.trim() || isLoading) return;
 
+    // Guest message limit
+    if (isBrowsing) {
+      const count = getGuestMessageCount();
+      if (count >= GUEST_MESSAGE_LIMIT) {
+        setShowActivation(true);
+        return;
+      }
+      incrementGuestMessageCount();
+    }
+
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
       role: "user",
