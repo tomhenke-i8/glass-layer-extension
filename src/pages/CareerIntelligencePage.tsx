@@ -11,6 +11,7 @@ import CareerOutreachPlan from "@/components/career/CareerOutreachPlan";
 import CareerInterviewPrep from "@/components/career/CareerInterviewPrep";
 import CareerWhyMeGenerator from "@/components/career/CareerWhyMeGenerator";
 import CareerSkillsRoadmap from "@/components/career/CareerSkillsRoadmap";
+import CareerRecruiterFinder from "@/components/career/CareerRecruiterFinder";
 import type { ResumeAnalysis } from "@/types/career";
 import {
   ArrowLeft, FileText, MessageSquare, Users,
