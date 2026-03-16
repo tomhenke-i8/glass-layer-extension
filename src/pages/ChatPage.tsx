@@ -438,6 +438,11 @@ export default function ChatPage() {
               className="flex-1 px-4 py-2.5 rounded-xl bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
               disabled={isLoading}
             />
+            {guestRemaining !== null && (
+              <span className="text-[10px] text-muted-foreground whitespace-nowrap self-center">
+                {guestRemaining > 0 ? `${guestRemaining} free left` : "Limit reached"}
+              </span>
+            )}
             <button
               onClick={handleSend}
               disabled={isLoading || !query.trim()}
