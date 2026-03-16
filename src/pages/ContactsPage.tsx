@@ -14,6 +14,7 @@ import { toast } from "sonner";
 import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Trash2, UserPlus, FileSpreadsheet } from "lucide-react";
 import { format } from "date-fns";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { PersonaGate } from "@/components/PersonaGate";
 import CompanyCombobox from "@/components/crm/CompanyCombobox";
 import NextBestActionWidget from "@/components/crm/NextBestActionWidget";
 import SmartTagsWidget from "@/components/crm/SmartTagsWidget";
