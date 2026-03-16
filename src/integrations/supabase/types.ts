@@ -3309,6 +3309,7 @@ export type Database = {
         Args: { _org_id: string; _user_id: string }
         Returns: Database["public"]["Enums"]["org_role"]
       }
+      increment_page_view: { Args: { p_slug: string }; Returns: undefined }
       increment_trigger_count: { Args: { p_id: string }; Returns: undefined }
       increment_votes: {
         Args: { p_delta: number; p_request_id: string }

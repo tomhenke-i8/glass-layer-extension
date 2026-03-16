@@ -28,7 +28,7 @@ const CONNECTORS: ConnectorConfig[] = [
     icon: Mail,
     description: "Read, send, and draft emails via your Google account",
     tier: "simple",
-    status: "available",
+    status: "coming_soon",
     setupType: "auto",
   },
   {
@@ -37,7 +37,7 @@ const CONNECTORS: ConnectorConfig[] = [
     icon: Phone,
     description: "Send SMS, make calls via automated subaccount setup",
     tier: "simple",
-    status: "available",
+    status: "coming_soon",
     setupType: "auto",
   },
   {
@@ -46,7 +46,7 @@ const CONNECTORS: ConnectorConfig[] = [
     icon: MessageCircle,
     description: "Connect WhatsApp via QR scan for messaging automation",
     tier: "advanced",
-    status: "available",
+    status: "coming_soon",
     setupType: "guided",
   },
   {
@@ -55,7 +55,7 @@ const CONNECTORS: ConnectorConfig[] = [
     icon: Send,
     description: "Connect a Telegram bot via BotFather token",
     tier: "advanced",
-    status: "available",
+    status: "coming_soon",
     setupType: "guided",
   },
 ];

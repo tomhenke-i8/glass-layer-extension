@@ -88,7 +88,7 @@ const App = () => (
               <Route path="/purchase-success" element={<PurchaseSuccessPage />} />
 
               {/* Protected pages */}
-              <Route path="/dashboard" element={<BrowsableRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></BrowsableRoute>} />
+              <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/coach" element={<ProtectedRoute><AppShell><ErrorBoundary><CoachingPanel /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/chat" element={<BrowsableRoute><AppShell><ErrorBoundary><ChatPage /></ErrorBoundary></AppShell></BrowsableRoute>} />
               <Route path="/sessions" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />

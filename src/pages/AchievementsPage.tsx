@@ -74,7 +74,7 @@ export default function AchievementsPage() {
     queryFn: async () => {
       if (!user) throw new Error("Not authenticated");
 
-      const [sessionsRes, prefsRes] = await Promise.all([
+      const [sessionsRes, prefsRes, sharedPagesRes] = await Promise.all([
         supabase
           .from("coaching_sessions")
           .select("id, created_at, result, duration_seconds, url")
@@ -84,10 +84,15 @@ export default function AchievementsPage() {
           .select("pii_masking, hipaa_mode, privacy_mode")
           .eq("user_id", user.id)
           .single(),
+        supabase
+          .from("shared_pages")
+          .select("id")
+          .eq("owner_id", user.id),
       ]);
 
       const sessions = sessionsRes.data || [];
       const prefs = prefsRes.data;
+      const sharedPages = sharedPagesRes?.data || [];
 
       const completedSessions = sessions.filter((s) => s.result === "completed").length;
       const fastSessions = sessions.filter(
@@ -114,7 +119,7 @@ export default function AchievementsPage() {
         uniqueDomains: domains.size,
         streakDays,
         privacyScore,
-        sharedCount: 0, // TODO: wire up when sharing table exists
+        sharedCount: sharedPages?.length || 0,
         perfectDays,
       };
     },

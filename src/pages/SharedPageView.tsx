@@ -23,12 +23,8 @@ export default function SharedPageView() {
         .single();
       if (error) throw error;
 
-      // Increment view count (fire-and-forget)
-      supabase
-        .from("shared_pages")
-        .update({ view_count: (data.view_count || 0) + 1 })
-        .eq("id", data.id)
-        .then(() => {});
+      // Increment view count via RPC (bypasses RLS for anonymous viewers)
+      supabase.rpc("increment_page_view", { p_slug: slug! }).then(() => {});
 
       return data;
     },
