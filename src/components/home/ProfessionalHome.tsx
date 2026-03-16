@@ -48,6 +48,14 @@ const FLAGSHIP_AGENT_TASKS = [
     action: "Run an influencer outreach campaign: research top influencers in my industry, analyze their content and audience, then draft personalized outreach emails with talking points and a compelling offer",
     tag: "Agent Task",
   },
+  {
+    icon: Rocket,
+    title: "Career Intelligence",
+    description: "AI-powered career strategy: discovery chat, resume analysis, skills roadmap, interview prep, and outreach planning — all in one flow.",
+    action: "/career",
+    tag: "New",
+    isRoute: true,
+  },
 ];
 
 // Benefits Broker specific tasks
