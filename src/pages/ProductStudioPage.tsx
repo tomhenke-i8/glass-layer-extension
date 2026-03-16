@@ -27,6 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ProductConfig from "@/components/storefront/ProductConfig";
 import ProductBuilder from "@/components/storefront/ProductBuilder";
+import SellerOnboarding from "@/components/storefront/SellerOnboarding";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 
 export default function ProductStudioPage() {
