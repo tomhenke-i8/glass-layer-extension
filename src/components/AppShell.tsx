@@ -13,6 +13,12 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { usePersona, type Persona } from "@/hooks/usePersona";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
