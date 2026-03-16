@@ -1,7 +1,7 @@
 import { useAuth } from "@/contexts/AuthContext";
 import { useMemo } from "react";
 
-export type SubscriptionTierId = "free" | "starter" | "pro" | "power";
+export type SubscriptionTierId = "free" | "starter" | "pro" | "turnkey";
 
 interface GatingResult {
   tier: SubscriptionTierId;
@@ -19,6 +19,10 @@ interface GatingResult {
   hasAdvancedConnectors: boolean;
   /** Simple connectors (Gmail, Twilio) available for Starter+ */
   hasSimpleConnectors: boolean;
+  /** Full Product Studio: unlimited campaigns, Stripe Connect payouts */
+  canAccessProductStudio: boolean;
+  /** Free users get 1 free gated campaign/month */
+  freeCampaignsPerMonth: number;
   loading: boolean;
 }
 
@@ -30,8 +34,8 @@ export function useSubscriptionGating(): GatingResult {
     const isFreeTier = tier === "free" && !subscription.isTrial;
     const isTrial = subscription.isTrial;
 
-    // During trial, full access
-    const effectiveTier = isTrial ? "pro" : tier;
+    // During trial, full Turnkey access so they experience the business-in-a-box
+    const effectiveTier = isTrial ? "turnkey" : tier;
 
     return {
       tier,
@@ -39,13 +43,15 @@ export function useSubscriptionGating(): GatingResult {
       isTrial,
       canRunTask: true, // throttling handled server-side
       maxConcurrentAgents:
-        effectiveTier === "power" ? 999 :
+        effectiveTier === "turnkey" ? 999 :
         effectiveTier === "pro" ? 3 :
         effectiveTier === "starter" ? 1 : 0,
-      canPublishToMarketplace: effectiveTier === "pro" || effectiveTier === "power",
+      canPublishToMarketplace: effectiveTier === "pro" || effectiveTier === "turnkey",
       canCreateCustomAgents: effectiveTier !== "free",
-      hasAdvancedConnectors: effectiveTier === "pro" || effectiveTier === "power",
+      hasAdvancedConnectors: effectiveTier === "pro" || effectiveTier === "turnkey",
       hasSimpleConnectors: effectiveTier !== "free",
+      canAccessProductStudio: effectiveTier === "turnkey",
+      freeCampaignsPerMonth: effectiveTier === "turnkey" ? 999 : 1,
       loading: subscription.loading,
     };
   }, [subscription]);

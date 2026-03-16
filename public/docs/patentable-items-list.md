@@ -63,7 +63,17 @@
 | 5.1 | **Autonomy-Mode-Per-Contact Email Campaigns** — Individual contacts within a campaign can have different autonomy levels (guardian/copilot/auto), allowing graduated trust at the contact level. | 🟡 Candidate | Unique granularity — no known email platform does per-contact autonomy modes. |
 | 5.2 | **AI-Driven Email Identity Warming with Promotion Scoring** — Automated warming of new email identities with scoring thresholds that trigger automatic promotion to active sending status. | ⚪ Needs Research | Warming exists but AI-scored automatic promotion may be novel. |
 
-## Cluster 6: Not Patentable (Prior Art Found)
+## Cluster 6: Micro-Business Monetization Loop (NEW — File Immediately)
+
+| # | Invention | Status | Notes |
+|---|-----------|--------|-------|
+| 6.1 | **AI-Agent-Generated Intelligence Product Monetization with Integrated Platform Billing** — Closed-loop system where an AI agent generates a personalized intelligence product (report/audit), user sets pricing with one click, platform handles billing via Stripe Connect with automated commission override (25%), buyer sees watermark/Remix CTA, and automatic affiliate tracking (10% on referred platform subscriptions) with recurring-service upgrade gates. | 🟡 Candidate | Grok prior-art sweep (March 2026) confirms no single system combines all elements. Pieces exist separately (Stripe Connect marketplaces, white-label AI reports, affiliate tools) but the full generate→sell→collect→convert→refer loop inside a consumer AI agent platform is novel. **Patentability: 7.5–8/10.** File new provisional ASAP to establish priority date. |
+| 6.2 | **One-Click Micro-Business Provisioning within Autonomous Agent Platform** — System that turns domain-expert users into micro-business operators by providing end-to-end infrastructure: AI report generation, automated masking/gating, payment collection, payout splitting, and buyer-to-seller conversion funnel — all from a single conversational interface. | 🟡 Candidate | No known product provides "Shopify + Jasper + Stripe Connect" hybrid inside an AI agent. Non-obvious combination of business method + system claims. |
+| 6.3 | **Viral Distribution Loop with Buyer-to-Seller Conversion and Tiered Commission** — Report buyer sees branded watermark → signs up for platform → becomes seller themselves → original seller earns recurring affiliate commission. Self-reinforcing viral loop embedded in product distribution. | 🟡 Candidate | The specific "buyer becomes seller" flywheel with automatic affiliate tracking is novel in context of AI-generated intelligence products. |
+
+---
+
+## Cluster 7: Not Patentable (Prior Art Found)
 
 | # | Invention | Status | Notes |
 |---|-----------|--------|-------|

@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import {
   Package, Plus, DollarSign, Eye, MoreHorizontal, Search,
   Sparkles, Clock, Pencil, Trash2, Copy, ExternalLink,
-  TrendingUp, ShoppingCart, BarChart3, FolderPlus, Filter, Wrench
+  TrendingUp, ShoppingCart, BarChart3, FolderPlus, Filter, Wrench,
+  Lock, Rocket
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,12 +27,15 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ProductConfig from "@/components/storefront/ProductConfig";
 import ProductBuilder from "@/components/storefront/ProductBuilder";
+import SellerOnboarding from "@/components/storefront/SellerOnboarding";
+import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 
 export default function ProductStudioPage() {
   usePageTitle("Product Studio");
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { canAccessProductStudio, isTrial, freeCampaignsPerMonth } = useSubscriptionGating();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("products");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
@@ -114,6 +118,54 @@ export default function ProductStudioPage() {
   return (
     <PersonaGate requiredPersona="professional" featureLabel="Product Studio">
       <div className="space-y-8 animate-slide-up max-w-5xl mx-auto">
+        {/* Free/non-Turnkey upgrade banner */}
+        {!canAccessProductStudio && !isTrial && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-xl border border-accent/30 bg-accent/5 p-6 space-y-4"
+          >
+            <div className="flex items-start gap-4">
+              <div className="h-12 w-12 rounded-xl bg-accent/10 flex items-center justify-center shrink-0">
+                <Rocket className="h-6 w-6 text-accent" />
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-foreground">Your Business in a Box</h3>
+                <p className="text-sm text-muted-foreground">
+                  You get <strong>1 free gated campaign per month</strong> to test the waters. 
+                  Create a report, send it to up to 10 prospects, and see real engagement data. 
+                  Upgrade to <strong>Turnkey ($99/mo)</strong> to collect payments and unlock unlimited campaigns.
+                </p>
+                <div className="flex items-center gap-3 pt-1">
+                  <Badge variant="outline" className="text-xs gap-1">
+                    <Lock className="h-3 w-3" /> Payouts locked
+                  </Badge>
+                  <Badge variant="secondary" className="text-xs">
+                    {freeCampaignsPerMonth} free campaign/mo
+                  </Badge>
+                </div>
+              </div>
+            </div>
+            <Button onClick={() => navigate("/billing")} variant="default" className="gap-2">
+              <Sparkles className="h-4 w-4" /> Upgrade to Turnkey — $99/mo
+            </Button>
+          </motion.div>
+        )}
+
+        {isTrial && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="rounded-xl border border-primary/30 bg-primary/5 p-4 flex items-center gap-3"
+          >
+            <Sparkles className="h-5 w-5 text-primary shrink-0" />
+            <p className="text-sm text-foreground">
+              <strong>Trial mode:</strong> You have full Turnkey access during your trial. 
+              Make a sale and you'll never want to go back.
+            </p>
+          </motion.div>
+        )}
+
         {/* Header */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -180,6 +232,11 @@ export default function ProductStudioPage() {
             </CardContent>
           </Card>
         </motion.div>
+
+        {/* Seller Onboarding — show for Turnkey/Trial users */}
+        {(canAccessProductStudio || isTrial) && (
+          <SellerOnboarding />
+        )}
 
         {/* Tabs: Products / Sales */}
         <Tabs value={tab} onValueChange={setTab}>

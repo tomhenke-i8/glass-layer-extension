@@ -114,18 +114,20 @@ export default function BillingPage() {
         </Card>
       )}
 
-      <div className="grid gap-6 md:grid-cols-3">
+      <div className="grid gap-6 md:grid-cols-3 lg:grid-cols-4">
         {tierList.map((plan) => {
           const isCurrent = subscription.subscribed && subscription.tier === plan.id;
           const Icon = plan.icon;
           const isPopular = "popular" in plan && plan.popular;
-          const isPower = plan.id === "power";
+          const isTurnkey = plan.id === "turnkey";
 
           return (
             <Card
               key={plan.id}
               className={`relative flex flex-col transition-all ${
-                isPopular
+                isTurnkey
+                  ? "border-accent shadow-lg shadow-accent/10"
+                  : isPopular
                   ? "border-primary shadow-lg shadow-primary/10 scale-[1.02]"
                   : isCurrent
                   ? "border-primary/50 shadow-md"
@@ -138,14 +140,14 @@ export default function BillingPage() {
                   Most Popular
                 </Badge>
               )}
-              {isCurrent && !isPopular && (
+              {isTurnkey && !isCurrent && (
                 <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-xs px-3">
-                  Your Plan
+                  💼 Business in a Box
                 </Badge>
               )}
-              {isPower && (
-                <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-secondary text-secondary-foreground text-xs px-3">
-                  Coming Soon
+              {isCurrent && (
+                <Badge className="absolute -top-2.5 left-1/2 -translate-x-1/2 bg-accent text-accent-foreground text-xs px-3">
+                  Your Plan
                 </Badge>
               )}
 
@@ -175,23 +177,14 @@ export default function BillingPage() {
               </CardContent>
 
               <CardFooter>
-                {isPower ? (
-                  <div className="w-full text-center space-y-2">
-                    <Button className="w-full" variant="outline" disabled>
-                      Team & Enterprise — Coming Soon
-                    </Button>
-                    <p className="text-[10px] text-muted-foreground">
-                      Team seats, shared connectors, and audit exports are on the roadmap.
-                    </p>
-                  </div>
-                ) : isCurrent ? (
+                {isCurrent ? (
                   <Button className="w-full" variant="outline" disabled>
                     Current Plan
                   </Button>
                 ) : (
                   <Button
                     className="w-full"
-                    variant={isPopular ? "default" : "secondary"}
+                    variant={isPopular || isTurnkey ? "default" : "secondary"}
                     disabled={checkingOut !== null}
                     onClick={() => handleCheckout(plan.price_id)}
                   >

@@ -27,13 +27,18 @@ User A (Seller) → Creates masked report → Distributes via CRM
 4. ✅ Commission tracking (product_purchases table with 25% platform fee)
 
 ### Still Needed for Complete System:
-- **Product Studio / folder management** — organize offerings, analytics per product (Professional persona, replaces "Creations")
-- **Product Builder mode** — custom report templates from arbitrary data sources
-- **Recurring monitoring engine** — scheduled re-scans with auto-delivery
-- **Reverse referral commission** — buyer→subscriber earns seller 10% for 12 months
-- **Seller analytics dashboard** — earnings, conversion rates, payout history
-- **Payout system** — Stripe Connect or manual disbursement
-- **Buyer dashboard integration** — purchased reports appear in buyer's Glass AI instance
+- **Stripe Connect payouts** — ✅ Seller onboarding flow built (seller-onboarding edge function + SellerOnboarding.tsx)
+- **"Sell This Report" button** — ✅ One-click listing from any generated report (SellReportButton.tsx)
+- **Tier gating** — ✅ Free users: 1 gated campaign/month. Turnkey ($99/mo): full access + payouts
+- **Product Studio / folder management** — ✅ Built (ProductStudioPage.tsx, replaces "Creations")
+- **Product Builder mode** — ✅ 6 templates (Website Audit, SEO, etc.) with URL scanning
+- **Recurring monitoring engine** — scheduled re-scans with auto-delivery (cost: ~$0.03-0.08/scan)
+- **Reverse referral commission** — ✅ Built (referral_commissions table, 10% for 12 months)
+- **Seller analytics dashboard** — ✅ Sales tab in Product Studio
+- **Payout system** — ✅ Stripe Connect Express accounts (seller-onboarding edge function)
+- **Buyer dashboard integration** — ✅ fulfill-product-purchase auto-provisions buyer account
+- **Quality gate** — AI professional score before sending (prevents spam/brand damage) — ❌ needs building
+- **"Share & Earn" affiliate button** — promoters earn 10% on referred subs — ❌ needs building
 
 ### Sub-ideas:
 - **Teach users to monetize reports** — Show how they can use Glass AI to generate reports and sell them to influencers (e.g., "Here's what we found about your channel — want the full audit?")
