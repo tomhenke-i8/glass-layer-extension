@@ -132,8 +132,10 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      openChat(searchQuery.trim());
-      setSearchQuery("");
+      requireAuth("chat", () => {
+        openChat(searchQuery.trim());
+        setSearchQuery("");
+      });
     }
   };
 
