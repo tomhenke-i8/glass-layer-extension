@@ -61,7 +61,7 @@ const handler = async (req: Request): Promise<Response> => {
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    const { user_id, source_domain, preferred_domain, mailbox_count = 3, action = "provision" } = await req.json();
+    const { user_id, source_domain, preferred_domain, mailbox_count = 3, action = "provision", provider = "mailcow" } = await req.json();
     if (!user_id) throw new Error("user_id required");
 
     // ─── Tier check ───
