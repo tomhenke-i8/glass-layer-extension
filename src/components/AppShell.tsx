@@ -143,7 +143,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
   const { persona, config } = usePersona();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [proMode, setProMode] = useState(() => localStorage.getItem("glass-advanced-mode") === "true");
+  const [proMode, setProMode] = useState(() => {
+    const stored = localStorage.getItem("glass-advanced-mode");
+    // If no explicit preference stored, default based on persona
+    if (stored === null) return persona !== "personal";
+    return stored === "true";
+  });
   useAchievementCelebration();
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
