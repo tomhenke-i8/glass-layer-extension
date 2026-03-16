@@ -93,7 +93,7 @@ const CareerWhyMeGenerator = ({ analysis }: CareerWhyMeGeneratorProps) => {
               </Button>
             </div>
           </div>
-          <div className="rounded-lg border border-border bg-card p-6">
+          <div id="whyme-content" className="rounded-lg border border-border bg-card p-6">
             <div className="prose prose-sm max-w-none [&_p]:text-foreground [&_p]:text-sm [&_li]:text-foreground [&_li]:text-sm [&_strong]:text-foreground [&_h1]:text-foreground [&_h1]:text-xl [&_h1]:tracking-tight [&_h2]:text-foreground [&_h2]:text-base [&_h3]:text-foreground">
               <ReactMarkdown>{content}</ReactMarkdown>
             </div>
