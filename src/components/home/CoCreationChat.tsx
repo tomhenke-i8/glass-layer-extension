@@ -13,7 +13,8 @@ import {
   Send, Sparkles, Loader2, ArrowLeft, Eye, Rocket,
   ChevronRight, RotateCcw, Film, Music, Image, FileText,
   BookOpen, Layout, MessageCircle, Check, Pencil, Plus,
-  Trash2, GripVertical, Copy, ExternalLink, Share2
+  Trash2, GripVertical, Copy, ExternalLink, Share2,
+  Crown, Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
