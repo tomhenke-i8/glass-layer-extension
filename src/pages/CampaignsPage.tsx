@@ -94,6 +94,7 @@ export default function CampaignsPage() {
   }
 
   return (
+    <PersonaGate requiredPersona="professional" featureLabel="Campaigns & Outreach">
     <div className="space-y-6">
       {/* Influencer Report Generator */}
       <BatchReportGenerator />
