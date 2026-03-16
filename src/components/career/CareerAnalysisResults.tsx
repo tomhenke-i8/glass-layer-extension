@@ -17,6 +17,10 @@ const signalColors = {
 const CareerAnalysisResults = ({ analysis }: CareerAnalysisResultsProps) => {
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-24">
+      <div className="flex justify-end">
+        <CareerArtifactActions contentId="career-report-content" title="Career Intelligence Report" />
+      </div>
+      <div id="career-report-content">
       {/* Technical Thesis */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
