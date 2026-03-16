@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import type { ResumeAnalysis } from "@/types/career";
+import CareerArtifactActions from "./CareerArtifactActions";
 
 interface CareerAnalysisResultsProps {
   analysis: ResumeAnalysis;
