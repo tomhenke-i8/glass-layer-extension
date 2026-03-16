@@ -182,6 +182,23 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
         ))}
       </div>
 
+      {/* Active campaign indicator */}
+      {campaign.status === "active" && (
+        <div className="flex items-center gap-3 px-4 py-3 rounded-lg bg-primary/5 border border-primary/20 animate-fade-in">
+          <div className="relative flex h-3 w-3">
+            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
+            <span className="relative inline-flex rounded-full h-3 w-3 bg-primary" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-medium text-foreground">Campaign is running</p>
+            <p className="text-xs text-muted-foreground">
+              Agent is monitoring for replies and scheduling next steps • Auto-refreshing every 15s
+            </p>
+          </div>
+          <Clock className="h-4 w-4 text-muted-foreground animate-pulse" />
+        </div>
+      )}
+
       {/* Lead Status Pipeline */}
       <Card className="border-border/50">
         <CardHeader className="pb-3">
