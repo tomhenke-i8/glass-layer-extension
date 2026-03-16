@@ -256,23 +256,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* Core — always visible */}
         <div className="space-y-0.5">
           {coreNav.map(item => (
-            <NavItem key={item.to} {...item} active={location.pathname === item.to} accent={accent} />
+            <NavItem key={item.to} {...item} active={location.pathname === item.to} accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
           ))}
         </div>
 
         {/* Pro tools — toggled */}
         {proMode && (
           <>
-            <NavGroup title={isOpenClaw ? "Modules" : "Tools"} items={personaProNav} pathname={location.pathname} defaultOpen accent={accent} />
-            <NavGroup title={isOpenClaw ? "Telemetry" : "Insights"} items={insightsNav} pathname={location.pathname} accent={accent} />
-            <NavGroup title={isOpenClaw ? "System" : "Account"} items={settingsNav} pathname={location.pathname} accent={accent} />
+            <NavGroup title={isOpenClaw ? "Modules" : "Tools"} items={personaProNav} pathname={location.pathname} defaultOpen accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
+            <NavGroup title={isOpenClaw ? "Telemetry" : "Insights"} items={insightsNav} pathname={location.pathname} accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
+            <NavGroup title={isOpenClaw ? "System" : "Account"} items={settingsNav} pathname={location.pathname} accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
           </>
         )}
 
         {/* Minimal settings when not pro */}
         {!proMode && (
           <div className="space-y-0.5">
-            <NavItem to="/settings" icon={Settings} label={isOpenClaw ? "Config" : "Settings"} active={location.pathname === "/settings"} accent={accent} />
+            <NavItem to="/settings" icon={Settings} label={isOpenClaw ? "Config" : "Settings"} active={location.pathname === "/settings"} accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
           </div>
         )}
       </nav>
