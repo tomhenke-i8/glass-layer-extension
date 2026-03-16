@@ -270,6 +270,7 @@ export default function CoCreationChat({
   const [isLoading, setIsLoading] = useState(false);
   const [currentArtifact, setCurrentArtifact] = useState<CreationArtifact | null>(null);
   const [launching, setLaunching] = useState(false);
+  const [launchResult, setLaunchResult] = useState<{ slug: string; tier: string; model: string } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const conversationRef = useRef<{ role: string; content: string }[]>([]);
