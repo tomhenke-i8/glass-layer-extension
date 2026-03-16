@@ -178,6 +178,7 @@ export default function CareerIntelligencePage() {
               {activeTab === "interview" && <CareerInterviewPrep analysis={analysis} />}
               {activeTab === "whyme" && <CareerWhyMeGenerator analysis={analysis} />}
               {activeTab === "roadmap" && <CareerSkillsRoadmap analysis={analysis} />}
+              {activeTab === "recruiters" && <CareerRecruiterFinder analysis={analysis} />}
             </div>
           </motion.div>
         )}
