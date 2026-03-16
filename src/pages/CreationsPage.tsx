@@ -86,8 +86,15 @@ export default function CreationsPage() {
     }
   };
 
+  const getShareUrl = (creation: any): string => {
+    if (creation.share_url) return `${window.location.origin}${creation.share_url}`;
+    if (creation.shared_page_id) return `${window.location.origin}/s/${creation.shared_page_id}`;
+    return "";
+  };
+
   const handleCopyLink = (creation: any) => {
-    const url = creation.share_url || `${window.location.origin}/shared/${creation.shared_page_id || creation.id}`;
+    const url = getShareUrl(creation);
+    if (!url) { toast.error("No shareable link available"); return; }
     navigator.clipboard.writeText(url);
     toast.success("Link copied to clipboard");
   };
