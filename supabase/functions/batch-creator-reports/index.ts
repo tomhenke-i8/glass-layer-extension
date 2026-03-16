@@ -204,7 +204,7 @@ Deno.serve(async (req) => {
     }
 
     // Process first 3 immediately, rest will be picked up by subsequent calls
-    const immediate = targets.slice(0, 3);
+    const immediate = newTargets.slice(0, 3);
     const results: any[] = [];
 
     for (const target of immediate) {
