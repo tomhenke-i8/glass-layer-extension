@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 
 type AppState = "discovery" | "upload" | "results";
-type ResultsTab = "report" | "chat" | "roadmap" | "whyme" | "interview" | "outreach";
+type ResultsTab = "report" | "chat" | "roadmap" | "whyme" | "interview" | "outreach" | "recruiters";
 
 const transition = { type: "spring" as const, duration: 0.4, bounce: 0 };
 
