@@ -85,10 +85,11 @@ export default function CampaignsPage() {
   if (selectedCampaignId) {
     return (
       <PersonaGate requiredPersona="professional" featureLabel="Campaigns & Outreach">
-      <CampaignDetail 
-        campaignId={selectedCampaignId} 
-        onBack={() => setSelectedCampaignId(null)} 
-      />
+        <CampaignDetail 
+          campaignId={selectedCampaignId} 
+          onBack={() => setSelectedCampaignId(null)} 
+        />
+      </PersonaGate>
     );
   }
 
