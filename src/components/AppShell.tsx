@@ -180,6 +180,7 @@ function NavGroup({ title, items, pathname, defaultOpen = false, accent, isBrows
 }
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
+  const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
