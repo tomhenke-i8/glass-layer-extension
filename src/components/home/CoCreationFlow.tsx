@@ -22,6 +22,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useCascade } from "@/components/AppShell";
 
 export interface CoCreationQuestion {
   id: string;
@@ -303,6 +304,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
   const [activeSuggestion, setActiveSuggestion] = useState<CapabilitySuggestion | null>(null);
   const [acceptedCapabilities, setAcceptedCapabilities] = useState<Set<string>>(new Set());
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
+  const { triggerCascade } = useCascade();
 
   const questions = template.questions;
   const q = questions[currentQ];
@@ -465,6 +467,11 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
         
         setLaunchResult({ slug: data.slug });
         toast.success("Your page is live! 🚀");
+        triggerCascade("first_creation");
+        triggerCascade("first_microsite");
+        // Fire type-specific cascade
+        if (template.id === "event") triggerCascade("created_event");
+        if (template.id === "announcement") triggerCascade("created_announcement");
         onComplete(preview, answers);
       }
     } catch (err: any) {

@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import CreationStudioOverlay, { type StoryboardSection } from "@/components/creation/CreationStudioOverlay";
+import { useCascade } from "@/components/AppShell";
 
 // Display cards for the hub
 const CREATE_CARDS = [
@@ -36,6 +37,7 @@ export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [activeCreation, setActiveCreation] = useState<{ id: string; label: string } | null>(null);
+  const { triggerCascade } = useCascade();
 
   const [publishing, setPublishing] = useState(false);
 
@@ -71,6 +73,8 @@ export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
       toast.success("Published! Your live page is ready.", {
         action: slug ? { label: "Open", onClick: () => window.open(`/s/${slug}`, "_blank") } : undefined,
       });
+      triggerCascade("first_creation");
+      triggerCascade("first_microsite");
       setActiveCreation(null);
       navigate("/creations");
     } catch (err: any) {

@@ -25,6 +25,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
+import { useCascade } from "@/components/AppShell";
 
 // ── Types ──
 
@@ -265,6 +266,7 @@ export default function CoCreationChat({
   onComplete,
 }: CoCreationChatProps) {
   const { user } = useAuth();
+  const { triggerCascade } = useCascade();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -420,6 +422,11 @@ export default function CoCreationChat({
       });
 
       toast.success("Your page is live! 🚀");
+      triggerCascade("first_creation");
+      triggerCascade("first_microsite");
+      // Type-specific cascades
+      if (currentArtifact.type === "event" || currentArtifact.type === "page") triggerCascade("created_event");
+      if (currentArtifact.type === "campaign" || currentArtifact.type === "announcement") triggerCascade("created_announcement");
       onComplete(currentArtifact);
     } catch (err: any) {
       toast.error(err?.message || "Failed to generate page. Try again!");
