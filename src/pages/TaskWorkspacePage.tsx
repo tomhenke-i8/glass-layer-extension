@@ -839,6 +839,44 @@ Deliver the full results now.`;
           </div>
         </>
       )}
+
+      {/* Expanded step detail dialog */}
+      <Dialog open={expandedStepIndex !== null} onOpenChange={(open) => { if (!open) setExpandedStepIndex(null); }}>
+        <DialogContent className="max-w-lg max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <div className="w-7 h-7 rounded-full bg-primary/10 flex items-center justify-center text-xs font-bold text-primary">
+                {expandedStepIndex !== null ? expandedStepIndex + 1 : ""}
+              </div>
+              Step {expandedStepIndex !== null ? expandedStepIndex + 1 : ""} Details
+            </DialogTitle>
+            <DialogDescription>Full content for this step</DialogDescription>
+          </DialogHeader>
+          <div className="prose prose-sm dark:prose-invert max-w-none mt-2">
+            <p className="text-sm text-foreground leading-relaxed whitespace-pre-wrap">
+              {expandedStepIndex !== null ? steps[expandedStepIndex] : ""}
+            </p>
+          </div>
+          <div className="flex justify-end gap-2 mt-4">
+            <Button variant="outline" size="sm" onClick={() => {
+              if (expandedStepIndex !== null) {
+                handleEditStep(expandedStepIndex);
+                setExpandedStepIndex(null);
+              }
+            }}>
+              <Pencil className="w-3 h-3 mr-1.5" /> Edit
+            </Button>
+            <Button size="sm" onClick={() => {
+              if (expandedStepIndex !== null) {
+                setFocusedStep(expandedStepIndex);
+                setExpandedStepIndex(null);
+              }
+            }}>
+              <MessageCircle className="w-3 h-3 mr-1.5" /> Chat about this
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

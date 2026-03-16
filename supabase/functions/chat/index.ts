@@ -49,12 +49,24 @@ const BUG_PATTERNS = [
   /(?:bug|error|crash|glitch|not loading|white screen|blank page)\b/i,
   /(?:something (?:went wrong|broke)|keeps failing)\b/i,
 ];
+const CAPABILITY_GAP_PATTERNS = [
+  /(?:can (?:you|it|glass) (?:actually|really) (?:build|code|deploy|host|create an app|write code|make a website))\b/i,
+  /(?:integrate with|connect to|sync with|hook into|api for)\b/i,
+  /(?:build me a|create a custom|develop a|make me a)\s+(?:app|website|tool|platform|dashboard|backend|server|database)/i,
+  /(?:automate|schedule|trigger|webhook|cron|recurring)\b/i,
+  /(?:send (?:real )?emails?|text message|sms|push notification|slack message)\b/i,
+  /(?:access my|read my|scan my|import from)\s+(?:gmail|outlook|google drive|dropbox|notion|slack|calendar)\b/i,
+  /(?:scrape|crawl|monitor)\s+(?:this |that |the )?(?:website|page|site|url)\b/i,
+  /(?:train|fine-?tune|custom model|my own ai)\b/i,
+  /(?:payment|stripe|checkout|billing|charge|invoice)\b/i,
+];
 
 interface ChatSignal {
-  signal_type: 'sentiment' | 'feature_request' | 'support_request' | 'bug_report';
+  signal_type: 'sentiment' | 'feature_request' | 'support_request' | 'bug_report' | 'capability_gap';
   signal_value: string;
   source_message: string;
   confidence: number;
+  metadata?: Record<string, unknown>;
 }
 
 function classifyMessage(message: string): ChatSignal[] {
