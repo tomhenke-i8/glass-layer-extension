@@ -36,6 +36,7 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import AgentPage from "@/pages/AgentPage";
 import AgentDashboardPage from "@/pages/AgentDashboardPage";
 import CreationsPage from "@/pages/CreationsPage";
+import ProductStudioPage from "@/pages/ProductStudioPage";
 import TaskTemplatesPage from "@/pages/TaskTemplatesPage";
 import MarketplacePage from "@/pages/MarketplacePage";
 import CampaignsPage from "@/pages/CampaignsPage";
