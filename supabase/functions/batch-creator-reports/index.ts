@@ -107,7 +107,7 @@ Deno.serve(async (req) => {
     const { data: { user }, error: authErr } = await supabase.auth.getUser();
     if (authErr || !user) throw new Error("Unauthorized");
 
-    const { action = "start", range, batch_id: existingBatchId } = await req.json();
+    const { action = "start", range, batch_id: existingBatchId, custom_targets } = await req.json();
 
     // ── Action: status — return progress ──
     if (action === "status") {
@@ -134,34 +134,53 @@ Deno.serve(async (req) => {
 
     // ── Action: start — create batch and process sequentially ──
     const batchId = `batch-${Date.now()}-${crypto.randomUUID().slice(0, 6)}`;
-    const startNum = range?.start || 1;
-    const endNum = range?.end || 50;
 
-    const targets = INFLUENCER_LIST.filter(
-      (i) => i.num >= startNum && i.num <= endNum
-    );
+    // Build targets: either from custom upload or from hardcoded list
+    let targets: typeof INFLUENCER_LIST;
+    if (custom_targets && Array.isArray(custom_targets) && custom_targets.length > 0) {
+      // Custom uploaded targets — assign sequential numbers starting from 1000 to avoid collision
+      targets = custom_targets.map((t: any, i: number) => ({
+        num: 1000 + i,
+        name: (t.name || "").trim(),
+        platform: (t.platform || "YouTube").trim(),
+        subs: (t.subs || t.subscribers || "Unknown").trim(),
+        category: (t.category || t.niche || "Creator").trim(),
+        tier: "Custom",
+        url: (t.url || t.channel_url || "").trim(),
+      })).filter((t: any) => t.name && t.url);
 
-    if (targets.length === 0) {
-      throw new Error(`No influencers found in range ${startNum}-${endNum}`);
+      if (targets.length === 0) {
+        throw new Error("No valid targets found in uploaded data. Each row needs at least a 'name' and 'url'.");
+      }
+    } else {
+      const startNum = range?.start || 1;
+      const endNum = range?.end || 50;
+      targets = INFLUENCER_LIST.filter(
+        (i) => i.num >= startNum && i.num <= endNum
+      );
     }
 
-    // Dedup: check which influencer_numbers already have completed/processing reports
+    if (targets.length === 0) {
+      throw new Error("No influencers found for the given criteria");
+    }
+
+    // Dedup: check which influencer names already have completed/processing reports
     const { data: existingReports } = await adminClient
       .from("creator_reports")
-      .select("influencer_number, status")
+      .select("influencer_name, influencer_number, status")
       .eq("user_id", user.id)
-      .in("influencer_number", targets.map(t => t.num))
+      .in("influencer_name", targets.map(t => t.name))
       .in("status", ["completed", "processing"]);
 
-    const existingNums = new Set((existingReports || []).map((r: any) => r.influencer_number));
-    const newTargets = targets.filter(t => !existingNums.has(t.num));
+    const existingNames = new Set((existingReports || []).map((r: any) => r.influencer_name));
+    const newTargets = targets.filter(t => !existingNames.has(t.name));
 
     if (newTargets.length === 0) {
       return new Response(JSON.stringify({
         batch_id: batchId,
         total: 0,
-        message: "All influencers in this range already have reports",
-        skipped: existingNums.size,
+        message: "All creators in this batch already have reports",
+        skipped: existingNames.size,
       }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
