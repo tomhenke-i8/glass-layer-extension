@@ -312,21 +312,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuItem onClick={() => setPersona("personal")} className="gap-3">
+            <DropdownMenuItem onClick={() => handlePersonaSwitch("personal")} className="gap-3">
               <User className="h-4 w-4 text-primary" />
               <div>
                 <div className="font-medium text-sm">Personal</div>
                 <div className="text-[10px] text-muted-foreground">Life, wellness, creations</div>
               </div>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setPersona("professional")} className="gap-3">
+            <DropdownMenuItem onClick={() => handlePersonaSwitch("professional")} className="gap-3">
               <Briefcase className="h-4 w-4 text-accent-foreground" />
               <div>
                 <div className="font-medium text-sm">Professional</div>
                 <div className="text-[10px] text-muted-foreground">CRM, outreach, pipeline</div>
               </div>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setPersona("openclaw")} className="gap-3">
+            <DropdownMenuItem onClick={() => handlePersonaSwitch("openclaw")} className="gap-3">
               <Terminal className="h-4 w-4 text-destructive" />
               <div>
                 <div className="font-medium text-sm">OpenClaw</div>
