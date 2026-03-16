@@ -12,8 +12,10 @@ import { toast } from "sonner";
 import {
   CheckCircle, XCircle, Eye, TrendingUp, MessageSquare, AlertTriangle,
   ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3,
-  Lightbulb, Plug, Bot, Mail, Globe, Zap
+  Lightbulb, Plug, Bot, Mail, Globe, Zap, Archive, FolderOpen
 } from "lucide-react";
+import SessionsPanel from "@/components/admin/SessionsPanel";
+import ArtifactsPanel from "@/components/admin/ArtifactsPanel";
 import AppShell from "@/components/AppShell";
 import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
 
