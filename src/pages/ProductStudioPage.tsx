@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   Package, Plus, DollarSign, Eye, MoreHorizontal, Search,
   Sparkles, Clock, Pencil, Trash2, Copy, ExternalLink,
-  TrendingUp, ShoppingCart, BarChart3, FolderPlus, Filter
+  TrendingUp, ShoppingCart, BarChart3, FolderPlus, Filter, Wrench
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
