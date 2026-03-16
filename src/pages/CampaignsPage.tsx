@@ -92,6 +92,9 @@ export default function CampaignsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Influencer Report Generator */}
+      <BatchReportGenerator />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
