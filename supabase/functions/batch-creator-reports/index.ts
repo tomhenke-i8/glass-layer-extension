@@ -86,198 +86,151 @@ const SAMPLE_REPORT_TEMPLATE = `# Creator Intelligence Report
 8. Total Identified Opportunity summary table
 9. About This Report (Glass AI CTA)`;
 
-Deno.serve(async (req) => {
-  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+const CHUNK_SIZE = 3;
+const STALE_PROCESSING_MINUTES = 15;
 
-  try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("Missing auth");
+type BatchTarget = {
+  num: number;
+  name: string;
+  platform: string;
+  subs: string;
+  category: string;
+  tier: string;
+  url: string;
+};
 
-    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-    const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders, "Content-Type": "application/json" },
+  });
 
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
-    const adminClient = createClient(supabaseUrl, serviceKey, {
-      auth: { persistSession: false },
-    });
+const staleCutoffIso = () =>
+  new Date(Date.now() - STALE_PROCESSING_MINUTES * 60 * 1000).toISOString();
 
-    const { data: { user }, error: authErr } = await supabase.auth.getUser();
-    if (authErr || !user) throw new Error("Unauthorized");
+async function markStaleProcessingAsFailed(adminClient: ReturnType<typeof createClient>, userId: string, batchId?: string) {
+  let query = adminClient
+    .from("creator_reports")
+    .update({
+      status: "failed",
+      error_message: `Timed out after ${STALE_PROCESSING_MINUTES} minutes`,
+      completed_at: new Date().toISOString(),
+    })
+    .eq("user_id", userId)
+    .eq("status", "processing")
+    .lt("updated_at", staleCutoffIso());
 
-    const { action = "start", range, batch_id: existingBatchId, custom_targets } = await req.json();
+  if (batchId) {
+    query = query.eq("batch_id", batchId);
+  }
 
-    // ── Action: status — return progress ──
-    if (action === "status") {
-      const { data: reports } = await supabase
+  await query;
+}
+
+async function fetchBatchSummary(adminClient: ReturnType<typeof createClient>, userId: string, batchId: string) {
+  const { data: reports, error } = await adminClient
+    .from("creator_reports")
+    .select("id, influencer_name, influencer_number, status, shared_page_slug, error_message, completed_at")
+    .eq("user_id", userId)
+    .eq("batch_id", batchId)
+    .order("influencer_number");
+
+  if (error) throw error;
+
+  const rows = reports || [];
+  const total = rows.length;
+  const completed = rows.filter((r: any) => r.status === "completed").length;
+  const failed = rows.filter((r: any) => r.status === "failed").length;
+  const processing = rows.filter((r: any) => r.status === "processing").length;
+  const pending = rows.filter((r: any) => r.status === "pending").length;
+
+  return {
+    total,
+    completed,
+    failed,
+    processing,
+    pending,
+    reports: rows,
+  };
+}
+
+async function processTargetChunk(
+  adminClient: ReturnType<typeof createClient>,
+  userId: string,
+  batchId: string,
+  targets: BatchTarget[],
+  firecrawlKey: string,
+  lovableKey: string,
+) {
+  const results: Array<Record<string, unknown>> = [];
+
+  for (const target of targets) {
+    try {
+      console.log(`[batch] Processing #${target.num}: ${target.name}`);
+
+      await adminClient
         .from("creator_reports")
-        .select("id, influencer_name, influencer_number, status, shared_page_slug, error_message, completed_at")
-        .eq("batch_id", existingBatchId || "")
-        .order("influencer_number");
-      
-      const total = reports?.length || 0;
-      const done = reports?.filter((r: any) => r.status === "completed").length || 0;
-      const failed = reports?.filter((r: any) => r.status === "failed").length || 0;
-      const pending = reports?.filter((r: any) => r.status === "pending" || r.status === "processing").length || 0;
+        .update({ status: "processing", error_message: null })
+        .eq("user_id", userId)
+        .eq("batch_id", batchId)
+        .eq("influencer_number", target.num);
 
-      return new Response(JSON.stringify({
-        batch_id: existingBatchId,
-        total,
-        completed: done,
-        failed,
-        pending,
-        reports,
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
+      const scrapeRes = await fetch("https://api.firecrawl.dev/v1/scrape", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${firecrawlKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          url: target.url,
+          formats: ["markdown"],
+          onlyMainContent: true,
+          waitFor: 3000,
+        }),
+      });
 
-    // ── Action: start — create batch and process sequentially ──
-    const batchId = `batch-${Date.now()}-${crypto.randomUUID().slice(0, 6)}`;
-
-    // Build targets: either from custom upload or from hardcoded list
-    let targets: typeof INFLUENCER_LIST;
-    if (custom_targets && Array.isArray(custom_targets) && custom_targets.length > 0) {
-      // Custom uploaded targets — assign sequential numbers starting from 1000 to avoid collision
-      targets = custom_targets.map((t: any, i: number) => ({
-        num: 1000 + i,
-        name: (t.name || "").trim(),
-        platform: (t.platform || "YouTube").trim(),
-        subs: (t.subs || t.subscribers || "Unknown").trim(),
-        category: (t.category || t.niche || "Creator").trim(),
-        tier: "Custom",
-        url: (t.url || t.channel_url || "").trim(),
-      })).filter((t: any) => t.name && t.url);
-
-      if (targets.length === 0) {
-        throw new Error("No valid targets found in uploaded data. Each row needs at least a 'name' and 'url'.");
+      const scrapeText = await scrapeRes.text();
+      if (!scrapeRes.ok) {
+        throw new Error(`Scrape error ${scrapeRes.status}: ${scrapeText.slice(0, 200)}`);
       }
-    } else {
-      const startNum = range?.start || 1;
-      const endNum = range?.end || 50;
-      targets = INFLUENCER_LIST.filter(
-        (i) => i.num >= startNum && i.num <= endNum
-      );
-    }
-
-    if (targets.length === 0) {
-      throw new Error("No influencers found for the given criteria");
-    }
-
-    // Dedup: check which influencer names already have completed/processing reports
-    const { data: existingReports } = await adminClient
-      .from("creator_reports")
-      .select("influencer_name, influencer_number, status")
-      .eq("user_id", user.id)
-      .in("influencer_name", targets.map(t => t.name))
-      .in("status", ["completed", "processing"]);
-
-    const existingNames = new Set((existingReports || []).map((r: any) => r.influencer_name));
-    const newTargets = targets.filter(t => !existingNames.has(t.name));
-
-    if (newTargets.length === 0) {
-      return new Response(JSON.stringify({
-        batch_id: batchId,
-        total: 0,
-        message: "All creators in this batch already have reports",
-        skipped: existingNames.size,
-      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-    }
-
-    // Clean up any old pending/failed rows for these creators before inserting
-    await adminClient
-      .from("creator_reports")
-      .delete()
-      .eq("user_id", user.id)
-      .in("influencer_name", newTargets.map(t => t.name))
-      .in("status", ["pending", "failed"]);
-
-    // Insert new pending rows
-    const pendingRows = newTargets.map((t) => ({
-      user_id: user.id,
-      influencer_name: t.name,
-      influencer_number: t.num,
-      category: t.category,
-      tier: t.tier,
-      platform: t.platform,
-      channel_url: t.url,
-      subscribers: t.subs,
-      status: "pending",
-      batch_id: batchId,
-    }));
-
-    const { error: insertErr } = await adminClient
-      .from("creator_reports")
-      .insert(pendingRows);
-
-    if (insertErr) throw insertErr;
-
-    console.log(`[batch-creator-reports] Created batch ${batchId} with ${newTargets.length} targets (skipped ${existingNums.size} existing)`);
-
-    // Process each target sequentially (to avoid rate limits)
-    const firecrawlKey = Deno.env.get("FIRECRAWL_API_KEY");
-    const lovableKey = Deno.env.get("LOVABLE_API_KEY");
-
-    if (!firecrawlKey || !lovableKey) {
-      throw new Error("Missing required API keys (FIRECRAWL_API_KEY or LOVABLE_API_KEY)");
-    }
-
-    // Process first 3 immediately, rest will be picked up by subsequent calls
-    const immediate = newTargets.slice(0, 3);
-    const results: any[] = [];
-
-    for (const target of immediate) {
+      let scrapeData: any = {};
       try {
-        console.log(`[batch] Processing #${target.num}: ${target.name}`);
+        scrapeData = JSON.parse(scrapeText);
+      } catch {
+        scrapeData = {};
+      }
+      const channelMarkdown = scrapeData?.data?.markdown || scrapeData?.markdown || "";
 
-        // Mark as processing
-        await adminClient
-          .from("creator_reports")
-          .update({ status: "processing" })
-          .eq("batch_id", batchId)
-          .eq("influencer_number", target.num);
+      const searchRes = await fetch("https://api.firecrawl.dev/v1/search", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${firecrawlKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          query: `${target.name} YouTube channel analytics revenue sponsorships audience`,
+          limit: 3,
+        }),
+      });
 
-        // Step 1: Scrape channel
-        const scrapeRes = await fetch("https://api.firecrawl.dev/v1/scrape", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${firecrawlKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            url: target.url,
-            formats: ["markdown"],
-            onlyMainContent: true,
-            waitFor: 3000,
-          }),
-        });
+      const searchText = await searchRes.text();
+      if (!searchRes.ok) {
+        throw new Error(`Search error ${searchRes.status}: ${searchText.slice(0, 200)}`);
+      }
+      let searchData: any = {};
+      try {
+        searchData = JSON.parse(searchText);
+      } catch {
+        searchData = {};
+      }
+      const searchContext = (searchData?.data || [])
+        .map((r: any) => `[${r.title}]: ${r.description || ""}`)
+        .join("\n");
 
-        const scrapeData = await scrapeRes.json();
-        const channelMarkdown = scrapeData?.data?.markdown || scrapeData?.markdown || "";
+      const now = new Date();
+      const dateStr = `${now.toLocaleString("default", { month: "long" })} ${now.getFullYear()}`;
 
-        // Step 2: Search for context
-        const searchRes = await fetch("https://api.firecrawl.dev/v1/search", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${firecrawlKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            query: `${target.name} YouTube channel analytics revenue sponsorships audience`,
-            limit: 3,
-          }),
-        });
-
-        const searchData = await searchRes.json();
-        const searchContext = (searchData?.data || [])
-          .map((r: any) => `[${r.title}]: ${r.description || ""}`)
-          .join("\n");
-
-        // Step 3: Generate report via AI
-        const now = new Date();
-        const dateStr = `${now.toLocaleString("default", { month: "long" })} ${now.getFullYear()}`;
-
-        const prompt = `You are Glass AI's Creator Intelligence engine. Generate a comprehensive, data-driven Creator Intelligence Report.
+      const prompt = `You are Glass AI's Creator Intelligence engine. Generate a comprehensive, data-driven Creator Intelligence Report.
 
 CREATOR: ${target.name}
 CHANNEL URL: ${target.url}
@@ -304,32 +257,31 @@ CRITICAL RULES:
 - Include "About This Report" section: explain this report was generated by Glass AI's Creator Intelligence engine using advanced AI to analyze creator data across YouTube and other platforms. Mention it provides actionable insights for revenue growth, content optimization, and audience engagement — the kind of data-driven strategies typically reserved for large media companies. Include a compelling CTA like "Want to see your full analytics dashboard? Visit glassai.lovable.app to unlock deeper insights and real-time tracking for your brand." Do NOT mention innov8.healthcare in this section.
 - Be specific, not generic — reference their actual content and niche`;
 
-        const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${lovableKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
-            messages: [{ role: "user", content: prompt }],
-          }),
-        });
+      const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${lovableKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          messages: [{ role: "user", content: prompt }],
+        }),
+      });
 
-        if (!aiRes.ok) {
-          const errText = await aiRes.text();
-          throw new Error(`AI error ${aiRes.status}: ${errText.slice(0, 200)}`);
-        }
+      if (!aiRes.ok) {
+        const errText = await aiRes.text();
+        throw new Error(`AI error ${aiRes.status}: ${errText.slice(0, 200)}`);
+      }
 
-        const aiData = await aiRes.json();
-        const reportMarkdown = aiData.choices?.[0]?.message?.content || "";
+      const aiData = await aiRes.json();
+      const reportMarkdown = aiData.choices?.[0]?.message?.content || "";
 
-        if (reportMarkdown.length < 500) {
-          throw new Error("Generated report too short");
-        }
+      if (reportMarkdown.length < 500) {
+        throw new Error("Generated report too short");
+      }
 
-        // Step 4: Generate HTML micro-site
-        const htmlPrompt = `Convert this Creator Intelligence Report into a beautiful, self-contained HTML page.
+      const htmlPrompt = `Convert this Creator Intelligence Report into a beautiful, self-contained HTML page.
 
 REPORT MARKDOWN:
 ${reportMarkdown}
@@ -345,103 +297,282 @@ Requirements:
 - Print-friendly styles
 - Return ONLY the complete HTML document, no markdown fences`;
 
-        const htmlRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${lovableKey}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            model: "google/gemini-2.5-flash",
-            messages: [{ role: "user", content: htmlPrompt }],
-          }),
-        });
+      const htmlRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${lovableKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          messages: [{ role: "user", content: htmlPrompt }],
+        }),
+      });
 
-        if (!htmlRes.ok) throw new Error("HTML generation failed");
-
-        const htmlData = await htmlRes.json();
-        let html = htmlData.choices?.[0]?.message?.content || "";
-        html = html.replace(/^```html?\s*/i, "").replace(/\s*```$/i, "").trim();
-
-        // Step 5: Save to shared_pages
-        const cleanName = target.name.replace(/[^a-zA-Z0-9\s]/g, "").trim();
-        const slugBase = cleanName.toLowerCase().replace(/\s+/g, "-").slice(0, 30);
-        const slug = `audit-${slugBase}-${crypto.randomUUID().slice(0, 6)}`;
-        const title = `Creator Audit — ${cleanName}`;
-
-        const { data: page, error: pageErr } = await adminClient
-          .from("shared_pages")
-          .insert({
-            owner_id: user.id,
-            title,
-            slug,
-            page_type: "creator-audit",
-            content: {
-              html,
-              report_markdown: reportMarkdown,
-              channel_url: target.url,
-              creator_name: cleanName,
-              generated_at: new Date().toISOString(),
-            },
-            is_public: true,
-          })
-          .select("id, slug")
-          .single();
-
-        if (pageErr) throw pageErr;
-
-        // Update creator_reports row
-        await adminClient
-          .from("creator_reports")
-          .update({
-            status: "completed",
-            report_markdown: reportMarkdown,
-            shared_page_id: page.id,
-            shared_page_slug: slug,
-            completed_at: new Date().toISOString(),
-          })
-          .eq("batch_id", batchId)
-          .eq("influencer_number", target.num);
-
-        results.push({ num: target.num, name: target.name, slug, status: "completed" });
-        console.log(`[batch] ✅ #${target.num} ${target.name} → /s/${slug}`);
-
-      } catch (err: any) {
-        console.error(`[batch] ❌ #${target.num} ${target.name}:`, err.message);
-
-        await adminClient
-          .from("creator_reports")
-          .update({
-            status: "failed",
-            error_message: err.message?.slice(0, 500),
-          })
-          .eq("batch_id", batchId)
-          .eq("influencer_number", target.num);
-
-        results.push({ num: target.num, name: target.name, status: "failed", error: err.message });
+      if (!htmlRes.ok) {
+        const errText = await htmlRes.text();
+        throw new Error(`HTML generation failed: ${errText.slice(0, 200)}`);
       }
 
-      // Rate limit pause between creators
-      await new Promise((r) => setTimeout(r, 2000));
+      const htmlData = await htmlRes.json();
+      let html = htmlData.choices?.[0]?.message?.content || "";
+      html = html.replace(/^```html?\s*/i, "").replace(/\s*```$/i, "").trim();
+
+      const cleanName = target.name.replace(/[^a-zA-Z0-9\s]/g, "").trim();
+      const slugBase = cleanName.toLowerCase().replace(/\s+/g, "-").slice(0, 30);
+      const slug = `audit-${slugBase}-${crypto.randomUUID().slice(0, 6)}`;
+      const title = `Creator Audit — ${cleanName}`;
+
+      const { data: page, error: pageErr } = await adminClient
+        .from("shared_pages")
+        .insert({
+          owner_id: userId,
+          title,
+          slug,
+          page_type: "creator-audit",
+          content: {
+            html,
+            report_markdown: reportMarkdown,
+            channel_url: target.url,
+            creator_name: cleanName,
+            generated_at: new Date().toISOString(),
+          },
+          is_public: true,
+        })
+        .select("id, slug")
+        .single();
+
+      if (pageErr) throw pageErr;
+
+      await adminClient
+        .from("creator_reports")
+        .update({
+          status: "completed",
+          report_markdown: reportMarkdown,
+          shared_page_id: page.id,
+          shared_page_slug: slug,
+          completed_at: new Date().toISOString(),
+        })
+        .eq("user_id", userId)
+        .eq("batch_id", batchId)
+        .eq("influencer_number", target.num);
+
+      results.push({ num: target.num, name: target.name, slug, status: "completed" });
+      console.log(`[batch] ✅ #${target.num} ${target.name} → /s/${slug}`);
+    } catch (err: any) {
+      console.error(`[batch] ❌ #${target.num} ${target.name}:`, err.message);
+
+      await adminClient
+        .from("creator_reports")
+        .update({
+          status: "failed",
+          error_message: err.message?.slice(0, 500),
+          completed_at: new Date().toISOString(),
+        })
+        .eq("user_id", userId)
+        .eq("batch_id", batchId)
+        .eq("influencer_number", target.num);
+
+      results.push({
+        num: target.num,
+        name: target.name,
+        status: "failed",
+        error: err.message,
+      });
     }
 
-    return new Response(JSON.stringify({
+    await new Promise((r) => setTimeout(r, 1500));
+  }
+
+  return results;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  try {
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) throw new Error("Missing auth");
+
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const firecrawlKey = Deno.env.get("FIRECRAWL_API_KEY");
+    const lovableKey = Deno.env.get("LOVABLE_API_KEY");
+
+    if (!firecrawlKey || !lovableKey) {
+      throw new Error("Missing required API keys (FIRECRAWL_API_KEY or LOVABLE_API_KEY)");
+    }
+
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const adminClient = createClient(supabaseUrl, serviceKey, {
+      auth: { persistSession: false },
+    });
+
+    const {
+      data: { user },
+      error: authErr,
+    } = await supabase.auth.getUser();
+    if (authErr || !user) throw new Error("Unauthorized");
+
+    const { action = "start", range, batch_id: existingBatchId, custom_targets } = await req.json();
+
+    await markStaleProcessingAsFailed(adminClient, user.id, action === "start" ? undefined : existingBatchId);
+
+    if (action === "status") {
+      if (!existingBatchId) throw new Error("Missing batch_id for status action");
+      const summary = await fetchBatchSummary(adminClient, user.id, existingBatchId);
+      return json({ batch_id: existingBatchId, ...summary });
+    }
+
+    if (action === "continue") {
+      if (!existingBatchId) throw new Error("Missing batch_id for continue action");
+
+      const { data: pendingRows, error: pendingError } = await adminClient
+        .from("creator_reports")
+        .select("influencer_number, influencer_name, platform, subscribers, category, tier, channel_url")
+        .eq("user_id", user.id)
+        .eq("batch_id", existingBatchId)
+        .eq("status", "pending")
+        .order("influencer_number")
+        .limit(CHUNK_SIZE);
+
+      if (pendingError) throw pendingError;
+
+      const targets: BatchTarget[] = (pendingRows || []).map((row: any) => ({
+        num: row.influencer_number,
+        name: row.influencer_name,
+        platform: row.platform || "YouTube",
+        subs: row.subscribers || "Unknown",
+        category: row.category || "Creator",
+        tier: row.tier || "Custom",
+        url: row.channel_url,
+      }));
+
+      const results = await processTargetChunk(
+        adminClient,
+        user.id,
+        existingBatchId,
+        targets,
+        firecrawlKey,
+        lovableKey,
+      );
+
+      const summary = await fetchBatchSummary(adminClient, user.id, existingBatchId);
+
+      return json({
+        batch_id: existingBatchId,
+        processed_now: results.length,
+        results,
+        ...summary,
+      });
+    }
+
+    const batchId = `batch-${Date.now()}-${crypto.randomUUID().slice(0, 6)}`;
+
+    let targets: BatchTarget[];
+    if (custom_targets && Array.isArray(custom_targets) && custom_targets.length > 0) {
+      targets = custom_targets
+        .map((t: any, i: number) => ({
+          num: 1000 + i,
+          name: (t.name || "").trim(),
+          platform: (t.platform || "YouTube").trim(),
+          subs: (t.subs || t.subscribers || "Unknown").trim(),
+          category: (t.category || t.niche || "Creator").trim(),
+          tier: "Custom",
+          url: (t.url || t.channel_url || "").trim(),
+        }))
+        .filter((t) => t.name && t.url);
+
+      if (targets.length === 0) {
+        throw new Error("No valid targets found in uploaded data. Each row needs at least a 'name' and 'url'.");
+      }
+    } else {
+      const startNum = range?.start || 1;
+      const endNum = range?.end || 50;
+      targets = INFLUENCER_LIST.filter((i) => i.num >= startNum && i.num <= endNum).map((t) => ({
+        num: t.num,
+        name: t.name,
+        platform: t.platform,
+        subs: t.subs,
+        category: t.category,
+        tier: t.tier,
+        url: t.url,
+      }));
+    }
+
+    if (targets.length === 0) throw new Error("No influencers found for the given criteria");
+
+    const { data: existingReports } = await adminClient
+      .from("creator_reports")
+      .select("influencer_name, status")
+      .eq("user_id", user.id)
+      .in("influencer_name", targets.map((t) => t.name))
+      .in("status", ["completed", "processing"]);
+
+    const existingNames = new Set((existingReports || []).map((r: any) => r.influencer_name));
+    const newTargets = targets.filter((t) => !existingNames.has(t.name));
+
+    if (newTargets.length === 0) {
+      return json({
+        batch_id: batchId,
+        total: 0,
+        message: "All creators in this batch already have reports",
+        skipped: existingNames.size,
+      });
+    }
+
+    await adminClient
+      .from("creator_reports")
+      .delete()
+      .eq("user_id", user.id)
+      .in("influencer_name", newTargets.map((t) => t.name))
+      .in("status", ["pending", "failed"]);
+
+    const pendingRows = newTargets.map((t) => ({
+      user_id: user.id,
+      influencer_name: t.name,
+      influencer_number: t.num,
+      category: t.category,
+      tier: t.tier,
+      platform: t.platform,
+      channel_url: t.url,
+      subscribers: t.subs,
+      status: "pending",
+      batch_id: batchId,
+    }));
+
+    const { error: insertErr } = await adminClient.from("creator_reports").insert(pendingRows);
+    if (insertErr) throw insertErr;
+
+    const immediate = newTargets.slice(0, CHUNK_SIZE);
+    const results = await processTargetChunk(
+      adminClient,
+      user.id,
+      batchId,
+      immediate,
+      firecrawlKey,
+      lovableKey,
+    );
+
+    const summary = await fetchBatchSummary(adminClient, user.id, batchId);
+
+    return json({
       batch_id: batchId,
       total: newTargets.length,
-      processed: immediate.length,
-      remaining: newTargets.length - immediate.length,
-      skipped: existingNums.size,
+      processed_now: results.length,
+      skipped: existingNames.size,
       results,
-      message: newTargets.length > 3
-        ? `Processing first 3 of ${newTargets.length}. Call again with action:"continue" and batch_id:"${batchId}" to process more.`
-        : "Batch complete",
-    }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
-
+      ...summary,
+      message:
+        summary.pending > 0
+          ? `Processed ${results.length} now. Continue calling with action:"continue" until pending is 0.`
+          : "Batch complete",
+    });
   } catch (err: any) {
     console.error("[batch-creator-reports] Error:", err);
-    return new Response(
-      JSON.stringify({ error: err.message }),
-      { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-    );
+    return json({ error: err.message }, 400);
   }
 });
