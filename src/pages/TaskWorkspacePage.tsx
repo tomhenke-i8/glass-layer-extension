@@ -223,7 +223,7 @@ export default function TaskWorkspacePage() {
       // Extract steps from content
       const content = data.content as any;
       if (content?.artifact?.sections) {
-        setSteps(content.artifact.sections.map((s: any) => `${s.heading}: ${s.content?.slice(0, 120)}...`));
+        setSteps(content.artifact.sections.map((s: any) => `${s.heading}: ${s.content}`));
       } else if (content?.items) {
         setSteps(content.items.map((item: any) => item.text));
       } else if (Array.isArray(content)) {
