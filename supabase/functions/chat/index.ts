@@ -111,10 +111,22 @@ function classifyMessage(message: string): ChatSignal[] {
     }
   }
 
+  // Check capability gaps (requests beyond Glass AI's current framework)
+  for (const p of CAPABILITY_GAP_PATTERNS) {
+    if (p.test(message)) {
+      signals.push({
+        signal_type: 'capability_gap',
+        signal_value: trimmed,
+        source_message: trimmed,
+        confidence: 0.75,
+        metadata: { matched_pattern: p.source },
+      });
+      break;
+    }
+  }
+
   return signals;
 }
-
-async function logSignals(supabase: any, userId: string, signals: ChatSignal[]) {
   if (signals.length === 0) return;
   const rows = signals.map(s => ({ user_id: userId, ...s }));
   try {
