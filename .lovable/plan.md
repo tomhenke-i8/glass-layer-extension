@@ -70,40 +70,35 @@ Glass AI — Consumer-friendly autonomous AI agent that turns "what you're tryin
 ---
 
 ### Sprint 8A: Real AI Generation (the "60-second magic trick")
-**Status: 🔲 Next up**
+**Status: ✅ Complete**
 
-The Co-Creation flow currently collects answers and shows a storyboard preview.
-It needs to produce a REAL, functional, shareable output using AI generation.
+- [x] **Wire Co-Creation → Lovable AI backend**
+  - `generate-micro-site` edge function takes Co-Creation answers + template type
+  - Uses tiered AI models via Lovable AI gateway
+  - Returns rendered HTML that gets saved as a shareable page
+  - Both CoCreationFlow (wizard) AND CoCreationChat (conversational) now call this
 
-- [ ] **Wire Co-Creation → Lovable AI backend**
-  - New edge function `generate-micro-site` that takes Co-Creation answers + template type
-  - Uses Gemini 2.5 Pro to generate complete HTML/CSS for the micro-site
-  - Returns rendered output that can be previewed in-app
-  - Storyboard remains as fast preview; "Launch" triggers real generation
-
-- [ ] **Tiered generation quality**
-  - Free tier: Gemini Flash (fast, good enough for most tasks)
+- [x] **Tiered generation quality**
+  - Free tier: Gemini Flash Lite (fast, good enough for most tasks)
+  - Starter tier: Gemini Flash (balanced quality)
   - Pro tier: Gemini Pro (higher quality, more polish)
   - Premium: GPT-5 (best quality, especially for text-heavy outputs)
-  - User sees "Upgrade for higher quality" nudge, not a paywall
+  - User sees quality badge + "Upgrade for Pro quality" nudge after generation
 
-- [ ] **Video creation for the influencer angle**
-  - Co-Creation → storyboard → WebM render (existing videoRenderer.ts)
-  - AI writes the script, picks transitions, generates captions
-  - Free: basic templates. Pro: custom styles. Premium: photo-realistic
-  - Target audience: young creators who want YouTube/TikTok content
-
-- [ ] **"Wait, what?" capability suggestions during co-creation**
-  - After user answers questions, AI proactively suggests power-ups:
-    - "Want me to text guests the invite link?" (SMS)
-    - "Should I email this to your family?" (email)
-    - "You can call me to update this anytime" (voice)
+- [x] **"Wait, what?" capability suggestions during co-creation**
+  - After user answers questions, AI proactively suggests power-ups
+  - SMS invites, email blast, voice messages, auto-reminders, calendar sync, social share, gift registry
   - Contextual — only suggests relevant channels for the task type
+
+- [ ] **Video creation for the influencer angle** (deferred to 8D)
+  - Co-Creation → storyboard → WebM render (existing videoRenderer.ts)
+  - Basic text-card frames work; AI image generation per scene pending
+  - Target audience: young creators who want YouTube/TikTok content
 
 ---
 
 ### Sprint 8B: The Shareable Link (the viral object)
-**Status: 🔲 Planned**
+**Status: ✅ Complete**
 
 Every output needs a real, live URL that recipients can open.
 

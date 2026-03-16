@@ -13,7 +13,8 @@ import {
   Send, Sparkles, Loader2, ArrowLeft, Eye, Rocket,
   ChevronRight, RotateCcw, Film, Music, Image, FileText,
   BookOpen, Layout, MessageCircle, Check, Pencil, Plus,
-  Trash2, GripVertical, Copy, ExternalLink, Share2
+  Trash2, GripVertical, Copy, ExternalLink, Share2,
+  Crown, Zap
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -269,6 +270,7 @@ export default function CoCreationChat({
   const [isLoading, setIsLoading] = useState(false);
   const [currentArtifact, setCurrentArtifact] = useState<CreationArtifact | null>(null);
   const [launching, setLaunching] = useState(false);
+  const [launchResult, setLaunchResult] = useState<{ slug: string; tier: string; model: string } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const conversationRef = useRef<{ role: string; content: string }[]>([]);
@@ -387,23 +389,40 @@ export default function CoCreationChat({
     setLaunching(true);
 
     try {
-      // Save creation to DB
-      await (supabase.from("user_creations") as any).insert({
-        user_id: user.id,
-        title: currentArtifact.title,
-        creation_type: currentArtifact.type,
-        content: {
-          artifact: currentArtifact,
-          conversation: messages.map(m => ({ role: m.role, content: m.content })),
+      toast.info("Generating your live page with AI — this takes ~15 seconds…", { duration: 12000 });
+
+      const { data, error } = await supabase.functions.invoke("generate-micro-site", {
+        body: {
+          template_id: currentArtifact.type,
+          template_name: currentArtifact.title,
+          answers: currentArtifact.metadata || {},
+          preview: {
+            title: currentArtifact.title,
+            subtitle: currentArtifact.purpose,
+            style: currentArtifact.style || "elegant",
+            suggestedColors: "modern gradient",
+            sections: currentArtifact.sections.map(s => ({
+              heading: s.heading,
+              content: s.content,
+            })),
+          },
+          capabilities: [],
         },
-        metadata: { ...currentArtifact.metadata, style: currentArtifact.style },
-        status: "draft",
       });
 
-      toast.success("Creation saved! Generating output...");
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setLaunchResult({
+        slug: data.slug,
+        tier: data.tier || "free",
+        model: data.model || "unknown",
+      });
+
+      toast.success("Your page is live! 🚀");
       onComplete(currentArtifact);
     } catch (err: any) {
-      toast.error("Failed to save creation");
+      toast.error(err?.message || "Failed to generate page. Try again!");
     } finally {
       setLaunching(false);
     }
@@ -423,7 +442,33 @@ export default function CoCreationChat({
           <TypeIcon className="h-4 w-4 text-primary" />
           <span className="text-sm font-semibold text-foreground">Creating: {creationLabel}</span>
         </div>
-        {currentArtifact && allApproved && (
+        {launchResult ? (
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="text-[10px] gap-1">
+              <Zap className="h-2.5 w-2.5" />
+              {launchResult.tier === "free" ? "Standard" : launchResult.tier} quality
+            </Badge>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1 text-xs"
+              onClick={() => window.open(`/s/${launchResult.slug}`, "_blank")}
+            >
+              <ExternalLink className="h-3 w-3" /> View page
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-8 w-8 p-0"
+              onClick={() => {
+                navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
+                toast.success("Link copied!");
+              }}
+            >
+              <Copy className="h-3 w-3" />
+            </Button>
+          </div>
+        ) : currentArtifact && allApproved ? (
           <Button size="sm" className="gap-1.5 text-xs" onClick={handleLaunch} disabled={launching}>
             {launching ? (
               <><Loader2 className="h-3 w-3 animate-spin" /> Generating...</>
@@ -431,8 +476,21 @@ export default function CoCreationChat({
               <><Rocket className="h-3 w-3" /> Generate &amp; Publish</>
             )}
           </Button>
-        )}
+        ) : null}
       </div>
+
+      {/* Tier upgrade nudge */}
+      {launchResult && launchResult.tier === "free" && (
+        <div className="px-4 py-2 bg-primary/5 border-b border-primary/10 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Crown className="h-3.5 w-3.5 text-primary" />
+            <span>This was generated with <strong className="text-foreground">Standard</strong> quality.</span>
+          </div>
+          <Button size="sm" variant="ghost" className="text-xs text-primary gap-1 h-7" onClick={() => window.location.href = "/plans"}>
+            <Sparkles className="h-3 w-3" /> Upgrade for Pro quality
+          </Button>
+        </div>
+      )}
 
       {/* Content area — chat + artifact side by side on larger screens */}
       <div className="flex-1 flex overflow-hidden">
