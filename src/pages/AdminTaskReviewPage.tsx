@@ -232,7 +232,7 @@ export default function AdminTaskReviewPage() {
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
           <Card className="border-orange-500/30 bg-orange-500/5">
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-orange-500">{pendingSubmissions.length}</div>
@@ -261,6 +261,12 @@ export default function AdminTaskReviewPage() {
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-yellow-500">{signalStats.bugReports}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><AlertTriangle className="h-3 w-3" /> Bugs</div>
+            </CardContent>
+          </Card>
+          <Card className="border-purple-500/30 bg-purple-500/5">
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-purple-500">{signalStats.capabilityGaps}</div>
+              <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Lightbulb className="h-3 w-3" /> Capability Gaps</div>
             </CardContent>
           </Card>
         </div>
