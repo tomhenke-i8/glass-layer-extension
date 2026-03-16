@@ -187,6 +187,9 @@ export default function ProductStudioPage() {
             <TabsTrigger value="products" className="gap-1.5">
               <Package className="h-3.5 w-3.5" /> Products
             </TabsTrigger>
+            <TabsTrigger value="builder" className="gap-1.5">
+              <Wrench className="h-3.5 w-3.5" /> Builder
+            </TabsTrigger>
             <TabsTrigger value="sales" className="gap-1.5">
               <BarChart3 className="h-3.5 w-3.5" /> Sales
             </TabsTrigger>
