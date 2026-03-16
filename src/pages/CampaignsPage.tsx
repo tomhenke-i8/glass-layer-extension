@@ -1,5 +1,6 @@
 import { useState } from "react";
 import CampaignTemplateLibrary from "@/components/campaigns/CampaignTemplateLibrary";
+import BatchReportGenerator from "@/components/campaigns/BatchReportGenerator";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
