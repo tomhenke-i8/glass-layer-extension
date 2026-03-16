@@ -139,7 +139,7 @@ function getDefaultTasks() {
     { title: "Marketplace seeded with 3+ templates", category: "product", priority: "medium", done: true },
     { title: "Workflow presets configured", category: "product", priority: "medium", done: true },
     { title: "Creator Audit agent task (scalable per-creator reports)", category: "product", priority: "medium", done: true, notes: "creator-audit edge fn → Firecrawl + Gemini Flash → micro-site" },
-    { title: "Stripe billing plans activated", category: "billing", priority: "medium", done: true, notes: "Starter $29, Pro $59, Power $99 — live in Stripe" },
+    { title: "Stripe billing plans activated", category: "billing", priority: "medium", done: true, notes: "Starter $29, Pro $59, Turnkey $99 — live in Stripe" },
     { title: "Privacy policy & ToS pages live", category: "legal", priority: "medium", done: true },
     { title: "Patent Pending notice on website", category: "legal", priority: "medium", done: true },
     { title: "Product specs page published", category: "product", priority: "medium", done: true },
