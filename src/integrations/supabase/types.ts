@@ -1056,6 +1056,72 @@ export type Database = {
           },
         ]
       }
+      creator_reports: {
+        Row: {
+          batch_id: string | null
+          category: string | null
+          channel_url: string | null
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          influencer_name: string
+          influencer_number: number | null
+          platform: string | null
+          report_markdown: string | null
+          shared_page_id: string | null
+          shared_page_slug: string | null
+          status: string
+          subscribers: string | null
+          tier: string | null
+          updated_at: string
+          user_id: string
+          website_url: string | null
+        }
+        Insert: {
+          batch_id?: string | null
+          category?: string | null
+          channel_url?: string | null
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          influencer_name: string
+          influencer_number?: number | null
+          platform?: string | null
+          report_markdown?: string | null
+          shared_page_id?: string | null
+          shared_page_slug?: string | null
+          status?: string
+          subscribers?: string | null
+          tier?: string | null
+          updated_at?: string
+          user_id: string
+          website_url?: string | null
+        }
+        Update: {
+          batch_id?: string | null
+          category?: string | null
+          channel_url?: string | null
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          influencer_name?: string
+          influencer_number?: number | null
+          platform?: string | null
+          report_markdown?: string | null
+          shared_page_id?: string | null
+          shared_page_slug?: string | null
+          status?: string
+          subscribers?: string | null
+          tier?: string | null
+          updated_at?: string
+          user_id?: string
+          website_url?: string | null
+        }
+        Relationships: []
+      }
       daily_reports: {
         Row: {
           created_at: string
