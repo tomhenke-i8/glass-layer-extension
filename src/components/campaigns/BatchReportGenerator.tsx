@@ -154,15 +154,12 @@ export default function BatchReportGenerator() {
     setActiveBatchId(inFlight[0].batch_id);
   }, [reports, activeBatchId]);
 
+  // Monitor batch progress — server-side cron handles continuation now,
+  // so we just poll for status updates and detect completion
   useEffect(() => {
     if (!activeBatchId) return;
 
-    let cancelled = false;
-
     const tick = async () => {
-      if (cancelled || autoAdvanceRef.current) return;
-      autoAdvanceRef.current = true;
-
       try {
         const { data: statusData, error: statusError } = await supabase.functions.invoke("batch-creator-reports", {
           body: { action: "status", batch_id: activeBatchId },
@@ -175,32 +172,21 @@ export default function BatchReportGenerator() {
         const completed = Number(statusData?.completed ?? 0);
         const failed = Number(statusData?.failed ?? 0);
 
-        if (pending > 0 && processing === 0) {
-          const { error: continueError } = await supabase.functions.invoke("batch-creator-reports", {
-            body: { action: "continue", batch_id: activeBatchId },
-          });
-          if (continueError) throw continueError;
-          queryClient.invalidateQueries({ queryKey: ["creator-reports"] });
-          return;
-        }
+        queryClient.invalidateQueries({ queryKey: ["creator-reports"] });
 
         if (total > 0 && pending === 0 && processing === 0 && completed + failed >= total) {
           setActiveBatchId(null);
           toast.success(`Batch finished: ${completed} completed, ${failed} failed`);
-          queryClient.invalidateQueries({ queryKey: ["creator-reports"] });
         }
       } catch (error) {
-        console.error("batch auto-advance failed", error);
-      } finally {
-        autoAdvanceRef.current = false;
+        console.error("batch status poll failed", error);
       }
     };
 
     tick();
-    const interval = window.setInterval(tick, 10000);
+    const interval = window.setInterval(tick, 15000);
 
     return () => {
-      cancelled = true;
       window.clearInterval(interval);
     };
   }, [activeBatchId, queryClient]);
