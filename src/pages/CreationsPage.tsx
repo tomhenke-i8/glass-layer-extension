@@ -258,12 +258,12 @@ export default function CreationsPage() {
                           >
                             <Copy className="h-3.5 w-3.5" /> Copy Link
                           </DropdownMenuItem>
-                          {creation.share_url && (
+                          {(creation.share_url || creation.shared_page_id) && (
                             <DropdownMenuItem
                               className="gap-2 text-xs"
-                              onClick={() => window.open(creation.share_url, "_blank")}
+                              onClick={() => window.open(getShareUrl(creation), "_blank")}
                             >
-                              <ExternalLink className="h-3.5 w-3.5" /> Open Link
+                              <ExternalLink className="h-3.5 w-3.5" /> Open Live Page
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuSeparator />
