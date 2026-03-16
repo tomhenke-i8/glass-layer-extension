@@ -12,8 +12,10 @@ import { toast } from "sonner";
 import {
   CheckCircle, XCircle, Eye, TrendingUp, MessageSquare, AlertTriangle,
   ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3,
-  Lightbulb, Plug, Bot, Mail, Globe, Zap
+  Lightbulb, Plug, Bot, Mail, Globe, Zap, Archive, FolderOpen
 } from "lucide-react";
+import SessionsPanel from "@/components/admin/SessionsPanel";
+import ArtifactsPanel from "@/components/admin/ArtifactsPanel";
 import AppShell from "@/components/AppShell";
 import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
 
@@ -272,12 +274,18 @@ export default function AdminTaskReviewPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-5 w-full max-w-2xl">
+          <TabsList className="grid grid-cols-7 w-full max-w-3xl">
             <TabsTrigger value="submissions">
               Submissions {pendingSubmissions.length > 0 && <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingSubmissions.length}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="pipeline" className="gap-1">
-              <Lightbulb className="h-3.5 w-3.5" /> Pipeline {signalStats.capabilityGaps > 0 && <Badge variant="secondary" className="ml-1 h-5 px-1.5">{signalStats.capabilityGaps}</Badge>}
+              <Lightbulb className="h-3.5 w-3.5" /> Pipeline
+            </TabsTrigger>
+            <TabsTrigger value="sessions" className="gap-1">
+              <Archive className="h-3.5 w-3.5" /> Sessions
+            </TabsTrigger>
+            <TabsTrigger value="artifacts" className="gap-1">
+              <FolderOpen className="h-3.5 w-3.5" /> Artifacts
             </TabsTrigger>
             <TabsTrigger value="audit" className="gap-1">
               <FlaskConical className="h-3.5 w-3.5" /> Audit
@@ -438,6 +446,16 @@ export default function AdminTaskReviewPage() {
                 </Card>
               </>
             )}
+          </TabsContent>
+
+          {/* ─── Sessions Tab ─── */}
+          <TabsContent value="sessions">
+            <SessionsPanel />
+          </TabsContent>
+
+          {/* ─── Artifacts Tab ─── */}
+          <TabsContent value="artifacts">
+            <ArtifactsPanel />
           </TabsContent>
 
           {/* ─── Batch Audit Tab ─── */}
