@@ -62,6 +62,15 @@ export async function checkUnsavedSession(): Promise<UnsavedCheck | null> {
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return null;
 
+  // First, auto-archive any missed sessions
+  try {
+    await supabase.functions.invoke("session-archive", {
+      body: { action: "auto_session_start" },
+    });
+  } catch (e) {
+    console.warn("Auto session start failed (non-critical):", e);
+  }
+
   const { data, error } = await supabase.functions.invoke("session-archive", {
     body: { action: "check_unsaved" },
   });
