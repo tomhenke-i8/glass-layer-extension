@@ -1,5 +1,6 @@
 import { useState } from "react";
 import CampaignTemplateLibrary from "@/components/campaigns/CampaignTemplateLibrary";
+import BatchReportGenerator from "@/components/campaigns/BatchReportGenerator";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -91,6 +92,9 @@ export default function CampaignsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Influencer Report Generator */}
+      <BatchReportGenerator />
+
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
