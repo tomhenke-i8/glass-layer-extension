@@ -144,8 +144,11 @@ Glass AI is an **AI-powered browser copilot and sales acceleration platform** th
 | Admin Analytics | `/analytics`, `AdminAnalyticsPage.tsx` | ✅ Live | Admin-level usage analytics | — |
 | Daily Synthesis | `daily-synthesis` function | ✅ Live | AI-generated daily activity summaries | — |
 | Scribe Activity | `ScribeActivity.tsx` | ✅ Live | Tracks what the AI captured during browsing | — |
+| Chat Signal Classification | `chat` edge function, `chat_signals` table | ✅ Live | Real-time classification of user messages into sentiment, feature requests, support requests, and bug reports | Intercom AI, Zendesk |
+| Capability Gap Tracking | `chat` edge function, `chat_signals` table | ✅ Live | Auto-detects when users request capabilities beyond Glass AI's current framework (e.g., build apps, send real emails, integrate APIs) and logs them as product development signals | No direct comparable |
+| Task Audit System | `/admin/tasks`, `AdminTaskReviewPage.tsx`, `batch-task-audit` function | ✅ Live | Batch audit runner that tests task library inputs vs AI outputs with alignment scoring | No direct comparable |
 
-**Edge Functions:** `daily-report`, `daily-synthesis`, `scheduled-daily-reports`
+**Edge Functions:** `daily-report`, `daily-synthesis`, `scheduled-daily-reports`, `batch-task-audit`
 
 ---
 
