@@ -5,6 +5,7 @@ import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import ReportGate from "@/components/storefront/ReportGate";
 
 export default function SharedPageView() {
   const { slug } = useParams<{ slug: string }>();
