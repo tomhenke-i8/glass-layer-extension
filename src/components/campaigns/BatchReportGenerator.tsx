@@ -70,16 +70,16 @@ export default function BatchReportGenerator() {
   const [csvText, setCsvText] = useState("");
   const [parsedCreators, setParsedCreators] = useState<ParsedCreator[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const autoAdvanceRef = useRef(false);
 
-  // Fetch existing reports
-  const { data: reports = [], isLoading: loadingReports } = useQuery({
+  const { data: reports = [] } = useQuery({
     queryKey: ["creator-reports", user?.id],
     queryFn: async () => {
       if (!user) return [];
       const { data, error } = await supabase
         .from("creator_reports")
         .select("*")
-        .order("influencer_number");
+        .order("created_at", { ascending: false });
       if (error) throw error;
       return data || [];
     },
@@ -96,6 +96,7 @@ export default function BatchReportGenerator() {
         if (error) throw error;
         return data;
       }
+
       const [start, end] = range.split("-").map(Number);
       const { data, error } = await supabase.functions.invoke("batch-creator-reports", {
         body: { action: "start", range: { start, end } },
@@ -146,11 +147,75 @@ export default function BatchReportGenerator() {
     }
   };
 
-  const totalReports = reports.length;
-  const completedReports = reports.filter((r: any) => r.status === "completed").length;
-  const failedReports = reports.filter((r: any) => r.status === "failed").length;
-  const processingReports = reports.filter((r: any) => r.status === "processing").length;
-  const progress = totalReports > 0 ? Math.round((completedReports / totalReports) * 100) : 0;
+  useEffect(() => {
+    if (activeBatchId || reports.length === 0) return;
+    const inFlight = reports.filter((r: any) => ["pending", "processing"].includes(r.status) && r.batch_id);
+    if (inFlight.length === 0) return;
+    setActiveBatchId(inFlight[0].batch_id);
+  }, [reports, activeBatchId]);
+
+  useEffect(() => {
+    if (!activeBatchId) return;
+
+    let cancelled = false;
+
+    const tick = async () => {
+      if (cancelled || autoAdvanceRef.current) return;
+      autoAdvanceRef.current = true;
+
+      try {
+        const { data: statusData, error: statusError } = await supabase.functions.invoke("batch-creator-reports", {
+          body: { action: "status", batch_id: activeBatchId },
+        });
+        if (statusError) throw statusError;
+
+        const pending = Number(statusData?.pending ?? 0);
+        const processing = Number(statusData?.processing ?? 0);
+        const total = Number(statusData?.total ?? 0);
+        const completed = Number(statusData?.completed ?? 0);
+        const failed = Number(statusData?.failed ?? 0);
+
+        if (pending > 0 && processing === 0) {
+          const { error: continueError } = await supabase.functions.invoke("batch-creator-reports", {
+            body: { action: "continue", batch_id: activeBatchId },
+          });
+          if (continueError) throw continueError;
+          queryClient.invalidateQueries({ queryKey: ["creator-reports"] });
+          return;
+        }
+
+        if (total > 0 && pending === 0 && processing === 0 && completed + failed >= total) {
+          setActiveBatchId(null);
+          toast.success(`Batch finished: ${completed} completed, ${failed} failed`);
+          queryClient.invalidateQueries({ queryKey: ["creator-reports"] });
+        }
+      } catch (error) {
+        console.error("batch auto-advance failed", error);
+      } finally {
+        autoAdvanceRef.current = false;
+      }
+    };
+
+    tick();
+    const interval = window.setInterval(tick, 10000);
+
+    return () => {
+      cancelled = true;
+      window.clearInterval(interval);
+    };
+  }, [activeBatchId, queryClient]);
+
+  const visibleReports = activeBatchId
+    ? reports.filter((r: any) => r.batch_id === activeBatchId)
+    : reports;
+
+  const totalReports = visibleReports.length;
+  const completedReports = visibleReports.filter((r: any) => r.status === "completed").length;
+  const failedReports = visibleReports.filter((r: any) => r.status === "failed").length;
+  const processingReports = visibleReports.filter((r: any) => r.status === "processing").length;
+  const pendingReports = visibleReports.filter((r: any) => r.status === "pending").length;
+  const doneReports = completedReports + failedReports;
+  const progress = totalReports > 0 ? Math.round((doneReports / totalReports) * 100) : 0;
 
   const canStart = tab === "preset" || (tab === "custom" && parsedCreators.length > 0);
 
@@ -171,26 +236,26 @@ export default function BatchReportGenerator() {
           </div>
           <Badge variant="outline" className="gap-1">
             <Users className="h-3 w-3" />
-            {completedReports}/{totalReports || "—"} generated
+            {doneReports}/{totalReports || "—"} finished
           </Badge>
         </div>
       </CardHeader>
 
       <CardContent className="space-y-4">
-        {/* Progress bar */}
         {totalReports > 0 && (
           <div className="space-y-1.5">
             <div className="flex justify-between text-xs text-muted-foreground">
-              <span>{completedReports} completed • {failedReports} failed • {processingReports} processing</span>
+              <span>
+                {completedReports} completed • {failedReports} failed • {processingReports} processing • {pendingReports} pending
+              </span>
               <span>{progress}%</span>
             </div>
             <Progress value={progress} className="h-2" />
           </div>
         )}
 
-        {/* Source tabs */}
         <Tabs value={tab} onValueChange={setTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-2">
+          <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="preset" className="gap-1.5 text-xs">
               <Users className="h-3.5 w-3.5" />
               Preset List
@@ -219,12 +284,12 @@ export default function BatchReportGenerator() {
             <div className="space-y-2">
               <div className="flex items-center justify-between">
                 <p className="text-xs text-muted-foreground">
-                  Upload a CSV or paste it below. Required columns: <code className="bg-muted px-1 rounded">name</code>, <code className="bg-muted px-1 rounded">url</code>
+                  Upload a CSV or paste it below. Required columns: <code className="rounded bg-muted px-1">name</code>, <code className="rounded bg-muted px-1">url</code>
                 </p>
                 <Button
                   variant="ghost"
                   size="sm"
-                  className="h-7 text-xs gap-1"
+                  className="h-7 gap-1 text-xs"
                   onClick={() => {
                     const blob = new Blob([SAMPLE_CSV], { type: "text/csv" });
                     const a = document.createElement("a");
@@ -264,10 +329,8 @@ export default function BatchReportGenerator() {
               />
 
               {parsedCreators.length > 0 && (
-                <div className="rounded-lg bg-muted/30 px-3 py-2 space-y-1">
-                  <p className="text-xs font-medium text-foreground">
-                    ✅ {parsedCreators.length} creators parsed
-                  </p>
+                <div className="space-y-1 rounded-lg bg-muted/30 px-3 py-2">
+                  <p className="text-xs font-medium text-foreground">✅ {parsedCreators.length} creators parsed</p>
                   <div className="flex flex-wrap gap-1.5">
                     {parsedCreators.slice(0, 8).map((c, i) => (
                       <Badge key={i} variant="secondary" className="text-[10px]">
@@ -286,67 +349,64 @@ export default function BatchReportGenerator() {
           </TabsContent>
         </Tabs>
 
-        {/* Generate button */}
         <Button
           onClick={() => startBatch.mutate()}
-          disabled={startBatch.isPending || processingReports > 0 || !canStart}
+          disabled={startBatch.isPending || !!activeBatchId || !canStart}
           className="w-full gap-2"
         >
-          {startBatch.isPending || processingReports > 0 ? (
+          {startBatch.isPending || !!activeBatchId ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
             <Zap className="h-4 w-4" />
           )}
-          {processingReports > 0
+          {activeBatchId
             ? "Generating..."
             : tab === "custom" && parsedCreators.length > 0
               ? `Generate ${parsedCreators.length} Reports`
               : "Generate Reports"}
         </Button>
 
-        {/* Report list */}
-        {reports.length > 0 && (
-          <div className="space-y-1.5 max-h-[400px] overflow-y-auto">
-            {reports.map((report: any) => (
-              <div
-                key={report.id}
-                className="flex items-center justify-between px-3 py-2 rounded-lg bg-muted/30 hover:bg-muted/50 transition-colors"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  {STATUS_ICONS[report.status] || STATUS_ICONS.pending}
-                  <span className="text-xs font-medium text-muted-foreground w-6">
-                    #{report.influencer_number}
-                  </span>
-                  <span className="text-sm font-medium truncate">
-                    {report.influencer_name}
-                  </span>
-                  {report.tier && (
-                    <Badge variant="outline" className="text-[10px] px-1.5 py-0">
-                      {report.tier}
-                    </Badge>
-                  )}
-                </div>
+        {visibleReports.length > 0 && (
+          <div className="max-h-[400px] space-y-1.5 overflow-y-auto">
+            {visibleReports
+              .slice()
+              .sort((a: any, b: any) => (a.influencer_number ?? 0) - (b.influencer_number ?? 0))
+              .map((report: any) => (
+                <div
+                  key={report.id}
+                  className="flex items-center justify-between rounded-lg bg-muted/30 px-3 py-2 transition-colors hover:bg-muted/50"
+                >
+                  <div className="flex min-w-0 items-center gap-2.5">
+                    {STATUS_ICONS[report.status] || STATUS_ICONS.pending}
+                    <span className="w-6 text-xs font-medium text-muted-foreground">#{report.influencer_number}</span>
+                    <span className="truncate text-sm font-medium">{report.influencer_name}</span>
+                    {report.tier && (
+                      <Badge variant="outline" className="px-1.5 py-0 text-[10px]">
+                        {report.tier}
+                      </Badge>
+                    )}
+                  </div>
 
-                <div className="flex items-center gap-2">
-                  {report.status === "failed" && report.error_message && (
-                    <span className="text-[10px] text-destructive truncate max-w-[150px]" title={report.error_message}>
-                      {report.error_message}
-                    </span>
-                  )}
-                  {report.status === "completed" && report.shared_page_slug && (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-7 gap-1 text-xs"
-                      onClick={() => window.open(`/s/${report.shared_page_slug}`, "_blank")}
-                    >
-                      <ExternalLink className="h-3 w-3" />
-                      View
-                    </Button>
-                  )}
+                  <div className="flex items-center gap-2">
+                    {report.status === "failed" && report.error_message && (
+                      <span className="max-w-[150px] truncate text-[10px] text-destructive" title={report.error_message}>
+                        {report.error_message}
+                      </span>
+                    )}
+                    {report.status === "completed" && report.shared_page_slug && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-7 gap-1 text-xs"
+                        onClick={() => window.open(`/s/${report.shared_page_slug}`, "_blank")}
+                      >
+                        <ExternalLink className="h-3 w-3" />
+                        View
+                      </Button>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              ))}
           </div>
         )}
       </CardContent>
