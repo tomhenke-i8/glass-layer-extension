@@ -120,6 +120,7 @@ const App = () => (
               <Route path="/session-archives" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionArchivePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/admin/task-review" element={<ProtectedRoute><ErrorBoundary><AdminTaskReviewPage /></ErrorBoundary></ProtectedRoute>} />
               <Route path="/task-workspace" element={<ProtectedRoute><AppShell><ErrorBoundary><TaskWorkspacePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/career" element={<BrowsableRoute><AppShell><ErrorBoundary><CareerIntelligencePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
