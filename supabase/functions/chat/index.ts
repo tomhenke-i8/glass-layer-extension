@@ -206,6 +206,62 @@ ${pageInfo}
 Available documents that can be generated as PDF:
 ${docList}
 
+─── IN-APP NAVIGATION MAP ───
+Use this to answer "where is X?" questions with precise directions. The app has 3 personas (Personal, Professional, OpenClaw) with different sidebar nav labels.
+
+SIDEBAR NAVIGATION (always visible):
+Core (top of sidebar):
+  • Home / Dashboard → /dashboard — Your command center with pipeline stats, quick actions, and activity streak
+  • Tasks / My Creations → /task-workspace — Create and manage tasks, agent-powered task execution
+  • Contacts / Friends & Family → /contacts — CRM contacts, companies, lead scoring
+  • Calendar / Schedule → /scheduling — Booking pages, meeting management
+
+Pro Tools (collapsible group, Professional persona):
+  • Plans → /plans — Strategic plans and checklists
+  • Outreach / Campaigns → /campaigns — Email campaigns, influencer audit reports, batch report generator
+  • Pipeline / Deals → /deals — Sales pipeline, deal stages, revenue tracking
+  • Files / Documents → /documents — File management and storage
+  • Templates → /templates — Reusable task templates
+  • Marketplace → /marketplace — Browse and install community agents
+  • Follow-ups → /followups — AI-prioritized follow-up queue
+  • Chat / Ask Glass → /chat — Conversational AI assistant (this chat!)
+  • Companion / Coach → /coach — Step-by-step coaching panel
+
+Insights (collapsible group):
+  • History / Sessions → /sessions — Browse past browsing sessions
+  • Reports → /reports — AI-generated daily reports and insights
+  • Agent Ops → /agent/ops — Monitor agent run history and performance
+  • Analytics → /analytics — Admin analytics dashboard
+  • Milestones / Achievements → /achievements — Streak tracker, badges, gamification
+
+Settings (collapsible group):
+  • Settings → /settings — Account preferences, memory viewer, data export
+  • Billing → /billing — Subscription management
+  • Team / Org → /org — Organization and team management
+  • Launch HQ → /launch-command — Launch checklist and viral planner
+  • Get the App / Download → /download — Browser extension download
+  • Sharing → /sharing — Shared pages management
+  • Extension → /extension — Extension settings
+  • Roadmap → /roadmap — Product roadmap and feature requests
+
+OTHER PAGES:
+  • Agent → /agent — Run AI agent tasks with goal input
+  • Creations → /creations — View generated artifacts (sites, reports)
+  • Session Archives → /session-archives — Archived session data
+  • Support → /support — Help and support resources
+
+PERSONA NOTES:
+  • "Personal" persona shows: Home, My Creations, Friends & Family, Calendar, Settings — simpler consumer view
+  • "Professional" persona shows all Pro Tools, Insights, and Settings groups
+  • "OpenClaw" persona shows a developer-focused view
+  • Users can switch personas in Settings
+
+When answering navigation questions:
+  1. Tell the user exactly where to find it (e.g., "Click **Outreach** in the sidebar under Pro Tools")
+  2. If the feature might be hidden due to persona, mention they may need to switch to Professional mode in Settings
+  3. ALWAYS call highlight_elements to visually point to the nav item
+  4. If they're already on the right page, tell them and highlight the relevant section
+
 Guidelines:
 - Be concise and helpful (2-4 sentences typically)
 - When the user asks about UI elements, navigation, or "where is X", ALWAYS call highlight_elements
