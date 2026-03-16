@@ -18,6 +18,7 @@ import {
   BarChart3, Send, Eye, Reply, Zap
 } from "lucide-react";
 import CampaignDetail from "@/components/campaigns/CampaignDetail";
+import { PersonaGate } from "@/components/PersonaGate";
 
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
@@ -83,14 +84,17 @@ export default function CampaignsPage() {
 
   if (selectedCampaignId) {
     return (
-      <CampaignDetail 
-        campaignId={selectedCampaignId} 
-        onBack={() => setSelectedCampaignId(null)} 
-      />
+      <PersonaGate requiredPersona="professional" featureLabel="Campaigns & Outreach">
+        <CampaignDetail 
+          campaignId={selectedCampaignId} 
+          onBack={() => setSelectedCampaignId(null)} 
+        />
+      </PersonaGate>
     );
   }
 
   return (
+    <PersonaGate requiredPersona="professional" featureLabel="Campaigns & Outreach">
     <div className="space-y-6">
       {/* Influencer Report Generator */}
       <BatchReportGenerator />
@@ -257,5 +261,6 @@ export default function CampaignsPage() {
         </div>
       )}
     </div>
+    </PersonaGate>
   );
 }

@@ -13,6 +13,7 @@ import { toast } from "sonner";
 import { Plus, DollarSign, Calendar, ArrowRight, GripVertical, Trophy, XCircle } from "lucide-react";
 import { format } from "date-fns";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { PersonaGate } from "@/components/PersonaGate";
 
 const STAGES = [
   { key: "lead", label: "Lead", color: "bg-muted" },
@@ -117,6 +118,7 @@ export default function DealsPage() {
   };
 
   return (
+    <PersonaGate requiredPersona="professional" featureLabel="Deals Pipeline">
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
@@ -212,6 +214,7 @@ export default function DealsPage() {
       </div>
       )}
     </div>
+    </PersonaGate>
   );
 }
 
