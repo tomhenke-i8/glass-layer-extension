@@ -16,7 +16,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
-import CoCreationChat from "@/components/home/CoCreationChat";
+import CreationStudioOverlay, { type StoryboardSection } from "@/components/creation/CreationStudioOverlay";
 
 // Display cards for the hub
 const CREATE_CARDS = [
@@ -37,21 +37,36 @@ export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
   const navigate = useNavigate();
   const [activeCreation, setActiveCreation] = useState<{ id: string; label: string } | null>(null);
 
-  const handleComplete = (artifact: any) => {
-    // Creation is already saved to DB by CoCreationChat — just navigate to creations page
-    setActiveCreation(null);
-    toast.success("Your creation has been saved!", { duration: 3000 });
-    navigate("/creations");
+  const handlePublish = async (sections: StoryboardSection[]) => {
+    if (!user) return;
+    try {
+      const { error } = await supabase.from("user_creations" as any).insert({
+        user_id: user.id,
+        title: activeCreation?.label || "Untitled Creation",
+        creation_type: activeCreation?.id || "general",
+        status: "published",
+        content: {
+          artifact: { sections: sections.map(s => ({ heading: s.heading, content: s.content })) },
+          description: `${activeCreation?.label} creation`,
+        },
+      } as any);
+      if (error) throw error;
+      toast.success("Creation published!");
+      setActiveCreation(null);
+      navigate("/creations");
+    } catch {
+      toast.error("Failed to save creation");
+    }
   };
 
   if (activeCreation) {
     return (
-      <div className="max-w-4xl mx-auto">
-        <CoCreationChat
-          creationType={activeCreation.id}
-          creationLabel={activeCreation.label}
-          onComplete={handleComplete}
-          onCancel={() => setActiveCreation(null)}
+      <div className="max-w-6xl mx-auto">
+        <CreationStudioOverlay
+          title={activeCreation.label}
+          artifactType={activeCreation.id}
+          onClose={() => setActiveCreation(null)}
+          onPublish={handlePublish}
         />
       </div>
     );
