@@ -17,6 +17,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import CreationStudioOverlay, { type StoryboardSection } from "@/components/creation/CreationStudioOverlay";
+import { useCascade } from "@/components/AppShell";
 
 // Display cards for the hub
 const CREATE_CARDS = [
