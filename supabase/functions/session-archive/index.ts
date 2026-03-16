@@ -88,15 +88,19 @@ serve(async (req) => {
     const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const supabase = createClient(supabaseUrl, supabaseKey);
 
-    const userId = await authenticateUser(req, supabaseUrl);
-    if (!userId) {
-      return new Response(JSON.stringify({ error: "Authentication required" }), {
-        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
-
     const body = await req.json();
     const { action } = body;
+
+    // auto_nightly is called by cron with no user auth — skip auth check
+    let userId: string | null = null;
+    if (action !== "auto_nightly") {
+      userId = await authenticateUser(req, supabaseUrl);
+      if (!userId) {
+        return new Response(JSON.stringify({ error: "Authentication required" }), {
+          status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+    }
 
     // ═══════════════════════════════════════════════════════════
     // ACTION: run_protocol — Full session end protocol
