@@ -86,8 +86,15 @@ export default function CreationsPage() {
     }
   };
 
+  const getShareUrl = (creation: any): string => {
+    if (creation.share_url) return `${window.location.origin}${creation.share_url}`;
+    if (creation.shared_page_id) return `${window.location.origin}/s/${creation.shared_page_id}`;
+    return "";
+  };
+
   const handleCopyLink = (creation: any) => {
-    const url = creation.share_url || `${window.location.origin}/shared/${creation.shared_page_id || creation.id}`;
+    const url = getShareUrl(creation);
+    if (!url) { toast.error("No shareable link available"); return; }
     navigator.clipboard.writeText(url);
     toast.success("Link copied to clipboard");
   };
@@ -251,12 +258,12 @@ export default function CreationsPage() {
                           >
                             <Copy className="h-3.5 w-3.5" /> Copy Link
                           </DropdownMenuItem>
-                          {creation.share_url && (
+                          {(creation.share_url || creation.shared_page_id) && (
                             <DropdownMenuItem
                               className="gap-2 text-xs"
-                              onClick={() => window.open(creation.share_url, "_blank")}
+                              onClick={() => window.open(getShareUrl(creation), "_blank")}
                             >
-                              <ExternalLink className="h-3.5 w-3.5" /> Open Link
+                              <ExternalLink className="h-3.5 w-3.5" /> Open Live Page
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuSeparator />
@@ -379,8 +386,8 @@ export default function CreationsPage() {
                 <Button variant="outline" size="sm" onClick={() => handleCopyLink(previewCreation)} className="gap-1.5 text-xs">
                   <Copy className="h-3.5 w-3.5" /> Copy Link
                 </Button>
-                {previewCreation.share_url && (
-                  <Button size="sm" onClick={() => window.open(previewCreation.share_url, "_blank")} className="gap-1.5 text-xs">
+                {(previewCreation.share_url || previewCreation.shared_page_id) && (
+                  <Button size="sm" onClick={() => window.open(getShareUrl(previewCreation), "_blank")} className="gap-1.5 text-xs">
                     <ExternalLink className="h-3.5 w-3.5" /> Open Live Page
                   </Button>
                 )}
