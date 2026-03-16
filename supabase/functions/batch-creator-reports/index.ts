@@ -8,6 +8,7 @@ const corsHeaders = {
 
 // Parsed influencer list — we store it inline so the function is self-contained
 const INFLUENCER_LIST = [
+  // Tier 1 — Flagship (#1–10)
   { num: 1, name: "Matt Wolfe", platform: "YouTube", subs: "~1M", category: "AI & Tech", tier: "Tier 1", url: "https://youtube.com/@maboroshi" },
   { num: 2, name: "The AI Advantage (Igor Pogany)", platform: "YouTube", subs: "~600K", category: "AI & Tech", tier: "Tier 1", url: "https://youtube.com/@TheAIAdvantage" },
   { num: 3, name: "Liam Ottley", platform: "YouTube", subs: "~700K", category: "AI & Tech", tier: "Tier 1", url: "https://youtube.com/@LiamOttley" },
@@ -18,6 +19,7 @@ const INFLUENCER_LIST = [
   { num: 8, name: "Lex Fridman", platform: "YouTube", subs: "~4.5M", category: "AI & Tech", tier: "Tier 1", url: "https://youtube.com/@lexfridman" },
   { num: 9, name: "3Blue1Brown", platform: "YouTube", subs: "~6M", category: "AI & Tech", tier: "Tier 1", url: "https://youtube.com/@3blue1brown" },
   { num: 10, name: "MKBHD", platform: "YouTube", subs: "~19M", category: "AI & Tech", tier: "Tier 1", url: "https://youtube.com/@mkbhd" },
+  // Tier 2 — AI Niche (#11–20)
   { num: 11, name: "AI Jason", platform: "YouTube", subs: "~250K", category: "AI & Tech", tier: "Tier 2", url: "https://youtube.com/@AIJason" },
   { num: 12, name: "Yannic Kilcher", platform: "YouTube", subs: "~250K", category: "AI & Tech", tier: "Tier 2", url: "https://youtube.com/@YannicKilcher" },
   { num: 13, name: "Corbin Brown", platform: "YouTube", subs: "~200K", category: "AI & Tech", tier: "Tier 2", url: "https://youtube.com/@CorbinBrown" },
@@ -28,10 +30,38 @@ const INFLUENCER_LIST = [
   { num: 18, name: "Skills Factory", platform: "YouTube", subs: "~150K", category: "AI & Tech", tier: "Tier 2", url: "https://youtube.com/@SkillsFactory" },
   { num: 19, name: "Skill Leap AI", platform: "YouTube", subs: "~400K", category: "AI & Tech", tier: "Tier 2", url: "https://youtube.com/@SkillLeapAI" },
   { num: 20, name: "Kevin Stratvert", platform: "YouTube", subs: "~1.5M", category: "AI & Tech", tier: "Tier 2", url: "https://youtube.com/@KevinStratvert" },
+  // Tier 3 — Tech / Developer (#21–50)
+  { num: 21, name: "Collin Michael", platform: "YouTube", subs: "~50K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@CollinMichael" },
+  { num: 22, name: "Tina Huang", platform: "YouTube", subs: "~500K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@TinaHuang" },
+  { num: 23, name: "Nicholas Renotte", platform: "YouTube", subs: "~300K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@NicholasRenotte" },
+  { num: 24, name: "Sentdex (Harrison Kinsley)", platform: "YouTube", subs: "~1.3M", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@sentdex" },
+  { num: 25, name: "Code With Antonio", platform: "YouTube", subs: "~300K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@codewithantonio" },
+  { num: 26, name: "Web Dev Simplified", platform: "YouTube", subs: "~1.5M", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@WebDevSimplified" },
+  { num: 27, name: "Traversy Media", platform: "YouTube", subs: "~2.2M", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@TraversyMedia" },
+  { num: 28, name: "TechLead", platform: "YouTube", subs: "~1M", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@TechLead" },
+  { num: 29, name: "Krish Naik", platform: "YouTube", subs: "~1M", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@krishnaik06" },
+  { num: 30, name: "Patrick Loeber", platform: "YouTube", subs: "~250K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@PatrickLoeber" },
+  { num: 31, name: "James Briggs", platform: "YouTube", subs: "~200K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@jamesbriggs" },
+  { num: 32, name: "Dave Ebbelaar", platform: "YouTube", subs: "~100K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@DaveEbbelaar" },
+  { num: 33, name: "Matthew Berman", platform: "YouTube", subs: "~400K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@MatthewBerman" },
+  { num: 34, name: "Wes Roth", platform: "YouTube", subs: "~250K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@WesRoth" },
+  { num: 35, name: "AI Explained", platform: "YouTube", subs: "~300K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@AIExplained" },
+  { num: 36, name: "Bycloud", platform: "YouTube", subs: "~300K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@bycloud" },
+  { num: 37, name: "Assembly AI", platform: "YouTube", subs: "~100K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@AssemblyAI" },
+  { num: 38, name: "Theo (t3.gg)", platform: "YouTube", subs: "~500K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@t3dotgg" },
+  { num: 39, name: "Beyond Fireship", platform: "YouTube", subs: "~200K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@BeyondFireship" },
+  { num: 40, name: "NetworkChuck", platform: "YouTube", subs: "~4M", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@NetworkChuck" },
+  { num: 41, name: "Jeff Su", platform: "YouTube", subs: "~1M", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@JeffSu" },
+  { num: 42, name: "Sam Witteveen", platform: "YouTube", subs: "~50K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@SamWitteveen" },
+  { num: 43, name: "Maya Akim", platform: "YouTube", subs: "~100K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@MayaAkim" },
+  { num: 44, name: "Futurepedia", platform: "YouTube", subs: "~150K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@Futurepedia" },
+  { num: 45, name: "AI Andy", platform: "YouTube", subs: "~150K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@AIAndy" },
+  { num: 46, name: "Berman Brothers", platform: "YouTube", subs: "~50K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@BermanBrothers" },
+  { num: 47, name: "Nate Herk", platform: "YouTube", subs: "~100K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@NateHerk" },
+  { num: 48, name: "Dan Martell", platform: "YouTube", subs: "~500K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@DanMartell" },
+  { num: 49, name: "Molly Keyser", platform: "YouTube", subs: "~100K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@MollyKeyser" },
+  { num: 50, name: "Jason Lee", platform: "YouTube", subs: "~100K", category: "AI & Tech", tier: "Tier 3", url: "https://youtube.com/@JasonLee" },
 ];
-
-// We only embed the first 20 for now; the full list is available in the markdown doc.
-// The function supports a `range` parameter to process any subset.
 
 const SAMPLE_REPORT_TEMPLATE = `# Creator Intelligence Report
 
