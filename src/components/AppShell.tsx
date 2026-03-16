@@ -174,6 +174,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
+  // Sync proMode when persona changes — professional/openclaw should always show full nav
+  useEffect(() => {
+    if (persona !== "personal" && !proMode) {
+      setProMode(true);
+    }
+  }, [persona]);
+
   useEffect(() => {
     localStorage.setItem("glass-advanced-mode", String(proMode));
   }, [proMode]);
