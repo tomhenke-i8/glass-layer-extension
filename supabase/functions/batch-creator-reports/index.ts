@@ -86,7 +86,7 @@ const SAMPLE_REPORT_TEMPLATE = `# Creator Intelligence Report
 8. Total Identified Opportunity summary table
 9. About This Report (Glass AI CTA)`;
 
-const CHUNK_SIZE = 3;
+const CHUNK_SIZE = 5;
 const STALE_PROCESSING_MINUTES = 15;
 
 type BatchTarget = {
