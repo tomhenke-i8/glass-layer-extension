@@ -9,9 +9,24 @@ if (savedFontSize === "large") document.documentElement.classList.add("font-larg
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-// Register service worker for PWA
+// Service worker: only register in production.
+// In development, aggressively clear stale workers/caches to avoid mixed bundles.
 if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
-    navigator.serviceWorker.register("/sw.js").catch(() => {});
-  });
+  if (import.meta.env.PROD) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    });
+  } else {
+    navigator.serviceWorker
+      .getRegistrations()
+      .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+      .catch(() => {});
+
+    if ("caches" in window) {
+      caches
+        .keys()
+        .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+        .catch(() => {});
+    }
+  }
 }
