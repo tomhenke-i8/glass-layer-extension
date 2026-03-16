@@ -135,7 +135,7 @@ Deno.serve(async (req) => {
     // ── Action: start — create batch and process sequentially ──
     const batchId = `batch-${Date.now()}-${crypto.randomUUID().slice(0, 6)}`;
     const startNum = range?.start || 1;
-    const endNum = range?.end || 20; // Default to first 20
+    const endNum = range?.end || 50;
 
     const targets = INFLUENCER_LIST.filter(
       (i) => i.num >= startNum && i.num <= endNum
@@ -145,8 +145,36 @@ Deno.serve(async (req) => {
       throw new Error(`No influencers found in range ${startNum}-${endNum}`);
     }
 
-    // Insert all as pending
-    const pendingRows = targets.map((t) => ({
+    // Dedup: check which influencer_numbers already have completed/processing reports
+    const { data: existingReports } = await adminClient
+      .from("creator_reports")
+      .select("influencer_number, status")
+      .eq("user_id", user.id)
+      .in("influencer_number", targets.map(t => t.num))
+      .in("status", ["completed", "processing"]);
+
+    const existingNums = new Set((existingReports || []).map((r: any) => r.influencer_number));
+    const newTargets = targets.filter(t => !existingNums.has(t.num));
+
+    if (newTargets.length === 0) {
+      return new Response(JSON.stringify({
+        batch_id: batchId,
+        total: 0,
+        message: "All influencers in this range already have reports",
+        skipped: existingNums.size,
+      }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
+
+    // Clean up any old pending/failed rows for these influencers before inserting
+    await adminClient
+      .from("creator_reports")
+      .delete()
+      .eq("user_id", user.id)
+      .in("influencer_number", newTargets.map(t => t.num))
+      .in("status", ["pending", "failed"]);
+
+    // Insert new pending rows
+    const pendingRows = newTargets.map((t) => ({
       user_id: user.id,
       influencer_name: t.name,
       influencer_number: t.num,
@@ -165,7 +193,7 @@ Deno.serve(async (req) => {
 
     if (insertErr) throw insertErr;
 
-    console.log(`[batch-creator-reports] Created batch ${batchId} with ${targets.length} targets`);
+    console.log(`[batch-creator-reports] Created batch ${batchId} with ${newTargets.length} targets (skipped ${existingNums.size} existing)`);
 
     // Process each target sequentially (to avoid rate limits)
     const firecrawlKey = Deno.env.get("FIRECRAWL_API_KEY");
