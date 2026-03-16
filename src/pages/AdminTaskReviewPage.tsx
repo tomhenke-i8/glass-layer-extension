@@ -11,7 +11,8 @@ import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import {
   CheckCircle, XCircle, Eye, TrendingUp, MessageSquare, AlertTriangle,
-  ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3
+  ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3,
+  Lightbulb, Plug, Bot, Mail, Globe, Zap
 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
@@ -176,13 +177,39 @@ export default function AdminTaskReviewPage() {
     fetchAll(); // Refresh results
   };
 
+  const capabilityGaps = signals.filter(s => s.signal_type === 'capability_gap');
+
   const signalStats = {
     positive: signals.filter(s => s.signal_type === 'sentiment' && s.signal_value === 'positive').length,
     negative: signals.filter(s => s.signal_type === 'sentiment' && s.signal_value === 'negative').length,
     featureRequests: signals.filter(s => s.signal_type === 'feature_request').length,
     supportRequests: signals.filter(s => s.signal_type === 'support_request').length,
     bugReports: signals.filter(s => s.signal_type === 'bug_report').length,
+    capabilityGaps: capabilityGaps.length,
   };
+
+  // Group capability gaps by category for the pipeline view
+  const GAP_CATEGORIES: Record<string, { label: string; icon: React.ReactNode; patterns: RegExp[] }> = {
+    integrations: { label: "Integrations", icon: <Plug className="h-4 w-4" />, patterns: [/integrate|connect to|sync with|hook into|api for/i] },
+    app_building: { label: "App / Code Building", icon: <Bot className="h-4 w-4" />, patterns: [/build me|create a custom|develop a|make me a|write code|make a website/i] },
+    automation: { label: "Automation", icon: <Zap className="h-4 w-4" />, patterns: [/automate|schedule|trigger|webhook|cron|recurring/i] },
+    messaging: { label: "Email / Messaging", icon: <Mail className="h-4 w-4" />, patterns: [/send.*email|text message|sms|push notification|slack message/i] },
+    data_access: { label: "External Data Access", icon: <Globe className="h-4 w-4" />, patterns: [/access my|read my|scan my|import from|scrape|crawl|monitor/i] },
+    ai_custom: { label: "Custom AI / Models", icon: <Lightbulb className="h-4 w-4" />, patterns: [/train|fine-?tune|custom model|my own ai|payment|stripe|checkout/i] },
+  };
+
+  const gapsByCategory = Object.entries(GAP_CATEGORIES).map(([key, cat]) => {
+    const matches = capabilityGaps.filter(g =>
+      cat.patterns.some(p => p.test(g.signal_value || g.source_message))
+    );
+    return { key, ...cat, count: matches.length, signals: matches };
+  }).sort((a, b) => b.count - a.count);
+
+  const uncategorizedGaps = capabilityGaps.filter(g =>
+    !Object.values(GAP_CATEGORIES).some(cat =>
+      cat.patterns.some(p => p.test(g.signal_value || g.source_message))
+    )
+  );
 
   const pendingSubmissions = submissions.filter(s => s.review_status === 'pending');
 
@@ -205,7 +232,7 @@ export default function AdminTaskReviewPage() {
         </div>
 
         {/* Stats Overview */}
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
+        <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
           <Card className="border-orange-500/30 bg-orange-500/5">
             <CardContent className="p-4 text-center">
               <div className="text-2xl font-bold text-orange-500">{pendingSubmissions.length}</div>
@@ -236,12 +263,21 @@ export default function AdminTaskReviewPage() {
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><AlertTriangle className="h-3 w-3" /> Bugs</div>
             </CardContent>
           </Card>
+          <Card className="border-purple-500/30 bg-purple-500/5">
+            <CardContent className="p-4 text-center">
+              <div className="text-2xl font-bold text-purple-500">{signalStats.capabilityGaps}</div>
+              <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Lightbulb className="h-3 w-3" /> Capability Gaps</div>
+            </CardContent>
+          </Card>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-4 w-full max-w-lg">
+          <TabsList className="grid grid-cols-5 w-full max-w-2xl">
             <TabsTrigger value="submissions">
               Submissions {pendingSubmissions.length > 0 && <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingSubmissions.length}</Badge>}
+            </TabsTrigger>
+            <TabsTrigger value="pipeline" className="gap-1">
+              <Lightbulb className="h-3.5 w-3.5" /> Pipeline {signalStats.capabilityGaps > 0 && <Badge variant="secondary" className="ml-1 h-5 px-1.5">{signalStats.capabilityGaps}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="audit" className="gap-1">
               <FlaskConical className="h-3.5 w-3.5" /> Audit
@@ -301,6 +337,106 @@ export default function AdminTaskReviewPage() {
                   </CardContent>
                 </Card>
               ))
+            )}
+          </TabsContent>
+
+          {/* ─── Product Pipeline Tab ─── */}
+          <TabsContent value="pipeline" className="space-y-4 mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4 text-purple-500" />
+                  Product Development Pipeline
+                </CardTitle>
+                <CardDescription>
+                  Requests users have made that Glass AI can't currently fulfill — grouped by capability category. These are real demand signals for what to build next.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            {capabilityGaps.length === 0 ? (
+              <Card>
+                <CardContent className="p-8 text-center text-muted-foreground">
+                  No capability gaps detected yet. As users interact with Glass AI's chat and request things beyond the current framework, they'll appear here automatically.
+                </CardContent>
+              </Card>
+            ) : (
+              <>
+                {/* Category breakdown */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {gapsByCategory.filter(c => c.count > 0).map(cat => (
+                    <Card key={cat.key} className="border-purple-500/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            {cat.icon}
+                            {cat.label}
+                          </div>
+                          <Badge variant="secondary" className="text-xs">{cat.count} requests</Badge>
+                        </div>
+                        <ScrollArea className="h-[120px]">
+                          <div className="space-y-1.5">
+                            {cat.signals.slice(0, 10).map(sig => (
+                              <p key={sig.id} className="text-xs text-muted-foreground truncate" title={sig.source_message}>
+                                "{sig.source_message}"
+                              </p>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                        <p className="text-[10px] text-muted-foreground/60 mt-2">
+                          Latest: {cat.signals[0] ? new Date(cat.signals[0].created_at).toLocaleDateString() : '—'}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Uncategorized gaps */}
+                {uncategorizedGaps.length > 0 && (
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm">Other Requests ({uncategorizedGaps.length})</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ScrollArea className="h-[200px]">
+                        <div className="space-y-2">
+                          {uncategorizedGaps.map(sig => (
+                            <div key={sig.id} className="p-2 rounded-lg border border-border/50 bg-background/50">
+                              <p className="text-xs text-foreground">{sig.source_message}</p>
+                              <p className="text-[10px] text-muted-foreground mt-1">{new Date(sig.created_at).toLocaleString()}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Full timeline */}
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm">All Capability Gap Signals ({capabilityGaps.length})</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ScrollArea className="h-[300px]">
+                      <div className="space-y-2">
+                        {capabilityGaps.map(sig => (
+                          <div key={sig.id} className="flex items-start gap-3 p-2.5 rounded-lg border border-border/50">
+                            <Lightbulb className="h-3.5 w-3.5 text-purple-500 mt-0.5 shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm text-foreground">{sig.source_message}</p>
+                              <div className="flex items-center gap-2 mt-1">
+                                <span className="text-[10px] text-muted-foreground">{new Date(sig.created_at).toLocaleString()}</span>
+                                <Badge variant="outline" className="text-[10px]">{Math.round(sig.confidence * 100)}% confidence</Badge>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+              </>
             )}
           </TabsContent>
 
@@ -483,12 +619,13 @@ export default function AdminTaskReviewPage() {
               signals.slice(0, 50).map(sig => (
                 <Card key={sig.id} className="p-3">
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5">
+                     <div className="mt-0.5">
                       {sig.signal_type === 'sentiment' && sig.signal_value === 'positive' && <ThumbsUp className="h-4 w-4 text-green-500" />}
                       {sig.signal_type === 'sentiment' && sig.signal_value === 'negative' && <ThumbsDown className="h-4 w-4 text-red-500" />}
                       {sig.signal_type === 'feature_request' && <TrendingUp className="h-4 w-4 text-blue-500" />}
                       {sig.signal_type === 'support_request' && <MessageSquare className="h-4 w-4 text-purple-500" />}
                       {sig.signal_type === 'bug_report' && <AlertTriangle className="h-4 w-4 text-yellow-500" />}
+                      {sig.signal_type === 'capability_gap' && <Lightbulb className="h-4 w-4 text-purple-400" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
