@@ -346,11 +346,17 @@ export default function BatchReportGenerator() {
             <Zap className="h-4 w-4" />
           )}
           {activeBatchId
-            ? "Generating..."
+            ? "Generating (runs in background)..."
             : tab === "custom" && parsedCreators.length > 0
               ? `Generate ${parsedCreators.length} Reports`
               : "Generate Reports"}
         </Button>
+
+        {activeBatchId && (
+          <p className="text-xs text-muted-foreground text-center">
+            ✨ Reports generate automatically in the background — you can close this tab and come back later.
+          </p>
+        )}
 
         {visibleReports.length > 0 && (
           <div className="max-h-[400px] space-y-1.5 overflow-y-auto">
