@@ -442,7 +442,33 @@ export default function CoCreationChat({
           <TypeIcon className="h-4 w-4 text-primary" />
           <span className="text-sm font-semibold text-foreground">Creating: {creationLabel}</span>
         </div>
-        {currentArtifact && allApproved && (
+        {launchResult ? (
+          <div className="flex items-center gap-2">
+            <Badge variant="secondary" className="text-[10px] gap-1">
+              <Zap className="h-2.5 w-2.5" />
+              {launchResult.tier === "free" ? "Standard" : launchResult.tier} quality
+            </Badge>
+            <Button
+              size="sm"
+              variant="outline"
+              className="gap-1 text-xs"
+              onClick={() => window.open(`/s/${launchResult.slug}`, "_blank")}
+            >
+              <ExternalLink className="h-3 w-3" /> View page
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-8 w-8 p-0"
+              onClick={() => {
+                navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
+                toast.success("Link copied!");
+              }}
+            >
+              <Copy className="h-3 w-3" />
+            </Button>
+          </div>
+        ) : currentArtifact && allApproved ? (
           <Button size="sm" className="gap-1.5 text-xs" onClick={handleLaunch} disabled={launching}>
             {launching ? (
               <><Loader2 className="h-3 w-3 animate-spin" /> Generating...</>
@@ -450,8 +476,21 @@ export default function CoCreationChat({
               <><Rocket className="h-3 w-3" /> Generate &amp; Publish</>
             )}
           </Button>
-        )}
+        ) : null}
       </div>
+
+      {/* Tier upgrade nudge */}
+      {launchResult && launchResult.tier === "free" && (
+        <div className="px-4 py-2 bg-primary/5 border-b border-primary/10 flex items-center justify-between shrink-0">
+          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+            <Crown className="h-3.5 w-3.5 text-primary" />
+            <span>This was generated with <strong className="text-foreground">Standard</strong> quality.</span>
+          </div>
+          <Button size="sm" variant="ghost" className="text-xs text-primary gap-1 h-7" onClick={() => window.location.href = "/plans"}>
+            <Sparkles className="h-3 w-3" /> Upgrade for Pro quality
+          </Button>
+        </div>
+      )}
 
       {/* Content area — chat + artifact side by side on larger screens */}
       <div className="flex-1 flex overflow-hidden">
