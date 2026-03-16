@@ -233,6 +233,11 @@ export default function ProductStudioPage() {
           </Card>
         </motion.div>
 
+        {/* Seller Onboarding — show for Turnkey/Trial users */}
+        {(canAccessProductStudio || isTrial) && (
+          <SellerOnboarding />
+        )}
+
         {/* Tabs: Products / Sales */}
         <Tabs value={tab} onValueChange={setTab}>
           <TabsList>
