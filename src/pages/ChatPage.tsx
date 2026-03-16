@@ -169,8 +169,11 @@ export default function ChatPage() {
     { label: "✈️ SkyMiles", goal: "How do I get a frequent flyer account on Delta Airlines?" },
   ];
 
+  const guestRemaining = isBrowsing ? Math.max(0, GUEST_MESSAGE_LIMIT - getGuestMessageCount()) : null;
+
   return (
     <div className="flex w-full bg-background" style={{ height: "calc(100vh - 4rem)", marginTop: "-2rem", marginBottom: "-2rem" }}>
+      <ActivationPrompt open={showActivation} onClose={() => setShowActivation(false)} feature="unlimited chat" />
       <div className="flex flex-col w-full max-w-2xl mx-auto border-x border-border/30">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/50 bg-card/60 backdrop-blur-sm shrink-0">
