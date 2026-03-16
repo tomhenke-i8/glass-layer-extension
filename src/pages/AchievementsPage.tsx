@@ -114,7 +114,7 @@ export default function AchievementsPage() {
         uniqueDomains: domains.size,
         streakDays,
         privacyScore,
-        sharedCount: 0, // TODO: wire up when sharing table exists
+        sharedCount: sharedPages?.length || 0,
         perfectDays,
       };
     },
