@@ -323,6 +323,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <CascadeContext.Provider value={{ triggerCascade }}>
+    <ActivationPrompt open={!!gatedFeature} onClose={() => setGatedFeature(null)} feature={gatedFeature || "this feature"} />
     <div className="min-h-screen bg-background flex">
       {/* Desktop sidebar */}
       <aside className={cn(
