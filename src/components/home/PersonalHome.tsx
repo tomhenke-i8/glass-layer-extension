@@ -202,6 +202,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
 
   return (
     <div className="space-y-10 animate-slide-up max-w-4xl mx-auto">
+      <ActivationPrompt open={showActivation} onClose={() => setShowActivation(false)} feature={activationFeature} />
       {/* Hero */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
