@@ -66,6 +66,7 @@ export default function CareerIntelligencePage() {
     { key: "whyme", label: "Why Me", icon: <FileSignature className="w-3.5 h-3.5" /> },
     { key: "interview", label: "Interview", icon: <GraduationCap className="w-3.5 h-3.5" /> },
     { key: "outreach", label: "Find People", icon: <Users className="w-3.5 h-3.5" /> },
+    { key: "recruiters", label: "Recruiters", icon: <Briefcase className="w-3.5 h-3.5" /> },
   ];
 
   return (
