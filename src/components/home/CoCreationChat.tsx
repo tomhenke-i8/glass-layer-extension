@@ -389,23 +389,40 @@ export default function CoCreationChat({
     setLaunching(true);
 
     try {
-      // Save creation to DB
-      await (supabase.from("user_creations") as any).insert({
-        user_id: user.id,
-        title: currentArtifact.title,
-        creation_type: currentArtifact.type,
-        content: {
-          artifact: currentArtifact,
-          conversation: messages.map(m => ({ role: m.role, content: m.content })),
+      toast.info("Generating your live page with AI — this takes ~15 seconds…", { duration: 12000 });
+
+      const { data, error } = await supabase.functions.invoke("generate-micro-site", {
+        body: {
+          template_id: currentArtifact.type,
+          template_name: currentArtifact.title,
+          answers: currentArtifact.metadata || {},
+          preview: {
+            title: currentArtifact.title,
+            subtitle: currentArtifact.purpose,
+            style: currentArtifact.style || "elegant",
+            suggestedColors: "modern gradient",
+            sections: currentArtifact.sections.map(s => ({
+              heading: s.heading,
+              content: s.content,
+            })),
+          },
+          capabilities: [],
         },
-        metadata: { ...currentArtifact.metadata, style: currentArtifact.style },
-        status: "draft",
       });
 
-      toast.success("Creation saved! Generating output...");
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      setLaunchResult({
+        slug: data.slug,
+        tier: data.tier || "free",
+        model: data.model || "unknown",
+      });
+
+      toast.success("Your page is live! 🚀");
       onComplete(currentArtifact);
     } catch (err: any) {
-      toast.error("Failed to save creation");
+      toast.error(err?.message || "Failed to generate page. Try again!");
     } finally {
       setLaunching(false);
     }
