@@ -83,7 +83,8 @@ const CareerWhyMeGenerator = ({ analysis }: CareerWhyMeGeneratorProps) => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium uppercase tracking-wider text-primary">Generated for {selectedCompany}</span>
-            <div className="flex gap-2">
+            <div className="flex gap-2 flex-wrap">
+              <CareerArtifactActions contentId="whyme-content" title={`Why Me — ${selectedCompany}`} textContent={content || undefined} />
               <Button variant="outline" size="sm" onClick={copyToClipboard}>
                 {copied ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
               </Button>
