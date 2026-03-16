@@ -181,6 +181,7 @@ function NavGroup({ title, items, pathname, defaultOpen = false, accent, isBrows
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const { user, signOut } = useAuth();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
   const { persona, setPersona, config } = usePersona();
@@ -219,9 +220,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setMobileOpen(false); }, [location.pathname]);
 
-  // Sync proMode when persona changes — professional/openclaw should always show full nav
+  // Wrap persona switch: navigate home + reset to simple mode (except OpenClaw)
+  const handlePersonaSwitch = (newPersona: Persona) => {
+    setPersona(newPersona);
+    if (newPersona !== "openclaw") {
+      setProMode(false);
+    }
+    navigate("/dashboard");
+  };
+
+  // Sync proMode when persona changes — openclaw should always show full nav
   useEffect(() => {
-    if (persona !== "personal" && !proMode) {
+    if (persona === "openclaw" && !proMode) {
       setProMode(true);
     }
   }, [persona]);
@@ -302,21 +312,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" className="w-56">
-            <DropdownMenuItem onClick={() => setPersona("personal")} className="gap-3">
+            <DropdownMenuItem onClick={() => handlePersonaSwitch("personal")} className="gap-3">
               <User className="h-4 w-4 text-primary" />
               <div>
                 <div className="font-medium text-sm">Personal</div>
                 <div className="text-[10px] text-muted-foreground">Life, wellness, creations</div>
               </div>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setPersona("professional")} className="gap-3">
+            <DropdownMenuItem onClick={() => handlePersonaSwitch("professional")} className="gap-3">
               <Briefcase className="h-4 w-4 text-accent-foreground" />
               <div>
                 <div className="font-medium text-sm">Professional</div>
                 <div className="text-[10px] text-muted-foreground">CRM, outreach, pipeline</div>
               </div>
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => setPersona("openclaw")} className="gap-3">
+            <DropdownMenuItem onClick={() => handlePersonaSwitch("openclaw")} className="gap-3">
               <Terminal className="h-4 w-4 text-destructive" />
               <div>
                 <div className="font-medium text-sm">OpenClaw</div>
@@ -326,16 +336,36 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </DropdownMenuContent>
         </DropdownMenu>
 
-        {/* Advanced mode toggle */}
-        <button
-          onClick={() => setProMode(!proMode)}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
-          title={proMode ? "Switch to simple mode with fewer menu items" : "Show all tools, insights, and settings"}
-        >
-          {proMode ? <ToggleRight className={cn("h-4 w-4", accent.activeText)} /> : <ToggleLeft className="h-4 w-4" />}
-          <span>{proMode ? (isOpenClaw ? "Full Access" : "Advanced") : "Simple"}</span>
-          <span className="ml-auto text-[10px] text-muted-foreground/50">{proMode ? "all tools" : "core only"}</span>
-        </button>
+        {/* Advanced mode toggle — pulses in simple mode to draw attention */}
+        {!isOpenClaw && (
+          <button
+            onClick={() => setProMode(!proMode)}
+            className={cn(
+              "flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all",
+              proMode
+                ? "text-muted-foreground hover:bg-secondary/60 hover:text-foreground"
+                : "text-foreground bg-secondary/40 hover:bg-secondary/60 ring-1 ring-primary/30 animate-[pulse_3s_ease-in-out_infinite]"
+            )}
+            title={proMode ? "Switch to simple mode with fewer menu items" : "Show all tools, insights, and settings"}
+          >
+            {proMode ? <ToggleRight className={cn("h-4 w-4", accent.activeText)} /> : <ToggleLeft className="h-4 w-4 text-primary" />}
+            <span>{proMode ? "Advanced" : "Simple"}</span>
+            <span className={cn("ml-auto text-[10px]", proMode ? "text-muted-foreground/50" : "text-primary/70 font-medium")}>
+              {proMode ? "all tools" : "tap for more →"}
+            </span>
+          </button>
+        )}
+        {isOpenClaw && (
+          <button
+            onClick={() => setProMode(!proMode)}
+            className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
+            title={proMode ? "Switch to simple mode with fewer menu items" : "Show all tools, insights, and settings"}
+          >
+            {proMode ? <ToggleRight className={cn("h-4 w-4", accent.activeText)} /> : <ToggleLeft className="h-4 w-4" />}
+            <span>{proMode ? "Full Access" : "Simple"}</span>
+            <span className="ml-auto text-[10px] text-muted-foreground/50">{proMode ? "all tools" : "core only"}</span>
+          </button>
+        )}
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
