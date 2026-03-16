@@ -74,7 +74,7 @@ export default function AchievementsPage() {
     queryFn: async () => {
       if (!user) throw new Error("Not authenticated");
 
-      const [sessionsRes, prefsRes] = await Promise.all([
+      const [sessionsRes, prefsRes, sharedPagesRes] = await Promise.all([
         supabase
           .from("coaching_sessions")
           .select("id, created_at, result, duration_seconds, url")
