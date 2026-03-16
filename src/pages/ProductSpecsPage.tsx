@@ -159,7 +159,7 @@ export default function ProductSpecsPage() {
         {/* Header */}
         <div className="mb-12">
           <div className="flex items-center gap-2 mb-4">
-            <Badge variant="secondary" className="text-xs">Patent Pending</Badge>
+            <Badge variant="secondary" className="text-xs">Multiple Patents Pending</Badge>
             <Badge variant="outline" className="text-xs">v0.6</Badge>
           </div>
           <h1 className="text-4xl font-bold mb-3">Glass AI — Product Specifications</h1>
