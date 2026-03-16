@@ -275,6 +275,162 @@ serve(async (req) => {
     }
 
     // ═══════════════════════════════════════════════════════════
+    // ACTION: auto_nightly — Cron-triggered nightly archive sweep
+    // ═══════════════════════════════════════════════════════════
+    if (action === "auto_nightly") {
+      const today = new Date().toISOString().split("T")[0];
+      const yesterday = new Date(Date.now() - 86400000).toISOString().split("T")[0];
+      const targetDate = body.target_date || yesterday;
+
+      // Get all users who had coaching sessions on the target date but no archive
+      const { data: sessions } = await supabase
+        .from("coaching_sessions")
+        .select("user_id, goal, title, url, tags, completed_steps, total_steps, result, created_at")
+        .gte("created_at", `${targetDate}T00:00:00Z`)
+        .lt("created_at", `${targetDate}T23:59:59Z`)
+        .order("created_at", { ascending: true });
+
+      if (!sessions || sessions.length === 0) {
+        return new Response(JSON.stringify({ success: true, message: "No sessions to archive", processed: 0 }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Group by user
+      const byUser: Record<string, typeof sessions> = {};
+      for (const s of sessions) {
+        if (!byUser[s.user_id]) byUser[s.user_id] = [];
+        byUser[s.user_id].push(s);
+      }
+
+      let processed = 0;
+      for (const [uid, userSessions] of Object.entries(byUser)) {
+        // Check if archive already exists
+        const { data: existing } = await supabase
+          .from("session_archives")
+          .select("id")
+          .eq("user_id", uid)
+          .eq("session_date", targetDate)
+          .limit(1)
+          .single();
+
+        if (existing) continue; // Already archived
+
+        const topics = [...new Set(userSessions.flatMap(s => s.tags || []))];
+        const summary = userSessions.map((s, i) =>
+          `${i + 1}. **${s.goal}** on ${s.title || s.url} — ${s.completed_steps || 0}/${s.total_steps || 0} steps, result: ${s.result || 'unknown'}`
+        ).join('\n');
+
+        await supabase.from("session_archives").insert({
+          user_id: uid,
+          session_date: targetDate,
+          session_title: `Auto-archive: ${targetDate}`,
+          summary,
+          topics,
+          decisions_made: [],
+          files_changed: [],
+          requests_log: [],
+          raw_transcript: null,
+          pending_tasks: [],
+          features_documented: [],
+          changes_made: [],
+          sentiment_signals: [],
+          next_session_context: null,
+          metadata: { source: "auto_nightly", session_count: userSessions.length, archived_at: new Date().toISOString() },
+        });
+        processed++;
+      }
+
+      return new Response(JSON.stringify({ success: true, processed, users: Object.keys(byUser).length }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // ACTION: auto_session_start — Auto-archive previous session on new start
+    // ═══════════════════════════════════════════════════════════
+    if (action === "auto_session_start") {
+      // Find last archive date
+      const { data: lastArchive } = await supabase
+        .from("session_archives")
+        .select("session_date")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .single();
+
+      const today = new Date().toISOString().split("T")[0];
+      const lastDate = lastArchive?.session_date;
+
+      // If already archived today, nothing to do
+      if (lastDate === today) {
+        return new Response(JSON.stringify({ success: true, action_taken: "none", reason: "already_archived_today" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Find unarchived sessions since last archive
+      const sinceDate = lastDate || new Date(Date.now() - 7 * 86400000).toISOString().split("T")[0];
+      const { data: unarchived } = await supabase
+        .from("coaching_sessions")
+        .select("goal, title, url, tags, completed_steps, total_steps, result, created_at")
+        .eq("user_id", userId)
+        .gt("created_at", `${sinceDate}T23:59:59Z`)
+        .lt("created_at", `${today}T00:00:00Z`)
+        .order("created_at", { ascending: true });
+
+      if (!unarchived || unarchived.length === 0) {
+        return new Response(JSON.stringify({ success: true, action_taken: "none", reason: "no_unarchived_sessions" }), {
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      // Group by date and create archives
+      const byDate: Record<string, typeof unarchived> = {};
+      for (const s of unarchived) {
+        const d = s.created_at.split("T")[0];
+        if (!byDate[d]) byDate[d] = [];
+        byDate[d].push(s);
+      }
+
+      let archived = 0;
+      for (const [date, dateSessions] of Object.entries(byDate)) {
+        const topics = [...new Set(dateSessions.flatMap(s => s.tags || []))];
+        const summary = dateSessions.map((s, i) =>
+          `${i + 1}. **${s.goal}** on ${s.title || s.url} — ${s.completed_steps || 0}/${s.total_steps || 0} steps, result: ${s.result || 'unknown'}`
+        ).join('\n');
+
+        await supabase.from("session_archives").insert({
+          user_id: userId,
+          session_date: date,
+          session_title: `Auto-recovered: ${date}`,
+          summary,
+          topics,
+          decisions_made: [],
+          files_changed: [],
+          requests_log: [],
+          raw_transcript: null,
+          pending_tasks: [],
+          features_documented: [],
+          changes_made: [],
+          sentiment_signals: [],
+          next_session_context: null,
+          metadata: { source: "auto_session_start", session_count: dateSessions.length, recovered_at: new Date().toISOString() },
+        });
+        archived++;
+      }
+
+      return new Response(JSON.stringify({
+        success: true,
+        action_taken: "auto_archived",
+        days_recovered: archived,
+        sessions_recovered: unarchived.length,
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // ═══════════════════════════════════════════════════════════
     // Legacy actions: save, list, get
     // ═══════════════════════════════════════════════════════════
     if (action === "save") {
