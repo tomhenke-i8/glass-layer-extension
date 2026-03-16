@@ -162,11 +162,11 @@ export default function ChatPage() {
   };
 
   const quickChips = [
-    { label: "⚙️ Settings", goal: "Find my account settings on this website" },
-    { label: "🚫 Cancel", goal: "Cancel my subscription" },
-    { label: "🔑 Password", goal: "Change my password" },
-    { label: "📥 Data", goal: "Download my data" },
-    { label: "✈️ SkyMiles", goal: "How do I get a frequent flyer account on Delta Airlines?" },
+    { label: "🔍 Audit a website", goal: "Run a website audit for my business site" },
+    { label: "📊 Competitor report", goal: "Create a competitor analysis report" },
+    { label: "📧 Draft outreach", goal: "Help me write a cold outreach email sequence" },
+    { label: "🗓️ Book a meeting", goal: "Set up a booking page for client meetings" },
+    { label: "🚀 Launch checklist", goal: "Create a pre-launch checklist for my product" },
   ];
 
   const guestRemaining = isBrowsing ? Math.max(0, GUEST_MESSAGE_LIMIT - getGuestMessageCount()) : null;
