@@ -299,7 +299,7 @@ Glass AI combines capabilities that typically require 4-6 separate SaaS subscrip
 | CRM & Sales | 10 |
 | Email Campaigns | 10 |
 | Scheduling & Meetings | 6 |
-| Reporting & Analytics | 6 |
+| Reporting & Analytics | 9 |
 | Marketplace & Templates | 5 |
 | Sharing & Collaboration | 5 |
 | Engagement & Gamification | 6 |
