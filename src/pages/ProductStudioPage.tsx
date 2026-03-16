@@ -3,7 +3,8 @@ import { motion } from "framer-motion";
 import {
   Package, Plus, DollarSign, Eye, MoreHorizontal, Search,
   Sparkles, Clock, Pencil, Trash2, Copy, ExternalLink,
-  TrendingUp, ShoppingCart, BarChart3, FolderPlus, Filter, Wrench
+  TrendingUp, ShoppingCart, BarChart3, FolderPlus, Filter, Wrench,
+  Lock, Rocket
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +27,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ProductConfig from "@/components/storefront/ProductConfig";
 import ProductBuilder from "@/components/storefront/ProductBuilder";
+import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 
 export default function ProductStudioPage() {
   usePageTitle("Product Studio");
