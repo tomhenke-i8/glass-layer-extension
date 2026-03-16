@@ -619,12 +619,13 @@ export default function AdminTaskReviewPage() {
               signals.slice(0, 50).map(sig => (
                 <Card key={sig.id} className="p-3">
                   <div className="flex items-start gap-3">
-                    <div className="mt-0.5">
+                     <div className="mt-0.5">
                       {sig.signal_type === 'sentiment' && sig.signal_value === 'positive' && <ThumbsUp className="h-4 w-4 text-green-500" />}
                       {sig.signal_type === 'sentiment' && sig.signal_value === 'negative' && <ThumbsDown className="h-4 w-4 text-red-500" />}
                       {sig.signal_type === 'feature_request' && <TrendingUp className="h-4 w-4 text-blue-500" />}
                       {sig.signal_type === 'support_request' && <MessageSquare className="h-4 w-4 text-purple-500" />}
                       {sig.signal_type === 'bug_report' && <AlertTriangle className="h-4 w-4 text-yellow-500" />}
+                      {sig.signal_type === 'capability_gap' && <Lightbulb className="h-4 w-4 text-purple-400" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
