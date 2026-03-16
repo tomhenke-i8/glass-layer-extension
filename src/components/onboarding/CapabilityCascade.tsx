@@ -8,7 +8,8 @@ import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { 
   Sparkles, X, ArrowRight, Zap, Brain, Globe, Film, 
-  BarChart3, Mail, Users, Shield, Wand2 
+  BarChart3, Mail, Users, Shield, Wand2, Phone, Bell,
+  CalendarDays, MessageCircle
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
