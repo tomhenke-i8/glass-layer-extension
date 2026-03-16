@@ -266,6 +266,7 @@ export default function CoCreationChat({
   onComplete,
 }: CoCreationChatProps) {
   const { user } = useAuth();
+  const { triggerCascade } = useCascade();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
