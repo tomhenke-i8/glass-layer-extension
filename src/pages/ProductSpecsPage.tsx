@@ -162,7 +162,7 @@ export default function ProductSpecsPage() {
             <Badge variant="secondary" className="text-xs">Multiple Patents Pending</Badge>
             <Badge variant="outline" className="text-xs">v0.6</Badge>
           </div>
-          <h1 className="text-4xl font-bold mb-3">Glass AI — Product Specifications</h1>
+          <h1 className="text-4xl font-bold mb-3">Glass AI™ — Product Specifications</h1>
           <p className="text-lg text-muted-foreground max-w-3xl">
             A comprehensive, fact-based overview of Glass AI's architecture, capabilities, and differentiators.
             Built for developers, evaluators, and partners who want to understand what's under the hood.
