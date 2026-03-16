@@ -37,6 +37,7 @@ export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const [activeCreation, setActiveCreation] = useState<{ id: string; label: string } | null>(null);
+  const { triggerCascade } = useCascade();
 
   const [publishing, setPublishing] = useState(false);
 
