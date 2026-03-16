@@ -467,6 +467,11 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
         
         setLaunchResult({ slug: data.slug });
         toast.success("Your page is live! 🚀");
+        triggerCascade("first_creation");
+        triggerCascade("first_microsite");
+        // Fire type-specific cascade
+        if (template.id === "event") triggerCascade("created_event");
+        if (template.id === "announcement") triggerCascade("created_announcement");
         onComplete(preview, answers);
       }
     } catch (err: any) {
