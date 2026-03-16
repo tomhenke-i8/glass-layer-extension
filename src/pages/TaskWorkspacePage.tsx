@@ -11,8 +11,11 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
   Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
-  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap
+  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap, Maximize2
 } from "lucide-react";
+import {
+  Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
+} from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
