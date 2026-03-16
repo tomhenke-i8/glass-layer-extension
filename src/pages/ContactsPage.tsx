@@ -363,6 +363,7 @@ export default function ContactsPage() {
         </TabsContent>
       </Tabs>
     </div>
+    </PersonaGate>
   );
 }
 
