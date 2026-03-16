@@ -18,6 +18,8 @@ import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@
 import CoCreateHub from "@/components/home/CoCreateHub";
 import CreationStudioOverlay from "@/components/creation/CreationStudioOverlay";
 import StreakTracker from "@/components/StreakTracker";
+import { useIsBrowsing } from "@/components/BrowsableRoute";
+import ActivationPrompt from "@/components/ActivationPrompt";
 
 interface DiscoveryCard {
   icon: React.ElementType;
