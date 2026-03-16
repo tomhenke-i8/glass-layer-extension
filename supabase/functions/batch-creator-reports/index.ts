@@ -391,9 +391,6 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
 
   try {
-    const authHeader = req.headers.get("Authorization");
-    if (!authHeader) throw new Error("Missing auth");
-
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const supabaseKey = Deno.env.get("SUPABASE_ANON_KEY")!;
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -404,11 +401,105 @@ Deno.serve(async (req) => {
       throw new Error("Missing required API keys (FIRECRAWL_API_KEY or LOVABLE_API_KEY)");
     }
 
-    const supabase = createClient(supabaseUrl, supabaseKey, {
-      global: { headers: { Authorization: authHeader } },
-    });
     const adminClient = createClient(supabaseUrl, serviceKey, {
       auth: { persistSession: false },
+    });
+
+    const body = await req.json();
+    const { action = "start", range, batch_id: existingBatchId, custom_targets } = body;
+
+    // ── Server-side cron auto-continue (no user auth needed) ──
+    if (action === "cron-continue") {
+      // Find ALL active batches across all users that have pending work
+      const { data: activeBatches, error: batchErr } = await adminClient
+        .from("creator_reports")
+        .select("batch_id, user_id")
+        .eq("status", "pending")
+        .not("batch_id", "is", null)
+        .limit(100);
+
+      if (batchErr) throw batchErr;
+
+      // Deduplicate by batch_id
+      const batchMap = new Map<string, string>();
+      for (const row of activeBatches || []) {
+        if (row.batch_id && !batchMap.has(row.batch_id)) {
+          batchMap.set(row.batch_id, row.user_id);
+        }
+      }
+
+      if (batchMap.size === 0) {
+        return json({ message: "No active batches", processed: 0 });
+      }
+
+      let totalProcessed = 0;
+      const batchResults: Array<Record<string, unknown>> = [];
+
+      for (const [batchId, userId] of batchMap) {
+        // Check if there's already something processing for this batch
+        const { data: processingRows } = await adminClient
+          .from("creator_reports")
+          .select("id")
+          .eq("batch_id", batchId)
+          .eq("status", "processing")
+          .limit(1);
+
+        if (processingRows && processingRows.length > 0) {
+          // Mark stale ones first
+          await markStaleProcessingAsFailed(adminClient, userId, batchId);
+          // Re-check
+          const { data: stillProcessing } = await adminClient
+            .from("creator_reports")
+            .select("id")
+            .eq("batch_id", batchId)
+            .eq("status", "processing")
+            .limit(1);
+          if (stillProcessing && stillProcessing.length > 0) {
+            batchResults.push({ batch_id: batchId, skipped: true, reason: "already processing" });
+            continue;
+          }
+        }
+
+        // Get next chunk of pending reports
+        const { data: pendingRows, error: pendingError } = await adminClient
+          .from("creator_reports")
+          .select("influencer_number, influencer_name, platform, subscribers, category, tier, channel_url")
+          .eq("user_id", userId)
+          .eq("batch_id", batchId)
+          .eq("status", "pending")
+          .order("influencer_number")
+          .limit(CHUNK_SIZE);
+
+        if (pendingError || !pendingRows || pendingRows.length === 0) continue;
+
+        const targets: BatchTarget[] = pendingRows.map((row: any) => ({
+          num: row.influencer_number,
+          name: row.influencer_name,
+          platform: row.platform || "YouTube",
+          subs: row.subscribers || "Unknown",
+          category: row.category || "Creator",
+          tier: row.tier || "Custom",
+          url: row.channel_url,
+        }));
+
+        const results = await processTargetChunk(adminClient, userId, batchId, targets, firecrawlKey, lovableKey);
+        totalProcessed += results.length;
+        batchResults.push({ batch_id: batchId, user_id: userId, processed: results.length, results });
+
+        // Only process one batch per cron tick to stay within timeout
+        break;
+      }
+
+      console.log(`[batch-cron] Processed ${totalProcessed} reports across ${batchResults.length} batches`);
+      return json({ message: "Cron continue complete", totalProcessed, batches: batchResults });
+    }
+
+    // ── User-authenticated actions ──
+    const authHeader = req.headers.get("Authorization");
+    if (!authHeader) throw new Error("Missing auth");
+
+    const supabase = createClient(supabaseUrl, supabaseKey, {
+      global: { headers: { Authorization: authHeader } },
     });
 
     const {
@@ -416,8 +507,6 @@ Deno.serve(async (req) => {
       error: authErr,
     } = await supabase.auth.getUser();
     if (authErr || !user) throw new Error("Unauthorized");
-
-    const { action = "start", range, batch_id: existingBatchId, custom_targets } = await req.json();
 
     await markStaleProcessingAsFailed(adminClient, user.id, action === "start" ? undefined : existingBatchId);
 
