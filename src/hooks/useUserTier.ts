@@ -21,7 +21,7 @@ export function useUserTier(): UserTierResult & { isLoading: boolean } {
         .from("profiles")
         .select("experience_tier")
         .eq("user_id", user.id)
-        .single();
+        .maybeSingle();
       return data;
     },
     enabled: !!user,

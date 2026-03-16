@@ -32,7 +32,7 @@ function ExperienceTierControl() {
     (async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) return;
-      const { data } = await supabase.from("profiles").select("experience_tier").eq("user_id", user.id).single();
+      const { data } = await supabase.from("profiles").select("experience_tier").eq("user_id", user.id).maybeSingle();
       if (data?.experience_tier) setCurrentTier(data.experience_tier);
     })();
   }, []);
