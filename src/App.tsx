@@ -36,6 +36,7 @@ import PrivacyPolicyPage from "@/pages/PrivacyPolicyPage";
 import AgentPage from "@/pages/AgentPage";
 import AgentDashboardPage from "@/pages/AgentDashboardPage";
 import CreationsPage from "@/pages/CreationsPage";
+import ProductStudioPage from "@/pages/ProductStudioPage";
 import TaskTemplatesPage from "@/pages/TaskTemplatesPage";
 import MarketplacePage from "@/pages/MarketplacePage";
 import CampaignsPage from "@/pages/CampaignsPage";
@@ -55,6 +56,7 @@ import PatentDownloadPage from "@/pages/PatentDownloadPage";
 import SessionArchivePage from "@/pages/SessionArchivePage";
 import AdminTaskReviewPage from "@/pages/AdminTaskReviewPage";
 import TaskWorkspacePage from "@/pages/TaskWorkspacePage";
+import PurchaseSuccessPage from "@/pages/PurchaseSuccessPage";
 
 const queryClient = new QueryClient();
 
@@ -83,6 +85,7 @@ const App = () => (
               <Route path="/specs" element={<ProductSpecsPage />} />
               <Route path="/s/:slug" element={<SharedPageView />} />
               <Route path="/patent-download" element={<PatentDownloadPage />} />
+              <Route path="/purchase-success" element={<PurchaseSuccessPage />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<BrowsableRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></BrowsableRoute>} />
@@ -103,6 +106,7 @@ const App = () => (
               <Route path="/agent" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/agent/ops" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentDashboardPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/creations" element={<ProtectedRoute><AppShell><ErrorBoundary><CreationsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/products" element={<ProtectedRoute><AppShell><ErrorBoundary><ProductStudioPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/templates" element={<BrowsableRoute><AppShell><ErrorBoundary><TaskTemplatesPage /></ErrorBoundary></AppShell></BrowsableRoute>} />
               <Route path="/marketplace" element={<BrowsableRoute><AppShell><ErrorBoundary><MarketplacePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
               <Route path="/campaigns" element={<ProtectedRoute><AppShell><ErrorBoundary><CampaignsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
