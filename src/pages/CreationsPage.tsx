@@ -122,6 +122,7 @@ export default function CreationsPage() {
   };
 
   return (
+    <PersonaGate requiredPersona="personal" featureLabel="My Creations">
     <div className="space-y-8 animate-slide-up max-w-4xl mx-auto">
       {/* Header */}
       <motion.div
