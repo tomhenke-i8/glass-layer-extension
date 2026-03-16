@@ -340,8 +340,8 @@ Requirements:
 - Beautiful responsive design, mobile-friendly
 - Tables styled with alternating row colors
 - Subtle CSS fade-in animations
-- "Made with Glass AI" footer linking to https://innov8.healthcare
-- "Get Your Free Audit →" CTA button linking to https://innov8.healthcare
+- "Made with Glass AI" footer linking to https://glassai.lovable.app
+- "Get Your Free Audit →" CTA button linking to https://glassai.lovable.app
 - Print-friendly styles
 - Return ONLY the complete HTML document, no markdown fences`;
 
