@@ -6,6 +6,7 @@ import { useUserTier } from "@/hooks/useUserTier";
 import { useTierCelebration } from "@/hooks/useTierCelebration";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { usePersona } from "@/hooks/usePersona";
+import { useIsBrowsing } from "@/components/BrowsableRoute";
 import PersonalHome from "@/components/home/PersonalHome";
 import ProfessionalHome from "@/components/home/ProfessionalHome";
 import OpenClawHome from "@/components/home/OpenClawHome";
@@ -14,9 +15,12 @@ import FirstRunTour from "@/components/onboarding/FirstRunTour";
 
 export default function Dashboard() {
   const { user } = useAuth();
-  const { tier } = useUserTier();
-  useTierCelebration();
+  const isBrowsing = useIsBrowsing();
   usePageTitle("Dashboard");
+
+  // Only run authenticated hooks when logged in
+  const { tier } = useUserTier();
+  if (!isBrowsing) useTierCelebration();
   const { preferences, isLoading: prefsLoading } = useUserPreferences();
   const { persona, isLoading: personaLoading } = usePersona();
 
@@ -34,7 +38,12 @@ export default function Dashboard() {
     enabled: !!user,
   });
 
-  // Loading state
+  // If browsing (unauthenticated), show PersonalHome with demo feel
+  if (isBrowsing) {
+    return <PersonalHome displayName={undefined} />;
+  }
+
+  // Loading state for authenticated users
   if (prefsLoading || personaLoading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
