@@ -119,7 +119,7 @@ const launchChecklist = [
   { task: "Creator Audit agent task (scalable per-creator reports)", done: true, note: "creator-audit edge fn → Firecrawl + Gemini Flash → micro-site" },
   { task: "Influencer audit reports generated (50)", done: false, priority: "high" },
   { task: "Email infrastructure tested end-to-end", done: false, priority: "high" },
-  { task: "Stripe billing plans activated", done: true, note: "Starter $29, Pro $59, Power $99 — live in Stripe" },
+  { task: "Stripe billing plans activated", done: true, note: "Starter $29, Pro $59, Turnkey $99 — live in Stripe" },
   { task: "Privacy policy & ToS pages live", done: true },
   { task: "Onboarding flow user-tested", done: false },
   { task: "Patent Pending notice on website", done: true },
