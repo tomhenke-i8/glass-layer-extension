@@ -48,6 +48,14 @@ const FLAGSHIP_AGENT_TASKS = [
     action: "Run an influencer outreach campaign: research top influencers in my industry, analyze their content and audience, then draft personalized outreach emails with talking points and a compelling offer",
     tag: "Agent Task",
   },
+  {
+    icon: Rocket,
+    title: "Career Intelligence",
+    description: "AI-powered career strategy: discovery chat, resume analysis, skills roadmap, interview prep, and outreach planning — all in one flow.",
+    action: "/career",
+    tag: "New",
+    isRoute: true,
+  },
 ];
 
 // Benefits Broker specific tasks
@@ -291,7 +299,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.22 + i * 0.06 }}
-              onClick={() => openChat(task.action)}
+              onClick={() => (task as any).isRoute ? navigate((task as any).action) : openChat(task.action)}
               className="relative text-left p-5 rounded-xl border border-border bg-card/80 hover:border-primary/30 hover:bg-secondary/30 transition-all group"
             >
               <div className="absolute top-3 right-3">

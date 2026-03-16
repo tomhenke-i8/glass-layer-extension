@@ -101,6 +101,11 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
 // ────────────────────────────────────
 
 export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
+  // ── Career ──
+  { icon: Rocket, label: "Career Intelligence", prompt: "/career", category: "Career", popular: true,
+    description: "AI-powered career strategy: discovery chat, resume analysis, career intelligence report, skills roadmap, interview prep, 'Why Me' generator, and outreach planning — all in one flow.",
+    capabilities: ["Discovery conversation to understand your goals", "Resume analysis with AI-native translation", "30/60/90 day skills roadmap", "Mock interview practice", "Company-specific 'Why Me' pitch documents", "Networking and outreach plans"],
+    powerUps: ["email"] },
   // ── Announcements ──
   { icon: Baby, label: "Baby Announcement", prompt: "Create a beautiful baby announcement page I can share with family and friends", category: "Announcements", popular: true,
     description: "This agent creates a gorgeous, shareable baby announcement page. It walks you through the details — name, date, weight, a photo — then builds a page you can text or email to everyone. No design skills needed.",

@@ -125,6 +125,10 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   };
 
   const openChat = (query: string) => {
+    if (query.startsWith("/")) {
+      navigate(query);
+      return;
+    }
     setChatInitialQuery(query);
     setChatOpen(true);
   };
