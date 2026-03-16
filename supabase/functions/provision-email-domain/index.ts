@@ -120,37 +120,112 @@ const handler = async (req: Request): Promise<Response> => {
 
     if (insertErr) throw new Error(`Failed to create domain record: ${insertErr.message}`);
 
-    // 2. Call VTB's domain-setup to purchase + configure DNS
-    // This is the cross-project call to shared infrastructure
+    // ─── Provider routing: mailcow (default) → inframail fallback ───
+    const mailcowUrl = Deno.env.get("MAILCOW_API_URL");
+    const mailcowKey = Deno.env.get("MAILCOW_API_KEY");
     const vtbUrl = Deno.env.get("VTB_SUPABASE_URL");
     const vtbKey = Deno.env.get("VTB_API_KEY");
 
-    if (vtbUrl && vtbKey) {
+    const useMailcow = provider === "mailcow" && mailcowUrl && mailcowKey;
+    const useInframail = !useMailcow && vtbUrl && vtbKey;
+
+    if (useMailcow) {
+      // ─── Mailcow self-hosted provisioning ───
       try {
-        // 2. Call VTB provision-email-domain endpoint
-        const setupResp = await fetch(`${vtbUrl}/functions/v1/provision-email-domain`, {
+        // Add domain to Mailcow
+        const domResult = await fetch(`${mailcowUrl}/api/v1/add/domain`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${vtbKey}`,
-          },
+          headers: { "Content-Type": "application/json", "X-API-Key": mailcowKey! },
           body: JSON.stringify({
-            domain: domainToProvision,
-            dns_records: { spf: true, dkim: true, dmarc: true },
+            domain: domainToProvision, active: "1", restart_sogo: "10",
+            max_new_mailbox_quota: 1073741824, def_new_mailbox_quota: 536870912,
+            max_num_aliases_for_domain: 100, max_num_mboxes_for_domain: 50,
+            max_quota_for_domain: 10737418240,
           }),
         });
 
-        const setupResult = await setupResp.json();
-        
-        if (setupResult.domain_id || setupResult.status === "active") {
+        if (domResult.ok) {
+          // Generate DKIM
+          await fetch(`${mailcowUrl}/api/v1/add/dkim`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "X-API-Key": mailcowKey! },
+            body: JSON.stringify({ domains: domainToProvision, dkim_selector: "dkim", key_size: 2048 }),
+          });
+
           await supabase.from("email_domains").update({
-            dns_verified: true,
-            dkim_verified: true,
-            dmarc_verified: true,
             status: "warming",
+            dkim_verified: true,
+            registrar: "mailcow-self-hosted",
           }).eq("id", domainRecord.id);
 
-          // 3. Provision mailboxes via VTB provision-mailbox
+          // Provision mailboxes
+          const firstNames = ["Alex", "Jordan", "Taylor", "Morgan", "Casey"];
+          const lastNames = ["Rivers", "Stone", "Blake", "Quinn", "Reed"];
+          const chars = "abcdefghijkmnopqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%";
+
+          for (let i = 0; i < mailbox_count; i++) {
+            const firstName = firstNames[i % firstNames.length];
+            const lastName = lastNames[i % lastNames.length];
+            const localPart = `${firstName.toLowerCase()}.${lastName.toLowerCase()}`;
+            const emailAddr = `${localPart}@${domainToProvision}`;
+
+            // Generate password
+            const arr = new Uint8Array(24);
+            crypto.getRandomValues(arr);
+            const password = Array.from(arr, (b) => chars[b % chars.length]).join("");
+
+            const mbResp = await fetch(`${mailcowUrl}/api/v1/add/mailbox`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "X-API-Key": mailcowKey! },
+              body: JSON.stringify({
+                local_part: localPart, domain: domainToProvision,
+                name: `${firstName} ${lastName}`, password, password2: password,
+                quota: 536870912, active: "1", force_pw_update: "0",
+                tls_enforce_in: "1", tls_enforce_out: "1",
+              }),
+            });
+
+            if (mbResp.ok) {
+              await supabase.from("email_identities").insert({
+                user_id,
+                domain_id: domainRecord.id,
+                email_address: emailAddr,
+                first_name: firstName,
+                last_name: lastName,
+                warming_status: "pending",
+                daily_send_limit: 15,
+              });
+            }
+          }
+        } else {
+          await supabase.from("email_domains").update({
+            status: "provisioning",
+            notes: "Mailcow domain setup failed. Check server status.",
+          }).eq("id", domainRecord.id);
+        }
+      } catch (mcErr) {
+        console.error("Mailcow provisioning failed:", mcErr);
+        await supabase.from("email_domains").update({
+          notes: `Mailcow failed: ${mcErr instanceof Error ? mcErr.message : "unknown"}. Falling back to manual.`,
+        }).eq("id", domainRecord.id);
+      }
+    } else if (useInframail) {
+      // ─── Legacy InfraMail provisioning via VTB ───
+      try {
+        const setupResp = await fetch(`${vtbUrl}/functions/v1/provision-email-domain`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${vtbKey}` },
+          body: JSON.stringify({ domain: domainToProvision, dns_records: { spf: true, dkim: true, dmarc: true } }),
+        });
+
+        const setupResult = await setupResp.json();
+
+        if (setupResult.domain_id || setupResult.status === "active") {
+          await supabase.from("email_domains").update({
+            dns_verified: true, dkim_verified: true, dmarc_verified: true,
+            status: "warming", inframail_hosted: true,
+          }).eq("id", domainRecord.id);
+
           const firstNames = ["Alex", "Jordan", "Taylor", "Morgan", "Casey"];
           const lastNames = ["Rivers", "Stone", "Blake", "Quinn", "Reed"];
           const provisionedIdentities: Array<{ email_address: string; first_name: string; last_name: string }> = [];
@@ -162,15 +237,10 @@ const handler = async (req: Request): Promise<Response> => {
 
             const mbResp = await fetch(`${vtbUrl}/functions/v1/provision-mailbox`, {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${vtbKey}`,
-              },
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${vtbKey}` },
               body: JSON.stringify({
                 domain_id: setupResult.domain_id || domainRecord.id,
-                first_name: firstName,
-                last_name: lastName,
-                email_address: emailAddr,
+                first_name: firstName, last_name: lastName, email_address: emailAddr,
               }),
             });
 
@@ -180,36 +250,24 @@ const handler = async (req: Request): Promise<Response> => {
             }
           }
 
-          // 4. Start warmup for each provisioned mailbox via VTB start-warmup
           for (const identity of provisionedIdentities) {
-            const warmResp = await fetch(`${vtbUrl}/functions/v1/start-warmup`, {
+            await fetch(`${vtbUrl}/functions/v1/start-warmup`, {
               method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                Authorization: `Bearer ${vtbKey}`,
-              },
-              body: JSON.stringify({
-                email_address: identity.email_address,
-                daily_limit: 15,
-              }),
+              headers: { "Content-Type": "application/json", Authorization: `Bearer ${vtbKey}` },
+              body: JSON.stringify({ email_address: identity.email_address, daily_limit: 15 }),
             });
 
-            const warmResult = warmResp.ok ? await warmResp.json() : null;
-
             await supabase.from("email_identities").insert({
-              user_id,
-              domain_id: domainRecord.id,
+              user_id, domain_id: domainRecord.id,
               email_address: identity.email_address,
-              first_name: identity.first_name,
-              last_name: identity.last_name,
-              warming_status: "warming",
-              daily_send_limit: 15,
+              first_name: identity.first_name, last_name: identity.last_name,
+              warming_status: "warming", daily_send_limit: 15,
             });
           }
         } else {
           await supabase.from("email_domains").update({
             status: "provisioning",
-            notes: `Setup pending: ${setupResult.error || "in progress"}`,
+            notes: `VTB setup pending: ${setupResult.error || "in progress"}`,
           }).eq("id", domainRecord.id);
         }
       } catch (vtbErr) {
@@ -220,7 +278,7 @@ const handler = async (req: Request): Promise<Response> => {
       }
     } else {
       await supabase.from("email_domains").update({
-        notes: "VTB credentials not configured. Domain requires manual provisioning.",
+        notes: "No email provider configured. Set MAILCOW_API_URL+MAILCOW_API_KEY or VTB credentials.",
       }).eq("id", domainRecord.id);
     }
 
