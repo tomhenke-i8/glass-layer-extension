@@ -18,9 +18,8 @@ export default function Dashboard() {
   const isBrowsing = useIsBrowsing();
   usePageTitle("Dashboard");
 
-  // Only run authenticated hooks when logged in
   const { tier } = useUserTier();
-  if (!isBrowsing) useTierCelebration();
+  useTierCelebration();
   const { preferences, isLoading: prefsLoading } = useUserPreferences();
   const { persona, isLoading: personaLoading } = usePersona();
 
