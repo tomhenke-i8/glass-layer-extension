@@ -3,10 +3,13 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 
 export default function SharedPageView() {
   const { slug } = useParams<{ slug: string }>();
   const navigate = useNavigate();
+  const [bannerDismissed, setBannerDismissed] = useState(false);
 
   const { data: page, isLoading, error } = useQuery({
     queryKey: ["shared-page", slug],
@@ -19,7 +22,7 @@ export default function SharedPageView() {
         .single();
       if (error) throw error;
 
-      // Increment view count
+      // Increment view count (fire-and-forget)
       supabase
         .from("shared_pages")
         .update({ view_count: (data.view_count || 0) + 1 })
@@ -31,10 +34,37 @@ export default function SharedPageView() {
     enabled: !!slug,
   });
 
+  // Set OG meta tags dynamically for client-side rendering
+  useEffect(() => {
+    if (!page) return;
+    const setMeta = (property: string, content: string) => {
+      let el = document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement | null;
+      if (!el) {
+        el = document.createElement("meta");
+        el.setAttribute("property", property);
+        document.head.appendChild(el);
+      }
+      el.content = content;
+    };
+
+    document.title = `${page.title} — Glass AI`;
+    setMeta("og:title", page.title);
+    setMeta("og:description", "Created with Glass AI — build yours in 60 seconds");
+    setMeta("og:url", `https://innov8.healthcare/s/${slug}`);
+    setMeta("og:type", "website");
+
+    return () => {
+      document.title = "Glass AI";
+    };
+  }, [page, slug]);
+
   if (isLoading) {
     return (
       <div className="flex h-screen items-center justify-center bg-background">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <div className="flex flex-col items-center gap-3">
+          <Loader2 className="h-8 w-8 animate-spin text-primary" />
+          <p className="text-sm text-muted-foreground animate-pulse">Loading page…</p>
+        </div>
       </div>
     );
   }
@@ -61,35 +91,75 @@ export default function SharedPageView() {
     );
   }
 
+  const handleCtaClick = () => {
+    // Track referral
+    try {
+      supabase.from("widget_analytics").insert({
+        event_type: "viral_cta_click",
+        page_url: `/s/${slug}`,
+        metadata: { source_page_id: page.id, source_title: page.title },
+      } as any).then(() => {});
+    } catch {}
+    navigate("/auth?ref=shared-page");
+  };
+
   return (
     <div className="min-h-screen relative">
       <iframe
         srcDoc={html}
         title={page.title}
-        className="w-full h-screen border-0"
+        className="w-full border-0"
+        style={{ height: bannerDismissed ? "100vh" : "calc(100vh - 56px)" }}
         sandbox="allow-scripts allow-same-origin"
       />
 
       {/* Viral CTA banner */}
-      <div className="fixed bottom-0 left-0 right-0 z-50 bg-card/95 backdrop-blur-md border-t border-border/50 px-4 py-3">
-        <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2 min-w-0">
-            <div className="w-7 h-7 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
-              <Sparkles className="w-4 h-4 text-primary" />
-            </div>
-            <p className="text-sm text-muted-foreground truncate">
-              Made with <span className="font-semibold text-foreground">Glass AI</span> — create yours in 60 seconds
-            </p>
-          </div>
-          <Button
-            size="sm"
-            onClick={() => navigate("/auth")}
-            className="shrink-0 gap-1.5"
+      <AnimatePresence>
+        {!bannerDismissed && (
+          <motion.div
+            initial={{ y: 60, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: 60, opacity: 0 }}
+            transition={{ type: "spring", damping: 25, stiffness: 300, delay: 0.5 }}
+            className="fixed bottom-0 left-0 right-0 z-50"
           >
-            Create Yours Free
-          </Button>
-        </div>
-      </div>
+            <div className="bg-card/95 backdrop-blur-xl border-t border-border/50 shadow-[0_-4px_20px_hsl(var(--primary)/0.1)]">
+              <div className="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-primary/20 to-accent/20 flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4 text-primary" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm text-foreground font-medium truncate">
+                      Made with <span className="text-primary font-bold">Glass AI</span>
+                    </p>
+                    <p className="text-[11px] text-muted-foreground truncate">
+                      Create pages, videos & more — free in 60 seconds
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    size="sm"
+                    onClick={handleCtaClick}
+                    className="gap-1.5 shadow-lg shadow-primary/20"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    Create Yours Free
+                  </Button>
+                  <button
+                    onClick={() => setBannerDismissed(true)}
+                    className="text-muted-foreground hover:text-foreground text-xs px-1.5 py-1 rounded transition-colors"
+                    aria-label="Dismiss"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
