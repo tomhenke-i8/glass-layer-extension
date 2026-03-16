@@ -106,11 +106,23 @@ const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
 
 export default function PersonalHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
+  const isBrowsing = useIsBrowsing();
+  const [showActivation, setShowActivation] = useState(false);
+  const [activationFeature, setActivationFeature] = useState("this feature");
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
   const [showLibrary, setShowLibrary] = useState(false);
   const [coCreationTemplate, setCoCreationTemplate] = useState<typeof CO_CREATION_TEMPLATES[number] | null>(null);
+
+  const requireAuth = (feature: string, action: () => void) => {
+    if (isBrowsing) {
+      setActivationFeature(feature);
+      setShowActivation(true);
+    } else {
+      action();
+    }
+  };
 
   const openChat = (query: string) => {
     setChatInitialQuery(query);
