@@ -6,9 +6,15 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
-import { CheckCircle, XCircle, Eye, TrendingUp, MessageSquare, AlertTriangle, ThumbsUp, ThumbsDown, Send } from "lucide-react";
+import {
+  CheckCircle, XCircle, Eye, TrendingUp, MessageSquare, AlertTriangle,
+  ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3
+} from "lucide-react";
 import AppShell from "@/components/AppShell";
+import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
 
 interface TaskSubmission {
   id: string;
@@ -50,34 +56,54 @@ interface WorkflowPreview {
   created_at: string;
 }
 
+interface AuditResult {
+  id: string;
+  run_id: string;
+  task_label: string;
+  task_category: string;
+  input_prompt: string;
+  input_steps: string[];
+  output_response: string;
+  alignment_score: number | null;
+  alignment_notes: string | null;
+  status: string;
+  error_message: string | null;
+  created_at: string;
+}
+
 export default function AdminTaskReviewPage() {
   const { user } = useAuth();
   const [submissions, setSubmissions] = useState<TaskSubmission[]>([]);
   const [signals, setSignals] = useState<ChatSignal[]>([]);
   const [workflows, setWorkflows] = useState<WorkflowPreview[]>([]);
+  const [auditResults, setAuditResults] = useState<AuditResult[]>([]);
   const [reviewNotes, setReviewNotes] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("submissions");
+  const [auditRunning, setAuditRunning] = useState(false);
+  const [auditProgress, setAuditProgress] = useState(0);
+  const [expandedAudit, setExpandedAudit] = useState<string | null>(null);
 
   const fetchAll = useCallback(async () => {
     if (!user) return;
     setLoading(true);
 
-    const [subRes, sigRes, wfRes] = await Promise.all([
+    const [subRes, sigRes, wfRes, auditRes] = await Promise.all([
       supabase.from("task_submissions" as any).select("*").order("created_at", { ascending: false }).limit(100),
       supabase.from("chat_signals" as any).select("*").order("created_at", { ascending: false }).limit(200),
       supabase.from("agent_workflows").select("*").order("run_count", { ascending: false }).limit(50),
+      supabase.from("task_audit_results" as any).select("*").order("created_at", { ascending: false }).limit(500),
     ]);
 
     if (subRes.data) setSubmissions(subRes.data as unknown as TaskSubmission[]);
     if (sigRes.data) setSignals(sigRes.data as unknown as ChatSignal[]);
     if (wfRes.data) setWorkflows(wfRes.data as unknown as WorkflowPreview[]);
+    if (auditRes.data) setAuditResults(auditRes.data as unknown as AuditResult[]);
     setLoading(false);
   }, [user]);
 
   useEffect(() => { fetchAll(); }, [fetchAll]);
 
-  // Realtime subscription for new submissions and signals
   useEffect(() => {
     const channel = supabase
       .channel("admin-review-realtime")
@@ -108,6 +134,48 @@ export default function AdminTaskReviewPage() {
     }
   };
 
+  // ─── Batch Audit ───
+  const runBatchAudit = async (batchSize?: number) => {
+    setAuditRunning(true);
+    setAuditProgress(0);
+
+    const tasksToAudit = CONSUMER_TASK_LIBRARY.slice(0, batchSize || CONSUMER_TASK_LIBRARY.length).map(task => {
+      const steps: string[] = [`Understand what you need: ${task.prompt}`];
+      if (task.capabilities) task.capabilities.forEach(cap => steps.push(cap));
+      steps.push("Review and refine the result together");
+      steps.push("Finalize and deliver the completed output");
+      return {
+        label: task.label,
+        prompt: task.prompt,
+        category: task.category,
+        steps,
+      };
+    });
+
+    // Run in batches of 5 to avoid timeouts
+    const BATCH_SIZE = 5;
+    const runId = crypto.randomUUID();
+    let completed = 0;
+
+    for (let i = 0; i < tasksToAudit.length; i += BATCH_SIZE) {
+      const batch = tasksToAudit.slice(i, i + BATCH_SIZE);
+      try {
+        await supabase.functions.invoke("batch-task-audit", {
+          body: { tasks: batch, run_id: runId },
+        });
+      } catch (err) {
+        console.error("Batch failed:", err);
+      }
+      completed += batch.length;
+      setAuditProgress(Math.round((completed / tasksToAudit.length) * 100));
+    }
+
+    toast.success(`Audit complete — ${completed} tasks processed`);
+    setAuditRunning(false);
+    setAuditProgress(100);
+    fetchAll(); // Refresh results
+  };
+
   const signalStats = {
     positive: signals.filter(s => s.signal_type === 'sentiment' && s.signal_value === 'positive').length,
     negative: signals.filter(s => s.signal_type === 'sentiment' && s.signal_value === 'negative').length,
@@ -118,12 +186,22 @@ export default function AdminTaskReviewPage() {
 
   const pendingSubmissions = submissions.filter(s => s.review_status === 'pending');
 
+  // Audit stats
+  const auditRuns = [...new Set(auditResults.map(r => r.run_id))];
+  const latestRunId = auditRuns[0];
+  const latestResults = auditResults.filter(r => r.run_id === latestRunId);
+  const avgAlignment = latestResults.length > 0
+    ? Math.round(latestResults.filter(r => r.alignment_score != null).reduce((s, r) => s + (r.alignment_score || 0), 0) / Math.max(1, latestResults.filter(r => r.alignment_score != null).length))
+    : 0;
+  const weakResults = latestResults.filter(r => (r.alignment_score || 0) < 40);
+  const errorResults = latestResults.filter(r => r.status === 'error');
+
   return (
     <AppShell>
       <div className="p-6 max-w-7xl mx-auto space-y-6">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Task Review & Signals Dashboard</h1>
-          <p className="text-muted-foreground">Screen submissions, review user workflows, and monitor chat sentiment.</p>
+          <p className="text-muted-foreground">Screen submissions, review user workflows, monitor chat sentiment, and audit task quality.</p>
         </div>
 
         {/* Stats Overview */}
@@ -161,12 +239,15 @@ export default function AdminTaskReviewPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-3 w-full max-w-md">
+          <TabsList className="grid grid-cols-4 w-full max-w-lg">
             <TabsTrigger value="submissions">
               Submissions {pendingSubmissions.length > 0 && <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingSubmissions.length}</Badge>}
             </TabsTrigger>
-            <TabsTrigger value="workflows">User Workflows</TabsTrigger>
-            <TabsTrigger value="signals">Chat Signals</TabsTrigger>
+            <TabsTrigger value="audit" className="gap-1">
+              <FlaskConical className="h-3.5 w-3.5" /> Audit
+            </TabsTrigger>
+            <TabsTrigger value="workflows">Workflows</TabsTrigger>
+            <TabsTrigger value="signals">Signals</TabsTrigger>
           </TabsList>
 
           {/* ─── Task Submissions Tab ─── */}
@@ -174,7 +255,7 @@ export default function AdminTaskReviewPage() {
             {loading ? (
               <p className="text-muted-foreground">Loading...</p>
             ) : submissions.length === 0 ? (
-              <Card><CardContent className="p-8 text-center text-muted-foreground">No submissions yet. Users will appear here when they submit task corrections or new skills.</CardContent></Card>
+              <Card><CardContent className="p-8 text-center text-muted-foreground">No submissions yet.</CardContent></Card>
             ) : (
               submissions.map(sub => (
                 <Card key={sub.id} className={sub.review_status === 'pending' ? 'border-orange-500/40' : ''}>
@@ -182,43 +263,34 @@ export default function AdminTaskReviewPage() {
                     <div className="flex items-center justify-between">
                       <CardTitle className="text-base">{sub.title}</CardTitle>
                       <div className="flex items-center gap-2">
-                        <Badge variant={sub.submission_type === 'correction' ? 'secondary' : 'default'}>
-                          {sub.submission_type}
-                        </Badge>
+                        <Badge variant={sub.submission_type === 'correction' ? 'secondary' : 'default'}>{sub.submission_type}</Badge>
                         <Badge variant={
                           sub.review_status === 'pending' ? 'outline' :
                           sub.review_status === 'approved' ? 'default' :
                           sub.review_status === 'published' ? 'default' : 'destructive'
-                        }>
-                          {sub.review_status}
-                        </Badge>
-                        {sub.pricing_type === 'paid' && (
-                          <Badge className="bg-emerald-600">${(sub.price_cents / 100).toFixed(2)}</Badge>
-                        )}
+                        }>{sub.review_status}</Badge>
+                        {sub.pricing_type === 'paid' && <Badge className="bg-emerald-600">${(sub.price_cents / 100).toFixed(2)}</Badge>}
                       </div>
                     </div>
                     <CardDescription>{sub.category} · {new Date(sub.created_at).toLocaleDateString()}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-3">
                     {sub.description && <p className="text-sm text-muted-foreground">{sub.description}</p>}
-                    {sub.original_task_id && (
-                      <p className="text-xs text-muted-foreground">Corrects task: <code className="text-xs">{sub.original_task_id}</code></p>
-                    )}
+                    {sub.original_task_id && <p className="text-xs text-muted-foreground">Corrects: <code className="text-xs">{sub.original_task_id}</code></p>}
                     {sub.review_status === 'pending' && (
                       <div className="space-y-2 pt-2 border-t border-border">
                         <Textarea
-                          placeholder="Reviewer notes (optional)..."
+                          placeholder="Reviewer notes..."
                           value={reviewNotes[sub.id] || ''}
                           onChange={(e) => setReviewNotes(prev => ({ ...prev, [sub.id]: e.target.value }))}
-                          className="text-sm"
-                          rows={2}
+                          className="text-sm" rows={2}
                         />
                         <div className="flex gap-2">
                           <Button size="sm" onClick={() => reviewSubmission(sub.id, 'approved')} className="bg-green-600 hover:bg-green-700">
                             <CheckCircle className="h-4 w-4 mr-1" /> Approve
                           </Button>
                           <Button size="sm" onClick={() => reviewSubmission(sub.id, 'published')} variant="default">
-                            <Send className="h-4 w-4 mr-1" /> Publish to Library
+                            <Send className="h-4 w-4 mr-1" /> Publish
                           </Button>
                           <Button size="sm" variant="destructive" onClick={() => reviewSubmission(sub.id, 'rejected')}>
                             <XCircle className="h-4 w-4 mr-1" /> Reject
@@ -229,6 +301,144 @@ export default function AdminTaskReviewPage() {
                   </CardContent>
                 </Card>
               ))
+            )}
+          </TabsContent>
+
+          {/* ─── Batch Audit Tab ─── */}
+          <TabsContent value="audit" className="space-y-4 mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FlaskConical className="h-4 w-4 text-primary" />
+                  Task Library Quality Audit
+                </CardTitle>
+                <CardDescription>
+                  Run all {CONSUMER_TASK_LIBRARY.length} consumer tasks through the AI and compare input/output alignment.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="flex gap-2">
+                  <Button
+                    onClick={() => runBatchAudit(5)}
+                    disabled={auditRunning}
+                    variant="outline"
+                    size="sm"
+                  >
+                    {auditRunning ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Play className="h-4 w-4 mr-1" />}
+                    Test 5 Tasks
+                  </Button>
+                  <Button
+                    onClick={() => runBatchAudit(20)}
+                    disabled={auditRunning}
+                    variant="outline"
+                    size="sm"
+                  >
+                    Test 20 Tasks
+                  </Button>
+                  <Button
+                    onClick={() => runBatchAudit()}
+                    disabled={auditRunning}
+                    size="sm"
+                  >
+                    {auditRunning ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Play className="h-4 w-4 mr-1" />}
+                    Full Audit ({CONSUMER_TASK_LIBRARY.length} tasks)
+                  </Button>
+                </div>
+
+                {auditRunning && (
+                  <div className="space-y-2">
+                    <Progress value={auditProgress} className="h-2" />
+                    <p className="text-xs text-muted-foreground">{auditProgress}% complete…</p>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Audit Results Summary */}
+            {latestResults.length > 0 && (
+              <Card>
+                <CardHeader className="pb-2">
+                  <CardTitle className="text-base flex items-center gap-2">
+                    <BarChart3 className="h-4 w-4" />
+                    Latest Audit Results
+                  </CardTitle>
+                  <CardDescription>
+                    {latestResults.length} tasks · Avg alignment: {avgAlignment}% · {weakResults.length} weak · {errorResults.length} errors
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <ScrollArea className="h-[500px]">
+                    <div className="space-y-2">
+                      {latestResults.map(result => (
+                        <div
+                          key={result.id}
+                          className={`p-3 rounded-lg border cursor-pointer transition-colors ${
+                            (result.alignment_score || 0) >= 70
+                              ? "border-green-500/20 bg-green-500/5"
+                              : (result.alignment_score || 0) >= 40
+                              ? "border-yellow-500/20 bg-yellow-500/5"
+                              : "border-red-500/20 bg-red-500/5"
+                          }`}
+                          onClick={() => setExpandedAudit(expandedAudit === result.id ? null : result.id)}
+                        >
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium text-foreground">{result.task_label}</span>
+                              <Badge variant="outline" className="text-[10px]">{result.task_category}</Badge>
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {result.status === 'error' ? (
+                                <Badge variant="destructive" className="text-[10px]">Error</Badge>
+                              ) : (
+                                <Badge
+                                  variant="outline"
+                                  className={`text-[10px] ${
+                                    (result.alignment_score || 0) >= 70 ? "text-green-500 border-green-500/30" :
+                                    (result.alignment_score || 0) >= 40 ? "text-yellow-500 border-yellow-500/30" :
+                                    "text-red-500 border-red-500/30"
+                                  }`}
+                                >
+                                  {result.alignment_score}%
+                                </Badge>
+                              )}
+                              <Eye className="h-3.5 w-3.5 text-muted-foreground" />
+                            </div>
+                          </div>
+                          {result.alignment_notes && (
+                            <p className="text-xs text-muted-foreground mt-1">{result.alignment_notes}</p>
+                          )}
+
+                          {expandedAudit === result.id && (
+                            <div className="mt-3 space-y-3 border-t border-border pt-3">
+                              <div>
+                                <p className="text-xs font-medium text-muted-foreground mb-1">Input Steps:</p>
+                                <ol className="list-decimal list-inside text-xs text-foreground/80 space-y-0.5">
+                                  {(result.input_steps || []).map((step, i) => (
+                                    <li key={i}>{step}</li>
+                                  ))}
+                                </ol>
+                              </div>
+                              <div>
+                                <p className="text-xs font-medium text-muted-foreground mb-1">AI Output:</p>
+                                <pre className="text-xs text-foreground/80 whitespace-pre-wrap bg-background/50 rounded p-2 max-h-60 overflow-auto">
+                                  {result.output_response?.slice(0, 2000) || "No output"}
+                                  {(result.output_response?.length || 0) > 2000 && "…"}
+                                </pre>
+                              </div>
+                              {result.error_message && (
+                                <div>
+                                  <p className="text-xs font-medium text-red-500 mb-1">Error:</p>
+                                  <p className="text-xs text-red-400">{result.error_message}</p>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </ScrollArea>
+                </CardContent>
+              </Card>
             )}
           </TabsContent>
 
@@ -256,12 +466,8 @@ export default function AdminTaskReviewPage() {
                       {wf.tags?.map(tag => <Badge key={tag} variant="outline" className="text-xs">{tag}</Badge>)}
                     </div>
                     <div className="flex gap-2 mt-3">
-                      <Button size="sm" variant="outline">
-                        <Eye className="h-4 w-4 mr-1" /> Preview Steps
-                      </Button>
-                      <Button size="sm" variant="default">
-                        <Send className="h-4 w-4 mr-1" /> Publish to Marketplace
-                      </Button>
+                      <Button size="sm" variant="outline"><Eye className="h-4 w-4 mr-1" /> Preview Steps</Button>
+                      <Button size="sm" variant="default"><Send className="h-4 w-4 mr-1" /> Publish</Button>
                     </div>
                   </CardContent>
                 </Card>
@@ -272,7 +478,7 @@ export default function AdminTaskReviewPage() {
           {/* ─── Chat Signals Tab ─── */}
           <TabsContent value="signals" className="space-y-3 mt-4">
             {signals.length === 0 ? (
-              <Card><CardContent className="p-8 text-center text-muted-foreground">No chat signals captured yet. Signals are logged in real-time as users interact with the chat.</CardContent></Card>
+              <Card><CardContent className="p-8 text-center text-muted-foreground">No chat signals captured yet.</CardContent></Card>
             ) : (
               signals.slice(0, 50).map(sig => (
                 <Card key={sig.id} className="p-3">
