@@ -97,7 +97,35 @@ function getAccentClasses(persona: Persona) {
   }
 }
 
-function NavItem({ to, icon: Icon, label, active, accent }: { to: string; icon: any; label: string; active: boolean; accent: ReturnType<typeof getAccentClasses> }) {
+// Routes that guests can browse freely (no lock icon)
+const BROWSABLE_ROUTES = new Set([
+  "/dashboard", "/chat", "/templates", "/marketplace", "/roadmap", "/download", "/support"
+]);
+
+function NavItem({ to, icon: Icon, label, active, accent, isBrowsing, onGatedClick }: {
+  to: string; icon: any; label: string; active: boolean;
+  accent: ReturnType<typeof getAccentClasses>;
+  isBrowsing?: boolean;
+  onGatedClick?: (label: string) => void;
+}) {
+  const isGated = isBrowsing && !BROWSABLE_ROUTES.has(to);
+
+  if (isGated) {
+    return (
+      <button
+        onClick={() => onGatedClick?.(label)}
+        className={cn(
+          "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+          "text-muted-foreground/50 hover:bg-secondary/40 hover:text-muted-foreground cursor-pointer"
+        )}
+      >
+        <Icon className="h-4 w-4 shrink-0" />
+        <span>{label}</span>
+        <Lock className="h-3 w-3 ml-auto text-muted-foreground/40" />
+      </button>
+    );
+  }
+
   return (
     <Link
       to={to}
