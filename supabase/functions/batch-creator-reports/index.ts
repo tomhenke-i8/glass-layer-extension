@@ -184,12 +184,12 @@ Deno.serve(async (req) => {
       }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
 
-    // Clean up any old pending/failed rows for these influencers before inserting
+    // Clean up any old pending/failed rows for these creators before inserting
     await adminClient
       .from("creator_reports")
       .delete()
       .eq("user_id", user.id)
-      .in("influencer_number", newTargets.map(t => t.num))
+      .in("influencer_name", newTargets.map(t => t.name))
       .in("status", ["pending", "failed"]);
 
     // Insert new pending rows
