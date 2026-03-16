@@ -174,6 +174,7 @@ const CareerAnalysisResults = ({ analysis }: CareerAnalysisResultsProps) => {
           <p className="text-sm text-foreground leading-relaxed mt-3">{analysis.outreachTip}</p>
         </motion.div>
       )}
+      </div>
     </div>
   );
 };
