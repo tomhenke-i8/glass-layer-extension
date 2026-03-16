@@ -399,5 +399,6 @@ export default function CreationsPage() {
         </DialogContent>
       </Dialog>
     </div>
+    </PersonaGate>
   );
 }
