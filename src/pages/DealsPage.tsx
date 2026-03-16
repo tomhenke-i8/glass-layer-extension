@@ -118,6 +118,7 @@ export default function DealsPage() {
   };
 
   return (
+    <PersonaGate requiredPersona="professional" featureLabel="Deals Pipeline">
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
