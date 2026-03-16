@@ -72,7 +72,7 @@ const LandingPage = () => {
             </div>
           </div>
           <div className="border-t border-border/50 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-muted-foreground">
-            <span>© 2026 Glass AI. A product of Innov8Health LLC. All rights reserved. · Patent Pending</span>
+            <span>© 2026 Glass AI™. A product of Innov8Health LLC. All rights reserved. · Multiple Patents Pending</span>
             <div className="flex items-center gap-4">
               <a href="/privacy" className="hover:text-foreground transition-colors">Privacy</a>
               <a href="/terms" className="hover:text-foreground transition-colors">Terms</a>

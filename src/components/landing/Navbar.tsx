@@ -30,7 +30,7 @@ const Navbar = () => {
         {/* Logo */}
         <div className="flex items-center gap-2">
           <img src={glassIcon} alt="Glass AI" className="w-8 h-8 rounded-lg" />
-          <span className="font-bold text-lg text-foreground">Glass AI</span>
+          <span className="font-bold text-lg text-foreground">Glass AI<sup className="text-[9px] align-super font-normal">™</sup></span>
         </div>
 
         {/* Desktop nav links */}
