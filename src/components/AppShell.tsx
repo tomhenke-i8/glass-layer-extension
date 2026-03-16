@@ -143,7 +143,12 @@ function NavItem({ to, icon: Icon, label, active, accent, isBrowsing, onGatedCli
   );
 }
 
-function NavGroup({ title, items, pathname, defaultOpen = false, accent }: { title: string; items: NavItemData[]; pathname: string; defaultOpen?: boolean; accent: ReturnType<typeof getAccentClasses> }) {
+function NavGroup({ title, items, pathname, defaultOpen = false, accent, isBrowsing, onGatedClick }: {
+  title: string; items: NavItemData[]; pathname: string; defaultOpen?: boolean;
+  accent: ReturnType<typeof getAccentClasses>;
+  isBrowsing?: boolean;
+  onGatedClick?: (label: string) => void;
+}) {
   const hasActive = items.some(i => pathname === i.to);
   const [open, setOpen] = useState(defaultOpen || hasActive);
 
@@ -159,7 +164,7 @@ function NavGroup({ title, items, pathname, defaultOpen = false, accent }: { tit
       {open && (
         <div className="space-y-0.5 mt-1">
           {items.map(item => (
-            <NavItem key={item.to} {...item} active={pathname === item.to} accent={accent} />
+            <NavItem key={item.to} {...item} active={pathname === item.to} accent={accent} isBrowsing={isBrowsing} onGatedClick={onGatedClick} />
           ))}
         </div>
       )}
