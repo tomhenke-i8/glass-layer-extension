@@ -190,6 +190,7 @@ export default function TaskWorkspacePage() {
     (taskData?.steps || []).map((_, i, arr) => i < arr.length - 1)
   );
   const [workspaceMode, setWorkspaceMode] = useState<"chat" | "form">(initialMode);
+  const [expandedStepIndex, setExpandedStepIndex] = useState<number | null>(null);
   const chatEndRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
