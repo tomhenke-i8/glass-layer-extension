@@ -110,7 +110,8 @@ export default function BatchReportGenerator() {
             <SelectContent>
               <SelectItem value="1-10">Tier 1: #1–10 (Flagship)</SelectItem>
               <SelectItem value="11-20">Tier 2: #11–20 (AI Niche)</SelectItem>
-              <SelectItem value="1-20">All Tech: #1–20</SelectItem>
+              <SelectItem value="21-50">Tier 3: #21–50 (Tech/Dev)</SelectItem>
+              <SelectItem value="1-50">All Tech: #1–50</SelectItem>
             </SelectContent>
           </Select>
 
