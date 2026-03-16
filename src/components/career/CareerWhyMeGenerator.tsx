@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { FileText, Loader2, Copy, Check } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import type { ResumeAnalysis } from "@/types/career";
+import CareerArtifactActions from "./CareerArtifactActions";
 
 interface CareerWhyMeGeneratorProps {
   analysis: ResumeAnalysis;
@@ -82,7 +83,8 @@ const CareerWhyMeGenerator = ({ analysis }: CareerWhyMeGeneratorProps) => {
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium uppercase tracking-wider text-primary">Generated for {selectedCompany}</span>
-            <div className="flex gap-2">
+            <div className="flex gap-2 flex-wrap">
+              <CareerArtifactActions contentId="whyme-content" title={`Why Me — ${selectedCompany}`} textContent={content || undefined} />
               <Button variant="outline" size="sm" onClick={copyToClipboard}>
                 {copied ? <><Check className="w-3 h-3" /> Copied</> : <><Copy className="w-3 h-3" /> Copy</>}
               </Button>
@@ -91,7 +93,7 @@ const CareerWhyMeGenerator = ({ analysis }: CareerWhyMeGeneratorProps) => {
               </Button>
             </div>
           </div>
-          <div className="rounded-lg border border-border bg-card p-6">
+          <div id="whyme-content" className="rounded-lg border border-border bg-card p-6">
             <div className="prose prose-sm max-w-none [&_p]:text-foreground [&_p]:text-sm [&_li]:text-foreground [&_li]:text-sm [&_strong]:text-foreground [&_h1]:text-foreground [&_h1]:text-xl [&_h1]:tracking-tight [&_h2]:text-foreground [&_h2]:text-base [&_h3]:text-foreground">
               <ReactMarkdown>{content}</ReactMarkdown>
             </div>

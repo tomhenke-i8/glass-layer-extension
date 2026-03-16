@@ -11,14 +11,15 @@ import CareerOutreachPlan from "@/components/career/CareerOutreachPlan";
 import CareerInterviewPrep from "@/components/career/CareerInterviewPrep";
 import CareerWhyMeGenerator from "@/components/career/CareerWhyMeGenerator";
 import CareerSkillsRoadmap from "@/components/career/CareerSkillsRoadmap";
+import CareerRecruiterFinder from "@/components/career/CareerRecruiterFinder";
 import type { ResumeAnalysis } from "@/types/career";
 import {
   ArrowLeft, FileText, MessageSquare, Users,
-  Compass, GraduationCap, FileSignature, Map
+  Compass, GraduationCap, FileSignature, Map, Briefcase
 } from "lucide-react";
 
 type AppState = "discovery" | "upload" | "results";
-type ResultsTab = "report" | "chat" | "roadmap" | "whyme" | "interview" | "outreach";
+type ResultsTab = "report" | "chat" | "roadmap" | "whyme" | "interview" | "outreach" | "recruiters";
 
 const transition = { type: "spring" as const, duration: 0.4, bounce: 0 };
 
@@ -65,6 +66,7 @@ export default function CareerIntelligencePage() {
     { key: "whyme", label: "Why Me", icon: <FileSignature className="w-3.5 h-3.5" /> },
     { key: "interview", label: "Interview", icon: <GraduationCap className="w-3.5 h-3.5" /> },
     { key: "outreach", label: "Find People", icon: <Users className="w-3.5 h-3.5" /> },
+    { key: "recruiters", label: "Recruiters", icon: <Briefcase className="w-3.5 h-3.5" /> },
   ];
 
   return (
@@ -176,6 +178,7 @@ export default function CareerIntelligencePage() {
               {activeTab === "interview" && <CareerInterviewPrep analysis={analysis} />}
               {activeTab === "whyme" && <CareerWhyMeGenerator analysis={analysis} />}
               {activeTab === "roadmap" && <CareerSkillsRoadmap analysis={analysis} />}
+              {activeTab === "recruiters" && <CareerRecruiterFinder analysis={analysis} />}
             </div>
           </motion.div>
         )}

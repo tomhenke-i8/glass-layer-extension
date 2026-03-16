@@ -1,5 +1,6 @@
 import { motion } from "framer-motion";
 import type { ResumeAnalysis } from "@/types/career";
+import CareerArtifactActions from "./CareerArtifactActions";
 
 interface CareerAnalysisResultsProps {
   analysis: ResumeAnalysis;
@@ -16,6 +17,10 @@ const signalColors = {
 const CareerAnalysisResults = ({ analysis }: CareerAnalysisResultsProps) => {
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-24">
+      <div className="flex justify-end">
+        <CareerArtifactActions contentId="career-report-content" title="Career Intelligence Report" />
+      </div>
+      <div id="career-report-content">
       {/* Technical Thesis */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -169,6 +174,7 @@ const CareerAnalysisResults = ({ analysis }: CareerAnalysisResultsProps) => {
           <p className="text-sm text-foreground leading-relaxed mt-3">{analysis.outreachTip}</p>
         </motion.div>
       )}
+      </div>
     </div>
   );
 };

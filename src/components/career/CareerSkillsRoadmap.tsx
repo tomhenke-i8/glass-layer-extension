@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Loader2, Map, Zap, Calendar, BookOpen, PenTool, Users, Search, CheckCircle2 } from "lucide-react";
 import type { ResumeAnalysis } from "@/types/career";
+import CareerArtifactActions from "./CareerArtifactActions";
 
 interface CareerSkillsRoadmapProps {
   analysis: ResumeAnalysis;
@@ -90,7 +91,10 @@ const CareerSkillsRoadmap = ({ analysis }: CareerSkillsRoadmapProps) => {
   const completed = completedTasks.size;
 
   return (
-    <div className="space-y-6 pb-24">
+    <div id="roadmap-content" className="space-y-6 pb-24">
+      <div className="flex justify-end mb-2">
+        <CareerArtifactActions contentId="roadmap-content" title="Skills Roadmap" />
+      </div>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="rounded-lg border border-border bg-card p-5">
         <span className="text-xs font-medium uppercase tracking-wider text-primary">Your Roadmap</span>
         <p className="text-sm text-foreground leading-relaxed mt-2">{roadmap.overview}</p>
