@@ -408,12 +408,13 @@ Requirements:
 
     return new Response(JSON.stringify({
       batch_id: batchId,
-      total: targets.length,
+      total: newTargets.length,
       processed: immediate.length,
-      remaining: targets.length - immediate.length,
+      remaining: newTargets.length - immediate.length,
+      skipped: existingNums.size,
       results,
-      message: targets.length > 3
-        ? `Processing first 3 of ${targets.length}. Call again with action:"continue" and batch_id:"${batchId}" to process more.`
+      message: newTargets.length > 3
+        ? `Processing first 3 of ${newTargets.length}. Call again with action:"continue" and batch_id:"${batchId}" to process more.`
         : "Batch complete",
     }), { headers: { ...corsHeaders, "Content-Type": "application/json" } });
 
