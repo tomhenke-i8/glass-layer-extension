@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo, createContext, useContext } from "react";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, Sparkles, Users, CalendarDays, Settings, LogOut, LogIn, Menu,
   ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen,
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
-  MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks
+  MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks,
+  Lock
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 import { cn } from "@/lib/utils";
 import glassIcon from "@/assets/glass-ai-icon-purple.png";
 import CapabilityCascade, { useCapabilityCascade } from "@/components/onboarding/CapabilityCascade";
+import ActivationPrompt from "@/components/ActivationPrompt";
 
 // Export cascade context so child pages can trigger reveals
 const CascadeContext = createContext<{ triggerCascade: (trigger: string) => void }>({ triggerCascade: () => {} });
@@ -95,7 +97,35 @@ function getAccentClasses(persona: Persona) {
   }
 }
 
-function NavItem({ to, icon: Icon, label, active, accent }: { to: string; icon: any; label: string; active: boolean; accent: ReturnType<typeof getAccentClasses> }) {
+// Routes that guests can browse freely (no lock icon)
+const BROWSABLE_ROUTES = new Set([
+  "/dashboard", "/chat", "/templates", "/marketplace", "/roadmap", "/download", "/support"
+]);
+
+function NavItem({ to, icon: Icon, label, active, accent, isBrowsing, onGatedClick }: {
+  to: string; icon: any; label: string; active: boolean;
+  accent: ReturnType<typeof getAccentClasses>;
+  isBrowsing?: boolean;
+  onGatedClick?: (label: string) => void;
+}) {
+  const isGated = isBrowsing && !BROWSABLE_ROUTES.has(to);
+
+  if (isGated) {
+    return (
+      <button
+        onClick={() => onGatedClick?.(label)}
+        className={cn(
+          "flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-all",
+          "text-muted-foreground/50 hover:bg-secondary/40 hover:text-muted-foreground cursor-pointer"
+        )}
+      >
+        <Icon className="h-4 w-4 shrink-0" />
+        <span>{label}</span>
+        <Lock className="h-3 w-3 ml-auto text-muted-foreground/40" />
+      </button>
+    );
+  }
+
   return (
     <Link
       to={to}
@@ -113,7 +143,12 @@ function NavItem({ to, icon: Icon, label, active, accent }: { to: string; icon: 
   );
 }
 
-function NavGroup({ title, items, pathname, defaultOpen = false, accent }: { title: string; items: NavItemData[]; pathname: string; defaultOpen?: boolean; accent: ReturnType<typeof getAccentClasses> }) {
+function NavGroup({ title, items, pathname, defaultOpen = false, accent, isBrowsing, onGatedClick }: {
+  title: string; items: NavItemData[]; pathname: string; defaultOpen?: boolean;
+  accent: ReturnType<typeof getAccentClasses>;
+  isBrowsing?: boolean;
+  onGatedClick?: (label: string) => void;
+}) {
   const hasActive = items.some(i => pathname === i.to);
   const [open, setOpen] = useState(defaultOpen || hasActive);
 
@@ -129,7 +164,7 @@ function NavGroup({ title, items, pathname, defaultOpen = false, accent }: { tit
       {open && (
         <div className="space-y-0.5 mt-1">
           {items.map(item => (
-            <NavItem key={item.to} {...item} active={pathname === item.to} accent={accent} />
+            <NavItem key={item.to} {...item} active={pathname === item.to} accent={accent} isBrowsing={isBrowsing} onGatedClick={onGatedClick} />
           ))}
         </div>
       )}
@@ -152,6 +187,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useAchievementCelebration();
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
+  const [gatedFeature, setGatedFeature] = useState<string | null>(null);
+
+  const handleGatedClick = (label: string) => setGatedFeature(label);
 
   const accent = getAccentClasses(persona);
 
@@ -218,23 +256,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* Core — always visible */}
         <div className="space-y-0.5">
           {coreNav.map(item => (
-            <NavItem key={item.to} {...item} active={location.pathname === item.to} accent={accent} />
+            <NavItem key={item.to} {...item} active={location.pathname === item.to} accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
           ))}
         </div>
 
         {/* Pro tools — toggled */}
         {proMode && (
           <>
-            <NavGroup title={isOpenClaw ? "Modules" : "Tools"} items={personaProNav} pathname={location.pathname} defaultOpen accent={accent} />
-            <NavGroup title={isOpenClaw ? "Telemetry" : "Insights"} items={insightsNav} pathname={location.pathname} accent={accent} />
-            <NavGroup title={isOpenClaw ? "System" : "Account"} items={settingsNav} pathname={location.pathname} accent={accent} />
+            <NavGroup title={isOpenClaw ? "Modules" : "Tools"} items={personaProNav} pathname={location.pathname} defaultOpen accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
+            <NavGroup title={isOpenClaw ? "Telemetry" : "Insights"} items={insightsNav} pathname={location.pathname} accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
+            <NavGroup title={isOpenClaw ? "System" : "Account"} items={settingsNav} pathname={location.pathname} accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
           </>
         )}
 
         {/* Minimal settings when not pro */}
         {!proMode && (
           <div className="space-y-0.5">
-            <NavItem to="/settings" icon={Settings} label={isOpenClaw ? "Config" : "Settings"} active={location.pathname === "/settings"} accent={accent} />
+            <NavItem to="/settings" icon={Settings} label={isOpenClaw ? "Config" : "Settings"} active={location.pathname === "/settings"} accent={accent} isBrowsing={isBrowsing} onGatedClick={handleGatedClick} />
           </div>
         )}
       </nav>
@@ -285,6 +323,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <CascadeContext.Provider value={{ triggerCascade }}>
+    <ActivationPrompt open={!!gatedFeature} onClose={() => setGatedFeature(null)} feature={gatedFeature || "this feature"} />
     <div className="min-h-screen bg-background flex">
       {/* Desktop sidebar */}
       <aside className={cn(
