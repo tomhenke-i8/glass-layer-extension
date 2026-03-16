@@ -125,17 +125,19 @@ Every output needs a real, live URL that recipients can open.
 
 Users discover depth through use, not upfront feature lists.
 
-- [ ] **In-flow capability reveals**
-  - Mid co-creation, agent says: "I can also send text reminders to guests 24 hours before — want me to set that up?"
-  - First time this happens = the iPhone moment
-  - Capability suggestions are contextual and non-intrusive
+- [x] **In-flow capability reveals**
+  - Mid co-creation wizard: SMS invites, email blast, voice messages, auto-reminders, calendar sync, social share, gift registry
+  - Contextual and non-intrusive — only shows relevant channels for the task type
+  - "Wait, did you know?" interstitial cards between wizard steps
 
-- [ ] **Post-creation upsell cascade**
-  - After creating a birthday party page: "Want me to track RSVPs and text you updates?"
-  - After creating a budget tracker: "I can text you a daily spending summary"
-  - After creating a medication tracker: "Call me if you need to update your meds"
+- [x] **Post-creation upsell cascade**
+  - CapabilityCascade component fires after page generation
+  - Event-specific: SMS invites, auto-reminders, calendar sync, RSVP tracking
+  - Announcement-specific: email blast to contact list
+  - Generic: video creator, CRM, campaigns, reports, marketplace
+  - First-time-only reveals stored in localStorage
 
-- [ ] **Community sharing + licensing**
+- [ ] **Community sharing + licensing** (deferred to Phase 10)
   - Post-creation: "Want to share this with the community?"
   - Options: Free (share template) or Paid (set price, platform takes 25%)
   - Platform terms: all created agents are licensable by Glass AI
