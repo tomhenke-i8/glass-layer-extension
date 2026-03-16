@@ -1,12 +1,13 @@
 import { useState, useEffect, useMemo, createContext, useContext } from "react";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, Sparkles, Users, CalendarDays, Settings, LogOut, LogIn, Menu,
   ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen,
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
-  MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks
+  MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks,
+  Lock
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -22,6 +23,7 @@ import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
 import { cn } from "@/lib/utils";
 import glassIcon from "@/assets/glass-ai-icon-purple.png";
 import CapabilityCascade, { useCapabilityCascade } from "@/components/onboarding/CapabilityCascade";
+import ActivationPrompt from "@/components/ActivationPrompt";
 
 // Export cascade context so child pages can trigger reveals
 const CascadeContext = createContext<{ triggerCascade: (trigger: string) => void }>({ triggerCascade: () => {} });
