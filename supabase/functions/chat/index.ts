@@ -127,6 +127,8 @@ function classifyMessage(message: string): ChatSignal[] {
 
   return signals;
 }
+
+async function logSignals(supabase: any, userId: string, signals: ChatSignal[]) {
   if (signals.length === 0) return;
   const rows = signals.map(s => ({ user_id: userId, ...s }));
   try {
