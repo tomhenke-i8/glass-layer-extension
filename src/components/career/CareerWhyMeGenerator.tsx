@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { FileText, Loader2, Copy, Check } from "lucide-react";
 import ReactMarkdown from "react-markdown";
 import type { ResumeAnalysis } from "@/types/career";
+import CareerArtifactActions from "./CareerArtifactActions";
 
 interface CareerWhyMeGeneratorProps {
   analysis: ResumeAnalysis;
