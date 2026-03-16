@@ -5,24 +5,57 @@
 ---
 
 ## 1. Creator Report as a Sellable Product (2026-03-16)
-**Status:** Idea — needs scoping  
+**Status:** MVP In Progress ✅  
 **Opportunity:** Users can generate one-click influencer/creator audit reports and sell them to influencers or businesses.  
 **Key insight:** We already have the report generation engine, the CRM for distribution, and the billing/collection mechanism (Stripe). This creates an end-to-end revenue loop.
+
+### Architecture — The Glass AI Revenue Flywheel
+```
+User A (Seller) → Creates masked report → Distributes via CRM
+    → Person B sees teaser → Pays User A's price
+    → Glass AI takes 25% commission
+    → Person B gets full report + Glass AI account
+    → Person B's dashboard shows the purchased report
+    → Person B sees Glass AI's capabilities → becomes User A themselves
+    → Repeat
+```
+
+### MVP (Building Now):
+1. ✅ Report masking/gating layer (ReportGate component)
+2. ✅ Seller storefront config (ProductConfig component)
+3. ✅ Buyer checkout via Stripe (create-product-checkout edge function)
+4. ✅ Commission tracking (product_purchases table with 25% platform fee)
+
+### Still Needed for Complete System:
+- **Product Studio / folder management** — organize offerings, analytics per product (Professional persona, replaces "Creations")
+- **Product Builder mode** — custom report templates from arbitrary data sources
+- **Recurring monitoring engine** — scheduled re-scans with auto-delivery
+- **Reverse referral commission** — buyer→subscriber earns seller 10% for 12 months
+- **Seller analytics dashboard** — earnings, conversion rates, payout history
+- **Payout system** — Stripe Connect or manual disbursement
+- **Buyer dashboard integration** — purchased reports appear in buyer's Glass AI instance
 
 ### Sub-ideas:
 - **Teach users to monetize reports** — Show how they can use Glass AI to generate reports and sell them to influencers (e.g., "Here's what we found about your channel — want the full audit?")
 - **Automated report-as-a-service** — Let users set up automated report generation that runs on a schedule or trigger, creating a passive income stream
-- **Revenue share model** — If users run transactions through Glass AI's billing infrastructure, take a percentage of revenue generated (marketplace fee, similar to existing 25% platform fee model)
+- **Revenue share model** — If users run transactions through Glass AI's billing infrastructure, take a percentage of revenue generated (marketplace fee, 25% platform fee)
 - **Distribution advantage** — Most small business people or internet entrepreneurs handle distribution haphazardly. Glass AI's built-in CRM + outreach engine is the differentiator
 - **Segment targeting** — Different report types for different segments: influencer audits, competitor analyses, market research reports
+- **Zero-downside flywheel** — Even if sellers never close a sale, they're doing outreach with Glass AI branding (free marketing)
 
 ### Dependencies:
 - Creator report engine (✅ built)
-- CRM + outreach pipeline (✅ built)  
+- CRM + outreach pipeline (✅ built)
 - Stripe billing (✅ built)
 - Shared viral pages (✅ built)
+- Product listings table (✅ built)
+- Product purchases table (✅ built)
+- Report masking component (✅ built)
+- Seller config UI (✅ built)
+- Checkout edge function (✅ built)
 - Revenue share accounting (❌ needs building)
 - Self-service report customization UI (❌ needs building)
+- Buyer auto-provisioning (❌ needs building)
 
 ---
 

@@ -129,6 +129,11 @@ export default function SharedPageView() {
         sandbox="allow-scripts allow-same-origin"
       />
 
+      {/* Product gating overlay */}
+      {listing && (
+        <ReportGate listing={listing as any} />
+      )}
+
       {/* Viral CTA banner */}
       <AnimatePresence>
         {!bannerDismissed && (
