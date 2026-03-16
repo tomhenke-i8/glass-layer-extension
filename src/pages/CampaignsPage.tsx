@@ -18,6 +18,7 @@ import {
   BarChart3, Send, Eye, Reply, Zap
 } from "lucide-react";
 import CampaignDetail from "@/components/campaigns/CampaignDetail";
+import { PersonaGate } from "@/components/PersonaGate";
 
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
