@@ -220,7 +220,11 @@ export default function TaskWorkspacePage() {
         return;
       }
       setCreationTitle(data.title);
-      // Extract steps from content
+      setResolvedTaskData({
+        label: data.title,
+        description: (data.content as any)?.description || `Creation: ${data.title}`,
+        steps: [],
+      });
       const content = data.content as any;
       if (content?.artifact?.sections) {
         setSteps(content.artifact.sections.map((s: any) => `${s.heading}: ${s.content}`));
