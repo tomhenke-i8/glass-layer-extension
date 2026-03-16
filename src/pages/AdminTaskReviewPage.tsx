@@ -177,13 +177,39 @@ export default function AdminTaskReviewPage() {
     fetchAll(); // Refresh results
   };
 
+  const capabilityGaps = signals.filter(s => s.signal_type === 'capability_gap');
+
   const signalStats = {
     positive: signals.filter(s => s.signal_type === 'sentiment' && s.signal_value === 'positive').length,
     negative: signals.filter(s => s.signal_type === 'sentiment' && s.signal_value === 'negative').length,
     featureRequests: signals.filter(s => s.signal_type === 'feature_request').length,
     supportRequests: signals.filter(s => s.signal_type === 'support_request').length,
     bugReports: signals.filter(s => s.signal_type === 'bug_report').length,
+    capabilityGaps: capabilityGaps.length,
   };
+
+  // Group capability gaps by category for the pipeline view
+  const GAP_CATEGORIES: Record<string, { label: string; icon: React.ReactNode; patterns: RegExp[] }> = {
+    integrations: { label: "Integrations", icon: <Plug className="h-4 w-4" />, patterns: [/integrate|connect to|sync with|hook into|api for/i] },
+    app_building: { label: "App / Code Building", icon: <Bot className="h-4 w-4" />, patterns: [/build me|create a custom|develop a|make me a|write code|make a website/i] },
+    automation: { label: "Automation", icon: <Zap className="h-4 w-4" />, patterns: [/automate|schedule|trigger|webhook|cron|recurring/i] },
+    messaging: { label: "Email / Messaging", icon: <Mail className="h-4 w-4" />, patterns: [/send.*email|text message|sms|push notification|slack message/i] },
+    data_access: { label: "External Data Access", icon: <Globe className="h-4 w-4" />, patterns: [/access my|read my|scan my|import from|scrape|crawl|monitor/i] },
+    ai_custom: { label: "Custom AI / Models", icon: <Lightbulb className="h-4 w-4" />, patterns: [/train|fine-?tune|custom model|my own ai|payment|stripe|checkout/i] },
+  };
+
+  const gapsByCategory = Object.entries(GAP_CATEGORIES).map(([key, cat]) => {
+    const matches = capabilityGaps.filter(g =>
+      cat.patterns.some(p => p.test(g.signal_value || g.source_message))
+    );
+    return { key, ...cat, count: matches.length, signals: matches };
+  }).sort((a, b) => b.count - a.count);
+
+  const uncategorizedGaps = capabilityGaps.filter(g =>
+    !Object.values(GAP_CATEGORIES).some(cat =>
+      cat.patterns.some(p => p.test(g.signal_value || g.source_message))
+    )
+  );
 
   const pendingSubmissions = submissions.filter(s => s.review_status === 'pending');
 
