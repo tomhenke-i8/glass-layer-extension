@@ -140,18 +140,20 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   };
 
   const handleFlagshipClick = (task: FlagshipTask) => {
-    if (task.workspaceTaskKey) {
-      navigate(`/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`);
-      return;
-    }
-    if (task.coCreationTemplateId) {
-      const template = CO_CREATION_TEMPLATES.find(t => t.id === task.coCreationTemplateId);
-      if (template) {
-        setCoCreationTemplate(template);
+    requireAuth("agent tasks", () => {
+      if (task.workspaceTaskKey) {
+        navigate(`/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`);
         return;
       }
-    }
-    openChat(task.action);
+      if (task.coCreationTemplateId) {
+        const template = CO_CREATION_TEMPLATES.find(t => t.id === task.coCreationTemplateId);
+        if (template) {
+          setCoCreationTemplate(template);
+          return;
+        }
+      }
+      openChat(task.action);
+    });
   };
 
   const handleCoCreationComplete = (preview: CoCreationPreview, answers: Record<string, string>) => {
