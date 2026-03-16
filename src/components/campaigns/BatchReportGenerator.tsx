@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,9 +8,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Textarea } from "@/components/ui/textarea";
 import {
   FileText, Play, Loader2, CheckCircle2, XCircle,
-  Clock, ExternalLink, Zap, Users
+  Clock, ExternalLink, Zap, Users, Upload, FileUp, Download
 } from "lucide-react";
 
 const STATUS_ICONS: Record<string, React.ReactNode> = {
@@ -20,11 +22,54 @@ const STATUS_ICONS: Record<string, React.ReactNode> = {
   failed: <XCircle className="h-3.5 w-3.5 text-destructive" />,
 };
 
+interface ParsedCreator {
+  name: string;
+  url: string;
+  platform?: string;
+  subs?: string;
+  category?: string;
+}
+
+function parseCsv(text: string): ParsedCreator[] {
+  const lines = text.trim().split("\n");
+  if (lines.length < 2) return [];
+
+  const headerLine = lines[0].toLowerCase();
+  const headers = headerLine.split(",").map(h => h.trim().replace(/"/g, ""));
+
+  const nameIdx = headers.findIndex(h => ["name", "creator", "influencer", "channel"].includes(h));
+  const urlIdx = headers.findIndex(h => ["url", "channel_url", "link", "youtube", "channel url"].includes(h));
+  const platformIdx = headers.findIndex(h => ["platform"].includes(h));
+  const subsIdx = headers.findIndex(h => ["subs", "subscribers", "follower", "followers"].includes(h));
+  const catIdx = headers.findIndex(h => ["category", "niche", "topic"].includes(h));
+
+  if (nameIdx === -1 || urlIdx === -1) return [];
+
+  return lines.slice(1).map(line => {
+    const cols = line.split(",").map(c => c.trim().replace(/^"|"$/g, ""));
+    return {
+      name: cols[nameIdx] || "",
+      url: cols[urlIdx] || "",
+      platform: platformIdx >= 0 ? cols[platformIdx] : "YouTube",
+      subs: subsIdx >= 0 ? cols[subsIdx] : undefined,
+      category: catIdx >= 0 ? cols[catIdx] : undefined,
+    };
+  }).filter(c => c.name && c.url);
+}
+
+const SAMPLE_CSV = `name,url,platform,subscribers,category
+"Jane Doe","https://youtube.com/@janedoe","YouTube","~500K","AI & Tech"
+"John Smith","https://youtube.com/@johnsmith","YouTube","~200K","Marketing"`;
+
 export default function BatchReportGenerator() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
   const [range, setRange] = useState("1-10");
   const [activeBatchId, setActiveBatchId] = useState<string | null>(null);
+  const [tab, setTab] = useState("preset");
+  const [csvText, setCsvText] = useState("");
+  const [parsedCreators, setParsedCreators] = useState<ParsedCreator[]>([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch existing reports
   const { data: reports = [], isLoading: loadingReports } = useQuery({
@@ -44,6 +89,13 @@ export default function BatchReportGenerator() {
 
   const startBatch = useMutation({
     mutationFn: async () => {
+      if (tab === "custom" && parsedCreators.length > 0) {
+        const { data, error } = await supabase.functions.invoke("batch-creator-reports", {
+          body: { action: "start", custom_targets: parsedCreators },
+        });
+        if (error) throw error;
+        return data;
+      }
       const [start, end] = range.split("-").map(Number);
       const { data, error } = await supabase.functions.invoke("batch-creator-reports", {
         body: { action: "start", range: { start, end } },
@@ -53,7 +105,12 @@ export default function BatchReportGenerator() {
     },
     onSuccess: (data) => {
       setActiveBatchId(data.batch_id);
-      toast.success(`Batch started: processing ${data.total} influencers`);
+      const count = data.total || 0;
+      if (count === 0) {
+        toast.info(data.message || "All creators already have reports");
+      } else {
+        toast.success(`Batch started: processing ${count} creators`);
+      }
       queryClient.invalidateQueries({ queryKey: ["creator-reports"] });
     },
     onError: (err: any) => {
@@ -61,11 +118,41 @@ export default function BatchReportGenerator() {
     },
   });
 
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const text = ev.target?.result as string;
+      setCsvText(text);
+      const parsed = parseCsv(text);
+      setParsedCreators(parsed);
+      if (parsed.length === 0) {
+        toast.error("Could not parse CSV. Make sure it has 'name' and 'url' columns.");
+      } else {
+        toast.success(`Parsed ${parsed.length} creators from CSV`);
+      }
+    };
+    reader.readAsText(file);
+  };
+
+  const handlePasteChange = (text: string) => {
+    setCsvText(text);
+    if (text.trim().length > 20) {
+      const parsed = parseCsv(text);
+      setParsedCreators(parsed);
+    } else {
+      setParsedCreators([]);
+    }
+  };
+
   const totalReports = reports.length;
   const completedReports = reports.filter((r: any) => r.status === "completed").length;
   const failedReports = reports.filter((r: any) => r.status === "failed").length;
   const processingReports = reports.filter((r: any) => r.status === "processing").length;
   const progress = totalReports > 0 ? Math.round((completedReports / totalReports) * 100) : 0;
+
+  const canStart = tab === "preset" || (tab === "custom" && parsedCreators.length > 0);
 
   return (
     <Card className="border-border/50">
@@ -78,13 +165,13 @@ export default function BatchReportGenerator() {
             <div>
               <CardTitle className="text-base">Influencer Audit Reports</CardTitle>
               <CardDescription className="text-xs">
-                Pre-generate Creator Intelligence Reports for outreach
+                Generate Creator Intelligence Reports — from presets or your own list
               </CardDescription>
             </div>
           </div>
           <Badge variant="outline" className="gap-1">
             <Users className="h-3 w-3" />
-            {completedReports}/{totalReports || "100"} generated
+            {completedReports}/{totalReports || "—"} generated
           </Badge>
         </div>
       </CardHeader>
@@ -101,33 +188,121 @@ export default function BatchReportGenerator() {
           </div>
         )}
 
-        {/* Controls */}
-        <div className="flex items-center gap-3">
-          <Select value={range} onValueChange={setRange}>
-            <SelectTrigger className="w-[200px]">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="1-10">Tier 1: #1–10 (Flagship)</SelectItem>
-              <SelectItem value="11-20">Tier 2: #11–20 (AI Niche)</SelectItem>
-              <SelectItem value="21-50">Tier 3: #21–50 (Tech/Dev)</SelectItem>
-              <SelectItem value="1-50">All Tech: #1–50</SelectItem>
-            </SelectContent>
-          </Select>
+        {/* Source tabs */}
+        <Tabs value={tab} onValueChange={setTab} className="w-full">
+          <TabsList className="w-full grid grid-cols-2">
+            <TabsTrigger value="preset" className="gap-1.5 text-xs">
+              <Users className="h-3.5 w-3.5" />
+              Preset List
+            </TabsTrigger>
+            <TabsTrigger value="custom" className="gap-1.5 text-xs">
+              <Upload className="h-3.5 w-3.5" />
+              Upload CSV
+            </TabsTrigger>
+          </TabsList>
 
-          <Button
-            onClick={() => startBatch.mutate()}
-            disabled={startBatch.isPending || processingReports > 0}
-            className="gap-2"
-          >
-            {startBatch.isPending || processingReports > 0 ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Zap className="h-4 w-4" />
-            )}
-            {processingReports > 0 ? "Generating..." : "Generate Reports"}
-          </Button>
-        </div>
+          <TabsContent value="preset" className="mt-3">
+            <Select value={range} onValueChange={setRange}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="1-10">Tier 1: #1–10 (Flagship)</SelectItem>
+                <SelectItem value="11-20">Tier 2: #11–20 (AI Niche)</SelectItem>
+                <SelectItem value="21-50">Tier 3: #21–50 (Tech/Dev)</SelectItem>
+                <SelectItem value="1-50">All Tech: #1–50</SelectItem>
+              </SelectContent>
+            </Select>
+          </TabsContent>
+
+          <TabsContent value="custom" className="mt-3 space-y-3">
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <p className="text-xs text-muted-foreground">
+                  Upload a CSV or paste it below. Required columns: <code className="bg-muted px-1 rounded">name</code>, <code className="bg-muted px-1 rounded">url</code>
+                </p>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-7 text-xs gap-1"
+                  onClick={() => {
+                    const blob = new Blob([SAMPLE_CSV], { type: "text/csv" });
+                    const a = document.createElement("a");
+                    a.href = URL.createObjectURL(blob);
+                    a.download = "creator-list-template.csv";
+                    a.click();
+                  }}
+                >
+                  <Download className="h-3 w-3" />
+                  Template
+                </Button>
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".csv,text/csv"
+                className="hidden"
+                onChange={handleFileUpload}
+              />
+
+              <Button
+                variant="outline"
+                size="sm"
+                className="w-full gap-2 border-dashed"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                <FileUp className="h-4 w-4" />
+                Choose CSV File
+              </Button>
+
+              <Textarea
+                placeholder={SAMPLE_CSV}
+                value={csvText}
+                onChange={(e) => handlePasteChange(e.target.value)}
+                className="min-h-[100px] font-mono text-xs"
+              />
+
+              {parsedCreators.length > 0 && (
+                <div className="rounded-lg bg-muted/30 px-3 py-2 space-y-1">
+                  <p className="text-xs font-medium text-foreground">
+                    ✅ {parsedCreators.length} creators parsed
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {parsedCreators.slice(0, 8).map((c, i) => (
+                      <Badge key={i} variant="secondary" className="text-[10px]">
+                        {c.name}
+                      </Badge>
+                    ))}
+                    {parsedCreators.length > 8 && (
+                      <Badge variant="outline" className="text-[10px]">
+                        +{parsedCreators.length - 8} more
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
+
+        {/* Generate button */}
+        <Button
+          onClick={() => startBatch.mutate()}
+          disabled={startBatch.isPending || processingReports > 0 || !canStart}
+          className="w-full gap-2"
+        >
+          {startBatch.isPending || processingReports > 0 ? (
+            <Loader2 className="h-4 w-4 animate-spin" />
+          ) : (
+            <Zap className="h-4 w-4" />
+          )}
+          {processingReports > 0
+            ? "Generating..."
+            : tab === "custom" && parsedCreators.length > 0
+              ? `Generate ${parsedCreators.length} Reports`
+              : "Generate Reports"}
+        </Button>
 
         {/* Report list */}
         {reports.length > 0 && (
