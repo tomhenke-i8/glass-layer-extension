@@ -579,7 +579,9 @@ Deliver the full results now.`;
                         : "border-border/50 bg-background/50 hover:border-primary/20"
                     }`}
                     onClick={() => {
-                      if (focusedStep === i) {
+                      if (steps[i].length > 120) {
+                        setExpandedStepIndex(i);
+                      } else if (focusedStep === i) {
                         setFocusedStep(null);
                       } else {
                         setFocusedStep(i);
