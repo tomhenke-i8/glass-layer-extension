@@ -11,7 +11,8 @@ import { Progress } from "@/components/ui/progress";
 import { toast } from "sonner";
 import {
   CheckCircle, XCircle, Eye, TrendingUp, MessageSquare, AlertTriangle,
-  ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3
+  ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3,
+  Lightbulb, Plug, Bot, Mail, Globe, Zap
 } from "lucide-react";
 import AppShell from "@/components/AppShell";
 import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
