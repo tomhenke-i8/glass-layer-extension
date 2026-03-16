@@ -168,9 +168,11 @@ export default function TaskWorkspacePage() {
   const creationId = searchParams.get("creation") || "";
   const initialMode = searchParams.get("mode") === "form" ? "form" : "chat";
 
-  const resolved = resolveTask(taskAction);
-  const taskData = resolved.taskData;
-  const consumerTask = resolved.consumerTask;
+  // Only resolve from task library if NOT loading a creation from DB
+  const resolved = creationId ? { taskData: null, consumerTask: null } : resolveTask(taskAction);
+  const [resolvedTaskData, setResolvedTaskData] = useState<TaskTemplate | null>(resolved.taskData);
+  const consumerTask = creationId ? null : resolved.consumerTask;
+  const taskData = resolvedTaskData;
   const coCreationTemplate = taskData?.coCreationTemplateId
     ? CO_CREATION_TEMPLATES.find(t => t.id === taskData.coCreationTemplateId) || null
     : null;
