@@ -4,7 +4,8 @@ import {
   TrendingUp, Users, Mail, Calendar, Target, ArrowRight,
   BarChart3, Clock, Search, MessageCircle,
   FileText, Sparkles, Phone, DollarSign, Zap, Globe,
-  Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale, Megaphone
+  Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale, Megaphone,
+  Paperclip
 } from "lucide-react";
 import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
@@ -260,8 +261,16 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
           placeholder="What do you need done? e.g. 'Follow up with Sarah from Acme'"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="h-12 rounded-xl border-border bg-card pl-12 pr-4 text-sm placeholder:text-muted-foreground/60 focus-visible:ring-primary/50"
+          className="h-12 rounded-xl border-border bg-card pl-12 pr-14 text-sm placeholder:text-muted-foreground/60 focus-visible:ring-primary/50"
         />
+        <button
+          type="button"
+          onClick={() => openChat("")}
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+          title="Attach a document"
+        >
+          <Paperclip className="h-5 w-5" />
+        </button>
       </motion.form>
 
       {/* Flagship Agent Tasks */}
