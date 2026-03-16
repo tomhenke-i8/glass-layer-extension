@@ -313,7 +313,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 + i * 0.08 }}
-              onClick={() => navigate(`/task-workspace?task=${encodeURIComponent(card.action)}`)}
+              onClick={() => requireAuth("tasks", () => navigate(`/task-workspace?task=${encodeURIComponent(card.action)}`))}
               className={`text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${card.gradient} hover:border-primary/30 transition-all group`}
             >
               <card.icon className="w-8 h-8 text-primary mb-3" />
