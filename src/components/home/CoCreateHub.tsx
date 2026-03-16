@@ -73,6 +73,8 @@ export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
       toast.success("Published! Your live page is ready.", {
         action: slug ? { label: "Open", onClick: () => window.open(`/s/${slug}`, "_blank") } : undefined,
       });
+      triggerCascade("first_creation");
+      triggerCascade("first_microsite");
       setActiveCreation(null);
       navigate("/creations");
     } catch (err: any) {

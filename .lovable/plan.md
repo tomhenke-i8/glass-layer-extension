@@ -121,7 +121,7 @@ Every output needs a real, live URL that recipients can open.
 ---
 
 ### Sprint 8C: The Capability Cascade (the "oh, it does THAT too?" moment)
-**Status: 🔲 Planned**
+**Status: ✅ Complete**
 
 Users discover depth through use, not upfront feature lists.
 
