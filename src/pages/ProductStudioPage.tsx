@@ -34,6 +34,7 @@ export default function ProductStudioPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { user } = useAuth();
+  const { canAccessProductStudio, isTrial, freeCampaignsPerMonth } = useSubscriptionGating();
   const [search, setSearch] = useState("");
   const [tab, setTab] = useState("products");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
