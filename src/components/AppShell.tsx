@@ -7,7 +7,7 @@ import {
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
   MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks,
-  Lock
+  Lock, User, Briefcase, Terminal
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
