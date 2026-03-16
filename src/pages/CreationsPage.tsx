@@ -386,8 +386,8 @@ export default function CreationsPage() {
                 <Button variant="outline" size="sm" onClick={() => handleCopyLink(previewCreation)} className="gap-1.5 text-xs">
                   <Copy className="h-3.5 w-3.5" /> Copy Link
                 </Button>
-                {previewCreation.share_url && (
-                  <Button size="sm" onClick={() => window.open(previewCreation.share_url, "_blank")} className="gap-1.5 text-xs">
+                {(previewCreation.share_url || previewCreation.shared_page_id) && (
+                  <Button size="sm" onClick={() => window.open(getShareUrl(previewCreation), "_blank")} className="gap-1.5 text-xs">
                     <ExternalLink className="h-3.5 w-3.5" /> Open Live Page
                   </Button>
                 )}

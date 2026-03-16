@@ -37,25 +37,46 @@ export default function CoCreateHub({ onLaunch }: CoCreateHubProps) {
   const navigate = useNavigate();
   const [activeCreation, setActiveCreation] = useState<{ id: string; label: string } | null>(null);
 
+  const [publishing, setPublishing] = useState(false);
+
   const handlePublish = async (sections: StoryboardSection[]) => {
-    if (!user) return;
+    if (!user || publishing) return;
+    setPublishing(true);
     try {
-      const { error } = await supabase.from("user_creations" as any).insert({
-        user_id: user.id,
-        title: activeCreation?.label || "Untitled Creation",
-        creation_type: activeCreation?.id || "general",
-        status: "published",
-        content: {
-          artifact: { sections: sections.map(s => ({ heading: s.heading, content: s.content })) },
-          description: `${activeCreation?.label} creation`,
+      const title = activeCreation?.label || "Untitled Creation";
+      const templateId = activeCreation?.id || "general";
+
+      toast.info("Generating your page with AI — this takes ~15 seconds…");
+
+      const { data, error } = await supabase.functions.invoke("generate-micro-site", {
+        body: {
+          template_id: templateId,
+          template_name: title,
+          answers: {},
+          preview: {
+            title,
+            subtitle: `${title} — created with Glass AI`,
+            style: "elegant",
+            suggestedColors: "modern gradient",
+            sections: sections.map(s => ({ heading: s.heading, content: s.content })),
+          },
+          capabilities: [],
         },
-      } as any);
+      });
+
       if (error) throw error;
-      toast.success("Creation published!");
+      if (data?.error) throw new Error(data.error);
+
+      const slug = data?.slug;
+      toast.success("Published! Your live page is ready.", {
+        action: slug ? { label: "Open", onClick: () => window.open(`/s/${slug}`, "_blank") } : undefined,
+      });
       setActiveCreation(null);
       navigate("/creations");
-    } catch {
-      toast.error("Failed to save creation");
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to generate page");
+    } finally {
+      setPublishing(false);
     }
   };
 
