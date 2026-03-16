@@ -304,6 +304,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
   const [activeSuggestion, setActiveSuggestion] = useState<CapabilitySuggestion | null>(null);
   const [acceptedCapabilities, setAcceptedCapabilities] = useState<Set<string>>(new Set());
   const [dismissedSuggestions, setDismissedSuggestions] = useState<Set<string>>(new Set());
+  const { triggerCascade } = useCascade();
 
   const questions = template.questions;
   const q = questions[currentQ];
