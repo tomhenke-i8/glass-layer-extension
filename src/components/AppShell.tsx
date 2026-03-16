@@ -187,6 +187,9 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   useAchievementCelebration();
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
+  const [gatedFeature, setGatedFeature] = useState<string | null>(null);
+
+  const handleGatedClick = (label: string) => setGatedFeature(label);
 
   const accent = getAccentClasses(persona);
 
