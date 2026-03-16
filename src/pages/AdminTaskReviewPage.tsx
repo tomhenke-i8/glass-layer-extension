@@ -272,9 +272,12 @@ export default function AdminTaskReviewPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-4 w-full max-w-lg">
+          <TabsList className="grid grid-cols-5 w-full max-w-2xl">
             <TabsTrigger value="submissions">
               Submissions {pendingSubmissions.length > 0 && <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingSubmissions.length}</Badge>}
+            </TabsTrigger>
+            <TabsTrigger value="pipeline" className="gap-1">
+              <Lightbulb className="h-3.5 w-3.5" /> Pipeline {signalStats.capabilityGaps > 0 && <Badge variant="secondary" className="ml-1 h-5 px-1.5">{signalStats.capabilityGaps}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="audit" className="gap-1">
               <FlaskConical className="h-3.5 w-3.5" /> Audit
