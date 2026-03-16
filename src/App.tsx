@@ -57,6 +57,7 @@ import SessionArchivePage from "@/pages/SessionArchivePage";
 import AdminTaskReviewPage from "@/pages/AdminTaskReviewPage";
 import TaskWorkspacePage from "@/pages/TaskWorkspacePage";
 import PurchaseSuccessPage from "@/pages/PurchaseSuccessPage";
+import CareerIntelligencePage from "@/pages/CareerIntelligencePage";
 
 const queryClient = new QueryClient();
 
