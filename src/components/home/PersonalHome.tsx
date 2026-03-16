@@ -18,6 +18,8 @@ import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@
 import CoCreateHub from "@/components/home/CoCreateHub";
 import CreationStudioOverlay from "@/components/creation/CreationStudioOverlay";
 import StreakTracker from "@/components/StreakTracker";
+import { useIsBrowsing } from "@/components/BrowsableRoute";
+import ActivationPrompt from "@/components/ActivationPrompt";
 
 interface DiscoveryCard {
   icon: React.ElementType;
@@ -104,11 +106,23 @@ const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
 
 export default function PersonalHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
+  const isBrowsing = useIsBrowsing();
+  const [showActivation, setShowActivation] = useState(false);
+  const [activationFeature, setActivationFeature] = useState("this feature");
   const [searchQuery, setSearchQuery] = useState("");
   const [chatOpen, setChatOpen] = useState(false);
   const [chatInitialQuery, setChatInitialQuery] = useState("");
   const [showLibrary, setShowLibrary] = useState(false);
   const [coCreationTemplate, setCoCreationTemplate] = useState<typeof CO_CREATION_TEMPLATES[number] | null>(null);
+
+  const requireAuth = (feature: string, action: () => void) => {
+    if (isBrowsing) {
+      setActivationFeature(feature);
+      setShowActivation(true);
+    } else {
+      action();
+    }
+  };
 
   const openChat = (query: string) => {
     setChatInitialQuery(query);
@@ -118,24 +132,28 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
-      openChat(searchQuery.trim());
-      setSearchQuery("");
+      requireAuth("chat", () => {
+        openChat(searchQuery.trim());
+        setSearchQuery("");
+      });
     }
   };
 
   const handleFlagshipClick = (task: FlagshipTask) => {
-    if (task.workspaceTaskKey) {
-      navigate(`/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`);
-      return;
-    }
-    if (task.coCreationTemplateId) {
-      const template = CO_CREATION_TEMPLATES.find(t => t.id === task.coCreationTemplateId);
-      if (template) {
-        setCoCreationTemplate(template);
+    requireAuth("agent tasks", () => {
+      if (task.workspaceTaskKey) {
+        navigate(`/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`);
         return;
       }
-    }
-    openChat(task.action);
+      if (task.coCreationTemplateId) {
+        const template = CO_CREATION_TEMPLATES.find(t => t.id === task.coCreationTemplateId);
+        if (template) {
+          setCoCreationTemplate(template);
+          return;
+        }
+      }
+      openChat(task.action);
+    });
   };
 
   const handleCoCreationComplete = (preview: CoCreationPreview, answers: Record<string, string>) => {
@@ -184,6 +202,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
 
   return (
     <div className="space-y-10 animate-slide-up max-w-4xl mx-auto">
+      <ActivationPrompt open={showActivation} onClose={() => setShowActivation(false)} feature={activationFeature} />
       {/* Hero */}
       <motion.div
         initial={{ opacity: 0, y: 20 }}
@@ -216,15 +235,17 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         />
       </motion.form>
 
-      {/* Streak Tracker */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.12 }}
-        className="max-w-xl mx-auto w-full"
-      >
-        <StreakTracker />
-      </motion.div>
+      {/* Streak Tracker — only for authenticated users */}
+      {!isBrowsing && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.12 }}
+          className="max-w-xl mx-auto w-full"
+        >
+          <StreakTracker />
+        </motion.div>
+      )}
 
       {/* Flagship Agent Tasks */}
       <motion.section
@@ -294,7 +315,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.35 + i * 0.08 }}
-              onClick={() => navigate(`/task-workspace?task=${encodeURIComponent(card.action)}`)}
+              onClick={() => requireAuth("tasks", () => navigate(`/task-workspace?task=${encodeURIComponent(card.action)}`))}
               className={`text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${card.gradient} hover:border-primary/30 transition-all group`}
             >
               <card.icon className="w-8 h-8 text-primary mb-3" />

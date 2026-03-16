@@ -19,6 +19,8 @@ import ReactMarkdown from "react-markdown";
 import { useQueryTracker } from "@/hooks/useQueryTracker";
 import { useSearchParams } from "react-router-dom";
 import { useCascade } from "@/components/AppShell";
+import { useIsBrowsing } from "@/components/BrowsableRoute";
+import ActivationPrompt from "@/components/ActivationPrompt";
 
 interface GuidanceStep {
   description: string;
@@ -35,6 +37,21 @@ interface ChatMessage {
   steps?: GuidanceStep[];
 }
 
+const GUEST_MESSAGE_LIMIT = 3;
+const GUEST_MSG_KEY = "glass-guest-msgs";
+
+function getGuestMessageCount(): number {
+  try {
+    return parseInt(localStorage.getItem(GUEST_MSG_KEY) || "0", 10);
+  } catch { return 0; }
+}
+
+function incrementGuestMessageCount(): number {
+  const next = getGuestMessageCount() + 1;
+  try { localStorage.setItem(GUEST_MSG_KEY, String(next)); } catch {}
+  return next;
+}
+
 export default function ChatPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -44,10 +61,12 @@ export default function ChatPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [activeStepMap, setActiveStepMap] = useState<Record<string, number>>({});
   const [fontSize, setFontSize] = useState(14);
+  const [showActivation, setShowActivation] = useState(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const conversationRef = useRef<{ role: string; content: string }[]>([]);
   const { trackQuery } = useQueryTracker();
   const { triggerCascade } = useCascade();
+  const isBrowsing = useIsBrowsing();
 
   // Pre-fill from marketplace trending query click
   useEffect(() => {
@@ -63,6 +82,16 @@ export default function ChatPage() {
 
   const handleSend = async () => {
     if (!query.trim() || isLoading) return;
+
+    // Guest message limit
+    if (isBrowsing) {
+      const count = getGuestMessageCount();
+      if (count >= GUEST_MESSAGE_LIMIT) {
+        setShowActivation(true);
+        return;
+      }
+      incrementGuestMessageCount();
+    }
 
     const userMessage: ChatMessage = {
       id: crypto.randomUUID(),
@@ -140,8 +169,11 @@ export default function ChatPage() {
     { label: "✈️ SkyMiles", goal: "How do I get a frequent flyer account on Delta Airlines?" },
   ];
 
+  const guestRemaining = isBrowsing ? Math.max(0, GUEST_MESSAGE_LIMIT - getGuestMessageCount()) : null;
+
   return (
     <div className="flex w-full bg-background" style={{ height: "calc(100vh - 4rem)", marginTop: "-2rem", marginBottom: "-2rem" }}>
+      <ActivationPrompt open={showActivation} onClose={() => setShowActivation(false)} feature="unlimited chat" />
       <div className="flex flex-col w-full max-w-2xl mx-auto border-x border-border/30">
         {/* Header */}
         <div className="flex items-center justify-between px-5 py-3.5 border-b border-border/50 bg-card/60 backdrop-blur-sm shrink-0">
@@ -406,6 +438,11 @@ export default function ChatPage() {
               className="flex-1 px-4 py-2.5 rounded-xl bg-secondary/60 border border-border/50 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
               disabled={isLoading}
             />
+            {guestRemaining !== null && (
+              <span className="text-[10px] text-muted-foreground whitespace-nowrap self-center">
+                {guestRemaining > 0 ? `${guestRemaining} free left` : "Limit reached"}
+              </span>
+            )}
             <button
               onClick={handleSend}
               disabled={isLoading || !query.trim()}
