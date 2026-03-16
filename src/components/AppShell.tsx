@@ -7,12 +7,18 @@ import {
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
   MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks,
-  Lock
+  Lock, User, Briefcase, Terminal
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
 import { usePersona, type Persona } from "@/hooks/usePersona";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import OnboardingWizard from "@/components/onboarding/OnboardingWizard";
 import GlassActiveIndicator from "@/components/GlassActiveIndicator";
 import ThemeToggle from "@/components/ThemeToggle";
@@ -177,7 +183,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
-  const { persona, config } = usePersona();
+  const { persona, setPersona, config } = usePersona();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [proMode, setProMode] = useState(() => {
     const stored = localStorage.getItem("glass-advanced-mode");
@@ -280,10 +286,50 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Bottom section */}
       <div className="border-t border-border/50 p-3 space-y-2">
+        {/* Persona switcher */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
+            >
+              {persona === "personal" && <User className={cn("h-4 w-4", accent.activeText)} />}
+              {persona === "professional" && <Briefcase className={cn("h-4 w-4", accent.activeText)} />}
+              {persona === "openclaw" && <Terminal className={cn("h-4 w-4", accent.activeText)} />}
+              <span className={cn("font-semibold", accent.activeText)}>
+                {persona === "personal" ? "Personal" : persona === "professional" ? "Professional" : "OpenClaw"}
+              </span>
+              <ChevronDown className="h-3 w-3 ml-auto" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-56">
+            <DropdownMenuItem onClick={() => setPersona("personal")} className="gap-3">
+              <User className="h-4 w-4 text-primary" />
+              <div>
+                <div className="font-medium text-sm">Personal</div>
+                <div className="text-[10px] text-muted-foreground">Life, wellness, creations</div>
+              </div>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setPersona("professional")} className="gap-3">
+              <Briefcase className="h-4 w-4 text-accent-foreground" />
+              <div>
+                <div className="font-medium text-sm">Professional</div>
+                <div className="text-[10px] text-muted-foreground">CRM, outreach, pipeline</div>
+              </div>
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setPersona("openclaw")} className="gap-3">
+              <Terminal className="h-4 w-4 text-destructive" />
+              <div>
+                <div className="font-medium text-sm">OpenClaw</div>
+                <div className="text-[10px] text-muted-foreground">Full access, all modules</div>
+              </div>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+
         {/* Advanced mode toggle */}
         <button
           onClick={() => setProMode(!proMode)}
-          className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
+          className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-secondary/60 hover:text-foreground transition-all"
           title={proMode ? "Switch to simple mode with fewer menu items" : "Show all tools, insights, and settings"}
         >
           {proMode ? <ToggleRight className={cn("h-4 w-4", accent.activeText)} /> : <ToggleLeft className="h-4 w-4" />}
