@@ -261,5 +261,6 @@ export default function CampaignsPage() {
         </div>
       )}
     </div>
+    </PersonaGate>
   );
 }
