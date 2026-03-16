@@ -35,6 +35,21 @@ export default function SharedPageView() {
     enabled: !!slug,
   });
 
+  // Check if this page has a product listing (gated content)
+  const { data: listing } = useQuery({
+    queryKey: ["product-listing-for-page", page?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("product_listings")
+        .select("*")
+        .eq("source_shared_page_id", page!.id)
+        .eq("is_active", true)
+        .single();
+      return data;
+    },
+    enabled: !!page?.id,
+  });
+
   // Set OG meta tags dynamically for client-side rendering
   useEffect(() => {
     if (!page) return;
