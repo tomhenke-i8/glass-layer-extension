@@ -47,6 +47,7 @@ export default function CampaignDetail({ campaignId, onBack }: Props) {
       if (error) throw error;
       return data;
     },
+    refetchInterval: 15000, // Poll every 15s to show liveness
   });
 
   const { data: contacts = [] } = useQuery({
