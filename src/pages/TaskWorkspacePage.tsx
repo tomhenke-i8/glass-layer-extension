@@ -609,8 +609,17 @@ Deliver the full results now.`;
                       </div>
                     ) : (
                       <div className="flex-1 flex items-start justify-between gap-2">
-                        <span className="text-sm text-foreground/90 leading-relaxed">{step}</span>
+                        <span className="text-sm text-foreground/90 leading-relaxed line-clamp-3">{step}</span>
                         <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+                          {step.length > 120 && (
+                            <button
+                              onClick={() => setExpandedStepIndex(i)}
+                              className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
+                              title="View full step"
+                            >
+                              <Maximize2 className="w-3 h-3" />
+                            </button>
+                          )}
                           {/* Automation toggle */}
                           <div className="flex items-center gap-1" title={autoSteps[i] ? "Auto — will run automatically" : "Manual — requires your approval"}>
                             <Zap className={`w-3 h-3 transition-colors ${autoSteps[i] ? "text-emerald-400" : "text-muted-foreground/40"}`} />
