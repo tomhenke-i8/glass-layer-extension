@@ -183,7 +183,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const location = useLocation();
   const { user, signOut } = useAuth();
   const { needsOnboarding, isLoading: prefsLoading, savePreferences, isSaving } = useUserPreferences();
-  const { persona, config } = usePersona();
+  const { persona, setPersona, config } = usePersona();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [proMode, setProMode] = useState(() => {
     const stored = localStorage.getItem("glass-advanced-mode");
