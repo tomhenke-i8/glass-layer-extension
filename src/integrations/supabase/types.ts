@@ -2424,6 +2424,53 @@ export type Database = {
         }
         Relationships: []
       }
+      referral_commissions: {
+        Row: {
+          buyer_user_id: string
+          commission_cents: number
+          commission_rate: number
+          created_at: string
+          eligible_until: string
+          id: string
+          purchase_id: string | null
+          seller_id: string
+          source_event: string
+          status: string
+        }
+        Insert: {
+          buyer_user_id: string
+          commission_cents?: number
+          commission_rate?: number
+          created_at?: string
+          eligible_until: string
+          id?: string
+          purchase_id?: string | null
+          seller_id: string
+          source_event?: string
+          status?: string
+        }
+        Update: {
+          buyer_user_id?: string
+          commission_cents?: number
+          commission_rate?: number
+          created_at?: string
+          eligible_until?: string
+          id?: string
+          purchase_id?: string | null
+          seller_id?: string
+          source_event?: string
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "referral_commissions_purchase_id_fkey"
+            columns: ["purchase_id"]
+            isOneToOne: false
+            referencedRelation: "product_purchases"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       report_configs: {
         Row: {
           created_at: string

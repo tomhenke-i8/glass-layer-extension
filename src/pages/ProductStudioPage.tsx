@@ -317,6 +317,15 @@ export default function ProductStudioPage() {
             )}
           </TabsContent>
 
+          <TabsContent value="builder" className="mt-6">
+            <ProductBuilder
+              onCreated={(id) => {
+                setTab("products");
+                queryClient.invalidateQueries({ queryKey: ["product-listings"] });
+              }}
+            />
+          </TabsContent>
+
           <TabsContent value="sales" className="mt-6">
             {salesLoading ? (
               <div className="space-y-3">
