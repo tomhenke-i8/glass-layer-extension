@@ -340,6 +340,106 @@ export default function AdminTaskReviewPage() {
             )}
           </TabsContent>
 
+          {/* ─── Product Pipeline Tab ─── */}
+          <TabsContent value="pipeline" className="space-y-4 mt-4">
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Lightbulb className="h-4 w-4 text-purple-500" />
+                  Product Development Pipeline
+                </CardTitle>
+                <CardDescription>
+                  Requests users have made that Glass AI can't currently fulfill — grouped by capability category. These are real demand signals for what to build next.
+                </CardDescription>
+              </CardHeader>
+            </Card>
+
+            {capabilityGaps.length === 0 ? (
+              <Card>
+                <CardContent className="p-8 text-center text-muted-foreground">
+                  No capability gaps detected yet. As users interact with Glass AI's chat and request things beyond the current framework, they'll appear here automatically.
+                </CardContent>
+              </Card>
+            ) : (
+              <>
+                {/* Category breakdown */}
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                  {gapsByCategory.filter(c => c.count > 0).map(cat => (
+                    <Card key={cat.key} className="border-purple-500/20">
+                      <CardContent className="p-4">
+                        <div className="flex items-center justify-between mb-3">
+                          <div className="flex items-center gap-2 text-sm font-medium text-foreground">
+                            {cat.icon}
+                            {cat.label}
+                          </div>
+                          <Badge variant="secondary" className="text-xs">{cat.count} requests</Badge>
+                        </div>
+                        <ScrollArea className="h-[120px]">
+                          <div className="space-y-1.5">
+                            {cat.signals.slice(0, 10).map(sig => (
+                              <p key={sig.id} className="text-xs text-muted-foreground truncate" title={sig.source_message}>
+                                "{sig.source_message}"
+                              </p>
+                            ))}
+                          </div>
+                        </ScrollArea>
+                        <p className="text-[10px] text-muted-foreground/60 mt-2">
+                          Latest: {cat.signals[0] ? new Date(cat.signals[0].created_at).toLocaleDateString() : '—'}
+                        </p>
+                      </CardContent>
+                    </Card>
+                  ))}
+                </div>
+
+                {/* Uncategorized gaps */}
+                {uncategorizedGaps.length > 0 && (
+                  <Card>
+                    <CardHeader className="pb-2">
+                      <CardTitle className="text-sm">Other Requests ({uncategorizedGaps.length})</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                      <ScrollArea className="h-[200px]">
+                        <div className="space-y-2">
+                          {uncategorizedGaps.map(sig => (
+                            <div key={sig.id} className="p-2 rounded-lg border border-border/50 bg-background/50">
+                              <p className="text-xs text-foreground">{sig.source_message}</p>
+                              <p className="text-[10px] text-muted-foreground mt-1">{new Date(sig.created_at).toLocaleString()}</p>
+                            </div>
+                          ))}
+                        </div>
+                      </ScrollArea>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Full timeline */}
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm">All Capability Gap Signals ({capabilityGaps.length})</CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <ScrollArea className="h-[300px]">
+                      <div className="space-y-2">
+                        {capabilityGaps.map(sig => (
+                          <div key={sig.id} className="flex items-start gap-3 p-2.5 rounded-lg border border-border/50">
+                            <Lightbulb className="h-3.5 w-3.5 text-purple-500 mt-0.5 shrink-0" />
+                            <div className="flex-1 min-w-0">
+                              <p className="text-sm text-foreground">{sig.source_message}</p>
+                              <div className="flex items-center gap-2 mt-1">
+                                <span className="text-[10px] text-muted-foreground">{new Date(sig.created_at).toLocaleString()}</span>
+                                <Badge variant="outline" className="text-[10px]">{Math.round(sig.confidence * 100)}% confidence</Badge>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </ScrollArea>
+                  </CardContent>
+                </Card>
+              </>
+            )}
+          </TabsContent>
+
           {/* ─── Batch Audit Tab ─── */}
           <TabsContent value="audit" className="space-y-4 mt-4">
             <Card>
