@@ -19,6 +19,8 @@ import ReactMarkdown from "react-markdown";
 import { useQueryTracker } from "@/hooks/useQueryTracker";
 import { useSearchParams } from "react-router-dom";
 import { useCascade } from "@/components/AppShell";
+import { useIsBrowsing } from "@/components/BrowsableRoute";
+import ActivationPrompt from "@/components/ActivationPrompt";
 
 interface GuidanceStep {
   description: string;
