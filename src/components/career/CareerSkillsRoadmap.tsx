@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { motion } from "framer-motion";
 import { Loader2, Map, Zap, Calendar, BookOpen, PenTool, Users, Search, CheckCircle2 } from "lucide-react";
 import type { ResumeAnalysis } from "@/types/career";
+import CareerArtifactActions from "./CareerArtifactActions";
 
 interface CareerSkillsRoadmapProps {
   analysis: ResumeAnalysis;
