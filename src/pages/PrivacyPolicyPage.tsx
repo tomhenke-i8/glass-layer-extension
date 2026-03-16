@@ -12,7 +12,7 @@ const PrivacyPolicyPage = () => {
           <section>
             <h2 className="text-lg font-semibold text-foreground mt-8 mb-3">1. Introduction</h2>
             <p>
-              Glass AI ("we," "our," or "us") operates the Glass AI browser extension and desktop application
+              Glass AI™ ("we," "our," or "us") operates the Glass AI browser extension and desktop application
               (collectively, the "Service"). This Privacy Policy explains how we collect, use, and protect your
               information when you use our Service.
             </p>

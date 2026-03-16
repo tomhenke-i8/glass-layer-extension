@@ -23,8 +23,8 @@ export default function TermsPage() {
           <section>
             <h2 className="text-xl font-semibold text-foreground">1. Acceptance of Terms</h2>
             <p className="text-muted-foreground leading-relaxed">
-              By accessing or using Glass AI ("the Service"), you agree to be bound by these Terms of Service. 
-              If you do not agree to these terms, do not use the Service. Glass AI is operated by Innov8Health LLC ("we", "us", "our").
+               By accessing or using Glass AI™ ("the Service"), you agree to be bound by these Terms of Service. 
+               If you do not agree to these terms, do not use the Service. Glass AI is operated by Innov8Health LLC ("we", "us", "our").
             </p>
           </section>
 

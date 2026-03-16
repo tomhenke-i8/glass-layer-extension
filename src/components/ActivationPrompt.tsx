@@ -25,7 +25,7 @@ export default function ActivationPrompt({ open, onClose, feature = "this featur
           </div>
           <DialogTitle className="text-xl">Activate {feature}</DialogTitle>
           <DialogDescription className="text-muted-foreground">
-            Create a free account to unlock {feature}, save your progress, and access the full Glass AI experience.
+            Create a free account to unlock {feature}, save your progress, and access the full Glass AI™ experience.
           </DialogDescription>
         </DialogHeader>
 

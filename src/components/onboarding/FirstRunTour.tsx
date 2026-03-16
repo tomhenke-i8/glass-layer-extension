@@ -18,7 +18,7 @@ interface TourStep {
 
 const TOUR_STEPS: TourStep[] = [
   {
-    title: "Welcome to Glass AI! 👋",
+    title: "Welcome to Glass AI™! 👋",
     description: "This is your command center. Let's take a quick 30-second tour of the key areas.",
     icon: Layers,
     position: "center",
