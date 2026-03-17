@@ -578,6 +578,7 @@ ${memoryContext}`;
               external_domain: args.external_domain || null,
               walkthrough_title: args.walkthrough_title || 'Visual Walkthrough',
               steps: args.steps || [],
+              prefill_fields: args.prefill_fields || [],
             };
           } catch (e) {
             console.error('Failed to parse offer_visual_guidance tool call:', e);
