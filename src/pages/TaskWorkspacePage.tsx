@@ -322,7 +322,9 @@ export default function TaskWorkspacePage() {
   const [focusedStep, setFocusedStep] = useState<number | null>(null);
   const [prelaunchDone, setPrelaunchDone] = useState(!!creationId);
   const [prelaunchIntent, setPrelaunchIntent] = useState("");
+  const [prelaunchAnswers, setPrelaunchAnswers] = useState<Record<string, string>>({});
   const [followUpSuggestions, setFollowUpSuggestions] = useState<ConsumerTask[]>([]);
+  const [taskArtifact, setTaskArtifact] = useState<string | null>(null);
   // Automation toggles: all steps auto except the last one
   const [autoSteps, setAutoSteps] = useState<boolean[]>(() =>
     (taskData?.steps || []).map((_, i, arr) => i < arr.length - 1)
