@@ -2017,12 +2017,39 @@
     "github.com":         ["create a new repository", "review pull requests", "manage settings"],
     "mail.google.com":    ["compose an email", "search emails", "manage labels"],
     "docs.google.com":    ["create a new document", "share with collaborators", "download as PDF"],
-    "linkedin.com":       ["update my profile", "send a connection request", "search for jobs"],
+    "linkedin.com":       ["write a thoughtful comment on this post", "draft a connection request", "create a post inspired by this"],
+    "x.com":              ["draft a reply to this tweet", "quote tweet with my take", "create a thread inspired by this"],
+    "twitter.com":        ["draft a reply to this tweet", "quote tweet with my take", "create a thread inspired by this"],
+    "youtube.com":        ["write a comment on this video", "summarize this video", "draft a response to a comment"],
+    "instagram.com":      ["draft a comment on this post", "create a caption inspired by this", "suggest hashtags"],
+    "reddit.com":         ["draft a reply to this post", "summarize the discussion", "write a top-level comment"],
+    "facebook.com":       ["write a comment on this post", "draft a reply", "create a post inspired by this"],
+    "threads.net":        ["draft a reply to this thread", "create a post inspired by this"],
     "salesforce.com":     ["create a new lead", "log an activity", "run a report"],
     "hubspot.com":        ["add a contact", "create a deal", "send an email sequence"],
     "amazon.com":         ["track my order", "manage returns", "update payment method"],
     "turbotax.intuit.com":["enter W-2 information", "review deductions", "file my return"],
   };
+
+  // Social platforms get special treatment — quick action buttons in chat
+  const SOCIAL_PLATFORMS = {
+    "x.com":         { name: "X", icon: "𝕏", actions: ["Draft reply", "Quote with my take", "Create thread"] },
+    "twitter.com":   { name: "X", icon: "𝕏", actions: ["Draft reply", "Quote with my take", "Create thread"] },
+    "linkedin.com":  { name: "LinkedIn", icon: "💼", actions: ["Write comment", "Draft post", "Connection message"] },
+    "youtube.com":   { name: "YouTube", icon: "▶️", actions: ["Write comment", "Summarize video", "Reply to comment"] },
+    "instagram.com": { name: "Instagram", icon: "📸", actions: ["Draft comment", "Write caption", "Suggest hashtags"] },
+    "reddit.com":    { name: "Reddit", icon: "🔴", actions: ["Draft reply", "Summarize thread", "Top-level comment"] },
+    "facebook.com":  { name: "Facebook", icon: "📘", actions: ["Write comment", "Draft reply", "Create post"] },
+    "threads.net":   { name: "Threads", icon: "🧵", actions: ["Draft reply", "Create post"] },
+  };
+
+  function detectSocialPlatform() {
+    const domain = window.location.hostname.replace("www.", "");
+    for (const [pattern, info] of Object.entries(SOCIAL_PLATFORMS)) {
+      if (domain.includes(pattern)) return { ...info, domain: pattern };
+    }
+    return null;
+  }
 
   async function runProactivePreprocessing() {
     try {
