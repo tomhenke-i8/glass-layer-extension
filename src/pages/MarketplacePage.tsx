@@ -15,7 +15,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2, Zap, BookOpen, ArrowRight } from "lucide-react";
 import PublishAgentWizard from "@/components/marketplace/PublishAgentWizard";
 import { TrendingQueries } from "@/components/marketplace/TrendingQueries";
-import { TASK_LIBRARY, type UnifiedTask } from "@/lib/task-library";
+import { TASK_LIBRARY as CONSUMER_TASK_LIBRARY, type UnifiedTask } from "@/lib/task-library";
 import { resolveIcon } from "@/lib/task-icons";
 
 interface MarketplaceAgent {
