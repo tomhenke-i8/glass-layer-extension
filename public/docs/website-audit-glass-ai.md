@@ -51,7 +51,7 @@ Landing page now shows footer with: Roadmap & Feature Requests, Privacy, Support
 **Status:** Unchanged from v1 (was C7, now wider)  
 **Impact:** Every single link on the site — navbar, sidebar, footer, buttons — resolves to `https://glassai.dev/...` instead of relative paths. This means:
 - If `glassai.dev` DNS isn't configured, every click is a dead end
-- Google sees cross-domain links on a `lovableproject.com` site, hurting SEO
+- Google sees cross-domain links on the hosting platform's domain, hurting SEO
 - The `url` meta tag on every page also points to `glassai.dev`
 
 **Evidence:** Landing page links: `glassai.dev/#features`, `glassai.dev/demo`, `glassai.dev/auth`, `glassai.dev/roadmap`. Dashboard sidebar: `glassai.dev/dashboard`, `glassai.dev/creations`, `glassai.dev/contacts`, `glassai.dev/scheduling`.
