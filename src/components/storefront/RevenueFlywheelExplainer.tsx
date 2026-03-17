@@ -51,6 +51,16 @@ const steps = [
     body: "When they buy, Stripe handles payment and you get 75% deposited directly. The full report unlocks instantly — no manual delivery. Rinse and repeat. Scale to hundreds of prospects with batch generation.",
     visual: "🤝 → 💰",
   },
+  {
+    icon: Rocket,
+    accent: "from-pink-500 to-rose-500",
+    accentText: "text-pink-400",
+    badge: "THE BIG PICTURE",
+    title: "Your Business Partner in a Box",
+    subtitle: "Idea → Bank deposit. That's it.",
+    body: "Go beyond reports. Build one-touch client websites, launch automated daily competitor intel monitors, create one-click omnichannel campaigns (email, LinkedIn, social media) — all for your clients, all revenue-generating. We handle the entire stack: AI generation, hosting, payments, fulfillment, delivery, and client management. You create the product and set the price. We run all operations on a 75/25 revshare — we only win when you do. No capital. No configuration. No stress.",
+    visual: "💰 → 🚀",
+  },
 ];
 
 interface Props {
@@ -149,7 +159,7 @@ export default function RevenueFlywheelExplainer({ forceOpen, onClose }: Props) 
               {steps.map((s, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <span className={`text-2xl transition-all duration-300 ${i === step ? "scale-125 drop-shadow-lg" : "opacity-40 scale-90"}`}>
-                    {i === 0 ? "💡" : i === 1 ? "🔒" : i === 2 ? "🤝" : "💰"}
+                    {i === 0 ? "💡" : i === 1 ? "🔒" : i === 2 ? "🤝" : i === 3 ? "💰" : "🚀"}
                   </span>
                   {i < steps.length - 1 && (
                     <ArrowRight className={`w-3.5 h-3.5 ${i < step ? "text-primary" : "text-muted-foreground/30"}`} />
