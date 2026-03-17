@@ -39,9 +39,15 @@ export default function QaCaptureButton() {
     }
   };
 
-  const handleSave = async () => {
+  const handleSaveAndFinish = async () => {
     await capture.saveSession();
     setPanelOpen(false);
+  };
+
+  const handleSaveAndContinue = async () => {
+    await capture.saveSession();
+    // Immediately start a new session to keep capturing
+    capture.startSession();
   };
 
   const handleDiscard = () => {
