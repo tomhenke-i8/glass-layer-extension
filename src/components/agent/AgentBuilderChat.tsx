@@ -15,6 +15,7 @@ import {
   Send, Bot, User, Loader2, Sparkles, Rocket, Save,
   Play, ArrowLeft, Wand2, Globe, Clock, Shield, Zap
 } from "lucide-react";
+import ChatAttachButton from "@/components/ChatAttachButton";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -335,6 +336,7 @@ export default function AgentBuilderChat({ onBack, onDeploy }: AgentBuilderChatP
           className="flex gap-2"
           onSubmit={(e) => { e.preventDefault(); handleSend(); }}
         >
+          <ChatAttachButton attachedFile={null} onFileAttach={() => {}} />
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}

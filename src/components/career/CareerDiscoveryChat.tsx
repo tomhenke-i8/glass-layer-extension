@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Send, Loader2, Compass, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ChatAttachButton from "@/components/ChatAttachButton";
 import ReactMarkdown from "react-markdown";
 
 type Msg = { role: "user" | "assistant"; content: string };
@@ -220,6 +221,7 @@ const CareerDiscoveryChat = ({ onComplete }: CareerDiscoveryChatProps) => {
           onSubmit={(e) => { e.preventDefault(); send(input); }}
           className="flex gap-2"
         >
+          <ChatAttachButton attachedFile={null} onFileAttach={() => {}} />
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}

@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, Bot, User, Loader2, Zap, Wand2 } from "lucide-react";
+import ChatAttachButton from "@/components/ChatAttachButton";
 import { useAgentRun } from "@/hooks/useAgentRun";
 import { useEarnedTrust } from "@/hooks/useEarnedTrust";
 import { ConsentModal } from "./ConsentModal";
@@ -40,6 +41,7 @@ export function AgentChatInterface() {
     },
   ]);
   const [input, setInput] = useState("");
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const {
@@ -227,18 +229,21 @@ export function AgentChatInterface() {
               </div>
             )}
 
-            <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); handleSend(); }}>
-              <Input
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder={activeRun ? "Agent is running..." : "What should I do for you?"}
-                disabled={isLoading || !!activeRun}
-                className="flex-1"
-              />
-              <Button type="submit" size="icon" disabled={isLoading || !input.trim() || !!activeRun}>
-                {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              </Button>
-            </form>
+            <div>
+              <ChatAttachButton attachedFile={attachedFile} onFileAttach={setAttachedFile} />
+              <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); handleSend(); }}>
+                <Input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={attachedFile ? "Describe what to do with this file..." : activeRun ? "Agent is running..." : "What should I do for you?"}
+                  disabled={isLoading || !!activeRun}
+                  className="flex-1"
+                />
+                <Button type="submit" size="icon" disabled={isLoading || !input.trim() || !!activeRun}>
+                  {isLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                </Button>
+              </form>
+            </div>
           </CardContent>
         </Card>
       </div>

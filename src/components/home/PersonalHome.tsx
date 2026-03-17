@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useCallback } from "react";
 import { motion } from "framer-motion";
 import {
   Heart, Users, Calendar, ShoppingCart, Mail, Phone,
@@ -6,7 +6,7 @@ import {
   Search, ArrowRight, Star, Clock, Zap, MessageCircle,
   BookOpen, Home as HomeIcon, Car, Stethoscope, Globe,
   Camera, Rocket, Share2, Link2, PartyPopper, Library,
-  Film, Layers, Briefcase, Terminal
+  Film, Layers, Briefcase, Terminal, Paperclip
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -235,7 +235,28 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           placeholder="What do you need help with today?"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="h-14 rounded-2xl border-border bg-card pl-12 pr-4 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
+          className="h-14 rounded-2xl border-border bg-card pl-12 pr-14 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
+        />
+        <button
+          type="button"
+          onClick={() => document.getElementById("personal-file-input")?.click()}
+          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
+          title="Attach a document"
+        >
+          <Paperclip className="h-5 w-5" />
+        </button>
+        <input
+          id="personal-file-input"
+          type="file"
+          className="hidden"
+          accept="image/*,.pdf,.csv,.json,.txt,.md,.doc,.docx"
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            if (file) {
+              setSearchQuery(`[Attached: ${file.name}] `);
+            }
+            e.target.value = "";
+          }}
         />
       </motion.form>
 
