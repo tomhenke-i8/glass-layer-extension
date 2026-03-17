@@ -852,7 +852,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
           </div>
 
           {/* Input bar */}
-          <div className="border-t border-border p-3 shrink-0">
+          <div className="border-t border-border/20 p-3 shrink-0 bg-secondary/10 backdrop-blur">
             {attachedFile && (
               <div className="flex items-center gap-2 mb-2 px-2 py-1.5 rounded-lg bg-secondary/60 border border-border/50 text-xs text-muted-foreground">
                 <Paperclip className="w-3 h-3" />
