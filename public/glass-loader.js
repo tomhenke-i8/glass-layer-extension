@@ -18,7 +18,7 @@
     tours: SCRIPT?.getAttribute("data-tours") || "auto",
     accent: SCRIPT?.getAttribute("data-accent") || "#6366f1",
     position: SCRIPT?.getAttribute("data-position") || "bottom-right",
-    apiBase: SCRIPT?.getAttribute("data-api") || "https://nxksvhovnjgfuszekjdc.supabase.co/functions/v1/glass-widget",
+    apiBase: SCRIPT?.getAttribute("data-api") || "https://mmgooizxfzrexioyzqvl.supabase.co/functions/v1/glass-widget",
   };
 
   if (!CONFIG.project) {
