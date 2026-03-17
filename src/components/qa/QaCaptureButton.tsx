@@ -90,7 +90,8 @@ export default function QaCaptureButton() {
             isSaving={capture.isSaving}
             onAddItem={capture.addItem}
             onRemoveItem={capture.removeItem}
-            onSave={handleSave}
+            onSave={handleSaveAndFinish}
+            onSaveAndContinue={handleSaveAndContinue}
             onDiscard={handleDiscard}
             onUpdateTitle={(title) =>
               capture.setSession((prev) => (prev ? { ...prev, title } : prev))
