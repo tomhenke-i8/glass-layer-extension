@@ -4,7 +4,7 @@ import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, Sparkles, Users, CalendarDays, Settings, LogOut, LogIn, Menu,
-  ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen,
+  ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen, FolderKanban,
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
   MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks,
@@ -45,6 +45,7 @@ interface NavItemData {
 
 // Pro tools
 const proNav: NavItemData[] = [
+  { to: "/projects", icon: FolderKanban, label: "Projects" },
   { to: "/plans", icon: ListChecks, label: "Plans" },
   { to: "/products", icon: Package, label: "Product Studio" },
   { to: "/campaigns", icon: Megaphone, label: "Outreach" },
