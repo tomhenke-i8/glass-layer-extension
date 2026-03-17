@@ -940,107 +940,48 @@ Deliver the full results now.`;
               </Badge>
             </div>
 
-            <div className="space-y-2">
-              <AnimatePresence mode="popLayout">
-                {steps.map((step, i) => (
-                  <motion.div
-                    key={`${i}-${step.slice(0, 20)}`}
-                    layout
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ delay: i * 0.05 }}
-                    className={`group flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
-                      focusedStep === i
-                        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
-                        : "border-border/50 bg-background/50 hover:border-primary/20"
-                    }`}
-                    onClick={() => {
-                      if (steps[i].length > 120) {
-                        setExpandedStepIndex(i);
-                      } else if (focusedStep === i) {
-                        setFocusedStep(null);
-                      } else {
-                        setFocusedStep(i);
-                      }
-                    }}
-                  >
-                    <div className="flex items-center gap-2 shrink-0 pt-0.5">
-                      <GripVertical className="w-3 h-3 text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                        focusedStep === i ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
-                      }`}>
-                        {i + 1}
-                      </div>
-                    </div>
-
-                    {editingStep === i ? (
-                      <div className="flex-1 flex gap-2" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          value={editValue}
-                          onChange={(e) => setEditValue(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && saveStepEdit()}
-                          className="flex-1 text-sm bg-transparent border-b border-primary/30 outline-none text-foreground"
-                          autoFocus
-                        />
-                        <Button size="sm" variant="ghost" onClick={saveStepEdit} className="h-6 px-2 text-xs">
-                          Save
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex-1 flex items-start justify-between gap-2">
-                        <span className="text-sm text-foreground/90 leading-relaxed line-clamp-3">{step}</span>
-                        <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          {step.length > 120 && (
-                            <button
-                              onClick={() => setExpandedStepIndex(i)}
-                              className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
-                              title="View full step"
-                            >
-                              <Maximize2 className="w-3 h-3" />
-                            </button>
-                          )}
-                          <div className="flex items-center gap-1" title={autoSteps[i] ? "Auto — will run automatically" : "Manual — requires your approval"}>
-                            <Zap className={`w-3 h-3 transition-colors ${autoSteps[i] ? "text-primary" : "text-muted-foreground/40"}`} />
-                            <Switch
-                              checked={autoSteps[i] ?? false}
-                              onCheckedChange={() => toggleAutoStep(i)}
-                              className="h-4 w-8"
-                            />
-                          </div>
-                          <div className="w-px h-4 bg-border/50" />
-                          <button
-                            onClick={() => {
-                              setFocusedStep(focusedStep === i ? null : i);
-                            }}
-                            className={`p-1 rounded transition-colors ${
-                              focusedStep === i
-                                ? "bg-primary/20 text-primary"
-                                : "opacity-0 group-hover:opacity-100 hover:bg-primary/10 text-muted-foreground hover:text-primary"
-                            }`}
-                            title={focusedStep === i ? "Unfocus this step" : "Chat about this step"}
-                          >
-                            <MessageCircle className="w-3 h-3" />
-                          </button>
-                          <button
-                            onClick={() => handleEditStep(i)}
-                            className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
-                          >
-                            <Pencil className="w-3 h-3" />
-                          </button>
-                          <button
-                            onClick={() => removeStep(i)}
-                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
+            <DndContext
+              sensors={sensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext items={stepIds} strategy={verticalListSortingStrategy}>
+                <div className="space-y-2">
+                  <AnimatePresence mode="popLayout">
+                    {steps.map((step, i) => (
+                      <SortableStep
+                        key={stepIds[i]}
+                        id={stepIds[i]}
+                        index={i}
+                        step={step}
+                        isEditing={editingStep === i}
+                        editValue={editValue}
+                        isFocused={focusedStep === i}
+                        isAuto={autoSteps[i] ?? false}
+                        onEditChange={setEditValue}
+                        onSaveEdit={saveStepEdit}
+                        onStartEdit={() => handleEditStep(i)}
+                        onRemove={() => removeStep(i)}
+                        onToggleFocus={() => handleStepFocus(i)}
+                        onToggleAuto={() => toggleAutoStep(i)}
+                        onExpand={() => setExpandedStepIndex(i)}
+                        onInsertAbove={() => insertStep(i)}
+                        onInsertBelow={() => insertStep(i + 1)}
+                        onClick={() => {
+                          if (steps[i].length > 120) {
+                            setExpandedStepIndex(i);
+                          } else if (focusedStep === i) {
+                            setFocusedStep(null);
+                          } else {
+                            handleStepFocus(i);
+                          }
+                        }}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </SortableContext>
+            </DndContext>
 
             <Button
               variant="ghost"
@@ -1048,7 +989,7 @@ Deliver the full results now.`;
               onClick={addStep}
               className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground gap-1"
             >
-              + Add a step
+              <Plus className="w-3 h-3" /> Add a step
             </Button>
           </div>
 
