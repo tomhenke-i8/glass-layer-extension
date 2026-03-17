@@ -28,6 +28,10 @@ export interface ExternalTaskManifest {
   premium?: boolean;
   /** Badge for discovery */
   badge?: "new" | "popular" | "staff-pick";
+  /** Admin gating — set false to hide from users without removing the manifest */
+  enabled?: boolean;
+  /** Reason shown in admin UI when disabled */
+  disabledReason?: string;
 
   /** ─── Integration Config ─── */
   integration: {
