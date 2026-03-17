@@ -38,6 +38,8 @@ export default function EmailConnectionManager() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   // Form state
   const [provider, setProvider] = useState("gmail");
