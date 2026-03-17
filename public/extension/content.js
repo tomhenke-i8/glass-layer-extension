@@ -2775,10 +2775,136 @@
     }
   }
 
+  // ===== Social Draft Sender =====
+  // Sends to the social-draft edge function, shows result with copy button
+  async function sendSocialDraft(panel, userAngle, postText, social) {
+    const input = panel.querySelector(".uc-input");
+    appendMessage(panel, "user", userAngle);
+    input.value = "";
+    input.style.height = "auto";
+
+    const messages = panel.querySelector(".uc-messages");
+    const typing = document.createElement("div");
+    typing.className = "uc-typing";
+    typing.innerHTML = '<div class="uc-typing-dot"></div><div class="uc-typing-dot"></div><div class="uc-typing-dot"></div>';
+    messages.appendChild(typing);
+    messages.scrollTop = messages.scrollHeight;
+
+    const mode = panel.querySelector(".uc-mode");
+    mode.textContent = "Drafting…";
+
+    try {
+      // Call via background script which has auth
+      const response = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({
+          type: "SOCIAL_DRAFT",
+          payload: {
+            platform: social?.domain?.replace(".com", "").replace(".net", "") || "other",
+            source_url: window.location.href,
+            source_text: postText,
+            user_angle: userAngle,
+          },
+        }, (resp) => {
+          if (chrome.runtime.lastError) resolve({ error: chrome.runtime.lastError.message });
+          else resolve(resp || { error: "No response" });
+        });
+      });
+
+      typing.remove();
+      mode.textContent = "📝 Reply Mode";
+
+      if (response?.error) {
+        if (response.authRequired || response.error.toLowerCase().includes("not authenticated")) {
+          appendMessage(panel, "assistant", "🔑 Please sign in first.");
+          const now = Date.now();
+          if (now - autoLoginLastOpenedAt > 120000) {
+            autoLoginLastOpenedAt = now;
+            window.open("https://glassai.dev/auth?extension_login=true&auto_reauth=true", "_blank", "noopener,noreferrer");
+          }
+        } else {
+          appendMessage(panel, "assistant", "⚠️ " + response.error);
+        }
+        return;
+      }
+
+      const draft = response?.draft || "";
+      if (!draft) {
+        appendMessage(panel, "assistant", "I couldn't generate a draft. Try rephrasing your angle.");
+        return;
+      }
+
+      // Show draft with copy button
+      appendDraftMessage(panel, draft);
+
+    } catch (err) {
+      typing.remove();
+      mode.textContent = "📝 Reply Mode";
+      appendMessage(panel, "assistant", "⚠️ Something went wrong. Please try again.");
+    }
+  }
+
+  function appendDraftMessage(panel, draftText) {
+    const messages = panel.querySelector(".uc-messages");
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "align-self:flex-start;max-width:90%;animation:uc-msg-in 0.2s ease-out;";
+
+    const msg = document.createElement("div");
+    msg.className = "uc-msg uc-msg-assistant";
+    msg.style.cssText = "max-width:100%;margin-bottom:4px;";
+    msg.textContent = draftText;
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "uc-copy-draft";
+    copyBtn.innerHTML = "📋 Copy to clipboard";
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(draftText);
+        copyBtn.innerHTML = "✅ Copied!";
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.innerHTML = "📋 Copy to clipboard";
+          copyBtn.classList.remove("copied");
+        }, 2000);
+      } catch (e) {
+        // Fallback
+        const ta = document.createElement("textarea");
+        ta.value = draftText;
+        ta.style.cssText = "position:fixed;left:-9999px;";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        copyBtn.innerHTML = "✅ Copied!";
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.innerHTML = "📋 Copy to clipboard";
+          copyBtn.classList.remove("copied");
+        }, 2000);
+      }
+    });
+
+    wrapper.appendChild(msg);
+    wrapper.appendChild(copyBtn);
+    messages.appendChild(wrapper);
+    messages.scrollTop = messages.scrollHeight;
+
+    if (isMinimized) {
+      unreadCount++;
+      updatePillBadge();
+    }
+  }
+
   async function sendMessage(panel) {
     const input = panel.querySelector(".uc-input");
     const text = input.value.trim();
     if (!text) return;
+
+    // If in social reply mode, route through social draft
+    if (activeSocialContext?.postText) {
+      const social = detectSocialPlatform();
+      sendSocialDraft(panel, text, activeSocialContext.postText, social);
+      return;
+    }
 
     // Add user message
     appendMessage(panel, "user", text);
