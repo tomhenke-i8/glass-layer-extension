@@ -467,19 +467,40 @@ export default function CampaignTemplateLibrary({ onTemplateApplied }: CampaignT
               if (!user) return;
               setDeploying(true);
               try {
-                for (const template of TEMPLATES) {
-                  await supabase.from("email_campaigns").insert({
-                    user_id: user.id,
-                    name: template.name,
-                    status: "draft",
-                    campaign_type: template.category === "influencer" ? "outreach" : "nurture",
-                    autonomy_mode: "guardian",
-                    lead_source: "manual",
-                    steps: template.steps as unknown as Json,
-                    settings: { template_id: template.id, tags: template.tags } as unknown as Json,
-                  });
+                // Check existing campaigns to avoid duplicates
+                const { data: existing } = await supabase
+                  .from("email_campaigns")
+                  .select("settings")
+                  .eq("user_id", user.id);
+
+                const existingTemplateIds = new Set(
+                  (existing || [])
+                    .map((c: any) => {
+                      const settings = typeof c.settings === 'string' ? JSON.parse(c.settings) : c.settings;
+                      return settings?.template_id;
+                    })
+                    .filter(Boolean)
+                );
+
+                const newTemplates = TEMPLATES.filter(t => !existingTemplateIds.has(t.id));
+
+                if (newTemplates.length === 0) {
+                  toast.info("All campaign templates are already deployed");
+                } else {
+                  for (const template of newTemplates) {
+                    await supabase.from("email_campaigns").insert({
+                      user_id: user.id,
+                      name: template.name,
+                      status: "draft",
+                      campaign_type: template.category === "influencer" ? "outreach" : "nurture",
+                      autonomy_mode: "guardian",
+                      lead_source: "manual",
+                      steps: template.steps as unknown as Json,
+                      settings: { template_id: template.id, tags: template.tags } as unknown as Json,
+                    });
+                  }
+                  toast.success(`${newTemplates.length} new campaign${newTemplates.length > 1 ? 's' : ''} deployed as drafts (${existingTemplateIds.size} already existed)`);
                 }
-                toast.success(`All ${TEMPLATES.length} campaigns deployed as drafts`);
                 onTemplateApplied?.();
               } catch {
                 toast.error("Failed to deploy campaigns");
