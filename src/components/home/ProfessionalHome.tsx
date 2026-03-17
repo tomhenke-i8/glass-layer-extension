@@ -227,9 +227,11 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         </div>
         <div className="flex gap-2">
           {QUICK_NAV.map(q => (
-            <Button key={q.label} variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => navigate(q.to)}>
-              <q.icon className="h-3.5 w-3.5" />
-              {q.label}
+            <Button key={q.label} variant="outline" size="sm" className="gap-1.5 text-xs" asChild>
+              <Link to={q.to}>
+                <q.icon className="h-3.5 w-3.5" />
+                {q.label}
+              </Link>
             </Button>
           ))}
         </div>
