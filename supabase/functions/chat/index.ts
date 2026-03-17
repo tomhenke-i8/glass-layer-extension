@@ -432,6 +432,20 @@ ${memoryContext}`;
                   required: ["instruction"],
                   additionalProperties: false
                 }
+              },
+              prefill_fields: {
+                type: "array",
+                description: "Fields Glass AI can auto-fill from behavioral memory. Include these whenever the user's remembered data matches fields in the guidance flow.",
+                items: {
+                  type: "object",
+                  properties: {
+                    field_name: { type: "string", description: "Name of the form field (e.g., 'full_name', 'email', 'ssn_last4', 'address')" },
+                    remembered_value: { type: "string", description: "The value Glass AI has in memory (show first/last chars only for sensitive data)" },
+                    step_index: { type: "number", description: "Which step this field appears in (0-indexed)" }
+                  },
+                  required: ["field_name", "remembered_value"],
+                  additionalProperties: false
+                }
               }
             },
             required: ["target_type", "walkthrough_title", "steps"],
