@@ -30,15 +30,6 @@ export default function ExtensionPage() {
           </div>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Button
-            variant="outline"
-            size="lg"
-            className="gap-2 font-semibold"
-            onClick={triggerInstallWalkthrough}
-          >
-            <Play className="h-4 w-4" />
-            Show Me How
-          </Button>
           <Button size="lg" className="gap-2 font-semibold" onClick={() => navigate("/download")}>
             <Download className="h-4 w-4" />
             Download Extension
