@@ -2830,6 +2830,84 @@ export type Database = {
         }
         Relationships: []
       }
+      social_drafts: {
+        Row: {
+          created_at: string
+          draft_text: string
+          id: string
+          platform: string
+          posted_at: string | null
+          source_text: string | null
+          source_url: string | null
+          status: string
+          user_angle: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          draft_text: string
+          id?: string
+          platform?: string
+          posted_at?: string | null
+          source_text?: string | null
+          source_url?: string | null
+          status?: string
+          user_angle?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          draft_text?: string
+          id?: string
+          platform?: string
+          posted_at?: string | null
+          source_text?: string | null
+          source_url?: string | null
+          status?: string
+          user_angle?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      social_knowledge_base: {
+        Row: {
+          content: string
+          created_at: string
+          entry_type: string
+          id: string
+          metadata: Json | null
+          platform: string | null
+          tags: string[] | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          entry_type?: string
+          id?: string
+          metadata?: Json | null
+          platform?: string | null
+          tags?: string[] | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          entry_type?: string
+          id?: string
+          metadata?: Json | null
+          platform?: string | null
+          tags?: string[] | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           created_at: string
