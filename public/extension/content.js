@@ -3394,6 +3394,7 @@
   function minimizeToFab(panel) {
     isMinimized = true;
     panel.style.display = "none";
+    if (fabEl) fabEl.classList.remove("uc-fab-hidden");
 
     const root = ensureShadowHost();
     const rect = panel.getBoundingClientRect();
