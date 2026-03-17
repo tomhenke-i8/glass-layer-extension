@@ -125,6 +125,17 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
   const [isExecutingPlan, setIsExecutingPlan] = useState(false);
   const { startRun } = useAgentRun();
 
+  // ── Floating panel state ──
+  const [position, setPosition] = useState({ x: window.innerWidth - 480, y: 80 });
+  const [size, setSize] = useState({ width: 420, height: 560 });
+  const [isMaximized, setIsMaximized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const dragOffset = useRef({ x: 0, y: 0 });
+  const resizeStart = useRef({ x: 0, y: 0, w: 0, h: 0 });
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
