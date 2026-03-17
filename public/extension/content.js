@@ -117,6 +117,11 @@
   let reactiveGoal = "";            // the original goal for continuation
   let reactivePanel = null;         // reference to chat panel for auto-continuation
 
+  // ===== Social Draft Context State =====
+  let activeSocialContext = null;
+  let socialLauncher = null;
+  let autoLoginLastOpenedAt = 0;
+
   // ===== Constants =====
   const ACCENT = "#3B82F6";
   const ACCENT_RGB = "59, 130, 246";
@@ -1797,19 +1802,27 @@
   });
 
   // Run behavioral scan after page settles (delayed more than Tier 0)
+  const isPerformanceSensitiveSite = () => {
+    const host = window.location.hostname.replace(/^www\./, "");
+    return host === "x.com" || host === "twitter.com";
+  };
+
   setTimeout(() => {
+    if (isPerformanceSensitiveSite()) return;
     scanAndStoreBehavioralData();
     purgeExpiredBehavioralData();
   }, 5000);
 
   // Cloud sync on a delay after behavioral scan
   setTimeout(() => {
+    if (isPerformanceSensitiveSite()) return;
     syncBehavioralMemoryToCloud();
     pullCloudMemory();
   }, 15000);
 
   // Periodic sync
   setInterval(() => {
+    if (isPerformanceSensitiveSite()) return;
     syncBehavioralMemoryToCloud();
   }, SYNC_INTERVAL);
 
@@ -2210,7 +2223,10 @@
   }
 
   // Run proactive preprocessing after page settles (8s delay to not compete with primary UX)
-  setTimeout(() => runProactivePreprocessing(), 8000);
+  setTimeout(() => {
+    if (isPerformanceSensitiveSite()) return;
+    runProactivePreprocessing();
+  }, 8000);
 
   function buildWelcomeMessage(options) {
     const social = detectSocialPlatform();
@@ -2651,7 +2667,12 @@
 
       if (response?.error) {
         if (response.error.toLowerCase().includes("not authenticated") || response.error.toLowerCase().includes("log in") || response.authRequired) {
-          appendMessage(panel, "assistant", "🔑 You need to sign in first. Click the Glass AI extension icon in your toolbar and log in, then try again.");
+          appendMessage(panel, "assistant", "🔑 Your session expired — opening sign-in now.");
+          const now = Date.now();
+          if (now - autoLoginLastOpenedAt > 120000) {
+            autoLoginLastOpenedAt = now;
+            window.open("https://glassai.dev/auth?extension_login=true&auto_reauth=true", "_blank", "noopener,noreferrer");
+          }
         } else {
           appendMessage(panel, "assistant", "⚠️ " + response.error);
         }
