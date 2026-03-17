@@ -2618,12 +2618,33 @@
     closeBtn.addEventListener("click", () => closePanel(panel));
     minBtn.addEventListener("click", () => minimizeToFab(panel));
 
+    // ===== Intent Chips (social reply mode) =====
+    panel.querySelectorAll(".uc-intent-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const intent = chip.dataset.intent;
+        const social = detectSocialPlatform();
+        const postText = activeSocialContext?.postText || "";
+        const intentMap = {
+          engage: "Write an authentic, conversational reply that adds value to the discussion",
+          promote: "Write a reply that subtly positions Glass AI as a helpful solution — no hard sell, just naturally relevant",
+          insight: "Write a reply that adds genuine industry insight or a fresh perspective to this conversation",
+          helpful: "Write a supportive, helpful reply that offers genuine value or encouragement",
+        };
+        const intentPrompt = intentMap[intent] || "Draft a thoughtful reply";
+        // Remove intent chips after selection
+        const chipsRow = panel.querySelector(".uc-intent-chips");
+        if (chipsRow) chipsRow.remove();
+        // Build the full prompt with context
+        input.value = intentPrompt;
+        sendSocialDraft(panel, intentPrompt, postText, social);
+      });
+    });
+
     // ===== Quick Action Buttons (social platforms) =====
     panel.querySelectorAll(".uc-quick-action").forEach(btn => {
       btn.addEventListener("click", () => {
         const action = btn.dataset.action;
         const social = detectSocialPlatform();
-        // Build a contextual prompt from the action + page content
         const pageTitle = document.title || "";
         const selectedText = window.getSelection()?.toString()?.trim() || "";
         let prompt = action;
@@ -2632,10 +2653,8 @@
         } else if (pageTitle) {
           prompt = `${action} — I'm looking at: "${pageTitle}"`;
         }
-        // Remove the quick actions row after click
         const actionsRow = panel.querySelector(".uc-quick-actions");
         if (actionsRow) actionsRow.remove();
-        // Set input and auto-send
         input.value = prompt;
         sendMessage(panel);
       });
