@@ -137,7 +137,7 @@ export default function QaCapturePanel({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="What did you notice here?"
+              placeholder="Add your feedback note…"
               className="min-h-[60px] max-h-[120px] resize-none text-sm bg-secondary/30 border-border/30 rounded-xl focus-visible:ring-primary/30"
               rows={2}
             />
