@@ -235,25 +235,36 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           placeholder="What do you need help with today?"
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="h-14 rounded-2xl border-border bg-card pl-12 pr-14 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
+          className="h-14 rounded-2xl border-border bg-card pl-12 pr-24 text-base placeholder:text-muted-foreground/60 focus-visible:ring-primary"
         />
-        <button
-          type="button"
-          onClick={() => document.getElementById("personal-file-input")?.click()}
-          className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
-          title="Attach a document"
-        >
-          <Paperclip className="h-5 w-5" />
-        </button>
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+          <button
+            type="button"
+            onClick={() => document.getElementById("personal-file-input")?.click()}
+            className="p-1.5 text-muted-foreground hover:text-primary transition-colors rounded-lg"
+            title="Attach files"
+          >
+            <Paperclip className="h-5 w-5" />
+          </button>
+          <button
+            type="submit"
+            className="p-1.5 text-muted-foreground hover:text-primary transition-colors rounded-lg disabled:opacity-40"
+            disabled={!searchQuery.trim()}
+            title="Search"
+          >
+            <ArrowRight className="h-5 w-5" />
+          </button>
+        </div>
         <input
           id="personal-file-input"
           type="file"
           className="hidden"
+          multiple
           accept="image/*,.pdf,.csv,.json,.txt,.md,.doc,.docx"
           onChange={(e) => {
-            const file = e.target.files?.[0];
-            if (file) {
-              setSearchQuery(`[Attached: ${file.name}] `);
+            if (e.target.files) {
+              const names = Array.from(e.target.files).map(f => f.name).join(", ");
+              setSearchQuery(prev => `${prev}[Attached: ${names}] `);
             }
             e.target.value = "";
           }}
