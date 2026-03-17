@@ -36,17 +36,17 @@ const DownloadExtension = () => {
         "%%SUPABASE_ANON_KEY%%": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "",
         "%%DASHBOARD_URL%%": window.location.origin,
       };
-      const folder = zip.folder(`glass-ai-extension-v${EXTENSION_VERSION}`);
+      // Put files at zip root (no subfolder) so "Load unpacked" finds manifest.json directly
       for (const file of EXTENSION_FILES) {
         const res = await fetch(`/extension/${file}`);
         let text = await res.text();
         for (const [placeholder, value] of Object.entries(replacements)) {
           text = text.split(placeholder).join(value);
         }
-        folder!.file(file, text);
+        zip.file(file, text);
       }
       const iconFiles = ["icons/glass-ai-final-32.png", "icons/glass-ai-final-48.png", "icons/glass-ai-final-128.png"];
-      const iconsFolder = folder!.folder("icons");
+      const iconsFolder = zip.folder("icons");
       for (const iconPath of iconFiles) {
         try {
           const res = await fetch(`/extension/${iconPath}`);
