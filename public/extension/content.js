@@ -505,7 +505,7 @@
         height: 40px;
         min-width: 280px;
         max-width: 90vw;
-        border-radius: 12px;
+        border-radius: 20px;
         overflow: hidden;
         display: flex;
         align-items: center;
