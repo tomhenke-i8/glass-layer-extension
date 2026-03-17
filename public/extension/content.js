@@ -2313,6 +2313,7 @@
         const input = shadowRoot.querySelector(".uc-input");
         if (input) input.value = options.prefill;
       }
+      if (fabEl) fabEl.classList.add("uc-fab-hidden");
       return;
     }
 
