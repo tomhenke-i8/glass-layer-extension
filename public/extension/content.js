@@ -39,30 +39,29 @@
         goal: window.__glassai_goal || reactiveGoal || "",
         steps: steps,
         currentStepIndex: currentStepIndex,
-        chatMessages: chatMessages.slice(-50), // cap history
+        chatMessages: chatMessages.slice(-50),
         url: window.location.href,
         title: document.title,
         savedAt: Date.now(),
         executionActive: executionActive,
       };
-      await chrome.storage.session.set({ [SESSION_KEY]: state });
-      // Notify background that this tab has an active session
+      // Content scripts can't use chrome.storage.session — use local instead
+      await chrome.storage.local.set({ [SESSION_KEY]: state });
       if (state.goal) {
         chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ACTIVE" }).catch(() => {});
       }
     } catch (e) {
-      console.warn("[Glass AI] Failed to save session state:", e);
+      // Silently ignore — storage may not be available in all contexts
     }
   }
 
   async function loadSessionState() {
     try {
-      const result = await chrome.storage.session.get(SESSION_KEY);
+      const result = await chrome.storage.local.get(SESSION_KEY);
       const state = result[SESSION_KEY];
       if (!state) return null;
-      // Expire sessions older than 2 hours
       if (Date.now() - state.savedAt > 2 * 60 * 60 * 1000) {
-        await chrome.storage.session.remove(SESSION_KEY);
+        await chrome.storage.local.remove(SESSION_KEY);
         return null;
       }
       return state;
@@ -72,7 +71,7 @@
   }
 
   async function clearSessionState() {
-    try { await chrome.storage.session.remove(SESSION_KEY); } catch (e) {}
+    try { await chrome.storage.local.remove(SESSION_KEY); } catch (e) {}
     chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ENDED" }).catch(() => {});
   }
 
