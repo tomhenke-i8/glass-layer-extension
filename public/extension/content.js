@@ -176,7 +176,7 @@
         min-height: 360px;
         max-width: 90vw;
         max-height: 85vh;
-        border-radius: 24px;
+        border-radius: 32px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
