@@ -2,7 +2,7 @@
 
 **Date:** March 14, 2026  
 **Auditor:** Glass AI Website Audit Agent  
-**Target:** https://glassai.dev (dom-navigator-buddy.lovable.app)  
+**Target:** https://glassai.dev  
 **Pages Crawled:** 10 (with `waitFor: 3000ms` for SPA hydration)
 
 ---
