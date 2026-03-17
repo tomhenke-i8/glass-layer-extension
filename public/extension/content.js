@@ -2415,12 +2415,27 @@
     panel.style.left = x + "px";
     panel.style.top = y + "px";
 
+    // Build social context sections if in reply mode
+    const hasSocialContext = activeSocialContext?.postText;
+    const socialContextHTML = hasSocialContext ? `
+      <div class="uc-social-context">
+        <div class="uc-social-context-label">📌 Replying to</div>
+        <div class="uc-social-context-post">${activeSocialContext.postText.slice(0, 300)}${activeSocialContext.postText.length > 300 ? '…' : ''}</div>
+      </div>
+      <div class="uc-intent-chips">
+        <button class="uc-intent-chip" data-intent="engage">💬 Engage authentically</button>
+        <button class="uc-intent-chip" data-intent="promote">🚀 Subtly mention our product</button>
+        <button class="uc-intent-chip" data-intent="insight">🧠 Add industry insight</button>
+        <button class="uc-intent-chip" data-intent="helpful">🤝 Be helpful/supportive</button>
+      </div>
+    ` : '';
+
     panel.innerHTML = `
       <div class="uc-header">
         <div class="uc-logo">G</div>
         <div style="flex:1">
           <div class="uc-title">Glass AI</div>
-          <div class="uc-mode">Ready</div>
+          <div class="uc-mode">${hasSocialContext ? '📝 Reply Mode' : 'Ready'}</div>
         </div>
         <button class="uc-header-btn uc-btn-history" title="Session History" style="font-size:16px;">📋</button>
         <div class="uc-font-ctrl">
@@ -2430,11 +2445,12 @@
         <button class="uc-header-btn uc-btn-minimize" title="Minimize">─</button>
         <button class="uc-header-btn uc-btn-close" title="Close">✕</button>
       </div>
+      ${socialContextHTML}
       <div class="uc-messages">
         ${buildWelcomeMessage(options)}
       </div>
       <div class="uc-composer">
-        <textarea class="uc-input" placeholder="Ask anything or describe your task…" rows="1"></textarea>
+        <textarea class="uc-input" placeholder="${hasSocialContext ? 'Type your angle or pick an intent above…' : 'Ask anything or describe your task…'}" rows="1"></textarea>
         <button class="uc-send" title="Send">▶</button>
       </div>
       <div class="uc-resize-handle uc-resize-n" data-dir="n"></div>
