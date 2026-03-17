@@ -2,7 +2,7 @@
  * Glass AI Native — Universal Guided Tour Widget
  * 
  * Usage: Add to any webpage:
- * <script src="https://dom-navigator-buddy.lovable.app/glass-loader.js"
+ * <script src="https://glassai.dev/glass-loader.js"
  *   data-project="your-project-slug"
  *   data-tours="auto"
  *   data-accent="#6366f1"
