@@ -425,6 +425,34 @@
         margin-bottom: 4px;
       }
 
+      /* ===== Quick Action Buttons ===== */
+      .uc-quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0 4px;
+        align-self: flex-start;
+        animation: uc-msg-in 0.3s ease-out;
+      }
+      .uc-quick-action {
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1px solid rgba(${ACCENT_RGB}, 0.25);
+        background: rgba(${ACCENT_RGB}, 0.08);
+        color: rgba(${ACCENT_RGB}, 0.95);
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.15s;
+        pointer-events: auto;
+      }
+      .uc-quick-action:hover {
+        background: rgba(${ACCENT_RGB}, 0.2);
+        border-color: rgba(${ACCENT_RGB}, 0.4);
+        transform: translateY(-1px);
+      }
+
       /* ===== Minimized Pill ===== */
       .uc-pill {
         position: fixed;
