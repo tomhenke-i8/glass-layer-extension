@@ -229,6 +229,21 @@ export default function AuthPage() {
     );
   }
 
+  // Show loading spinner while auth is resolving (prevents flash of sign-in form after OAuth redirect)
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background bg-grid bg-radial-glow p-4">
+        <div className="text-center space-y-4">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 glow-primary">
+            <span className="text-2xl font-bold text-primary">G</span>
+          </div>
+          <div className="w-8 h-8 mx-auto border-2 border-primary border-t-transparent rounded-full animate-spin" />
+          <p className="text-sm text-muted-foreground">Signing you in…</p>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex min-h-screen items-center justify-center bg-background bg-grid bg-radial-glow p-4">
       <div className="w-full max-w-md space-y-8">
