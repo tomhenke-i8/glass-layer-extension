@@ -636,7 +636,7 @@
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         font-size: 13px;
         line-height: 1.5;
-        pointer-events: auto;
+        pointer-events: none;
         z-index: 2147483647;
         box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
         animation: uc-tooltip-in 0.25s ease-out;
@@ -3965,9 +3965,10 @@
     spotlightSvg.setAttribute("class", "uc-spotlight");
     spotlightSvg.setAttribute("width", "100%");
     spotlightSvg.setAttribute("height", "100%");
-    spotlightSvg.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:auto;cursor:pointer;z-index:2147483644;";
-    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.55)" fill-rule="evenodd"/>`;
-    spotlightSvg.addEventListener("click", () => clearHighlightOverlays());
+    spotlightSvg.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483644;";
+    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.35)" fill-rule="evenodd"/>`;
+    // Auto-dismiss after 5 seconds so it never permanently blocks the page
+    const spotlightTimer = setTimeout(() => clearHighlightOverlays(), 5000);
     root.appendChild(spotlightSvg);
     highlightOverlayEls.push(spotlightSvg);
 
