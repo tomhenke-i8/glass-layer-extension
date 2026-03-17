@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import glassIcon from "@/assets/glass-ai-icon-purple.png";
 import CapabilityCascade, { useCapabilityCascade } from "@/components/onboarding/CapabilityCascade";
 import ActivationPrompt from "@/components/ActivationPrompt";
+import VisualGuidance from "@/components/VisualGuidance";
 
 // Export cascade context so child pages can trigger reveals
 const CascadeContext = createContext<{ triggerCascade: (trigger: string) => void }>({ triggerCascade: () => {} });
@@ -188,7 +189,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [proMode, setProMode] = useState(() => {
     const stored = localStorage.getItem("glass-advanced-mode");
-    // If no explicit preference stored, default based on persona
     if (stored === null) return persona !== "personal";
     return stored === "true";
   });
@@ -196,8 +196,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
   const [gatedFeature, setGatedFeature] = useState<string | null>(null);
+  const [guidanceOpen, setGuidanceOpen] = useState(false);
 
   const handleGatedClick = (label: string) => setGatedFeature(label);
+
+  // ? key opens Visual Guidance
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // Don't trigger if user is typing in an input
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      if (e.key === "?" || (e.key === "/" && e.shiftKey)) {
+        e.preventDefault();
+        setGuidanceOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   const accent = getAccentClasses(persona);
 
@@ -370,6 +386,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-1">
           <ThemeToggle />
           <NotificationCenter />
+          {/* Visual Guidance trigger */}
+          <button
+            onClick={() => setGuidanceOpen(true)}
+            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+            title="Visual Guidance (?)"
+          >
+            <Compass className="h-4 w-4" />
+          </button>
           {isBrowsing ? (
             <Link to="/auth">
               <Button
@@ -470,6 +494,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <KeyboardShortcuts />
       <NotificationToast />
       <CapabilityCascade reveal={activeReveal} onDismiss={dismissCascade} />
+      <VisualGuidance isOpen={guidanceOpen} onClose={() => setGuidanceOpen(false)} />
     </div>
     </CascadeContext.Provider>
   );
