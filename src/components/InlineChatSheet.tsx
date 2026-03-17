@@ -659,6 +659,32 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                   <span className="ml-auto text-[10px] opacity-80 truncate max-w-[140px]">{msg.documentAction.title}</span>
                                 </button>
                               )}
+                              {msg.attachedPdfAction && (
+                                <button
+                                  onClick={async () => {
+                                    const apa = msg.attachedPdfAction!;
+                                    toast.info(`Generating PDF for ${apa.title}...`);
+                                    const htmlContent = await marked.parse(apa.content);
+                                    const fullHtml = buildPrintHtml(apa.title, htmlContent);
+                                    const slug = apa.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, "");
+                                    const blob = new Blob([fullHtml], { type: "text/html" });
+                                    const url = URL.createObjectURL(blob);
+                                    const a = document.createElement("a");
+                                    a.href = url;
+                                    a.download = `${slug}.html`;
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    document.body.removeChild(a);
+                                    URL.revokeObjectURL(url);
+                                    toast.success(`${apa.title} downloaded`);
+                                  }}
+                                  className="flex items-center gap-2 mt-2 w-full px-3 py-2 rounded-lg bg-accent text-accent-foreground text-xs font-semibold hover:bg-accent/80 transition-colors shadow-sm"
+                                >
+                                  <Download className="w-4 h-4" />
+                                  Download PDF
+                                  <span className="ml-auto text-[10px] opacity-80 truncate max-w-[140px]">{msg.attachedPdfAction.title}</span>
+                                </button>
+                              )}
                             </div>
                           ) : (
                             msg.content
