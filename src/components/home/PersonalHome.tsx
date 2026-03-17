@@ -80,7 +80,7 @@ const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
     coCreationTemplateId: "announcement",
   },
   {
-    icon: PartyPopper,
+    icon: PartyPopper, iconName: "PartyPopper",
     title: "Plan an Event",
     description: "Birthday party, family reunion, dinner party — Glass handles the guest list, invites, and RSVP tracking.",
     action: "Help me plan an event with invitations and RSVP tracking",
