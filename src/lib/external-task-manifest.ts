@@ -652,9 +652,9 @@ export function buildLaunchUrl(task: ExternalTaskManifest, inputValues: Record<s
   return url.toString();
 }
 
-/** Convert external tasks to UnifiedTask format for the task library */
+/** Convert external tasks to UnifiedTask format for the task library (only enabled) */
 export function externalTasksAsUnified() {
-  return EXTERNAL_TASKS.map(ext => ({
+  return getExternalTasks().map(ext => ({
     id: ext.id,
     label: ext.label,
     icon: ext.icon,
