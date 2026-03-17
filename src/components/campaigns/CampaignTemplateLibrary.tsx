@@ -336,6 +336,39 @@ export default function CampaignTemplateLibrary({ onTemplateApplied }: CampaignT
             <h3 className="text-lg font-semibold text-foreground">Campaign Templates</h3>
             <p className="text-sm text-muted-foreground">Pre-built email sequences ready to deploy</p>
           </div>
+          <Button
+            variant="default"
+            size="sm"
+            className="gap-1.5"
+            disabled={deploying}
+            onClick={async () => {
+              if (!user) return;
+              setDeploying(true);
+              try {
+                for (const template of TEMPLATES) {
+                  await supabase.from("email_campaigns").insert({
+                    user_id: user.id,
+                    name: template.name,
+                    status: "draft",
+                    campaign_type: template.category === "influencer" ? "outreach" : "nurture",
+                    autonomy_mode: "guardian",
+                    lead_source: "manual",
+                    steps: template.steps as unknown as Json,
+                    settings: { template_id: template.id, tags: template.tags } as unknown as Json,
+                  });
+                }
+                toast.success(`All ${TEMPLATES.length} campaigns deployed as drafts`);
+                onTemplateApplied?.();
+              } catch {
+                toast.error("Failed to deploy campaigns");
+              } finally {
+                setDeploying(false);
+              }
+            }}
+          >
+            <Rocket className="h-3.5 w-3.5" />
+            Deploy All ({TEMPLATES.length})
+          </Button>
         </div>
 
         <Tabs defaultValue="influencer">
