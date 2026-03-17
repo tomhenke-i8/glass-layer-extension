@@ -222,10 +222,9 @@ async function getActiveTabId() {
 chrome.runtime.onInstalled.addListener(() => {
   console.log("Glass AI installed");
   chrome.storage.local.set({ glassai_enabled: true });
-  chrome.contextMenus.create({ id: "glassai-ask", title: "Chat with Companion", contexts: ["all"] });
-  chrome.contextMenus.create({ id: "glassai-guide", title: "Start Walkthrough", contexts: ["page", "frame"] });
-  chrome.contextMenus.create({ id: "glassai-selection", title: "Ask Companion about '%s'", contexts: ["selection"] });
-  chrome.contextMenus.create({ id: "glassai-save-followup", title: "Save to Second Brain for Follow-up", contexts: ["selection"] });
+  // Single, clean right-click entry — opens the persistent companion panel
+  chrome.contextMenus.create({ id: "glassai-open", title: "Glass AI", contexts: ["all"] });
+  chrome.contextMenus.create({ id: "glassai-open-selection", title: "Glass AI — \"%s\"", contexts: ["selection"] });
 });
 
 // ===== Context Menu Click Handler =====
