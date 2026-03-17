@@ -38,7 +38,7 @@ serve(async (req) => {
       .limit(10);
 
     const kbContext = kbEntries && kbEntries.length > 0
-      ? `\n\n--- USER'S BUSINESS CONTEXT ---\n${kbEntries.map((e: any) => `[${e.entry_type}] ${e.title}:\n${e.content}`).join("\n\n")}\n--- END CONTEXT ---`
+      ? `\n\n--- USER'S CONTEXT ---\n${kbEntries.map((e: any) => `[${e.entry_type}] ${e.title}:\n${e.content}`).join("\n\n")}\n--- END CONTEXT ---`
       : "";
 
     const platformGuide: Record<string, string> = {
@@ -61,7 +61,7 @@ RULES:
 - Write ONLY the response text — no explanations, no "Here's a draft:", no quotation marks wrapping the response
 - Sound like a real person, not a bot or marketer
 - If the user provided an angle, weave it in naturally — don't be heavy-handed
-- If business context is provided, reference it subtly and only where relevant
+- If context is provided (notes, bio, product info, book reviews, etc.), reference it subtly and only where relevant
 - Never start with "Great post!" or similar generic openers
 - Be specific to what the original post actually says
 ${kbContext}`;

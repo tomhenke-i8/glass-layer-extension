@@ -168,7 +168,7 @@ export default function SocialCopilotPage() {
           Social Copilot
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Draft context-aware responses for any social post. Grounded in your business profile.
+          Draft context-aware responses for any social post. Grounded in whatever context matters to you.
         </p>
       </div>
 
@@ -178,9 +178,9 @@ export default function SocialCopilotPage() {
           <CardContent className="p-4 flex items-start gap-3">
             <BookOpen className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div className="space-y-1">
-              <p className="text-sm font-medium text-foreground">Add business context for better drafts</p>
+              <p className="text-sm font-medium text-foreground">Add context for better drafts</p>
               <p className="text-xs text-muted-foreground">
-                Upload product descriptions, company info, or tone guidelines so drafts reflect your brand.
+                Upload anything that gives your responses depth — book notes, product descriptions, your bio, a manifesto, tone guidelines, whatever represents you.
                 You can skip this and add context later — we'll prompt you when it helps.
               </p>
             </div>
@@ -302,12 +302,12 @@ export default function SocialCopilotPage() {
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Add Context</CardTitle>
               <CardDescription>
-                Add business info, product descriptions, tone guidelines, or anything that helps craft better responses.
+                Add anything that helps craft better responses — your bio, book notes, product info, opinions, tone preferences, or reference material.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex gap-2">
-                {["document", "product", "tone", "bio"].map(t => (
+              <div className="flex flex-wrap gap-2">
+                {["document", "product", "tone", "bio", "notes", "reference"].map(t => (
                   <button
                     key={t}
                     onClick={() => setKbType(t)}
@@ -323,7 +323,7 @@ export default function SocialCopilotPage() {
                 ))}
               </div>
               <Input
-                placeholder="Title — e.g. 'Product Overview' or 'My LinkedIn Bio'"
+                placeholder="Title — e.g. 'My Book Review of Atomic Habits' or 'Company Overview'"
                 value={kbTitle}
                 onChange={e => setKbTitle(e.target.value)}
               />
