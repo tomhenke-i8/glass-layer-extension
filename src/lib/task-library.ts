@@ -781,6 +781,39 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
       { action_type: "web_screenshot", description: "Capture breach results", consent_required: false, params: {} },
       { action_type: "api_call", description: "Generate security report", consent_required: true, params: {} },
     ] } },
+
+  // ── Flagship Agent Tasks (One-Click from Dashboard) ──
+  { id: "launch-business-site", icon: "Globe", label: "Launch a Business Site", prompt: "Launch a professional website for my business with custom domain, lead capture forms, and business email setup", category: "Digital", popular: true, personas: "professional",
+    description: "One-click professional website with your domain, lead capture, and email. Hosted and managed by Glass.",
+    capabilities: ["Domain setup and configuration", "Professional page design", "Lead capture form integration", "Business email provisioning", "Mobile-responsive layout", "SEO basics configured", "Analytics tracking installed"],
+    agentSteps: { estimatedSteps: 6, riskLevel: "medium", steps: [
+      { action_type: "api_call", description: "Collect your business name, industry, and goals", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Generate professional website layout and copy", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Configure domain and hosting", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Set up lead capture forms and email notifications", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Configure business email addresses", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Publish and verify everything is live", consent_required: true, params: {} },
+    ] } },
+  { id: "refresh-website", icon: "RefreshCw", label: "Refresh My Website", prompt: "Analyze my current website against modern standards and propose a complete refresh", category: "Digital", personas: "professional",
+    description: "Is your site outdated? Glass audits it against modern standards, then rebuilds it — same domain, better everything.",
+    capabilities: ["Current site audit and scoring", "Modern standards comparison", "Design refresh proposal", "Content migration plan", "SEO preservation strategy", "Performance optimization", "Mobile-first rebuild"],
+    agentSteps: { estimatedSteps: 5, riskLevel: "medium", steps: [
+      { action_type: "web_navigate", description: "Crawl and audit your current website", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Score against modern design and performance standards", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Generate refresh proposal with before/after preview", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Migrate content and rebuild pages", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Deploy refreshed site and verify", consent_required: true, params: {} },
+    ] } },
+  { id: "influencer-outreach", icon: "Megaphone", label: "Influencer Outreach", prompt: "Run an influencer outreach campaign: research top influencers in my industry, analyze their content and audience, then draft personalized outreach emails with talking points and a compelling offer", category: "Sales", popular: true, personas: "professional",
+    description: "Find, research, and draft personalized outreach to influencers in your niche.",
+    capabilities: ["Influencer discovery and ranking", "Channel and audience analysis", "Talking points generation", "Personalized email drafts", "Follow-up sequence planning"],
+    agentSteps: { estimatedSteps: 5, riskLevel: "low", steps: [
+      { action_type: "api_call", description: "Define your niche, goals, and ideal influencer profile", consent_required: false, params: {} },
+      { action_type: "web_navigate", description: "Research and rank top influencers in your industry", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Analyze each influencer's content, audience, and engagement", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Draft personalized outreach emails with talking points", consent_required: false, params: {} },
+      { action_type: "send_email", description: "Review and send outreach emails", consent_required: true, params: {} },
+    ] } },
 ];
 
 // ═══════════════════════════════════════════════════════════════

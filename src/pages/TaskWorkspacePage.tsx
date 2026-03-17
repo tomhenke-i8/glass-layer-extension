@@ -121,14 +121,18 @@ function resolveTask(taskAction: string): { taskData: TaskTemplate | null; consu
   const consumerMatch = byLabel || byPrompt;
 
   if (consumerMatch) {
-    // Auto-generate steps from consumer task capabilities + description
+    // Use agentSteps if available (structured tasks), otherwise auto-generate
     const autoSteps: string[] = [];
-    autoSteps.push(`Understand what you need: ${consumerMatch.prompt}`);
-    if (consumerMatch.capabilities) {
-      consumerMatch.capabilities.forEach(cap => autoSteps.push(cap));
+    if (consumerMatch.agentSteps?.steps?.length) {
+      consumerMatch.agentSteps.steps.forEach(s => autoSteps.push(s.description));
+    } else {
+      autoSteps.push(`Understand what you need: ${consumerMatch.prompt}`);
+      if (consumerMatch.capabilities) {
+        consumerMatch.capabilities.forEach(cap => autoSteps.push(cap));
+      }
+      autoSteps.push("Review and refine the result together");
+      autoSteps.push("Finalize and deliver the completed output");
     }
-    autoSteps.push("Review and refine the result together");
-    autoSteps.push("Finalize and deliver the completed output");
 
     return {
       taskData: {
