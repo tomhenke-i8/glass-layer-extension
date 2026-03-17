@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from "react";
 import { Send, Loader2, Sparkles } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ChatAttachButton from "@/components/ChatAttachButton";
 import ReactMarkdown from "react-markdown";
 import type { ResumeAnalysis } from "@/types/career";
 
