@@ -63,15 +63,20 @@ export default function RevenueFlywheelExplainer({ forceOpen, onClose }: Props) 
   const [step, setStep] = useState(0);
 
   useEffect(() => {
-    if (forceOpen !== undefined) {
-      setOpen(forceOpen);
+    if (forceOpen) {
+      setOpen(true);
+      setStep(0);
       return;
     }
+  }, [forceOpen]);
+
+  useEffect(() => {
+    if (forceOpen !== undefined) return;
     const seen = localStorage.getItem(STORAGE_KEY);
     if (!seen) {
       setOpen(true);
     }
-  }, [forceOpen]);
+  }, []);
 
   const handleClose = () => {
     localStorage.setItem(STORAGE_KEY, "true");
