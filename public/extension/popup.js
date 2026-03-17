@@ -2,8 +2,8 @@
 document.addEventListener("DOMContentLoaded", () => {
   const RAW_APP_URL = "%%DASHBOARD_URL%%";
   const APP_URL = RAW_APP_URL.startsWith("%%") ? "https://glassai.dev" : RAW_APP_URL;
-  const SUPABASE_URL = "https://nxksvhovnjgfuszekjdc.supabase.co";
-  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54a3N2aG92bmpnZnVzemVramRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MzQ3NTYsImV4cCI6MjA4ODAxMDc1Nn0.Q-wWU7xKa8UnL5lpgRAsid2bjeANt0ETwZgpbVS-Ihg";
+  const SUPABASE_URL = "https://mmgooizxfzrexioyzqvl.supabase.co";
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1tZ29vaXp4ZnpyZXhpb3l6cXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODUzMzksImV4cCI6MjA4OTE2MTMzOX0.Wqjwg2aY5TLSkJjguDSpXprn9oyI0PeC4TlzKVaEViE";
 
   // ===== Auth Elements =====
   const authOverlay = document.getElementById("authOverlay");

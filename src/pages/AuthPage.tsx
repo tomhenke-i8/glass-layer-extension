@@ -67,19 +67,27 @@ export default function AuthPage() {
   const isAutoReauth = searchParams.get("auto_reauth") === "true";
 
   // Auto-trigger Google OAuth for extension login (skip the double-click)
-  const [autoTriggered, setAutoTriggered] = useState(false);
+  // Use sessionStorage to prevent re-triggering after OAuth callback reload
   useEffect(() => {
-    if (isExtensionLogin && !user && !autoTriggered) {
-      setAutoTriggered(true);
-      // Small delay to let page render, then auto-start Google OAuth
-      const t = setTimeout(() => {
-        lovable.auth.signInWithOAuth("google", {
-          redirect_uri: window.location.origin + "/auth?extension_login=true",
-        });
-      }, 300);
-      return () => clearTimeout(t);
+    if (!isExtensionLogin || user || loading) return;
+    // If we already triggered in this browser session, don't trigger again
+    const alreadyTriggered = sessionStorage.getItem("glassai_oauth_triggered");
+    if (alreadyTriggered) return;
+    sessionStorage.setItem("glassai_oauth_triggered", "1");
+    const t = setTimeout(() => {
+      lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin + "/auth?extension_login=true",
+      });
+    }, 400);
+    return () => clearTimeout(t);
+  }, [isExtensionLogin, user, loading]);
+
+  // Clear the trigger flag once user is authenticated
+  useEffect(() => {
+    if (user) {
+      sessionStorage.removeItem("glassai_oauth_triggered");
     }
-  }, [isExtensionLogin, user, autoTriggered]);
+  }, [user]);
 
   // When user is authenticated and this was an extension login, send tokens back
   useEffect(() => {

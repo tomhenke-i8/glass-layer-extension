@@ -1,8 +1,8 @@
 // Glass AI Background Service Worker
 // Handles context menus, message routing, API calls, auth, and passive scribe mode
 
-const API_BASE = "https://nxksvhovnjgfuszekjdc.supabase.co/functions/v1";
-const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54a3N2aG92bmpnZnVzemVramRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MzQ3NTYsImV4cCI6MjA4ODAxMDc1Nn0.Q-wWU7xKa8UnL5lpgRAsid2bjeANt0ETwZgpbVS-Ihg";
+const API_BASE = "https://mmgooizxfzrexioyzqvl.supabase.co/functions/v1";
+const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1tZ29vaXp4ZnpyZXhpb3l6cXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODUzMzksImV4cCI6MjA4OTE2MTMzOX0.Wqjwg2aY5TLSkJjguDSpXprn9oyI0PeC4TlzKVaEViE";
 const RAW_APP_URL = "%%DASHBOARD_URL%%";
 const APP_URL = RAW_APP_URL.startsWith("%%") ? "https://glassai.dev" : RAW_APP_URL;
 
