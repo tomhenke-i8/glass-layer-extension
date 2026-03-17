@@ -68,6 +68,12 @@ interface DocumentAction {
   action: "download_pdf" | "view" | "copy";
 }
 
+interface AttachedPdfAction {
+  title: string;
+  content: string;
+  action: "download_pdf";
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -76,6 +82,7 @@ interface ChatMessage {
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
   plan?: TaskPlan;
   documentAction?: DocumentAction;
+  attachedPdfAction?: AttachedPdfAction;
 }
 
 interface Step {
