@@ -317,7 +317,7 @@ export default function CreationsPage() {
               : "Every invite, document, video, and page you create with Glass lives here. Start by creating something from Home."}
           </p>
           {!search && (
-            <Button onClick={() => navigate("/dashboard")} className="gap-2">
+            <Button onClick={() => navigate("/task-workspace?task=" + encodeURIComponent("I want to create something new"))} className="gap-2">
               <Plus className="h-4 w-4" />
               Create Your First Thing
             </Button>
