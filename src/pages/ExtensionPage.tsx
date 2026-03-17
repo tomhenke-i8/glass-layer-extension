@@ -82,16 +82,6 @@ export default function ExtensionPage() {
 
       {/* Bottom CTA — "Show Me" repeated for users who scroll */}
       <div className="flex items-center justify-center gap-3 py-4">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="gap-2 text-primary"
-          onClick={triggerInstallWalkthrough}
-        >
-          <Play className="h-3.5 w-3.5" />
-          Walk me through installation
-        </Button>
-        <span className="text-muted-foreground/40 text-xs">·</span>
         <p className="text-xs text-muted-foreground">
           Works with Chrome, Edge, Brave & Arc
         </p>
