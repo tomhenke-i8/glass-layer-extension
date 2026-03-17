@@ -386,6 +386,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center gap-1">
           <ThemeToggle />
           <NotificationCenter />
+          {/* Visual Guidance trigger */}
+          <button
+            onClick={() => setGuidanceOpen(true)}
+            className="h-8 w-8 rounded-lg flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-primary/10 transition-colors"
+            title="Visual Guidance (?)"
+          >
+            <Compass className="h-4 w-4" />
+          </button>
           {isBrowsing ? (
             <Link to="/auth">
               <Button
