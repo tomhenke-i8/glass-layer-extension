@@ -7,7 +7,7 @@ import {
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
   MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks,
-  Lock, User, Briefcase, Terminal
+  Lock, User, Briefcase, Terminal, MessageSquareShare
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -47,6 +47,7 @@ const proNav: NavItemData[] = [
   { to: "/plans", icon: ListChecks, label: "Plans" },
   { to: "/products", icon: Package, label: "Product Studio" },
   { to: "/campaigns", icon: Megaphone, label: "Outreach" },
+  { to: "/social-copilot", icon: MessageSquareShare, label: "Social Copilot" },
   { to: "/deals", icon: Kanban, label: "Pipeline" },
   { to: "/documents", icon: FolderOpen, label: "Files" },
   { to: "/templates", icon: LayoutTemplate, label: "Templates" },
