@@ -250,7 +250,7 @@ export default function FloatingChatPanel({
   }, []);
 
   // Call AI chat backend
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"] }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; guidanceOffer?: GuidanceOffer | null }> => {
     try {
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
