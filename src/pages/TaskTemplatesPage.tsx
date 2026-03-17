@@ -307,6 +307,22 @@ const TEMPLATES: TaskTemplate[] = [
       { action_type: "api_call", description: "Generate roast + actionable improvement tips", consent_required: false, params: {} },
     ] },
   },
+  {
+    id: "social-augmentation",
+    title: "Social Media Augmentation",
+    description: "Load your context and voice, then get AI-powered reply suggestions and post improvements on any social platform via right-click.",
+    category: "Social",
+    icon: <Sparkles className="h-5 w-5" />,
+    estimatedSteps: 4,
+    riskLevel: "low",
+    badge: "new",
+    template_json: { steps: [
+      { action_type: "api_call", description: "Load your voice profile and context — describe what topics, tone, and goals to use for responses", consent_required: true, params: { type: "context_load", route: "/social-copilot" } },
+      { action_type: "api_call", description: "Activate Social Copilot overlay for real-time augmentation", consent_required: true, params: { type: "activate_overlay" } },
+      { action_type: "web_navigate", description: "Navigate to your social platform (X, LinkedIn, YouTube, etc.)", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Right-click any post or comment to get AI-improved responses grounded in your loaded context", consent_required: false, params: { type: "augment_loop" } },
+    ] },
+  },
 
   // ── Life ──
   {
