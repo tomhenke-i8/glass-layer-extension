@@ -2650,7 +2650,11 @@
       }
 
       if (response?.error) {
-        appendMessage(panel, "assistant", "⚠️ " + response.error);
+        if (response.error.toLowerCase().includes("not authenticated") || response.error.toLowerCase().includes("log in") || response.authRequired) {
+          appendMessage(panel, "assistant", "🔑 You need to sign in first. Click the Glass AI extension icon in your toolbar and log in, then try again.");
+        } else {
+          appendMessage(panel, "assistant", "⚠️ " + response.error);
+        }
         return;
       }
 

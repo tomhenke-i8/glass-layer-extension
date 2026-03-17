@@ -94,7 +94,7 @@ async function triggerAutoReauth() {
 async function authFetch(url, options = {}, _retried = false) {
   const token = await getAuthToken();
   if (!token) {
-    return new Response(JSON.stringify({ error: "Not authenticated. Please log in via the Glass AI extension popup." }), {
+    return new Response(JSON.stringify({ error: "Not authenticated. Please log in via the Glass AI extension popup.", authRequired: true }), {
       status: 401,
       headers: { "Content-Type": "application/json" },
     });
@@ -694,6 +694,10 @@ async function handleChatMessage({ messages, pageContext }) {
 
   if (!resp.ok) {
     const status = resp.status;
+    if (status === 401) {
+      const errData = await resp.json().catch(() => ({}));
+      return { error: errData.error || "Not authenticated. Please log in via the Glass AI extension popup.", authRequired: true };
+    }
     if (status === 429) return { error: "Rate limit exceeded. Please try again in a moment." };
     if (status === 402) return { error: "AI credits exhausted. Please add credits to continue." };
     throw new Error(`API error: ${status}`);
@@ -733,7 +737,13 @@ async function planSteps(goal, domData) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!resp.ok) throw new Error(`API error: ${resp.status}`);
+  if (!resp.ok) {
+    if (resp.status === 401) {
+      const errData = await resp.json().catch(() => ({}));
+      return { error: errData.error || "Not authenticated. Please log in via the Glass AI extension popup.", authRequired: true };
+    }
+    throw new Error(`API error: ${resp.status}`);
+  }
   const data = await resp.json();
 
   const validated = await watchdogValidate(goal, data);
