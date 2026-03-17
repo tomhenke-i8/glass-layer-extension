@@ -1119,8 +1119,8 @@ Deliver the full results now.`;
                   <AnimatePresence mode="popLayout">
                     {steps.map((step, i) => (
                       <SortableStep
-                        key={stepIds[i]}
-                        id={stepIds[i]}
+                        key={stepIdList[i]}
+                        id={stepIdList[i]}
                         index={i}
                         step={step}
                         isEditing={editingStep === i}
