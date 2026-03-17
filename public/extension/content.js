@@ -963,6 +963,51 @@
         padding: 20px; text-align: center;
         font-size: 12px; color: #6b7280;
       }
+
+      /* ===== Floating G Button (FAB) ===== */
+      .uc-fab {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, ${ACCENT}, #6366f1);
+        color: #fff;
+        font-weight: 800;
+        font-size: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+        z-index: 2147483646;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.35), 0 0 0 2px rgba(255,255,255,0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        animation: uc-fab-in 0.4s ease-out;
+      }
+      .uc-fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 28px rgba(${ACCENT_RGB}, 0.45), 0 0 0 2px rgba(255,255,255,0.12);
+      }
+      .uc-fab:active { transform: scale(0.95); }
+      .uc-fab.uc-fab-hidden { opacity: 0; pointer-events: none; transform: scale(0.5); }
+      @keyframes uc-fab-in {
+        from { opacity: 0; transform: scale(0.3) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      .uc-fab-badge {
+        position: absolute;
+        top: -2px; right: -2px;
+        width: 14px; height: 14px;
+        border-radius: 50%;
+        background: ${SUCCESS};
+        border: 2px solid rgba(15, 18, 25, 0.9);
+        display: none;
+      }
+      .uc-fab-badge.uc-fab-badge-visible { display: block; }
     `;
   }
 
