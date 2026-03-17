@@ -35,6 +35,14 @@ interface ChatMessage {
   content: string;
   timestamp: Date;
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
+  guidanceOffer?: GuidanceOffer | null;
+}
+
+interface GuidanceOffer {
+  target_type: "in_app" | "external";
+  external_domain?: string | null;
+  walkthrough_title: string;
+  steps: Array<{ instruction: string; route?: string; target_text?: string }>;
 }
 
 interface Step {
