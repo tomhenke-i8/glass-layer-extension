@@ -109,6 +109,8 @@ const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
 export default function PersonalHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
   const isBrowsing = useIsBrowsing();
+  const { pinnedTasks, pinTask, unpinTask, isPinned } = usePinnedTasks();
+  const [showAllPinned, setShowAllPinned] = useState(false);
   const [showActivation, setShowActivation] = useState(false);
   const [activationFeature, setActivationFeature] = useState("this feature");
   const [searchQuery, setSearchQuery] = useState("");
