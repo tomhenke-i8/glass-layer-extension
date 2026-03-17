@@ -73,7 +73,6 @@ const App = () => (
         <BrowserRouter>
           <AuthProvider>
             <CommandPalette />
-            <HelpButton />
             <QaCaptureButton />
             <Routes>
               {/* Public pages */}
