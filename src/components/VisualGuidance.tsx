@@ -628,3 +628,8 @@ function buildSpotlightMask(targets: HighlightTarget[]): string {
 
 // ─── Export walkthroughs for external use ─────────────────────────────────
 export { WALKTHROUGHS };
+
+// ─── Helper to find a walkthrough by ID ──────────────────────────────────
+export function getWalkthroughById(id: string): Walkthrough | undefined {
+  return WALKTHROUGHS.find((w) => w.id === id);
+}
