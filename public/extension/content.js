@@ -176,7 +176,7 @@
         min-height: 360px;
         max-width: 90vw;
         max-height: 85vh;
-        border-radius: 16px;
+        border-radius: 24px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
@@ -425,6 +425,34 @@
         margin-bottom: 4px;
       }
 
+      /* ===== Quick Action Buttons ===== */
+      .uc-quick-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 0 4px;
+        align-self: flex-start;
+        animation: uc-msg-in 0.3s ease-out;
+      }
+      .uc-quick-action {
+        padding: 6px 14px;
+        border-radius: 20px;
+        border: 1px solid rgba(${ACCENT_RGB}, 0.25);
+        background: rgba(${ACCENT_RGB}, 0.08);
+        color: rgba(${ACCENT_RGB}, 0.95);
+        font-size: 12px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.15s;
+        pointer-events: auto;
+      }
+      .uc-quick-action:hover {
+        background: rgba(${ACCENT_RGB}, 0.2);
+        border-color: rgba(${ACCENT_RGB}, 0.4);
+        transform: translateY(-1px);
+      }
+
       /* ===== Minimized Pill ===== */
       .uc-pill {
         position: fixed;
@@ -505,7 +533,7 @@
         height: 40px;
         min-width: 280px;
         max-width: 90vw;
-        border-radius: 12px;
+        border-radius: 20px;
         overflow: hidden;
         display: flex;
         align-items: center;
@@ -2017,12 +2045,39 @@
     "github.com":         ["create a new repository", "review pull requests", "manage settings"],
     "mail.google.com":    ["compose an email", "search emails", "manage labels"],
     "docs.google.com":    ["create a new document", "share with collaborators", "download as PDF"],
-    "linkedin.com":       ["update my profile", "send a connection request", "search for jobs"],
+    "linkedin.com":       ["write a thoughtful comment on this post", "draft a connection request", "create a post inspired by this"],
+    "x.com":              ["draft a reply to this tweet", "quote tweet with my take", "create a thread inspired by this"],
+    "twitter.com":        ["draft a reply to this tweet", "quote tweet with my take", "create a thread inspired by this"],
+    "youtube.com":        ["write a comment on this video", "summarize this video", "draft a response to a comment"],
+    "instagram.com":      ["draft a comment on this post", "create a caption inspired by this", "suggest hashtags"],
+    "reddit.com":         ["draft a reply to this post", "summarize the discussion", "write a top-level comment"],
+    "facebook.com":       ["write a comment on this post", "draft a reply", "create a post inspired by this"],
+    "threads.net":        ["draft a reply to this thread", "create a post inspired by this"],
     "salesforce.com":     ["create a new lead", "log an activity", "run a report"],
     "hubspot.com":        ["add a contact", "create a deal", "send an email sequence"],
     "amazon.com":         ["track my order", "manage returns", "update payment method"],
     "turbotax.intuit.com":["enter W-2 information", "review deductions", "file my return"],
   };
+
+  // Social platforms get special treatment — quick action buttons in chat
+  const SOCIAL_PLATFORMS = {
+    "x.com":         { name: "X", icon: "𝕏", actions: ["Draft reply", "Quote with my take", "Create thread"] },
+    "twitter.com":   { name: "X", icon: "𝕏", actions: ["Draft reply", "Quote with my take", "Create thread"] },
+    "linkedin.com":  { name: "LinkedIn", icon: "💼", actions: ["Write comment", "Draft post", "Connection message"] },
+    "youtube.com":   { name: "YouTube", icon: "▶️", actions: ["Write comment", "Summarize video", "Reply to comment"] },
+    "instagram.com": { name: "Instagram", icon: "📸", actions: ["Draft comment", "Write caption", "Suggest hashtags"] },
+    "reddit.com":    { name: "Reddit", icon: "🔴", actions: ["Draft reply", "Summarize thread", "Top-level comment"] },
+    "facebook.com":  { name: "Facebook", icon: "📘", actions: ["Write comment", "Draft reply", "Create post"] },
+    "threads.net":   { name: "Threads", icon: "🧵", actions: ["Draft reply", "Create post"] },
+  };
+
+  function detectSocialPlatform() {
+    const domain = window.location.hostname.replace("www.", "");
+    for (const [pattern, info] of Object.entries(SOCIAL_PLATFORMS)) {
+      if (domain.includes(pattern)) return { ...info, domain: pattern };
+    }
+    return null;
+  }
 
   async function runProactivePreprocessing() {
     try {
@@ -2157,6 +2212,33 @@
   // Run proactive preprocessing after page settles (8s delay to not compete with primary UX)
   setTimeout(() => runProactivePreprocessing(), 8000);
 
+  function buildWelcomeMessage(options) {
+    const social = detectSocialPlatform();
+    const contextChip = options.selectedText
+      ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>`
+      : '';
+
+    if (social) {
+      const actionButtons = social.actions.map(a =>
+        `<button class="uc-quick-action" data-action="${a}">${a}</button>`
+      ).join('');
+      return `
+        <div class="uc-msg uc-msg-assistant">
+          ${social.icon} I see you're on <strong>${social.name}</strong>. What would you like to do?
+        </div>
+        <div class="uc-quick-actions">${actionButtons}</div>
+        ${contextChip}
+      `;
+    }
+
+    return `
+      <div class="uc-msg uc-msg-assistant">
+        Hey! I'm Glass AI — your Universal Task Engine. Ask me anything or tell me what you're trying to do on this page. 🚀
+      </div>
+      ${contextChip}
+    `;
+  }
+
   // ===== Chat Panel =====
   function createChatPanel(options = {}) {
     detectHostTheme();
@@ -2196,10 +2278,7 @@
         <button class="uc-header-btn uc-btn-close" title="Close">✕</button>
       </div>
       <div class="uc-messages">
-        <div class="uc-msg uc-msg-assistant">
-          Hey! I'm Glass AI — your Universal Task Engine. Ask me anything or tell me what you're trying to do on this page. 🚀
-        </div>
-        ${options.selectedText ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>` : ''}
+        ${buildWelcomeMessage(options)}
       </div>
       <div class="uc-composer">
         <textarea class="uc-input" placeholder="Ask anything or describe your task…" rows="1"></textarea>
@@ -2366,6 +2445,29 @@
     sendBtn.addEventListener("click", () => sendMessage(panel));
     closeBtn.addEventListener("click", () => closePanel(panel));
     minBtn.addEventListener("click", () => minimizeToFab(panel));
+
+    // ===== Quick Action Buttons (social platforms) =====
+    panel.querySelectorAll(".uc-quick-action").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.action;
+        const social = detectSocialPlatform();
+        // Build a contextual prompt from the action + page content
+        const pageTitle = document.title || "";
+        const selectedText = window.getSelection()?.toString()?.trim() || "";
+        let prompt = action;
+        if (selectedText) {
+          prompt = `${action} about this: "${selectedText.slice(0, 300)}"`;
+        } else if (pageTitle) {
+          prompt = `${action} — I'm looking at: "${pageTitle}"`;
+        }
+        // Remove the quick actions row after click
+        const actionsRow = panel.querySelector(".uc-quick-actions");
+        if (actionsRow) actionsRow.remove();
+        // Set input and auto-send
+        input.value = prompt;
+        sendMessage(panel);
+      });
+    });
 
     // ===== History Button =====
     const historyBtn = panel.querySelector(".uc-btn-history");
