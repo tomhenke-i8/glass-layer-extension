@@ -66,6 +66,21 @@ export default function AuthPage() {
   const isExtensionLogin = searchParams.get("extension_login") === "true";
   const isAutoReauth = searchParams.get("auto_reauth") === "true";
 
+  // Auto-trigger Google OAuth for extension login (skip the double-click)
+  const [autoTriggered, setAutoTriggered] = useState(false);
+  useEffect(() => {
+    if (isExtensionLogin && !user && !autoTriggered) {
+      setAutoTriggered(true);
+      // Small delay to let page render, then auto-start Google OAuth
+      const t = setTimeout(() => {
+        lovable.auth.signInWithOAuth("google", {
+          redirect_uri: window.location.origin + "/auth?extension_login=true",
+        });
+      }, 300);
+      return () => clearTimeout(t);
+    }
+  }, [isExtensionLogin, user, autoTriggered]);
+
   // When user is authenticated and this was an extension login, send tokens back
   useEffect(() => {
     if (user && session && isExtensionLogin) {
