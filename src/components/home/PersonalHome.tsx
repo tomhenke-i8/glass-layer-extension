@@ -70,6 +70,14 @@ const SUGGESTED_FOR_YOU: DiscoveryCard[] = [
 // Flagship AGENT TASKS — pre-configured but run through the same agent engine
 const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
   {
+    icon: Sparkles, iconName: "Sparkles",
+    title: "Create a New Task",
+    description: "Describe what you need done and Glass will build an agent task with steps you can edit and run.",
+    action: "I want to create a custom task. Here's what I need help with:",
+    tag: "Start Here",
+    gradient: "from-primary/30 to-accent/20",
+  },
+  {
     icon: Share2, iconName: "Share2",
     title: "Share Something",
     description: "Create a shareable page in seconds — reunion invites, event RSVPs, photo albums, team updates.",
@@ -161,7 +169,8 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           return;
         }
       }
-      openChat(task.action);
+      // Default: open in Task Workspace
+      navigate(`/task-workspace?task=${encodeURIComponent(task.action)}`);
     });
   };
 
@@ -276,17 +285,6 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         />
       </motion.form>
 
-      {/* Streak Tracker — only for authenticated users */}
-      {!isBrowsing && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12 }}
-          className="max-w-xl mx-auto w-full"
-        >
-          <StreakTracker />
-        </motion.div>
-      )}
 
       {/* Quick Actions — pinned or defaults */}
       <motion.section
