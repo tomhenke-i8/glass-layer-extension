@@ -422,20 +422,85 @@ export default function TaskWorkspacePage() {
   }, [prelaunchDone]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // ─── Prelaunch handlers ───
-  const handleStartTaskBuilder = () => {
+  const [generatingSteps, setGeneratingSteps] = useState(false);
+
+  const handleStartTaskBuilder = async () => {
     if (!prelaunchIntent.trim()) {
       toast.error("Please fill in the required field.");
       return;
     }
-    setPrelaunchDone(true);
+
     const briefParts = [`> **${prelaunchConfig.requiredLabel}:** ${prelaunchIntent.trim()}`];
     Object.entries(prelaunchAnswers)
       .filter(([, v]) => v.trim())
       .forEach(([k, v]) => briefParts.push(`> **${k}:** ${v}`));
+    const briefText = briefParts.join("\n");
+
+    // If no library match (empty steps), generate AI-specific steps from the brief
+    if (steps.length === 0) {
+      setGeneratingSteps(true);
+      try {
+        const prompt = `You are Glass AI, a task planning assistant. The user wants to create a custom task.
+
+Task description: "${workspaceLabel}"
+
+User's brief:
+${prelaunchConfig.requiredLabel}: ${prelaunchIntent.trim()}
+${Object.entries(prelaunchAnswers).filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v}`).join("\n")}
+
+Generate exactly 5-7 specific, actionable steps for this task. Each step should be a concrete action, not generic filler. The steps should form a logical workflow from start to finish.
+
+IMPORTANT: Return ONLY a JSON array of strings, nothing else. Example:
+["Step 1 description", "Step 2 description", "Step 3 description"]`;
+
+        const { data, error } = await supabase.functions.invoke("chat", {
+          body: {
+            messages: [{ role: "user", content: prompt }],
+            pageContext: { title: "Task Planning", url: "/task-workspace" },
+          },
+        });
+
+        if (!error) {
+          const reply = data?.content || data?.reply || data?.message || "";
+          // Try to extract JSON array from the response
+          const jsonMatch = reply.match(/\[[\s\S]*\]/);
+          if (jsonMatch) {
+            try {
+              const parsed = JSON.parse(jsonMatch[0]);
+              if (Array.isArray(parsed) && parsed.length > 0) {
+                setSteps(parsed.map((s: unknown) => String(s)));
+                setAutoSteps(parsed.map((_: unknown, i: number, arr: unknown[]) => i < arr.length - 1));
+              }
+            } catch {
+              // Fallback: split by newlines if JSON parse fails
+              const lines = reply.split("\n").filter((l: string) => l.trim().length > 10 && !l.startsWith("[") && !l.startsWith("]"));
+              if (lines.length >= 3) {
+                const cleaned = lines.map((l: string) => l.replace(/^\d+\.\s*/, "").replace(/^["']|["']$/g, "").trim());
+                setSteps(cleaned);
+                setAutoSteps(cleaned.map((_: string, i: number) => i < cleaned.length - 1));
+              }
+            }
+          }
+        }
+      } catch {
+        // If AI generation fails, create basic steps from the brief
+        setSteps([
+          `Analyze the request: ${prelaunchIntent.trim().slice(0, 80)}`,
+          "Research and gather required information",
+          "Develop the approach and draft output",
+          "Execute and produce the deliverable",
+          "Review results and refine together",
+        ]);
+      } finally {
+        setGeneratingSteps(false);
+      }
+    }
+
+    setPrelaunchDone(true);
     setMessages([{
       id: "welcome",
       role: "assistant",
-      content: `Here's your **${workspaceLabel}** task — ${steps.length} steps ready to go.\n\n📋 **Your brief:**\n${briefParts.join("\n")}\n\nReview the steps, tweak anything, then hit **Run Task**.`,
+      content: `Here's your **${workspaceLabel}** task — ${steps.length > 0 ? steps.length : "custom"} steps ready to go.\n\n📋 **Your brief:**\n${briefText}\n\nReview the steps, tweak anything, then hit **Run Task**.`,
     }]);
   };
 
