@@ -221,6 +221,7 @@ const CareerDiscoveryChat = ({ onComplete }: CareerDiscoveryChatProps) => {
           onSubmit={(e) => { e.preventDefault(); send(input); }}
           className="flex gap-2"
         >
+          <ChatAttachButton attachedFile={null} onFileAttach={() => {}} />
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}

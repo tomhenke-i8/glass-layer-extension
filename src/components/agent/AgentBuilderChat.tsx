@@ -336,6 +336,7 @@ export default function AgentBuilderChat({ onBack, onDeploy }: AgentBuilderChatP
           className="flex gap-2"
           onSubmit={(e) => { e.preventDefault(); handleSend(); }}
         >
+          <ChatAttachButton attachedFile={null} onFileAttach={() => {}} />
           <Input
             value={input}
             onChange={(e) => setInput(e.target.value)}
