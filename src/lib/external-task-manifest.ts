@@ -615,9 +615,23 @@ export const EXTERNAL_TASKS: ExternalTaskManifest[] = [
 // HELPER FUNCTIONS
 // ═══════════════════════════════════════════════════════════════
 
-/** Get all external tasks */
+/** Get all enabled external tasks (respects gating) */
 export function getExternalTasks(): ExternalTaskManifest[] {
+  return EXTERNAL_TASKS.filter(t => t.enabled !== false);
+}
+
+/** Get ALL external tasks including disabled (for admin views) */
+export function getAllExternalTasks(): ExternalTaskManifest[] {
   return EXTERNAL_TASKS;
+}
+
+/** Toggle a task's enabled state at runtime */
+export function setExternalTaskEnabled(id: string, enabled: boolean, reason?: string) {
+  const task = EXTERNAL_TASKS.find(t => t.id === id);
+  if (task) {
+    task.enabled = enabled;
+    task.disabledReason = reason;
+  }
 }
 
 /** Find an external task by ID */
