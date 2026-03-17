@@ -191,8 +191,8 @@ function RoleStep({ value, onChange }: { value: string; onChange: (v: "individua
     {
       id: "company_admin" as const,
       icon: Building2,
-      title: "Setting up for my company",
-      description: "Company presence — brand materials, team management, and custom workflows.",
+      title: "Setting up for my organization",
+      description: "Shared workspace — brand materials, team management, and custom workflows.",
     },
   ];
 
