@@ -49,6 +49,7 @@ import LaunchCommandPage from "@/pages/LaunchCommandPage";
 import SupportPage from "@/pages/SupportPage";
 import RoadmapPage from "@/pages/RoadmapPage";
 import HelpButton from "@/components/HelpButton";
+import QaCaptureButton from "@/components/qa/QaCaptureButton";
 import TermsPage from "@/pages/TermsPage";
 import ProductSpecsPage from "@/pages/ProductSpecsPage";
 import PlansPage from "@/pages/PlansPage";
@@ -60,6 +61,7 @@ import PurchaseSuccessPage from "@/pages/PurchaseSuccessPage";
 import CareerIntelligencePage from "@/pages/CareerIntelligencePage";
 import SocialCopilotPage from "@/pages/SocialCopilotPage";
 import MetricsPage from "@/pages/MetricsPage";
+import ReviewSessionsPage from "@/pages/ReviewSessionsPage";
 
 const queryClient = new QueryClient();
 
@@ -73,6 +75,7 @@ const App = () => (
           <AuthProvider>
             <CommandPalette />
             <HelpButton />
+            <QaCaptureButton />
             <Routes>
               {/* Public pages */}
               <Route path="/" element={<DesktopRedirect />} />
@@ -125,6 +128,7 @@ const App = () => (
               <Route path="/career" element={<BrowsableRoute><AppShell><ErrorBoundary><CareerIntelligencePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
               <Route path="/social-copilot" element={<ProtectedRoute><AppShell><ErrorBoundary><SocialCopilotPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/metrics" element={<ProtectedRoute><AppShell><ErrorBoundary><MetricsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/reviews" element={<ProtectedRoute><AppShell><ErrorBoundary><ReviewSessionsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

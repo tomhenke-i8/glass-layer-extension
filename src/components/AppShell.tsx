@@ -8,7 +8,7 @@ import {
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
   MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks,
-  Lock, User, Briefcase, Terminal, MessageSquareShare
+  Lock, User, Briefcase, Terminal, MessageSquareShare, ClipboardCheck
 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,7 @@ const proNav: NavItemData[] = [
 const insightsNav: NavItemData[] = [
   { to: "/sessions", icon: Activity, label: "History" },
   { to: "/reports", icon: FileText, label: "Reports" },
+  { to: "/reviews", icon: ClipboardCheck, label: "QA Reviews" },
   { to: "/agent/ops", icon: BarChart3, label: "Agent Ops" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
   { to: "/metrics", icon: Activity, label: "Metrics" },
