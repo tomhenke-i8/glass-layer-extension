@@ -372,8 +372,8 @@ Guidelines:
         model: 'google/gemini-3-flash-preview',
         messages: aiMessages,
         tools,
-        max_tokens: 800,
-        temperature: 0.7,
+        max_tokens: 8000,
+        temperature: 0.5,
       }),
     });
 
