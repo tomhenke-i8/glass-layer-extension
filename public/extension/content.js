@@ -3762,6 +3762,7 @@
       saveSessionToHistory(goal, chatMessages.length, steps.length);
     }
     clearSessionState();
+    activeSocialContext = null; // Clear social reply context
     panel.classList.add("uc-closing");
     setTimeout(() => {
       panel.style.display = "none";
