@@ -57,12 +57,11 @@
 
   async function loadSessionState() {
     try {
-      const result = await chrome.storage.session.get(SESSION_KEY);
+      const result = await chrome.storage.local.get(SESSION_KEY);
       const state = result[SESSION_KEY];
       if (!state) return null;
-      // Expire sessions older than 2 hours
       if (Date.now() - state.savedAt > 2 * 60 * 60 * 1000) {
-        await chrome.storage.session.remove(SESSION_KEY);
+        await chrome.storage.local.remove(SESSION_KEY);
         return null;
       }
       return state;
@@ -72,7 +71,7 @@
   }
 
   async function clearSessionState() {
-    try { await chrome.storage.session.remove(SESSION_KEY); } catch (e) {}
+    try { await chrome.storage.local.remove(SESSION_KEY); } catch (e) {}
     chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ENDED" }).catch(() => {});
   }
 

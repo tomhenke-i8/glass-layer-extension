@@ -283,12 +283,26 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         />
         <button
           type="button"
-          onClick={() => openChat("")}
+          onClick={() => document.getElementById("pro-file-input")?.click()}
           className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-primary transition-colors"
           title="Attach a document"
         >
           <Paperclip className="h-5 w-5" />
         </button>
+        <input
+          id="pro-file-input"
+          type="file"
+          className="hidden"
+          multiple
+          accept="image/*,.pdf,.csv,.json,.txt,.md,.doc,.docx"
+          onChange={(e) => {
+            if (e.target.files) {
+              const names = Array.from(e.target.files).map(f => f.name).join(", ");
+              setSearchQuery(prev => `${prev}[Attached: ${names}] `);
+            }
+            e.target.value = "";
+          }}
+        />
       </motion.form>
 
       {/* Flagship Agent Tasks */}
