@@ -430,6 +430,86 @@
         margin-bottom: 4px;
       }
 
+      /* ===== Social Context Banner ===== */
+      .uc-social-context {
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        flex-shrink: 0;
+      }
+      .uc-social-context-label {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: rgba(${ACCENT_RGB}, 0.7);
+        margin-bottom: 4px;
+      }
+      .uc-social-context-post {
+        font-size: 12px;
+        color: #9ca3af;
+        line-height: 1.4;
+        max-height: 60px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,0.1) transparent;
+      }
+
+      /* ===== Intent Chips ===== */
+      .uc-intent-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        flex-shrink: 0;
+      }
+      .uc-intent-chip {
+        padding: 5px 12px;
+        border-radius: 16px;
+        border: 1px solid rgba(${ACCENT_RGB}, 0.25);
+        background: rgba(${ACCENT_RGB}, 0.08);
+        color: rgba(${ACCENT_RGB}, 0.95);
+        font-size: 11px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.15s;
+        pointer-events: auto;
+      }
+      .uc-intent-chip:hover {
+        background: rgba(${ACCENT_RGB}, 0.2);
+        border-color: rgba(${ACCENT_RGB}, 0.4);
+        transform: translateY(-1px);
+      }
+
+      /* ===== Copy Draft Button ===== */
+      .uc-copy-draft {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        background: rgba(16, 185, 129, 0.12);
+        color: ${SUCCESS};
+        font-size: 12px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.15s;
+        pointer-events: auto;
+        margin-top: 6px;
+      }
+      .uc-copy-draft:hover {
+        background: rgba(16, 185, 129, 0.25);
+        border-color: rgba(16, 185, 129, 0.5);
+      }
+      .uc-copy-draft.copied {
+        background: rgba(16, 185, 129, 0.3);
+        color: #fff;
+      }
+
       /* ===== Quick Action Buttons ===== */
       .uc-quick-actions {
         display: flex;
