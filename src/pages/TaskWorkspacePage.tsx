@@ -330,6 +330,124 @@ function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; co
   return { taskData: null, consumerTask: null };
 }
 
+// ─── SortableStep component for drag-and-drop reordering ───
+interface SortableStepProps {
+  id: string;
+  index: number;
+  step: string;
+  isEditing: boolean;
+  editValue: string;
+  isFocused: boolean;
+  isAuto: boolean;
+  onEditChange: (v: string) => void;
+  onSaveEdit: () => void;
+  onStartEdit: () => void;
+  onRemove: () => void;
+  onToggleFocus: () => void;
+  onToggleAuto: () => void;
+  onExpand: () => void;
+  onInsertAbove: () => void;
+  onInsertBelow: () => void;
+  onClick: () => void;
+}
+
+function SortableStep({
+  id, index, step, isEditing, editValue, isFocused, isAuto,
+  onEditChange, onSaveEdit, onStartEdit, onRemove, onToggleFocus,
+  onToggleAuto, onExpand, onInsertAbove, onInsertBelow, onClick,
+}: SortableStepProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  return (
+    <motion.div
+      ref={setNodeRef}
+      style={style}
+      layout
+      initial={{ opacity: 0, y: 5 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ delay: index * 0.05 }}
+      className={`group relative flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+        isFocused
+          ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+          : "border-border/50 bg-background/50 hover:border-primary/20"
+      }`}
+      onClick={onClick}
+    >
+      <div className="flex items-center gap-2 shrink-0 pt-0.5">
+        <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
+          <GripVertical className="w-3 h-3 text-muted-foreground/50 hover:text-muted-foreground transition-opacity" />
+        </div>
+        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+          isFocused ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+        }`}>
+          {index + 1}
+        </div>
+      </div>
+
+      {isEditing ? (
+        <div className="flex-1 flex gap-2" onClick={(e) => e.stopPropagation()}>
+          <input
+            value={editValue}
+            onChange={(e) => onEditChange(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && onSaveEdit()}
+            className="flex-1 text-sm bg-transparent border-b border-primary/30 outline-none text-foreground"
+            autoFocus
+          />
+          <Button size="sm" variant="ghost" onClick={onSaveEdit} className="h-6 px-2 text-xs">
+            Save
+          </Button>
+        </div>
+      ) : (
+        <div className="flex-1 flex items-start justify-between gap-2">
+          <span className="text-sm text-foreground/90 leading-relaxed line-clamp-3">{step}</span>
+          <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+            {step.length > 120 && (
+              <button onClick={onExpand} className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100" title="View full step">
+                <Maximize2 className="w-3 h-3" />
+              </button>
+            )}
+            <div className="flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button onClick={onInsertAbove} className="p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Insert step above">
+                <ArrowUp className="w-2.5 h-2.5" />
+              </button>
+              <button onClick={onInsertBelow} className="p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Insert step below">
+                <ArrowDown className="w-2.5 h-2.5" />
+              </button>
+            </div>
+            <div className="flex items-center gap-1" title={isAuto ? "Auto — will run automatically" : "Manual — requires your approval"}>
+              <Zap className={`w-3 h-3 transition-colors ${isAuto ? "text-primary" : "text-muted-foreground/40"}`} />
+              <Switch checked={isAuto} onCheckedChange={onToggleAuto} className="h-4 w-8" />
+            </div>
+            <div className="w-px h-4 bg-border/50" />
+            <button
+              onClick={onToggleFocus}
+              className={`p-1 rounded transition-colors ${
+                isFocused ? "bg-primary/20 text-primary" : "opacity-0 group-hover:opacity-100 hover:bg-primary/10 text-muted-foreground hover:text-primary"
+              }`}
+              title={isFocused ? "Unfocus this step" : "Refine this step"}
+            >
+              <MessageCircle className="w-3 h-3" />
+            </button>
+            <button onClick={onStartEdit} className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+              <Pencil className="w-3 h-3" />
+            </button>
+            <button onClick={onRemove} className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100">
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 export default function TaskWorkspacePage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
