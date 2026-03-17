@@ -11,7 +11,7 @@ const EXTENSION_VERSION = "0.6.1";
 const DESKTOP_VERSION = "0.1.0";
 const CHROME_STORE_URL = "";
 
-const GITHUB_REPO = "tomhenke/glass-ai";
+const GITHUB_REPO = "tomhenke-i8/glassai";
 const GITHUB_RELEASES_BASE = `https://github.com/${GITHUB_REPO}/releases`;
 const WINDOWS_MSI_URL = `${GITHUB_RELEASES_BASE}/latest/download/Glass.AI_${DESKTOP_VERSION}_x64-setup.exe`;
 const MACOS_DMG_URL = `${GITHUB_RELEASES_BASE}/latest/download/Glass.AI_${DESKTOP_VERSION}_aarch64.dmg`;
