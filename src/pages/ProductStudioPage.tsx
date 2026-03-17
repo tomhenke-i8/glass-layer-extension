@@ -119,6 +119,7 @@ export default function ProductStudioPage() {
 
   return (
     <PersonaGate requiredPersona="professional" featureLabel="Product Studio">
+      <RevenueFlywheelExplainer forceOpen={showFlywheelExplainer} onClose={() => setShowFlywheelExplainer(false)} />
       <div className="space-y-8 animate-slide-up max-w-5xl mx-auto">
         {/* Free/non-Turnkey upgrade banner */}
         {!canAccessProductStudio && !isTrial && (
