@@ -56,7 +56,7 @@ const steps = [
     accent: "from-pink-500 to-rose-500",
     accentText: "text-pink-400",
     badge: "THE BIG PICTURE",
-    title: "Your Business Partner in a Box",
+    title: "Your Revenue Partner in a Box",
     subtitle: "Idea → Bank deposit. That's it.",
     body: "Go beyond reports. Build one-touch client websites, launch automated daily competitor intel monitors, create one-click omnichannel campaigns (email, LinkedIn, social media) — all for your clients, all revenue-generating. We handle the entire stack: AI generation, hosting, payments, fulfillment, delivery, and client management. You create the product and set the price. We run all operations on a 75/25 revshare — we only win when you do. No capital. No configuration. No stress.",
     visual: "💰 → 🚀",

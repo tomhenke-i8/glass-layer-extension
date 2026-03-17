@@ -51,7 +51,7 @@ export default function SetupChecklist() {
             done: progress.brand_imported,
             icon: Palette,
             title: "Import brand materials",
-            desc: "Make AI outputs match your company style",
+            desc: "Make AI outputs match your style",
             action: () => navigate("/settings"),
             actionLabel: "Import",
           },

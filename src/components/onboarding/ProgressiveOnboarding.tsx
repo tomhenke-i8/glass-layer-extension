@@ -281,7 +281,7 @@ function BrandImportStep() {
         <h2 className="text-xl font-bold text-foreground">Import Your Brand</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Glass AI can use your brand materials for emails, proposals, and outreach.
-          This makes every AI-generated output look like it came from your company.
+          This makes every AI-generated output match your style.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
