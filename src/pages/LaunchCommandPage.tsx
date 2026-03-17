@@ -130,7 +130,7 @@ const launchChecklist = [
   { task: "Demo video on landing page", done: false },
   { task: "Influencer outreach templates finalized", done: true, note: "Tech & non-tech variants with OpenClaw-first narrative" },
   { task: "50 influencer targets scored & reports ready", done: false },
-  { task: "Co-Creation → real AI generation wired", done: true, note: "generate-micro-site edge fn + Lovable AI" },
+  { task: "Co-Creation → real AI generation wired", done: true, note: "generate-micro-site edge fn + Glass AI" },
   { task: "Shareable micro-site viral loop (/s/:slug)", done: true, note: "Public route, view counting, share buttons" },
   { task: "Capability cascade mid-flow reveals", done: true, note: "8 contextual reveals triggered by user actions" },
   { task: "Query tracker for marketplace taskisizing", done: true, note: "popular_queries table + chat integration" },

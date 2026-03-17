@@ -6,7 +6,7 @@
  * builds up a structured agent spec, previews it, and deploys it as a
  * reusable task profile or one-shot agent run.
  * 
- * This is the "Lovable-as-a-Service" pattern applied to agent creation:
+ * This is the conversational agent creation pattern:
  * conversation → spec → preview → deploy.
  */
 import { useState, useRef, useEffect, useCallback } from "react";
