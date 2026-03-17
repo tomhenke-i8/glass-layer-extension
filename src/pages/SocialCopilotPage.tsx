@@ -168,7 +168,7 @@ export default function SocialCopilotPage() {
           Social Copilot
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Draft context-aware responses for any social post. Grounded in your business profile.
+          Draft context-aware responses for any social post. Grounded in whatever context matters to you.
         </p>
       </div>
 
