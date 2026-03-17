@@ -74,6 +74,7 @@ const App = () => (
           <AuthProvider>
             <CommandPalette />
             <HelpButton />
+            <QaCaptureButton />
             <Routes>
               {/* Public pages */}
               <Route path="/" element={<DesktopRedirect />} />
