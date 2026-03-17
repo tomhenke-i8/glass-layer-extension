@@ -3965,9 +3965,10 @@
     spotlightSvg.setAttribute("class", "uc-spotlight");
     spotlightSvg.setAttribute("width", "100%");
     spotlightSvg.setAttribute("height", "100%");
-    spotlightSvg.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:auto;cursor:pointer;z-index:2147483644;";
-    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.55)" fill-rule="evenodd"/>`;
-    spotlightSvg.addEventListener("click", () => clearHighlightOverlays());
+    spotlightSvg.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483644;";
+    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.35)" fill-rule="evenodd"/>`;
+    // Auto-dismiss after 5 seconds so it never permanently blocks the page
+    const spotlightTimer = setTimeout(() => clearHighlightOverlays(), 5000);
     root.appendChild(spotlightSvg);
     highlightOverlayEls.push(spotlightSvg);
 
