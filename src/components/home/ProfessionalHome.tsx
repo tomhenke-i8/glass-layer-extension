@@ -7,6 +7,7 @@ import {
   Shield, Rocket, RefreshCw, HeartPulse, ClipboardList, Scale, Megaphone,
   Paperclip
 } from "lucide-react";
+import ActiveProjectsPanel from "@/components/home/ActiveProjectsPanel";
 import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -325,6 +326,9 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
           </Button>
         </div>
       </motion.section>
+
+      {/* Live Projects */}
+      <ActiveProjectsPanel />
 
       {/* Two-column layout: Attention + Actions */}
       <div className="grid gap-6 lg:grid-cols-5">
