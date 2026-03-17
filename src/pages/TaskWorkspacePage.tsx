@@ -95,12 +95,106 @@ interface ChatMessage {
 }
 
 /**
+ * Resolve nested task links like /task-workspace?task=... so legacy prompts still work.
+ */
+function normalizeTaskAction(rawTaskAction: string): string {
+  const trimmed = rawTaskAction.trim();
+  if (!trimmed) return "";
+
+  if (trimmed.startsWith("/task-workspace?")) {
+    const nestedParams = new URLSearchParams(trimmed.split("?")[1] || "");
+    return nestedParams.get("taskId") || nestedParams.get("task") || "";
+  }
+
+  return trimmed;
+}
+
+function getPrelaunchQuestions(label: string): string[] {
+  const lower = label.toLowerCase();
+
+  if (lower.includes("site") || lower.includes("website") || lower.includes("page")) {
+    return [
+      "What is the business/brand name and one-line value proposition?",
+      "Who is the target audience and what action should they take on the site?",
+      "Do you already have a domain, or should we propose one?",
+    ];
+  }
+
+  if (lower.includes("social") || lower.includes("augmentation")) {
+    return [
+      "Which platforms are you focused on first (X, LinkedIn, YouTube, etc.)?",
+      "What voice/tone should responses match?",
+      "What outcome matters most: engagement, leads, or brand trust?",
+    ];
+  }
+
+  if (lower.includes("outreach") || lower.includes("campaign") || lower.includes("email")) {
+    return [
+      "Who are you trying to reach and what do they care about most?",
+      "What offer or value are you leading with?",
+      "What does success look like for this run?",
+    ];
+  }
+
+  return [
+    "What exact outcome do you want this task to deliver?",
+    "Any constraints (tone, audience, timeline, format)?",
+    "What should be considered a successful result?",
+  ];
+}
+
+function getFollowUpSuggestions(currentTask: ConsumerTask | null, label: string): ConsumerTask[] {
+  const picks = new Map<string, ConsumerTask>();
+
+  const addById = (id: string) => {
+    const match = CONSUMER_TASK_LIBRARY.find((task) => task.id === id);
+    if (match && (!currentTask || match.id !== currentTask.id)) {
+      picks.set(match.id, match);
+    }
+  };
+
+  const lower = label.toLowerCase();
+  if (lower.includes("site") || lower.includes("website") || lower.includes("page")) {
+    addById("influencer-outreach");
+    addById("social-augmentation-pro");
+    addById("visual-feedback");
+  }
+  if (lower.includes("event") || lower.includes("invite") || lower.includes("party")) {
+    addById("social-augmentation-personal");
+    addById("influencer-outreach");
+    addById("feedback-capture-pro");
+  }
+  if (lower.includes("career")) {
+    addById("influencer-outreach");
+    addById("social-augmentation-pro");
+  }
+
+  if (currentTask?.category) {
+    CONSUMER_TASK_LIBRARY
+      .filter((task) => task.category === currentTask.category && task.id !== currentTask.id)
+      .slice(0, 3)
+      .forEach((task) => picks.set(task.id, task));
+  }
+
+  if (picks.size < 3) {
+    CONSUMER_TASK_LIBRARY
+      .filter((task) => task.id !== currentTask?.id && (task.popular || task.badge === "popular"))
+      .slice(0, 6)
+      .forEach((task) => picks.set(task.id, task));
+  }
+
+  return Array.from(picks.values()).slice(0, 3);
+}
+
+/**
  * Resolve a task from any source:
  * 1. Hardcoded SUGGESTED_TASK_MAP (for suggested-for-you cards)
- * 2. Consumer task library (500+ tasks matched by label or prompt)
+ * 2. Consumer task library (500+ tasks matched by id, label, or prompt)
  * 3. Falls back to generating a dynamic task from the raw task string
  */
-function resolveTask(taskAction: string): { taskData: TaskTemplate | null; consumerTask: ConsumerTask | null } {
+function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; consumerTask: ConsumerTask | null } {
+  const taskAction = normalizeTaskAction(taskActionRaw);
+
   // 1. Check hardcoded map first
   const mapped = SUGGESTED_TASK_MAP[taskAction];
   if (mapped) {
@@ -111,18 +205,18 @@ function resolveTask(taskAction: string): { taskData: TaskTemplate | null; consu
     return { taskData: mapped, consumerTask: ct || null };
   }
 
-  // 2. Search consumer task library by label (exact), then prompt substring
-  const byLabel = CONSUMER_TASK_LIBRARY.find(t => t.label === taskAction);
-  const byPrompt = !byLabel
+  // 2. Search consumer task library by id, label (exact), then prompt/label substring
+  const byId = CONSUMER_TASK_LIBRARY.find(t => t.id === taskAction);
+  const byLabel = !byId ? CONSUMER_TASK_LIBRARY.find(t => t.label === taskAction) : null;
+  const byPrompt = !byId && !byLabel
     ? CONSUMER_TASK_LIBRARY.find(t =>
         t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
         t.label.toLowerCase().includes(taskAction.toLowerCase())
       )
     : null;
-  const consumerMatch = byLabel || byPrompt;
+  const consumerMatch = byId || byLabel || byPrompt;
 
   if (consumerMatch) {
-    // Use agentSteps if available (structured tasks), otherwise auto-generate
     const autoSteps: string[] = [];
     if (consumerMatch.agentSteps?.steps?.length) {
       consumerMatch.agentSteps.steps.forEach(s => autoSteps.push(s.description));
