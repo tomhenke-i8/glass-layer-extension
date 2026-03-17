@@ -1369,8 +1369,11 @@ Deliver the full results now.`;
           {followUpSuggestions.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-primary" /> What to do next
+                <Link2 className="w-4 h-4 text-primary" /> Chain a follow-up task
               </h3>
+              <p className="text-xs text-muted-foreground">
+                Continue the workflow by adding a related task. Your outputs carry forward automatically.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {followUpSuggestions.map((task) => {
                   const Icon = resolveIcon(task.icon);
@@ -1390,7 +1393,7 @@ Deliver the full results now.`;
                         </div>
                       </div>
                       <div className="flex items-center gap-1 mt-3 text-xs text-primary font-medium">
-                        Start this task <ChevronRight className="w-3 h-3" />
+                        Chain this task <ChevronRight className="w-3 h-3" />
                       </div>
                     </Link>
                   );
