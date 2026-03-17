@@ -189,7 +189,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [proMode, setProMode] = useState(() => {
     const stored = localStorage.getItem("glass-advanced-mode");
-    // If no explicit preference stored, default based on persona
     if (stored === null) return persona !== "personal";
     return stored === "true";
   });
@@ -197,8 +196,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
   const [gatedFeature, setGatedFeature] = useState<string | null>(null);
+  const [guidanceOpen, setGuidanceOpen] = useState(false);
 
   const handleGatedClick = (label: string) => setGatedFeature(label);
+
+  // ? key opens Visual Guidance
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      // Don't trigger if user is typing in an input
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target as HTMLElement)?.isContentEditable) return;
+      if (e.key === "?" || (e.key === "/" && e.shiftKey)) {
+        e.preventDefault();
+        setGuidanceOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, []);
 
   const accent = getAccentClasses(persona);
 
