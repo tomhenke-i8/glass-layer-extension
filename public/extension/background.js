@@ -231,85 +231,7 @@ chrome.runtime.onInstalled.addListener(() => {
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
 
-  // ===== Save to Second Brain for Follow-up =====
-  if (info.menuItemId === "glassai-save-followup") {
-    const selectedText = info.selectionText || "";
-    if (!selectedText.trim()) return;
-
-    const entry = {
-      type: "follow_up",
-      value: selectedText.trim(),
-      label: "Follow-up",
-      source_url: info.pageUrl || tab.url || "",
-      source_title: tab.title || "",
-      domain: (() => { try { return new URL(info.pageUrl || tab.url || "").hostname; } catch { return ""; } })(),
-      field_name: "user_saved",
-      field_type: "selection",
-      embedding_text: `Follow-up: ${selectedText.trim()} (from ${tab.title || "unknown page"})`,
-      captured_at: new Date().toISOString(),
-    };
-
-    // Retry helper — tries up to 2 times, refreshing token on 401
-    async function attemptSave(retryCount = 0) {
-      const resp = await authFetch(`${API_BASE}/bridge-memory`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ action: "save_followup", entry }),
-      });
-
-      if (!resp.ok && resp.status === 401 && retryCount === 0) {
-        // Force token refresh and retry once
-        console.log("[Glass AI] Got 401 on save, forcing token refresh...");
-        const stored = await chrome.storage.local.get("glassai_refresh_token");
-        if (stored.glassai_refresh_token) {
-          const refreshed = await doRefreshToken(stored.glassai_refresh_token);
-          if (refreshed) {
-            console.log("[Glass AI] Token refreshed, retrying save...");
-            return attemptSave(retryCount + 1);
-          }
-        }
-      }
-
-      return resp;
-    }
-
-    try {
-      const resp = await attemptSave();
-      const result = await resp.json();
-      let toastMsg, variant;
-      if (resp.ok) {
-        toastMsg = "✅ Saved to Second Brain";
-        variant = "success";
-      } else if (resp.status === 401) {
-        toastMsg = "🔑 Session expired — re-opening login to reconnect...";
-        variant = "error";
-        triggerAutoReauth();
-      } else {
-        toastMsg = `⚠️ Save failed (${resp.status}): ${result.error || "unknown error"}`;
-        variant = "error";
-      }
-      try {
-        await chrome.tabs.sendMessage(tab.id, {
-          type: "SHOW_TOAST",
-          message: toastMsg,
-          variant,
-        });
-      } catch (e) { /* content script not available */ }
-      console.log("[Glass AI] Follow-up save result:", resp.status, result);
-    } catch (err) {
-      console.warn("[Glass AI] Follow-up save error:", err);
-      try {
-        await chrome.tabs.sendMessage(tab.id, {
-          type: "SHOW_TOAST",
-          message: "⚠️ Offline — saved locally",
-          variant: "warning",
-        });
-      } catch (e) {}
-      scribeBuffer.push({ ...entry, event_type: "follow_up_queued" });
-    }
-    return;
-  }
-
+  // Build a single, clean open-panel payload
   const payload = {
     type: "OPEN_CHAT_PANEL",
     selectedText: info.selectionText || "",
@@ -317,11 +239,9 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
     pageUrl: info.pageUrl || "",
   };
 
-  if (info.menuItemId === "glassai-selection") {
-    payload.prefill = `Tell me about: "${info.selectionText}"`;
-  } else if (info.menuItemId === "glassai-guide") {
-    payload.prefill = "";
-    payload.autoGuide = true;
+  // If text was selected, prefill the chat with context
+  if (info.selectionText) {
+    payload.prefill = `About this: "${info.selectionText.slice(0, 300)}"`;
   }
 
   try {
