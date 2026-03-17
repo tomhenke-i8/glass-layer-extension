@@ -436,9 +436,12 @@ export default function TaskWorkspacePage() {
       .forEach(([k, v]) => briefParts.push(`> **${k}:** ${v}`));
     const briefText = briefParts.join("\n");
 
+    let generatedStepCount = steps.length;
+
     // If no library match (empty steps), generate AI-specific steps from the brief
     if (steps.length === 0) {
       setGeneratingSteps(true);
+      let newSteps: string[] = [];
       try {
         const prompt = `You are Glass AI, a task planning assistant. The user wants to create a custom task.
 
@@ -448,10 +451,12 @@ User's brief:
 ${prelaunchConfig.requiredLabel}: ${prelaunchIntent.trim()}
 ${Object.entries(prelaunchAnswers).filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v}`).join("\n")}
 
-Generate exactly 5-7 specific, actionable steps for this task. Each step should be a concrete action, not generic filler. The steps should form a logical workflow from start to finish.
+Generate exactly 5-7 specific, actionable steps for this task. Each step should be a concrete action directly relevant to what the user described — not generic filler like "understand your request" or "gather context". 
 
-IMPORTANT: Return ONLY a JSON array of strings, nothing else. Example:
-["Step 1 description", "Step 2 description", "Step 3 description"]`;
+Steps should read like a project plan someone could follow. Example for a website audit task:
+["Crawl the target URL and extract page metadata, load speed, and mobile responsiveness scores", "Analyze SEO structure including meta tags, headings, alt text, and sitemap", ...]
+
+IMPORTANT: Return ONLY a JSON array of strings, nothing else.`;
 
         const { data, error } = await supabase.functions.invoke("chat", {
           body: {
@@ -462,45 +467,48 @@ IMPORTANT: Return ONLY a JSON array of strings, nothing else. Example:
 
         if (!error) {
           const reply = data?.content || data?.reply || data?.message || "";
-          // Try to extract JSON array from the response
           const jsonMatch = reply.match(/\[[\s\S]*\]/);
           if (jsonMatch) {
             try {
               const parsed = JSON.parse(jsonMatch[0]);
               if (Array.isArray(parsed) && parsed.length > 0) {
-                setSteps(parsed.map((s: unknown) => String(s)));
-                setAutoSteps(parsed.map((_: unknown, i: number, arr: unknown[]) => i < arr.length - 1));
+                newSteps = parsed.map((s: unknown) => String(s));
               }
             } catch {
-              // Fallback: split by newlines if JSON parse fails
               const lines = reply.split("\n").filter((l: string) => l.trim().length > 10 && !l.startsWith("[") && !l.startsWith("]"));
               if (lines.length >= 3) {
-                const cleaned = lines.map((l: string) => l.replace(/^\d+\.\s*/, "").replace(/^["']|["']$/g, "").trim());
-                setSteps(cleaned);
-                setAutoSteps(cleaned.map((_: string, i: number) => i < cleaned.length - 1));
+                newSteps = lines.map((l: string) => l.replace(/^\d+\.\s*/, "").replace(/^["']|["'],?$/g, "").trim());
               }
             }
           }
         }
       } catch {
-        // If AI generation fails, create basic steps from the brief
-        setSteps([
+        // Fallback
+      } finally {
+        setGeneratingSteps(false);
+      }
+
+      if (newSteps.length === 0) {
+        // Last resort fallback based on the brief
+        newSteps = [
           `Analyze the request: ${prelaunchIntent.trim().slice(0, 80)}`,
           "Research and gather required information",
           "Develop the approach and draft output",
           "Execute and produce the deliverable",
           "Review results and refine together",
-        ]);
-      } finally {
-        setGeneratingSteps(false);
+        ];
       }
+
+      setSteps(newSteps);
+      setAutoSteps(newSteps.map((_, i) => i < newSteps.length - 1));
+      generatedStepCount = newSteps.length;
     }
 
     setPrelaunchDone(true);
     setMessages([{
       id: "welcome",
       role: "assistant",
-      content: `Here's your **${workspaceLabel}** task — ${steps.length > 0 ? steps.length : "custom"} steps ready to go.\n\n📋 **Your brief:**\n${briefText}\n\nReview the steps, tweak anything, then hit **Run Task**.`,
+      content: `Here's your **${workspaceLabel}** task — ${generatedStepCount} steps ready to go.\n\n📋 **Your brief:**\n${briefText}\n\nReview the steps, tweak anything, then hit **Run Task**.`,
     }]);
   };
 
