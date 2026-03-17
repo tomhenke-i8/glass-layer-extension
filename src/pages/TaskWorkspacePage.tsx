@@ -41,6 +41,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { TASK_LIBRARY as CONSUMER_TASK_LIBRARY, type UnifiedTask as ConsumerTask } from "@/lib/task-library";
 import { resolveIcon } from "@/lib/task-icons";
+import { getExternalTaskById, buildLaunchUrl, type ExternalTaskManifest } from "@/lib/external-task-manifest";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 import TaskWorkspaceWalkthrough, { useTaskWorkspaceWalkthrough } from "@/components/onboarding/TaskWorkspaceWalkthrough";
 
