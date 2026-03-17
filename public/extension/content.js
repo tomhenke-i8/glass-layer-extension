@@ -5088,6 +5088,33 @@
   // Start watcher after a short delay so it doesn't interfere with page load
   setTimeout(setupSocialComposeWatcher, 3000);
 
+  // ===== Floating G Button (FAB) =====
+  let fabEl = null;
+
+  function createFab() {
+    if (fabEl) return;
+    const root = ensureShadowHost();
+    const btn = document.createElement("button");
+    btn.className = "uc-fab";
+    btn.title = "Glass AI";
+    btn.innerHTML = 'G<span class="uc-fab-badge"></span>';
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (chatPanel && chatPanel.style.display !== "none") {
+        // Panel is open — toggle it closed, show fab
+        chatPanel.style.display = "none";
+      } else {
+        createChatPanel({});
+        // Hide fab while panel is open (panel has its own minimize/close)
+      }
+    });
+    root.appendChild(btn);
+    fabEl = btn;
+  }
+
+  // Show fab shortly after page load (non-blocking)
+  setTimeout(createFab, 1500);
+
   function formatTimeAgo(ts) {
     const diff = Date.now() - ts;
     if (diff < 60000) return "just now";
