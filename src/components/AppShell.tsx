@@ -494,6 +494,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <KeyboardShortcuts />
       <NotificationToast />
       <CapabilityCascade reveal={activeReveal} onDismiss={dismissCascade} />
+      <VisualGuidance isOpen={guidanceOpen} onClose={() => setGuidanceOpen(false)} />
     </div>
     </CascadeContext.Provider>
   );
