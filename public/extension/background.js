@@ -220,13 +220,21 @@ async function getActiveTabId() {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   return tabs[0]?.id || null;
 }
+function createContextMenus() {
+  chrome.contextMenus.removeAll(() => {
+    chrome.contextMenus.create({ id: "glassai-open", title: "Glass AI", contexts: ["all"] });
+    chrome.contextMenus.create({ id: "glassai-open-selection", title: "Glass AI — \"%s\"", contexts: ["selection"] });
+  });
+}
+
 chrome.runtime.onInstalled.addListener(() => {
   console.log("Glass AI installed");
   chrome.storage.local.set({ glassai_enabled: true });
-  // Single, clean right-click entry — opens the persistent companion panel
-  chrome.contextMenus.create({ id: "glassai-open", title: "Glass AI", contexts: ["all"] });
-  chrome.contextMenus.create({ id: "glassai-open-selection", title: "Glass AI — \"%s\"", contexts: ["selection"] });
+  createContextMenus();
 });
+
+// Also create menus on every service worker startup (handles reload/wake edge cases)
+createContextMenus();
 
 // ===== Context Menu Click Handler =====
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
