@@ -474,6 +474,7 @@ Guidelines:
     let highlights: any[] = [];
     let documentAction: any = null;
     let attachedPdfAction: any = null;
+    let guidanceOffer: any = null;
 
     // Parse tool calls
     if (message?.tool_calls && message.tool_calls.length > 0) {
@@ -520,6 +521,21 @@ Guidelines:
             console.error('Failed to parse render_attached_pdf tool call:', e);
           }
         }
+        if (tc.function?.name === 'offer_visual_guidance') {
+          try {
+            const args = typeof tc.function.arguments === 'string'
+              ? JSON.parse(tc.function.arguments)
+              : tc.function.arguments;
+            guidanceOffer = {
+              target_type: args.target_type || 'in_app',
+              external_domain: args.external_domain || null,
+              walkthrough_title: args.walkthrough_title || 'Visual Walkthrough',
+              steps: args.steps || [],
+            };
+          } catch (e) {
+            console.error('Failed to parse offer_visual_guidance tool call:', e);
+          }
+        }
       }
 
       // Generate text if model only returned tool calls
@@ -534,6 +550,10 @@ Guidelines:
             : `I've highlighted ${highlights.length} elements on the page for you. Click "👁 Show on page" to see them!`;
         } else if (documentAction) {
           content = `I've prepared **${documentAction.title}** for you. Click the button below to ${documentAction.action === 'download_pdf' ? 'download it as a PDF' : documentAction.action === 'copy' ? 'copy it to your clipboard' : 'view it'}.`;
+        } else if (guidanceOffer) {
+          content = guidanceOffer.target_type === 'external'
+            ? `Here's how to do that on **${guidanceOffer.external_domain}**. I can walk you through it step-by-step!`
+            : `Here's how to do that. I can guide you through it visually!`;
         }
       }
     }
@@ -543,7 +563,7 @@ Guidelines:
     }
 
     return new Response(
-      JSON.stringify({ content, highlights, documentAction, attachedPdfAction }),
+      JSON.stringify({ content, highlights, documentAction, attachedPdfAction, guidanceOffer }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
