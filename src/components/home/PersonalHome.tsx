@@ -1,12 +1,13 @@
 import { useState, useCallback } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Heart, Users, Calendar, ShoppingCart, Mail, Phone,
   Gift, Plane, DollarSign, Sparkles,
   Search, ArrowRight, Star, Clock, Zap, MessageCircle,
   BookOpen, Home as HomeIcon, Car, Stethoscope, Globe,
   Camera, Rocket, Share2, Link2, PartyPopper, Library,
-  Film, Layers, Briefcase, Terminal, Paperclip
+  Film, Layers, Briefcase, Terminal, Paperclip, Pin, PinOff,
+  ChevronDown, ChevronUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -20,6 +21,7 @@ import CreationStudioOverlay from "@/components/creation/CreationStudioOverlay";
 import StreakTracker from "@/components/StreakTracker";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
 import ActivationPrompt from "@/components/ActivationPrompt";
+import { usePinnedTasks, type PinnedTask } from "@/hooks/usePinnedTasks";
 
 interface DiscoveryCard {
   icon: React.ElementType;
