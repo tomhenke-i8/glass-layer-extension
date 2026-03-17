@@ -30,6 +30,7 @@ import ReactMarkdown from "react-markdown";
 import { TASK_LIBRARY as CONSUMER_TASK_LIBRARY, type UnifiedTask as ConsumerTask } from "@/lib/task-library";
 import { resolveIcon } from "@/lib/task-icons";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
+import TaskWorkspaceWalkthrough, { useTaskWorkspaceWalkthrough } from "@/components/onboarding/TaskWorkspaceWalkthrough";
 
 interface TaskTemplate {
   label: string;
@@ -203,6 +204,8 @@ export default function TaskWorkspacePage() {
 
   const workspaceLabel = creationTitle || taskData?.label || "Task Workspace";
   const workspaceDescription = taskData?.description || "Refine the framework and run it when ready.";
+
+  const { showWalkthrough, dismiss: dismissWalkthrough } = useTaskWorkspaceWalkthrough();
 
   usePageTitle(workspaceLabel);
 
@@ -466,8 +469,10 @@ Deliver the full results now.`;
     );
   }
 
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-slide-up">
+      {showWalkthrough && <TaskWorkspaceWalkthrough onDismiss={dismissWalkthrough} />}
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
