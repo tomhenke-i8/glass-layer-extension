@@ -141,7 +141,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     return { title: document.title, url: window.location.href, navLinks: navLinks.slice(0, 10), buttons: buttons.slice(0, 10) };
   }, []);
 
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null; attachedPdfAction?: AttachedPdfAction | null }> => {
     try {
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
@@ -176,6 +176,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         content: data.content || "I'm not sure how to help with that.",
         highlights: data.highlights || [],
         documentAction: data.documentAction || null,
+        attachedPdfAction: data.attachedPdfAction || null,
       };
     } catch (err) {
       console.warn("AI chat error:", err);
