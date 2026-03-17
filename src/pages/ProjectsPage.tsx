@@ -107,11 +107,11 @@ export default function ProjectsPage() {
     queryKey: ["projects-shared-pages", user?.id],
     queryFn: async () => {
       const { data } = await supabase
-        .from("shared_pages")
+        .from("shared_pages" as any)
         .select("id, slug, title, is_public, created_at, updated_at, view_count")
         .eq("user_id", user!.id)
         .order("updated_at", { ascending: false });
-      return data || [];
+      return (data || []) as any[];
     },
     enabled: !!user,
   });
