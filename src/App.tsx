@@ -61,6 +61,7 @@ import PurchaseSuccessPage from "@/pages/PurchaseSuccessPage";
 import CareerIntelligencePage from "@/pages/CareerIntelligencePage";
 import SocialCopilotPage from "@/pages/SocialCopilotPage";
 import MetricsPage from "@/pages/MetricsPage";
+import ReviewSessionsPage from "@/pages/ReviewSessionsPage";
 
 const queryClient = new QueryClient();
 
