@@ -327,6 +327,9 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         </div>
       </motion.section>
 
+      {/* Live Projects */}
+      <ActiveProjectsPanel />
+
       {/* Two-column layout: Attention + Actions */}
       <div className="grid gap-6 lg:grid-cols-5">
         {/* Left: Needs Attention */}
