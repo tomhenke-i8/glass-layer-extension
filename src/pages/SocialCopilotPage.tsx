@@ -302,12 +302,12 @@ export default function SocialCopilotPage() {
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Add Context</CardTitle>
               <CardDescription>
-                Add business info, product descriptions, tone guidelines, or anything that helps craft better responses.
+                Add anything that helps craft better responses — your bio, book notes, product info, opinions, tone preferences, or reference material.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <div className="flex gap-2">
-                {["document", "product", "tone", "bio"].map(t => (
+              <div className="flex flex-wrap gap-2">
+                {["document", "product", "tone", "bio", "notes", "reference"].map(t => (
                   <button
                     key={t}
                     onClick={() => setKbType(t)}
