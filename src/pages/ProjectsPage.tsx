@@ -94,11 +94,11 @@ export default function ProjectsPage() {
     queryKey: ["projects-creations", user?.id],
     queryFn: async () => {
       const { data } = await supabase
-        .from("user_creations")
+        .from("user_creations" as any)
         .select("id, title, status, created_at, updated_at, creation_type, share_url, shared_page_id, view_count")
         .eq("user_id", user!.id)
         .order("updated_at", { ascending: false });
-      return data || [];
+      return (data || []) as any[];
     },
     enabled: !!user,
   });
