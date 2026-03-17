@@ -356,7 +356,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
                       task_key: task.title.toLowerCase().replace(/\s+/g, "-"),
                       task_title: task.title,
                       task_description: task.description,
-                      task_icon: task.icon.displayName || "Zap",
+                      task_icon: task.iconName,
                       task_action: task.workspaceTaskKey
                         ? `/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`
                         : task.action,
