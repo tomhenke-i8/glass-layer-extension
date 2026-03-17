@@ -196,6 +196,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return stored === "true";
   });
   useAchievementCelebration();
+  useTrackPageView();
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
   const [gatedFeature, setGatedFeature] = useState<string | null>(null);
