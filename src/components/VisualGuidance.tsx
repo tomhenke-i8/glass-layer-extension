@@ -239,6 +239,23 @@ export default function VisualGuidance({ isOpen, onClose }: VisualGuidanceProps)
   const [currentStep, setCurrentStep] = useState(0);
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
 
+  // Listen for external trigger events (e.g. "Show Me" buttons on pages)
+  useEffect(() => {
+    const handler = (e: CustomEvent<{ walkthroughId: string }>) => {
+      const w = WALKTHROUGHS.find((wt) => wt.id === e.detail.walkthroughId);
+      if (w) {
+        setActiveWalkthrough(w);
+        setCurrentStep(0);
+        const firstStep = w.steps[0];
+        if (firstStep.route && location.pathname !== firstStep.route) {
+          navigate(firstStep.route);
+        }
+      }
+    };
+    window.addEventListener("start-walkthrough", handler as EventListener);
+    return () => window.removeEventListener("start-walkthrough", handler as EventListener);
+  }, [navigate, location.pathname]);
+
   // Filter walkthroughs by search
   const filtered = useMemo(() => {
     if (!query.trim()) return WALKTHROUGHS;
