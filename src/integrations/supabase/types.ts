@@ -2647,6 +2647,92 @@ export type Database = {
           },
         ]
       }
+      review_items: {
+        Row: {
+          created_at: string
+          id: string
+          metadata: Json | null
+          note: string
+          page_title: string | null
+          page_url: string | null
+          screenshot_url: string | null
+          session_id: string
+          sort_order: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          note?: string
+          page_title?: string | null
+          page_url?: string | null
+          screenshot_url?: string | null
+          session_id: string
+          sort_order?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          note?: string
+          page_title?: string | null
+          page_url?: string | null
+          screenshot_url?: string | null
+          session_id?: string
+          sort_order?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "review_items_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "review_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      review_sessions: {
+        Row: {
+          created_at: string
+          description: string | null
+          id: string
+          status: string
+          tags: string[] | null
+          target_url: string | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          tags?: string[] | null
+          target_url?: string | null
+          title?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          id?: string
+          status?: string
+          tags?: string[] | null
+          target_url?: string | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       sales_documents: {
         Row: {
           category: string | null
