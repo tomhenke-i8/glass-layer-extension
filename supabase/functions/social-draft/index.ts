@@ -20,22 +20,22 @@ serve(async (req) => {
       global: { headers: { Authorization: authHeader } },
     });
 
-    const { data: { user }, error: authError } = await supabase.auth.getUser();
-    if (authError || !user) {
-      return new Response(JSON.stringify({ error: "Unauthorized" }), {
-        status: 401,
-        headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
-    }
+    // Try auth — allow unauthenticated extension calls to still draft (no KB context)
+    const { data: { user } } = await supabase.auth.getUser();
+    const userId = user?.id || null;
 
     const { platform, source_url, source_text, user_angle } = await req.json();
 
-    // Fetch user's knowledge base for context
-    const { data: kbEntries } = await supabase
-      .from("social_knowledge_base")
-      .select("title, content, entry_type")
-      .eq("user_id", user.id)
-      .limit(10);
+    // Fetch user's knowledge base for context (only if authenticated)
+    let kbEntries: any[] = [];
+    if (userId) {
+      const { data } = await supabase
+        .from("social_knowledge_base")
+        .select("title, content, entry_type")
+        .eq("user_id", userId)
+        .limit(10);
+      kbEntries = data || [];
+    }
 
     const kbContext = kbEntries && kbEntries.length > 0
       ? `\n\n--- USER'S CONTEXT ---\n${kbEntries.map((e: any) => `[${e.entry_type}] ${e.title}:\n${e.content}`).join("\n\n")}\n--- END CONTEXT ---`
