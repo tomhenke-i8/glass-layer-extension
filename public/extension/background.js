@@ -284,6 +284,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === "CHAT_MESSAGE") {
     handleChatMessage(message.payload)
       .then(sendResponse)
       .catch(err => sendResponse({ error: err.message }));
@@ -297,6 +298,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === "LOG_SESSION") {
     // Auto-disable Scribe when session ends (if it was auto-started)
     disableAutoScribe(sender?.tab?.id);
     logSession(message.data || message.payload)
