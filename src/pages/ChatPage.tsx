@@ -299,31 +299,25 @@ export default function ChatPage() {
                           </div>
                           <p className="leading-relaxed">{step.description}</p>
 
-                          {step.url && step.actionType === "navigate" && (
-                            <a
-                              href={step.url}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="inline-flex items-center gap-1 mt-1.5 text-primary/80 text-xs hover:text-primary underline break-all"
-                            >
-                              {step.url}
-                              <ExternalLink className="w-3 h-3 shrink-0" />
-                            </a>
+                          {step.url && step.actionType === "navigate" && step.url.startsWith("/") && (
+                            <span className="inline-flex items-center gap-1 mt-1.5 text-primary/80 text-xs">
+                              Navigate to: {step.url}
+                            </span>
                           )}
 
                           {/* Actions — only on active step */}
                           {isActive && !allComplete && (
                             <div className="flex gap-2 mt-3">
-                              {step.url && step.actionType === "navigate" && (
-                                <a
-                                  href={step.url}
-                                  target="_blank"
-                                  rel="noopener noreferrer"
+                              {step.url && step.actionType === "navigate" && step.url.startsWith("/") && (
+                                <button
+                                  onClick={() => {
+                                    window.location.href = step.url!;
+                                    advanceStep(msg.id);
+                                  }}
                                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary/90 transition-colors"
                                 >
-                                  <ExternalLink className="w-3 h-3" />
                                   Go There
-                                </a>
+                                </button>
                               )}
                               <button
                                 onClick={() => advanceStep(msg.id)}
