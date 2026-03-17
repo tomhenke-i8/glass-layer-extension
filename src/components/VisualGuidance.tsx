@@ -75,6 +75,43 @@ const WALKTHROUGHS: Walkthrough[] = [
       { instruction: "Click 'Get the App'", sidebarText: "Get the App", route: "/download", description: "This page lets you download the Chrome extension and desktop apps for Windows and Mac." },
     ],
   },
+  // ─ Setup: Extension Installation
+  {
+    id: "install-extension",
+    title: "Install the Chrome extension (step by step)",
+    description: "Visual walkthrough of sideloading the Glass AI extension",
+    icon: Chrome,
+    category: "setup",
+    keywords: ["install", "extension", "chrome", "sideload", "load unpacked", "developer mode", "how", "help"],
+    steps: [
+      {
+        instruction: "Click 'Download Extension' on this page",
+        route: "/extension",
+        text: "Download Extension",
+        description: "This downloads a .zip file containing the Glass AI extension, pre-configured with your account credentials.",
+      },
+      {
+        instruction: "Unzip the downloaded file",
+        description: "On Windows: right-click the .zip → 'Extract All'. On Mac: double-click the .zip file. You'll get a folder called 'glass-ai-extension-v…'.",
+      },
+      {
+        instruction: "Open your browser's extension manager",
+        description: "In Chrome, Edge, or Brave: type chrome://extensions in your address bar and press Enter. In Arc: go to arc://extensions.",
+      },
+      {
+        instruction: "Enable 'Developer mode'",
+        description: "Look for a toggle labeled 'Developer mode' in the top-right corner of the extensions page. Turn it ON — this allows loading extensions from a folder.",
+      },
+      {
+        instruction: "Click 'Load unpacked'",
+        description: "A new button appears after enabling Developer mode. Click it, then navigate to the unzipped folder and select it. Glass AI will appear in your extensions list!",
+      },
+      {
+        instruction: "Pin the extension to your toolbar",
+        description: "Click the puzzle-piece icon (🧩) next to your address bar, then click the pin icon next to 'Glass AI'. The Glass AI icon will now always be visible. You're all set! 🎉",
+      },
+    ],
+  },
   // ─ Features
   {
     id: "run-campaign",
@@ -178,7 +215,6 @@ const WALKTHROUGHS: Walkthrough[] = [
     ],
   },
 ];
-
 // ─── Category labels ─────────────────────────────────────────────────────
 
 const CATEGORY_META: Record<string, { label: string; color: string }> = {
@@ -202,6 +238,23 @@ export default function VisualGuidance({ isOpen, onClose }: VisualGuidanceProps)
   const [activeWalkthrough, setActiveWalkthrough] = useState<Walkthrough | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
+
+  // Listen for external trigger events (e.g. "Show Me" buttons on pages)
+  useEffect(() => {
+    const handler = (e: CustomEvent<{ walkthroughId: string }>) => {
+      const w = WALKTHROUGHS.find((wt) => wt.id === e.detail.walkthroughId);
+      if (w) {
+        setActiveWalkthrough(w);
+        setCurrentStep(0);
+        const firstStep = w.steps[0];
+        if (firstStep.route && location.pathname !== firstStep.route) {
+          navigate(firstStep.route);
+        }
+      }
+    };
+    window.addEventListener("start-walkthrough", handler as EventListener);
+    return () => window.removeEventListener("start-walkthrough", handler as EventListener);
+  }, [navigate, location.pathname]);
 
   // Filter walkthroughs by search
   const filtered = useMemo(() => {
@@ -592,3 +645,8 @@ function buildSpotlightMask(targets: HighlightTarget[]): string {
 
 // ─── Export walkthroughs for external use ─────────────────────────────────
 export { WALKTHROUGHS };
+
+// ─── Helper to find a walkthrough by ID ──────────────────────────────────
+export function getWalkthroughById(id: string): Walkthrough | undefined {
+  return WALKTHROUGHS.find((w) => w.id === id);
+}

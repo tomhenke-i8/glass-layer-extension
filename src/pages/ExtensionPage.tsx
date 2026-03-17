@@ -1,4 +1,4 @@
-import { Download, Chrome, Puzzle, Zap, Eye, BarChart3, Clock } from "lucide-react";
+import { Download, Chrome, Puzzle, Zap, Eye, BarChart3, Clock, Play } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate } from "react-router-dom";
@@ -11,13 +11,19 @@ const features = [
   { icon: BarChart3, label: "Daily Reports", desc: "AI analyzes your patterns and suggests automations" },
 ];
 
+function triggerInstallWalkthrough() {
+  window.dispatchEvent(
+    new CustomEvent("start-walkthrough", { detail: { walkthroughId: "install-extension" } })
+  );
+}
+
 export default function ExtensionPage() {
   usePageTitle("Extension");
   const navigate = useNavigate();
 
   return (
     <div className="space-y-8 animate-slide-up">
-      {/* Hero banner — ChessIQ-style prominent CTA */}
+      {/* Hero banner — prominent CTA */}
       <div className="rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/20">
@@ -28,10 +34,21 @@ export default function ExtensionPage() {
             <p className="text-sm text-muted-foreground">Get AI-powered guidance on any website as you browse</p>
           </div>
         </div>
-        <Button size="lg" className="gap-2 font-semibold" onClick={() => navigate("/download")}>
-          <Download className="h-4 w-4" />
-          Download Extension
-        </Button>
+        <div className="flex items-center gap-2 flex-wrap">
+          <Button
+            variant="outline"
+            size="lg"
+            className="gap-2 font-semibold"
+            onClick={triggerInstallWalkthrough}
+          >
+            <Play className="h-4 w-4" />
+            Show Me How
+          </Button>
+          <Button size="lg" className="gap-2 font-semibold" onClick={() => navigate("/download")}>
+            <Download className="h-4 w-4" />
+            Download Extension
+          </Button>
+        </div>
       </div>
 
       {/* Feature grid */}
@@ -77,10 +94,22 @@ export default function ExtensionPage() {
         </div>
       </div>
 
-      {/* Compatibility note */}
-      <p className="text-xs text-muted-foreground text-center">
-        Works with Chrome, Edge, Brave & Arc · API endpoint preconfigured automatically
-      </p>
+      {/* Bottom CTA — "Show Me" repeated for users who scroll */}
+      <div className="flex items-center justify-center gap-3 py-4">
+        <Button
+          variant="ghost"
+          size="sm"
+          className="gap-2 text-primary"
+          onClick={triggerInstallWalkthrough}
+        >
+          <Play className="h-3.5 w-3.5" />
+          Walk me through installation
+        </Button>
+        <span className="text-muted-foreground/40 text-xs">·</span>
+        <p className="text-xs text-muted-foreground">
+          Works with Chrome, Edge, Brave & Arc
+        </p>
+      </div>
     </div>
   );
 }
