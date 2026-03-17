@@ -119,9 +119,9 @@ export default function ReviewSessionsPage() {
       <div className="flex items-center gap-3">
         <ClipboardCheck className="h-6 w-6 text-primary" />
         <div>
-          <h1 className="text-xl font-bold text-foreground">QA Reviews</h1>
+          <h1 className="text-xl font-bold text-foreground">My Feedback</h1>
           <p className="text-xs text-muted-foreground">
-            Browse your captured feedback sessions with inline screenshots
+            Browse your captured feedback sessions with screenshots and notes
           </p>
         </div>
       </div>
