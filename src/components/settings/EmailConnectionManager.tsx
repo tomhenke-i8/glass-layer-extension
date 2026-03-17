@@ -243,9 +243,15 @@ export default function EmailConnectionManager() {
             Connect your email so Glass AI agents can send on your behalf.
           </p>
         </div>
-        <Button size="sm" variant="outline" onClick={() => setShowAdd(true)}>
-          <Plus className="h-3 w-3 mr-1" /> Add Account
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" onClick={handleGmailOAuth} disabled={oauthLoading} className="gap-1.5">
+            {oauthLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Chrome className="h-3 w-3" />}
+            Gmail OAuth
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setShowAdd(true)}>
+            <Plus className="h-3 w-3 mr-1" /> SMTP
+          </Button>
+        </div>
       </div>
 
       {connections.length === 0 ? (
