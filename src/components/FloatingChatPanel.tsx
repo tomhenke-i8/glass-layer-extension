@@ -15,7 +15,7 @@ import {
   MessageSquare,
   CheckCircle2,
   ArrowRight,
-  Eye,
+  Eye, Compass, Chrome, Monitor,
 } from "lucide-react";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
