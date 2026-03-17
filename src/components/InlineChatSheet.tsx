@@ -547,25 +547,61 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
 
   const progress = steps.length ? (steps.filter((s) => s.status === "done").length / steps.length) * 100 : 0;
 
+  if (!isOpen) return null;
+
+  const panelStyle = isMaximized
+    ? { top: 0, left: 0, right: 0, bottom: 0, width: "100%" as const, height: "100%" as const }
+    : { top: position.y, left: position.x, width: size.width, height: isMinimized ? "auto" as const : size.height };
+
   return (
     <>
       {highlightTargets.length > 0 && (
         <PageHighlights targets={highlightTargets} onDismiss={() => setHighlightTargets([])} />
       )}
 
-      <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col gap-0">
-          <SheetHeader className="px-4 pt-4 pb-2 shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-primary" />
-              </div>
-              <div>
-                <SheetTitle className="text-base">{taskMode ? "Task Co-Creator" : "Glass AI"}</SheetTitle>
-                <SheetDescription className="text-xs">{taskMode ? "Plan → Build → Execute" : "Your in-app assistant"}</SheetDescription>
-              </div>
-            </div>
-          </SheetHeader>
+      <div
+        ref={panelRef}
+        data-glass-panel="true"
+        className={cn(
+          "fixed z-[10002] flex flex-col rounded-[32px] border border-border/30 overflow-hidden",
+          "backdrop-blur-xl bg-card/70",
+          isMaximized && "rounded-none",
+          isDragging && "cursor-grabbing select-none",
+          "transition-shadow duration-200 animate-slide-up"
+        )}
+        style={{
+          ...panelStyle,
+          boxShadow: "0 0 60px hsl(var(--primary) / 0.12), 0 25px 50px -12px rgba(0,0,0,0.4)",
+        }}
+      >
+        {/* ── Glassmorphic title bar — draggable ── */}
+        <div
+          onMouseDown={handleDragStart}
+          className={cn(
+            "flex items-center justify-between px-4 py-2.5 border-b border-border/20 bg-secondary/20 backdrop-blur shrink-0",
+            !isMaximized && "cursor-grab",
+            isDragging && "cursor-grabbing"
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <GripVertical className="w-3.5 h-3.5 text-muted-foreground/50" />
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-sm font-semibold text-foreground">{taskMode ? "Task Co-Creator" : "Glass AI"}</span>
+            <span className="text-[10px] text-primary/80 font-medium">{taskMode ? "Plan → Execute" : "Ready"}</span>
+          </div>
+          <div className="flex items-center gap-0.5">
+            <button onClick={() => setIsMinimized(!isMinimized)} className="p-1.5 rounded-full hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors">
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button onClick={() => { setIsMaximized(!isMaximized); setIsMinimized(false); }} className="p-1.5 rounded-full hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors">
+              {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
 
           {/* Agent phase indicator */}
           <AgentPhaseIndicator phase={agentPhase} />
