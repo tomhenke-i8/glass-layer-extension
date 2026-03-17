@@ -5,15 +5,24 @@
  * and a chat panel on the right for the user to adjust the task before running it.
  * Each suggestion card opens its own isolated workspace session.
  */
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
   Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
   Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap, Maximize2,
-  ExternalLink, Share2, ArrowRight
+  ExternalLink, Share2, ArrowRight, Plus, ArrowDown, ArrowUp, Link2
 } from "lucide-react";
+import {
+  DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
+  type DragEndEvent
+} from "@dnd-kit/core";
+import {
+  arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable,
+  verticalListSortingStrategy
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
