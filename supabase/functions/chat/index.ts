@@ -171,19 +171,51 @@ Deno.serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // ─── Real-time signal classification on user messages ───────────────
+    // ─── Real-time signal classification + memory fetch ───────────────
     const userId = getUserIdFromAuth(req);
-    if (userId) {
-      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-      const supabase = createClient(supabaseUrl, supabaseKey);
+    let memoryContext = '';
+    let memorySummary: { field_name: string; value: string; domain: string | null }[] = [];
 
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    if (userId) {
       // Classify the latest user message
       const lastUserMsg = [...messages].reverse().find((m: any) => m.role === 'user');
       if (lastUserMsg?.content) {
         const signals = classifyMessage(lastUserMsg.content);
-        // Fire-and-forget — don't block the AI response
         logSignals(supabase, userId, signals);
+      }
+
+      // Fetch behavioral memory for prefill context
+      try {
+        const { data: memories } = await supabase
+          .from("behavioral_memory")
+          .select("field_name, value, domain, label, type")
+          .eq("user_id", userId)
+          .gte("expires_at", new Date().toISOString())
+          .order("captured_at", { ascending: false })
+          .limit(50);
+        
+        if (memories && memories.length > 0) {
+          memorySummary = memories
+            .filter((m: any) => m.field_name && m.value)
+            .map((m: any) => ({ field_name: m.field_name, value: m.value, domain: m.domain }));
+          
+          const grouped: Record<string, string[]> = {};
+          for (const m of memories) {
+            const key = m.domain || 'general';
+            if (!grouped[key]) grouped[key] = [];
+            grouped[key].push(`${m.label || m.field_name || m.type}: ${m.value}`);
+          }
+          const memParts = Object.entries(grouped).map(([domain, items]) => 
+            `[${domain}]: ${items.slice(0, 5).join(', ')}`
+          );
+          memoryContext = `\n\n─── USER'S BEHAVIORAL MEMORY (for prefill) ───\nGlass AI has remembered these values from the user's past activity:\n${memParts.join('\n')}\n\nWhen offering visual guidance, ALWAYS mention that Glass AI can prefill forms with remembered data. This is a KEY differentiator — no other AI does this. Include relevant remembered fields in the prefill_fields parameter of offer_visual_guidance.`;
+        }
+      } catch (e) {
+        console.error("Memory fetch error:", e);
       }
     }
 
