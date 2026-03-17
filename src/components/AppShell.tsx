@@ -62,6 +62,7 @@ const insightsNav: NavItemData[] = [
   { to: "/reports", icon: FileText, label: "Reports" },
   { to: "/agent/ops", icon: BarChart3, label: "Agent Ops" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
+  { to: "/metrics", icon: Activity, label: "Metrics" },
   { to: "/achievements", icon: Trophy, label: "Milestones" },
 ];
 
