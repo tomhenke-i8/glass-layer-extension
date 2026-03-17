@@ -276,17 +276,6 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         />
       </motion.form>
 
-      {/* Streak Tracker — only for authenticated users */}
-      {!isBrowsing && (
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.12 }}
-          className="max-w-xl mx-auto w-full"
-        >
-          <StreakTracker />
-        </motion.div>
-      )}
 
       {/* Quick Actions — pinned or defaults */}
       <motion.section
