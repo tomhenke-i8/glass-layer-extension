@@ -13,7 +13,7 @@ const AUTH_REQUIRED_ACTIONS = new Set(["report-status", "submit-brief"]);
 type JsonRecord = Record<string, unknown>;
 
 async function callEcosystem(functionName: string, payload: JsonRecord) {
-  const ecosystemUrl = Deno.env.get("VTB_SUPABASE_URL") || DEFAULT_ECOSYSTEM_URL;
+  const ecosystemUrl = DEFAULT_ECOSYSTEM_URL;
   const ecosystemApiKey = Deno.env.get("VTB_API_KEY");
 
   const headers: HeadersInit = {
@@ -29,6 +29,7 @@ async function callEcosystem(functionName: string, payload: JsonRecord) {
     method: "POST",
     headers,
     body: JSON.stringify(payload),
+    signal: AbortSignal.timeout(9000),
   });
 
   const responseText = await response.text();
