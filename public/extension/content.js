@@ -636,7 +636,7 @@
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         font-size: 13px;
         line-height: 1.5;
-        pointer-events: auto;
+        pointer-events: none;
         z-index: 2147483647;
         box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
         animation: uc-tooltip-in 0.25s ease-out;
