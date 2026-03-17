@@ -185,7 +185,7 @@ export default function MarketplacePage() {
           <TrendingQueries />
           
           {/* Visual task catalog from consumer library */}
-          <CatalogBrowser />
+          <CatalogBrowser searchQuery={search} />
         </TabsContent>
 
         <TabsContent value="discover">
@@ -272,9 +272,16 @@ export default function MarketplacePage() {
 }
 
 /** Visual "Sears catalog" browser for the consumer task library */
-function CatalogBrowser() {
+function CatalogBrowser({ searchQuery }: { searchQuery: string }) {
   const navigate = useNavigate();
-  const categories = [...new Set(CONSUMER_TASK_LIBRARY.map((t) => t.category))];
+  const allTasks = searchQuery
+    ? CONSUMER_TASK_LIBRARY.filter(t =>
+        t.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        t.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (t.description || "").toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : CONSUMER_TASK_LIBRARY;
+  const categories = [...new Set(allTasks.map((t) => t.category))];
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
 
   const handleTaskClick = (task: UnifiedTask) => {
@@ -288,11 +295,13 @@ function CatalogBrowser() {
         <h2 className="text-lg font-bold">What Can Glass AI Do?</h2>
       </div>
       <p className="text-sm text-muted-foreground">
-        Browse {CONSUMER_TASK_LIBRARY.length}+ tasks like a catalog. Tap any to start — the chat does the same thing, this just shows you what's possible.
+        {searchQuery
+          ? `${allTasks.length} tasks matching "${searchQuery}"`
+          : `Browse ${CONSUMER_TASK_LIBRARY.length}+ tasks like a catalog. Tap any to start — the chat does the same thing, this just shows you what's possible.`}
       </p>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
         {categories.map((cat) => {
-          const tasks = CONSUMER_TASK_LIBRARY.filter((t) => t.category === cat);
+          const tasks = allTasks.filter((t) => t.category === cat);
           const isExpanded = expandedCat === cat;
           const FirstIcon = tasks[0] ? resolveIcon(tasks[0].icon) : null;
           return (
@@ -316,7 +325,7 @@ function CatalogBrowser() {
       {/* Expanded category tasks */}
       {expandedCat && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in slide-in-from-top-2 fade-in duration-200">
-          {CONSUMER_TASK_LIBRARY.filter((t) => t.category === expandedCat).map((task) => {
+          {allTasks.filter((t) => t.category === expandedCat).map((task) => {
             const Icon = resolveIcon(task.icon);
             return (
               <button
