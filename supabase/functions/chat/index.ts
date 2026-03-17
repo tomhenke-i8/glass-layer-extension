@@ -199,12 +199,39 @@ Deno.serve(async (req) => {
 Your SUPERPOWERS:
 1. You can visually highlight elements on the user's screen using highlight_elements
 2. You can generate PDF-ready documents using generate_document
+3. You can offer interactive visual walkthroughs using offer_visual_guidance — THIS IS YOUR KILLER FEATURE
 
 Current page context:
 ${pageInfo}
 
 Available documents that can be generated as PDF:
 ${docList}
+
+─── VISUAL GUIDANCE — YOUR MOST IMPORTANT CAPABILITY ───
+
+CRITICAL: Whenever you answer a "how do I" or "where is" or "show me" question — whether about THIS app or ANY external website/service — you MUST:
+1. First, give a clear text answer (as all AI does)
+2. Then, call offer_visual_guidance to offer a step-by-step visual walkthrough
+
+FOR IN-APP QUESTIONS (about Glass AI features, navigation, settings):
+- Set target_type to "in_app"
+- Provide steps that reference sidebar items, buttons, and routes
+- Include the route to navigate to if applicable
+- The system will auto-launch a visual walkthrough with spotlights
+
+FOR EXTERNAL WEBSITE QUESTIONS (taxes, banking, shopping, government sites, etc.):
+- Set target_type to "external"
+- Set external_domain to the relevant domain (e.g., "irs.gov", "amazon.com")
+- Provide steps for what they'd do on that site
+- The system will offer to guide them with the Glass AI browser extension or desktop app
+- This is the key conversion moment — the user realizes Glass AI works EVERYWHERE
+
+EXAMPLES OF WHEN TO OFFER GUIDANCE:
+- "How do I file my taxes?" → Text answer + offer_visual_guidance(external, "irs.gov", steps)
+- "Where's the campaign page?" → Text answer + offer_visual_guidance(in_app, steps with route)
+- "How do I cancel my Netflix?" → Text answer + offer_visual_guidance(external, "netflix.com", steps)
+- "Show me how to create a task" → Text answer + offer_visual_guidance(in_app, steps)
+- "How do I apply for a passport?" → Text answer + offer_visual_guidance(external, "travel.state.gov", steps)
 
 ─── IN-APP NAVIGATION MAP ───
 Use this to answer "where is X?" questions with precise directions. The app has 3 personas (Personal, Professional, OpenClaw) with different sidebar nav labels.
@@ -260,7 +287,8 @@ When answering navigation questions:
   1. Tell the user exactly where to find it (e.g., "Click **Outreach** in the sidebar under Pro Tools")
   2. If the feature might be hidden due to persona, mention they may need to switch to Professional mode in Settings
   3. ALWAYS call highlight_elements to visually point to the nav item
-  4. If they're already on the right page, tell them and highlight the relevant section
+  4. ALWAYS call offer_visual_guidance too — let them choose visual walkthrough
+  5. If they're already on the right page, tell them and highlight the relevant section
 
 CRITICAL — ATTACHED FILE HANDLING (HIGHEST PRIORITY):
 - When a user's message contains "[Attached file: ...]" with inline content (between \`\`\` code fences), that IS the user's actual file content pasted directly into the message.
@@ -274,6 +302,7 @@ Guidelines:
 - When the user asks for a "walkthrough" or "show me" or "guide me", use highlight_elements with sequential labels
 - When the user asks to generate a PDF of a pre-built system document (no attachment), use generate_document
 - When the user attaches a file and asks for PDF/download, use render_attached_pdf — ALWAYS
+- ALWAYS look for opportunities to offer visual guidance — this is what makes Glass AI special
 - If a user reports a bug or issue, acknowledge it warmly and let them know it's been logged
 - If a user makes a feature request, acknowledge it and confirm it's been captured
 - Be warm and professional
@@ -335,8 +364,48 @@ Guidelines:
             },
             required: ["document_id", "action"],
             additionalProperties: false
+      }
+    },
+      {
+        type: "function",
+        function: {
+          name: "offer_visual_guidance",
+          description: "Offer the user an interactive visual walkthrough. Use this EVERY TIME you answer a how-to, navigational, or step-by-step question — for BOTH in-app features AND external websites. This is Glass AI's killer differentiator.",
+          parameters: {
+            type: "object",
+            properties: {
+              target_type: {
+                type: "string",
+                enum: ["in_app", "external"],
+                description: "Whether the guidance is for this app or an external website"
+              },
+              external_domain: {
+                type: "string",
+                description: "The domain name if external (e.g., 'irs.gov', 'amazon.com'). Leave empty for in_app."
+              },
+              walkthrough_title: {
+                type: "string",
+                description: "Short title for the walkthrough (e.g., 'File your federal taxes', 'Set up a campaign')"
+              },
+              steps: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    instruction: { type: "string", description: "What the user should do in this step" },
+                    route: { type: "string", description: "For in_app: the route to navigate to (e.g., '/campaigns')" },
+                    target_text: { type: "string", description: "Text of the element to highlight" },
+                  },
+                  required: ["instruction"],
+                  additionalProperties: false
+                }
+              }
+            },
+            required: ["target_type", "walkthrough_title", "steps"],
+            additionalProperties: false
           }
         }
+      }
       },
       {
         type: "function",
@@ -405,6 +474,7 @@ Guidelines:
     let highlights: any[] = [];
     let documentAction: any = null;
     let attachedPdfAction: any = null;
+    let guidanceOffer: any = null;
 
     // Parse tool calls
     if (message?.tool_calls && message.tool_calls.length > 0) {
@@ -451,6 +521,21 @@ Guidelines:
             console.error('Failed to parse render_attached_pdf tool call:', e);
           }
         }
+        if (tc.function?.name === 'offer_visual_guidance') {
+          try {
+            const args = typeof tc.function.arguments === 'string'
+              ? JSON.parse(tc.function.arguments)
+              : tc.function.arguments;
+            guidanceOffer = {
+              target_type: args.target_type || 'in_app',
+              external_domain: args.external_domain || null,
+              walkthrough_title: args.walkthrough_title || 'Visual Walkthrough',
+              steps: args.steps || [],
+            };
+          } catch (e) {
+            console.error('Failed to parse offer_visual_guidance tool call:', e);
+          }
+        }
       }
 
       // Generate text if model only returned tool calls
@@ -465,6 +550,10 @@ Guidelines:
             : `I've highlighted ${highlights.length} elements on the page for you. Click "👁 Show on page" to see them!`;
         } else if (documentAction) {
           content = `I've prepared **${documentAction.title}** for you. Click the button below to ${documentAction.action === 'download_pdf' ? 'download it as a PDF' : documentAction.action === 'copy' ? 'copy it to your clipboard' : 'view it'}.`;
+        } else if (guidanceOffer) {
+          content = guidanceOffer.target_type === 'external'
+            ? `Here's how to do that on **${guidanceOffer.external_domain}**. I can walk you through it step-by-step!`
+            : `Here's how to do that. I can guide you through it visually!`;
         }
       }
     }
@@ -474,7 +563,7 @@ Guidelines:
     }
 
     return new Response(
-      JSON.stringify({ content, highlights, documentAction, attachedPdfAction }),
+      JSON.stringify({ content, highlights, documentAction, attachedPdfAction, guidanceOffer }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {

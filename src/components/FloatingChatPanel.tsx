@@ -15,7 +15,7 @@ import {
   MessageSquare,
   CheckCircle2,
   ArrowRight,
-  Eye,
+  Eye, Compass, Chrome, Monitor,
 } from "lucide-react";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
@@ -35,6 +35,14 @@ interface ChatMessage {
   content: string;
   timestamp: Date;
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
+  guidanceOffer?: GuidanceOffer | null;
+}
+
+interface GuidanceOffer {
+  target_type: "in_app" | "external";
+  external_domain?: string | null;
+  walkthrough_title: string;
+  steps: Array<{ instruction: string; route?: string; target_text?: string }>;
 }
 
 interface Step {
@@ -242,7 +250,7 @@ export default function FloatingChatPanel({
   }, []);
 
   // Call AI chat backend
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"] }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; guidanceOffer?: GuidanceOffer | null }> => {
     try {
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
@@ -278,12 +286,13 @@ export default function FloatingChatPanel({
       return {
         content: data.content || "I'm not sure how to help with that.",
         highlights: data.highlights || [],
+        guidanceOffer: data.guidanceOffer || null,
       };
     } catch (err) {
       console.warn("AI chat error, falling back to local:", err);
       const lastUserMsg = allMessages.filter(m => m.role === "user").pop();
       const result = generatePageAwareResponse(lastUserMsg?.content || "");
-      return { content: result.content, highlights: result.highlights || [] };
+      return { content: result.content, highlights: result.highlights || [], guidanceOffer: null };
     }
   }, [getPageContext]);
 
@@ -312,6 +321,7 @@ export default function FloatingChatPanel({
             content: result.content,
             timestamp: new Date(),
             highlights: result.highlights,
+            guidanceOffer: result.guidanceOffer,
           };
           setMessages((prev) => [...prev, assistantMsg]);
           // Auto-show highlights from initial query
@@ -464,6 +474,7 @@ export default function FloatingChatPanel({
         content: result.content,
         timestamp: new Date(),
         highlights,
+        guidanceOffer: result.guidanceOffer,
       };
       setMessages((prev) => [...prev, assistantMsg]);
 
@@ -717,6 +728,62 @@ export default function FloatingChatPanel({
                                   toast.success("Visual walkthrough started!");
                                 }}
                               />
+                              {/* Visual Guidance Offer Card */}
+                              {msg.guidanceOffer && (
+                                <div className="mt-3 rounded-lg border border-primary/30 bg-gradient-to-r from-primary/10 to-accent/10 overflow-hidden">
+                                  {msg.guidanceOffer.target_type === "in_app" ? (
+                                    <button
+                                      onClick={() => {
+                                        const activeSteps: Step[] = msg.guidanceOffer!.steps.map((s, i) => ({
+                                          instruction: s.instruction,
+                                          selector: undefined,
+                                          targetText: s.target_text,
+                                          status: i === 0 ? "active" as const : "pending" as const,
+                                        }));
+                                        setSteps(activeSteps);
+                                        setActiveTab("guidance");
+                                        if (msg.guidanceOffer!.steps[0]?.route) {
+                                          navigate(msg.guidanceOffer!.steps[0].route!);
+                                        }
+                                        toast.success("Visual walkthrough started!");
+                                      }}
+                                      className="flex items-center gap-2 w-full px-3 py-2.5 text-xs font-semibold text-primary hover:from-primary/20 hover:to-accent/20 transition-all"
+                                    >
+                                      <Compass className="w-4 h-4" />
+                                      <span>🧭 Want me to guide you through this?</span>
+                                      <span className="ml-auto text-[10px] opacity-70 bg-primary/10 px-1.5 py-0.5 rounded-full">
+                                        {msg.guidanceOffer.steps.length} steps
+                                      </span>
+                                    </button>
+                                  ) : (
+                                    <div className="px-3 py-2.5">
+                                      <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-1.5">
+                                        <Compass className="w-4 h-4" />
+                                        <span>🧭 I can guide you step-by-step on {msg.guidanceOffer.external_domain}</span>
+                                      </div>
+                                      <p className="text-[10px] text-muted-foreground mb-2">
+                                        Glass AI can walk you through this visually — highlighting each button and field as you go.
+                                      </p>
+                                      <div className="flex gap-2">
+                                        <button
+                                          onClick={() => navigate("/download")}
+                                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
+                                        >
+                                          <Chrome className="w-3 h-3" />
+                                          Get Extension
+                                        </button>
+                                        <button
+                                          onClick={() => navigate("/download")}
+                                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-secondary text-foreground text-[11px] font-medium hover:bg-secondary/80 transition-colors border border-border"
+                                        >
+                                          <Monitor className="w-3 h-3" />
+                                          Desktop App
+                                        </button>
+                                      </div>
+                                    </div>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           ) : (
                             msg.content
