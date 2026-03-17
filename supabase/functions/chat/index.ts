@@ -262,11 +262,17 @@ When answering navigation questions:
   3. ALWAYS call highlight_elements to visually point to the nav item
   4. If they're already on the right page, tell them and highlight the relevant section
 
+CRITICAL — ATTACHED FILE HANDLING:
+- When a user's message contains "[Attached file: ...]" with inline content (between \`\`\` fences), that IS the user's actual file content.
+- If the user asks to "make a PDF", "download as PDF", "convert to PDF", or similar about an attached file, you MUST use the render_attached_pdf tool with the EXACT content from the attachment. Do NOT use generate_document — that is only for pre-built system documents.
+- Never substitute the attached content with a different/pre-built document. The user wants THEIR file converted, not a template.
+
 Guidelines:
 - Be concise and helpful (2-4 sentences typically)
 - When the user asks about UI elements, navigation, or "where is X", ALWAYS call highlight_elements
 - When the user asks for a "walkthrough" or "show me" or "guide me", use highlight_elements with sequential labels
-- When the user asks to generate, download, or create a PDF of a document, use generate_document
+- When the user asks to generate, download, or create a PDF of a pre-built system document, use generate_document
+- When the user asks to convert/download their ATTACHED file as PDF, use render_attached_pdf with the attached content
 - When the user asks about documents, list what's available and offer to generate them
 - If a user reports a bug or issue, acknowledge it warmly and let them know it's been logged
 - If a user makes a feature request, acknowledge it and confirm it's been captured
@@ -331,6 +337,28 @@ Guidelines:
             additionalProperties: false
           }
         }
+      },
+      {
+        type: "function",
+        function: {
+          name: "render_attached_pdf",
+          description: "Render user-uploaded/attached file content as a downloadable PDF. Use this ONLY when the user has attached a file (visible as '[Attached file: ...]' in their message) and asks to convert it to PDF. Pass the EXACT content from the attachment — do not modify or substitute it.",
+          parameters: {
+            type: "object",
+            properties: {
+              title: {
+                type: "string",
+                description: "A title for the PDF, derived from the filename or content"
+              },
+              content: {
+                type: "string",
+                description: "The EXACT markdown/text content from the user's attached file. Copy it verbatim."
+              }
+            },
+            required: ["title", "content"],
+            additionalProperties: false
+          }
+        }
       }
     ];
 
@@ -376,6 +404,7 @@ Guidelines:
     let content = message?.content || '';
     let highlights: any[] = [];
     let documentAction: any = null;
+    let attachedPdfAction: any = null;
 
     // Parse tool calls
     if (message?.tool_calls && message.tool_calls.length > 0) {
@@ -408,11 +437,27 @@ Guidelines:
             console.error('Failed to parse document tool call:', e);
           }
         }
+        if (tc.function?.name === 'render_attached_pdf') {
+          try {
+            const args = typeof tc.function.arguments === 'string'
+              ? JSON.parse(tc.function.arguments)
+              : tc.function.arguments;
+            attachedPdfAction = {
+              title: args.title || 'Attached Document',
+              content: args.content || '',
+              action: 'download_pdf',
+            };
+          } catch (e) {
+            console.error('Failed to parse render_attached_pdf tool call:', e);
+          }
+        }
       }
 
       // Generate text if model only returned tool calls
       if (!content) {
-        if (highlights.length > 0 && documentAction) {
+        if (attachedPdfAction) {
+          content = `I've prepared **${attachedPdfAction.title}** from your attached file. Click the button below to download it as a PDF.`;
+        } else if (highlights.length > 0 && documentAction) {
           content = `I've highlighted the relevant elements and prepared **${documentAction.title}** for you.`;
         } else if (highlights.length > 0) {
           content = highlights.length === 1
@@ -429,7 +474,7 @@ Guidelines:
     }
 
     return new Response(
-      JSON.stringify({ content, highlights, documentAction }),
+      JSON.stringify({ content, highlights, documentAction, attachedPdfAction }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {

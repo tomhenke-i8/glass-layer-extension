@@ -68,6 +68,12 @@ interface DocumentAction {
   action: "download_pdf" | "view" | "copy";
 }
 
+interface AttachedPdfAction {
+  title: string;
+  content: string;
+  action: "download_pdf";
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -76,6 +82,7 @@ interface ChatMessage {
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
   plan?: TaskPlan;
   documentAction?: DocumentAction;
+  attachedPdfAction?: AttachedPdfAction;
 }
 
 interface Step {
@@ -134,7 +141,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     return { title: document.title, url: window.location.href, navLinks: navLinks.slice(0, 10), buttons: buttons.slice(0, 10) };
   }, []);
 
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null; attachedPdfAction?: AttachedPdfAction | null }> => {
     try {
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
@@ -169,6 +176,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         content: data.content || "I'm not sure how to help with that.",
         highlights: data.highlights || [],
         documentAction: data.documentAction || null,
+        attachedPdfAction: data.attachedPdfAction || null,
       };
     } catch (err) {
       console.warn("AI chat error:", err);
@@ -339,7 +347,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         (async () => {
           try {
             const result = await callAIChat([userMessage]);
-            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined }]);
+            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined }]);
             if (result.highlights && result.highlights.length > 0) {
               setTimeout(() => {
                 const found = findPageElements(result.highlights!);
@@ -378,7 +386,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     try {
       const allMessages = [...messages, userMessage];
       const result = await callAIChat(allMessages);
-      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined };
+      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined };
       setMessages((prev) => [...prev, assistantMsg]);
       // Auto-show highlights
       if (result.highlights && result.highlights.length > 0) {
@@ -649,6 +657,32 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                   {msg.documentAction.action === "download_pdf" ? <Download className="w-4 h-4" /> : msg.documentAction.action === "copy" ? <Copy className="w-4 h-4" /> : <ExternalLink className="w-4 h-4" />}
                                   {msg.documentAction.action === "download_pdf" ? "Download PDF" : msg.documentAction.action === "copy" ? "Copy to Clipboard" : "View Document"}
                                   <span className="ml-auto text-[10px] opacity-80 truncate max-w-[140px]">{msg.documentAction.title}</span>
+                                </button>
+                              )}
+                              {msg.attachedPdfAction && (
+                                <button
+                                  onClick={async () => {
+                                    const apa = msg.attachedPdfAction!;
+                                    toast.info(`Generating PDF for ${apa.title}...`);
+                                    const htmlContent = await marked.parse(apa.content);
+                                    const fullHtml = buildPrintHtml(apa.title, htmlContent);
+                                    const slug = apa.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-+$/, "");
+                                    const blob = new Blob([fullHtml], { type: "text/html" });
+                                    const url = URL.createObjectURL(blob);
+                                    const a = document.createElement("a");
+                                    a.href = url;
+                                    a.download = `${slug}.html`;
+                                    document.body.appendChild(a);
+                                    a.click();
+                                    document.body.removeChild(a);
+                                    URL.revokeObjectURL(url);
+                                    toast.success(`${apa.title} downloaded`);
+                                  }}
+                                  className="flex items-center gap-2 mt-2 w-full px-3 py-2 rounded-lg bg-accent text-accent-foreground text-xs font-semibold hover:bg-accent/80 transition-colors shadow-sm"
+                                >
+                                  <Download className="w-4 h-4" />
+                                  Download PDF
+                                  <span className="ml-auto text-[10px] opacity-80 truncate max-w-[140px]">{msg.attachedPdfAction.title}</span>
                                 </button>
                               )}
                             </div>
