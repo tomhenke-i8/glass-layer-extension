@@ -317,10 +317,10 @@ function CatalogBrowser() {
       {expandedCat && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in slide-in-from-top-2 fade-in duration-200">
           {CONSUMER_TASK_LIBRARY.filter((t) => t.category === expandedCat).map((task) => {
-            const Icon = task.icon;
+            const Icon = resolveIcon(task.icon);
             return (
               <button
-                key={task.label}
+                key={task.id}
                 onClick={() => handleTaskClick(task)}
                 className="group flex items-start gap-3 p-3 rounded-xl border border-border/50 bg-card/50 hover:bg-primary/5 hover:border-primary/30 transition-all text-left"
               >
