@@ -454,7 +454,6 @@ ${memoryContext}`;
             additionalProperties: false
           }
         }
-      }
       },
       {
         type: "function",
