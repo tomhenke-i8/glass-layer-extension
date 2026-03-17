@@ -43,6 +43,7 @@ interface GuidanceOffer {
   external_domain?: string | null;
   walkthrough_title: string;
   steps: Array<{ instruction: string; route?: string; target_text?: string }>;
+  prefill_fields?: Array<{ field_name: string; remembered_value: string; step_index?: number }>;
 }
 
 interface Step {
