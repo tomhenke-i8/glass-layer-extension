@@ -38,7 +38,7 @@ serve(async (req) => {
       .limit(10);
 
     const kbContext = kbEntries && kbEntries.length > 0
-      ? `\n\n--- USER'S BUSINESS CONTEXT ---\n${kbEntries.map((e: any) => `[${e.entry_type}] ${e.title}:\n${e.content}`).join("\n\n")}\n--- END CONTEXT ---`
+      ? `\n\n--- USER'S CONTEXT ---\n${kbEntries.map((e: any) => `[${e.entry_type}] ${e.title}:\n${e.content}`).join("\n\n")}\n--- END CONTEXT ---`
       : "";
 
     const platformGuide: Record<string, string> = {
