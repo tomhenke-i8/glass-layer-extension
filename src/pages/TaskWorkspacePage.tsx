@@ -992,7 +992,7 @@ Deliver the full results now.`;
             </div>
 
             <DndContext
-              sensors={sensors}
+              sensors={dndSensors}
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}
             >
