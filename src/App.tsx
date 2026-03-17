@@ -59,6 +59,7 @@ import TaskWorkspacePage from "@/pages/TaskWorkspacePage";
 import PurchaseSuccessPage from "@/pages/PurchaseSuccessPage";
 import CareerIntelligencePage from "@/pages/CareerIntelligencePage";
 import SocialCopilotPage from "@/pages/SocialCopilotPage";
+import MetricsPage from "@/pages/MetricsPage";
 
 const queryClient = new QueryClient();
 
