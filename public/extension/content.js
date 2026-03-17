@@ -963,6 +963,51 @@
         padding: 20px; text-align: center;
         font-size: 12px; color: #6b7280;
       }
+
+      /* ===== Floating G Button (FAB) ===== */
+      .uc-fab {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, ${ACCENT}, #6366f1);
+        color: #fff;
+        font-weight: 800;
+        font-size: 20px;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        pointer-events: auto;
+        z-index: 2147483646;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.35), 0 0 0 2px rgba(255,255,255,0.08);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        animation: uc-fab-in 0.4s ease-out;
+      }
+      .uc-fab:hover {
+        transform: scale(1.1);
+        box-shadow: 0 6px 28px rgba(${ACCENT_RGB}, 0.45), 0 0 0 2px rgba(255,255,255,0.12);
+      }
+      .uc-fab:active { transform: scale(0.95); }
+      .uc-fab.uc-fab-hidden { opacity: 0; pointer-events: none; transform: scale(0.5); }
+      @keyframes uc-fab-in {
+        from { opacity: 0; transform: scale(0.3) translateY(20px); }
+        to { opacity: 1; transform: scale(1) translateY(0); }
+      }
+      .uc-fab-badge {
+        position: absolute;
+        top: -2px; right: -2px;
+        width: 14px; height: 14px;
+        border-radius: 50%;
+        background: ${SUCCESS};
+        border: 2px solid rgba(15, 18, 25, 0.9);
+        display: none;
+      }
+      .uc-fab-badge.uc-fab-badge-visible { display: block; }
     `;
   }
 
@@ -2268,6 +2313,7 @@
         const input = shadowRoot.querySelector(".uc-input");
         if (input) input.value = options.prefill;
       }
+      if (fabEl) fabEl.classList.add("uc-fab-hidden");
       return;
     }
 
@@ -2324,6 +2370,9 @@
       const input = panel.querySelector(".uc-input");
       input.value = options.prefill;
     }
+
+    // Hide fab while panel is open
+    if (fabEl) fabEl.classList.add("uc-fab-hidden");
   }
 
   // ===== Drag Logic =====
@@ -3349,6 +3398,7 @@
   function minimizeToFab(panel) {
     isMinimized = true;
     panel.style.display = "none";
+    if (fabEl) fabEl.classList.remove("uc-fab-hidden");
 
     const root = ensureShadowHost();
     const rect = panel.getBoundingClientRect();
@@ -3427,10 +3477,10 @@
     if (minimizedBar) { minimizedBar.remove(); minimizedBar = null; }
     const oldBar = shadowRoot?.querySelector("[data-role='minimized-bar']");
     if (oldBar) oldBar.remove();
-    // Also remove legacy pills
     const pill = shadowRoot?.querySelector("[data-role='pill']");
     if (pill) pill.remove();
     if (chatPanel) chatPanel.style.display = "flex";
+    if (fabEl) fabEl.classList.add("uc-fab-hidden");
   }
 
   // Keep legacy restoreFromPill as alias
@@ -3457,17 +3507,18 @@
   function closePanel(panel) {
     stopReactiveContinuation();
     stopExecution();
-    // Save to history before clearing
     const goal = window.__glassai_goal || reactiveGoal || "";
     if (goal) {
       saveSessionToHistory(goal, chatMessages.length, steps.length);
     }
-    clearSessionState(); // P1: clear session on explicit close
+    clearSessionState();
     panel.classList.add("uc-closing");
     setTimeout(() => {
       panel.style.display = "none";
       panel.classList.remove("uc-closing");
     }, 200);
+    // Show fab again
+    if (fabEl) fabEl.classList.remove("uc-fab-hidden");
   }
 
   // ===== Visual Guidance Engine =====
@@ -5042,6 +5093,33 @@
 
   // Start watcher after a short delay so it doesn't interfere with page load
   setTimeout(setupSocialComposeWatcher, 3000);
+
+  // ===== Floating G Button (FAB) =====
+  let fabEl = null;
+
+  function createFab() {
+    if (fabEl) return;
+    const root = ensureShadowHost();
+    const btn = document.createElement("button");
+    btn.className = "uc-fab";
+    btn.title = "Glass AI";
+    btn.innerHTML = 'G<span class="uc-fab-badge"></span>';
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (chatPanel && chatPanel.style.display !== "none") {
+        // Panel is open — toggle it closed, show fab
+        chatPanel.style.display = "none";
+      } else {
+        createChatPanel({});
+        // Hide fab while panel is open (panel has its own minimize/close)
+      }
+    });
+    root.appendChild(btn);
+    fabEl = btn;
+  }
+
+  // Show fab shortly after page load (non-blocking)
+  setTimeout(createFab, 1500);
 
   function formatTimeAgo(ts) {
     const diff = Date.now() - ts;
