@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, createContext, useContext } from "react";
+import { useTrackPageView } from "@/hooks/useTrackEvent";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
