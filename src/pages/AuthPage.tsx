@@ -229,8 +229,9 @@ export default function AuthPage() {
     );
   }
 
-  // Show loading spinner while auth is resolving (prevents flash of sign-in form after OAuth redirect)
-  if (authLoading) {
+  // Show loading spinner only when returning from an OAuth redirect (hash contains tokens)
+  const isOAuthCallback = window.location.hash.includes("access_token") || window.location.hash.includes("refresh_token");
+  if (authLoading && isOAuthCallback) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background bg-grid bg-radial-glow p-4">
         <div className="text-center space-y-4">
