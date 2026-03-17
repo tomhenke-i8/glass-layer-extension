@@ -132,6 +132,7 @@ const CareerChat = ({ analysis }: CareerChatProps) => {
       </div>
 
       <div className="border-t border-border pt-4">
+        <ChatAttachButton attachedFile={null} onFileAttach={() => {}} />
         <form onSubmit={(e) => { e.preventDefault(); send(input); }} className="flex gap-2">
           <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="Ask about your resume, companies, outreach..." className="flex-1 bg-muted/30 border border-border rounded-lg px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 transition-colors" disabled={isLoading} />
           <Button size="icon" type="submit" disabled={!input.trim() || isLoading} className="h-[46px] w-[46px]"><Send className="w-4 h-4" /></Button>
