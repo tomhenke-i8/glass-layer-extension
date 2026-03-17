@@ -1264,7 +1264,7 @@ Deliver the full results now.`;
                 setExpandedStepIndex(null);
               }
             }}>
-              <MessageCircle className="w-3 h-3 mr-1.5" /> Chat about this
+              <MessageCircle className="w-3 h-3 mr-1.5" /> Refine this step
             </Button>
           </div>
         </DialogContent>
