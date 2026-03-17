@@ -935,7 +935,6 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
             />
           )}
         </div>
-      </div>
     </>
   );
 }
