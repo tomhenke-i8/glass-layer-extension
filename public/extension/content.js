@@ -1802,19 +1802,27 @@
   });
 
   // Run behavioral scan after page settles (delayed more than Tier 0)
+  const isPerformanceSensitiveSite = () => {
+    const host = window.location.hostname.replace(/^www\./, "");
+    return host === "x.com" || host === "twitter.com";
+  };
+
   setTimeout(() => {
+    if (isPerformanceSensitiveSite()) return;
     scanAndStoreBehavioralData();
     purgeExpiredBehavioralData();
   }, 5000);
 
   // Cloud sync on a delay after behavioral scan
   setTimeout(() => {
+    if (isPerformanceSensitiveSite()) return;
     syncBehavioralMemoryToCloud();
     pullCloudMemory();
   }, 15000);
 
   // Periodic sync
   setInterval(() => {
+    if (isPerformanceSensitiveSite()) return;
     syncBehavioralMemoryToCloud();
   }, SYNC_INTERVAL);
 
