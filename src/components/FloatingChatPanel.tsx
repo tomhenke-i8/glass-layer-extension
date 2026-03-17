@@ -474,6 +474,7 @@ export default function FloatingChatPanel({
         content: result.content,
         timestamp: new Date(),
         highlights,
+        guidanceOffer: result.guidanceOffer,
       };
       setMessages((prev) => [...prev, assistantMsg]);
 
