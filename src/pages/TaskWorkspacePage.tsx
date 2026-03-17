@@ -1210,7 +1210,7 @@ Deliver the full results now.`;
               ) : (
                 <>
                   <span className="text-sm font-medium text-foreground">Adjust this task</span>
-                  <Badge variant="outline" className="text-[10px] ml-auto">Click a step to focus</Badge>
+                  <Badge variant="outline" className="text-[10px] ml-auto">Click a step to refine it</Badge>
                 </>
               )}
             </div>
