@@ -257,6 +257,9 @@ export default function CampaignsPage() {
             );
           })}
         </div>
+
+        {/* Always show template library */}
+        <CampaignTemplateLibrary onTemplateApplied={() => queryClient.invalidateQueries({ queryKey: ["campaigns"] })} />
       )}
     </div>
     </PersonaGate>
