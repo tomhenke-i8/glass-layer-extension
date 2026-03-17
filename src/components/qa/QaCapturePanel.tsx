@@ -18,6 +18,7 @@ interface QaCapturePanelProps {
   onAddItem: (note: string, includeScreenshot: boolean) => void;
   onRemoveItem: (index: number) => void;
   onSave: () => void;
+  onSaveAndContinue?: () => void;
   onDiscard: () => void;
   onUpdateTitle: (title: string) => void;
   onClose: () => void;
