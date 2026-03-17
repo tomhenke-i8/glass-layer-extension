@@ -530,3 +530,104 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
     </div>
   );
 }
+
+// ─── Icon resolver for pinned tasks ────────────────────────────────
+const ICON_MAP: Record<string, React.ElementType> = {
+  Share2, PartyPopper, Camera, Search, Phone, Calendar, Mail,
+  Heart, Gift, Plane, Sparkles, Star, BookOpen, Globe, Rocket,
+  Film, ShoppingCart, Zap, Pin,
+};
+
+function resolveIcon(name: string): React.ElementType {
+  return ICON_MAP[name] || Zap;
+}
+
+// ─── Pinned Task Card ──────────────────────────────────────────────
+function PinnedTaskCard({
+  pin, index, onUnpin, onClick,
+}: {
+  pin: PinnedTask;
+  index: number;
+  onUnpin: () => void;
+  onClick: () => void;
+}) {
+  const Icon = resolveIcon(pin.task_icon);
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 + index * 0.08 }}
+      className="relative text-left p-5 rounded-2xl border border-primary/20 bg-gradient-to-br from-primary/15 to-primary/5 hover:border-primary/40 transition-all group overflow-hidden"
+    >
+      <button
+        onClick={(e) => { e.stopPropagation(); onUnpin(); }}
+        className="absolute top-2 right-2 p-1 rounded-lg opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-all"
+        title="Unpin"
+      >
+        <PinOff className="w-3.5 h-3.5" />
+      </button>
+      <button onClick={onClick} className="w-full text-left">
+        <div className="absolute top-3 right-10">
+          <Badge variant="outline" className="text-[10px] px-2 py-0 border-primary/30 text-primary">
+            <Pin className="w-2.5 h-2.5 mr-1" />
+            {pin.task_tag}
+          </Badge>
+        </div>
+        <Icon className="w-8 h-8 text-primary mb-3" />
+        <h3 className="font-semibold text-foreground text-sm mb-1">{pin.task_title}</h3>
+        {pin.task_description && (
+          <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{pin.task_description}</p>
+        )}
+        <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
+          Get started <ArrowRight className="w-3 h-3" />
+        </span>
+      </button>
+    </motion.div>
+  );
+}
+
+// ─── Flagship Card (with pin button) ──────────────────────────────
+function FlagshipCard({
+  task, index, onClick, onPin, isPinned, onUnpin,
+}: {
+  task: FlagshipTask;
+  index: number;
+  onClick: () => void;
+  onPin: () => void;
+  isPinned: boolean;
+  onUnpin: () => void;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: 0.2 + index * 0.08 }}
+      className={`relative text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${task.gradient} hover:border-primary/40 transition-all group overflow-hidden`}
+    >
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          isPinned ? onUnpin() : onPin();
+        }}
+        className="absolute top-2 right-2 p-1 rounded-lg opacity-0 group-hover:opacity-100 text-muted-foreground hover:text-primary hover:bg-primary/10 transition-all"
+        title={isPinned ? "Unpin" : "Pin to Quick Actions"}
+      >
+        {isPinned ? <PinOff className="w-3.5 h-3.5" /> : <Pin className="w-3.5 h-3.5" />}
+      </button>
+      <button onClick={onClick} className="w-full text-left">
+        <div className="absolute top-3 right-10">
+          <Badge variant="default" className="text-[10px] px-2 py-0">
+            <Zap className="w-2.5 h-2.5 mr-1" />
+            {task.tag}
+          </Badge>
+        </div>
+        <task.icon className="w-8 h-8 text-primary mb-3" />
+        <h3 className="font-semibold text-foreground text-sm mb-1">{task.title}</h3>
+        <p className="text-xs text-muted-foreground mb-3 leading-relaxed">{task.description}</p>
+        <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
+          Get started <ArrowRight className="w-3 h-3" />
+        </span>
+      </button>
+    </motion.div>
+  );
+}
