@@ -334,7 +334,7 @@ export default function TaskWorkspacePage() {
 
   const workspaceLabel = creationTitle || taskData?.label || "Task Workspace";
   const workspaceDescription = taskData?.description || "Refine the framework and run it when ready.";
-  const prelaunchQuestions = getPrelaunchQuestions(workspaceLabel);
+  const prelaunchConfig = getPrelaunchConfig(workspaceLabel);
 
   const { showWalkthrough, dismiss: dismissWalkthrough } = useTaskWorkspaceWalkthrough();
 
