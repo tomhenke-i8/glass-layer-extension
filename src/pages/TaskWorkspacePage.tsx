@@ -265,10 +265,11 @@ function getFollowUpSuggestions(currentTask: ConsumerTask | null, label: string)
 /**
  * Resolve a task from any source:
  * 1. Hardcoded SUGGESTED_TASK_MAP (for suggested-for-you cards)
+ * 1b. External task manifest (ext-* prefixed tasks from external projects)
  * 2. Consumer task library (500+ tasks matched by id, label, or prompt)
  * 3. Falls back to generating a dynamic task from the raw task string
  */
-function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; consumerTask: ConsumerTask | null } {
+function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; consumerTask: ConsumerTask | null; externalTask: ExternalTaskManifest | null } {
   const taskAction = normalizeTaskAction(taskActionRaw);
 
   // 1. Check hardcoded map first
@@ -278,7 +279,21 @@ function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; co
       t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
       t.label.toLowerCase().includes((mapped.label || "").toLowerCase())
     );
-    return { taskData: mapped, consumerTask: ct || null };
+    return { taskData: mapped, consumerTask: ct || null, externalTask: null };
+  }
+
+  // 1b. Check external task manifest
+  const extTask = getExternalTaskById(taskAction);
+  if (extTask) {
+    return {
+      taskData: {
+        label: extTask.label,
+        description: extTask.description,
+        steps: extTask.outputs.deliverables.map(d => `Deliver: ${d}`),
+      },
+      consumerTask: null,
+      externalTask: extTask,
+    };
   }
 
   // 2. Search consumer task library by id, label (exact), then prompt/label substring
@@ -312,6 +327,7 @@ function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; co
         steps: autoSteps,
       },
       consumerTask: consumerMatch,
+      externalTask: null,
     };
   }
 
@@ -325,10 +341,11 @@ function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; co
         steps: [], // Empty — AI will generate steps after prelaunch
       },
       consumerTask: null,
+      externalTask: null,
     };
   }
 
-  return { taskData: null, consumerTask: null };
+  return { taskData: null, consumerTask: null, externalTask: null };
 }
 
 // ─── SortableStep component for drag-and-drop reordering ───
