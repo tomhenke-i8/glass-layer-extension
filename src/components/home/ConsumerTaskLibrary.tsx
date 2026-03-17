@@ -242,7 +242,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                 Upgrade to Unlock
               </Button>
             ) : (
-              <Button size="lg" className="w-full gap-2 h-12 text-sm font-semibold" onClick={() => { onSelectTask(selectedTask.prompt); setSelectedTask(null); }}>
+              <Button size="lg" className="w-full gap-2 h-12 text-sm font-semibold" onClick={() => { navigate(`/task-workspace?task=${encodeURIComponent(selectedTask.prompt)}`); setSelectedTask(null); }}>
                 <Bot className="w-4.5 h-4.5" />
                 Activate Agent
                 <ArrowRight className="w-4 h-4 ml-1" />
