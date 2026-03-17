@@ -3276,6 +3276,7 @@ export type Database = {
       user_preferences: {
         Row: {
           active_context: string
+          active_surfaces: string[]
           ai_coaching_style: string
           consent_tier: string
           created_at: string
@@ -3298,6 +3299,7 @@ export type Database = {
         }
         Insert: {
           active_context?: string
+          active_surfaces?: string[]
           ai_coaching_style?: string
           consent_tier?: string
           created_at?: string
@@ -3320,6 +3322,7 @@ export type Database = {
         }
         Update: {
           active_context?: string
+          active_surfaces?: string[]
           ai_coaching_style?: string
           consent_tier?: string
           created_at?: string
