@@ -205,6 +205,8 @@ export default function TaskWorkspacePage() {
   const workspaceLabel = creationTitle || taskData?.label || "Task Workspace";
   const workspaceDescription = taskData?.description || "Refine the framework and run it when ready.";
 
+  const { showWalkthrough, dismiss: dismissWalkthrough } = useTaskWorkspaceWalkthrough();
+
   usePageTitle(workspaceLabel);
 
   useEffect(() => {
