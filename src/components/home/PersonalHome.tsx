@@ -169,7 +169,8 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           return;
         }
       }
-      openChat(task.action);
+      // Default: open in Task Workspace
+      navigate(`/task-workspace?task=${encodeURIComponent(task.action)}`);
     });
   };
 
