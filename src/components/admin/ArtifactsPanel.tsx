@@ -103,7 +103,7 @@ export default function ArtifactsPanel() {
             Project Artifacts
           </CardTitle>
           <CardDescription>
-            All documents, strategies, and assets — both uploaded and generated from Lovable sessions.
+            All documents, strategies, and assets — both uploaded and AI-generated.
           </CardDescription>
         </CardHeader>
         <CardContent>
