@@ -2184,6 +2184,33 @@
   // Run proactive preprocessing after page settles (8s delay to not compete with primary UX)
   setTimeout(() => runProactivePreprocessing(), 8000);
 
+  function buildWelcomeMessage(options) {
+    const social = detectSocialPlatform();
+    const contextChip = options.selectedText
+      ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>`
+      : '';
+
+    if (social) {
+      const actionButtons = social.actions.map(a =>
+        `<button class="uc-quick-action" data-action="${a}">${a}</button>`
+      ).join('');
+      return `
+        <div class="uc-msg uc-msg-assistant">
+          ${social.icon} I see you're on <strong>${social.name}</strong>. What would you like to do?
+        </div>
+        <div class="uc-quick-actions">${actionButtons}</div>
+        ${contextChip}
+      `;
+    }
+
+    return `
+      <div class="uc-msg uc-msg-assistant">
+        Hey! I'm Glass AI — your Universal Task Engine. Ask me anything or tell me what you're trying to do on this page. 🚀
+      </div>
+      ${contextChip}
+    `;
+  }
+
   // ===== Chat Panel =====
   function createChatPanel(options = {}) {
     detectHostTheme();
