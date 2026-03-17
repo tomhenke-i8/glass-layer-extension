@@ -94,7 +94,7 @@ async function triggerAutoReauth() {
 async function authFetch(url, options = {}, _retried = false) {
   const token = await getAuthToken();
   if (!token) {
-    return new Response(JSON.stringify({ error: "Not authenticated. Please log in via the Glass AI extension popup." }), {
+    return new Response(JSON.stringify({ error: "Not authenticated. Please log in via the Glass AI extension popup.", authRequired: true }), {
       status: 401,
       headers: { "Content-Type": "application/json" },
     });
