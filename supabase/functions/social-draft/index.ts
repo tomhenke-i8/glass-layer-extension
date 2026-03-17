@@ -71,8 +71,8 @@ ${source_text || "(URL provided, draft a general engagement response)"}
 
 ${user_angle ? `MY ANGLE: ${user_angle}` : "Draft a natural, engaging response."}`;
 
-    // Use Lovable AI
-    const aiResponse = await fetch("https://mmgooizxfzrexioyzqvl.supabase.co/functions/v1/proxy-ai", {
+    // Use Lovable AI gateway
+    const aiResponse = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
