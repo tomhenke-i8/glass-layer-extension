@@ -90,6 +90,69 @@ export default function EmailConnectionManager() {
     setSmtpPassword("");
   };
 
+  const handleGmailOAuth = async () => {
+    setOauthLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Please sign in first");
+        return;
+      }
+
+      const redirectUri = `${window.location.origin}/settings?gmail_callback=true`;
+
+      const { data, error } = await supabase.functions.invoke("gmail-oauth", {
+        body: { action: "authorize", redirect_uri: redirectUri },
+      });
+
+      if (error || !data?.auth_url) {
+        toast.error(data?.error || "Failed to start Gmail OAuth");
+        return;
+      }
+
+      // Open Google consent screen
+      window.location.href = data.auth_url;
+    } catch (err) {
+      console.error("Gmail OAuth error:", err);
+      toast.error("Could not connect to Gmail");
+    } finally {
+      setOauthLoading(false);
+    }
+  };
+
+  // Handle OAuth callback
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const isGmailCallback = params.get("gmail_callback") === "true" || code;
+    
+    if (code && isGmailCallback) {
+      (async () => {
+        try {
+          const { data, error } = await supabase.functions.invoke("gmail-oauth", {
+            body: {
+              action: "callback",
+              code,
+              redirect_uri: `${window.location.origin}/settings?gmail_callback=true`,
+            },
+          });
+
+          if (error || !data?.success) {
+            toast.error(data?.error || "Gmail connection failed");
+          } else {
+            toast.success(`Connected ${data.email} via Google OAuth!`);
+            fetchConnections();
+          }
+        } catch (err) {
+          console.error("Gmail callback error:", err);
+          toast.error("Failed to complete Gmail connection");
+        }
+        // Clean URL
+        window.history.replaceState({}, "", "/settings");
+      })();
+    }
+  }, []);
+
   const handleSave = async () => {
     if (!emailAddress.trim()) {
       toast.error("Email address is required");
