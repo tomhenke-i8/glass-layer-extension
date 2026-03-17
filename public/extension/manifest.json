@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glass AI",
-  "version": "0.7.1",
+  "version": "0.8.0",
   "description": "Your Window into OpenClaw Power. Simple, Safe. Actually works.",
   "permissions": ["activeTab", "storage", "scripting", "contextMenus", "alarms"],
   "action": {

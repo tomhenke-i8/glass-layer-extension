@@ -2234,22 +2234,24 @@
       ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>`
       : '';
 
+    // Social platform — show contextual quick actions
     if (social) {
       const actionButtons = social.actions.map(a =>
         `<button class="uc-quick-action" data-action="${a}">${a}</button>`
       ).join('');
       return `
         <div class="uc-msg uc-msg-assistant">
-          ${social.icon} I see you're on <strong>${social.name}</strong>. What would you like to do?
+          ${social.icon} <strong>${social.name}</strong> — What would you like to do?
         </div>
         <div class="uc-quick-actions">${actionButtons}</div>
         ${contextChip}
       `;
     }
 
+    // Normal page — clean, minimal welcome
     return `
       <div class="uc-msg uc-msg-assistant">
-        Hey! I'm Glass AI — your Universal Task Engine. Ask me anything or tell me what you're trying to do on this page. 🚀
+        What can I help you with on this page?
       </div>
       ${contextChip}
     `;
@@ -4966,7 +4968,81 @@
     }
   });
 
-})();
+  // ===== Social Compose Auto-Detection =====
+  // When on X/Twitter/LinkedIn etc., watch for the user clicking into a compose box
+  // (reply, quote, new post) and auto-open the companion with a draft-ready prompt.
+  function setupSocialComposeWatcher() {
+    const social = detectSocialPlatform();
+    if (!social) return;
+
+    // Platform-specific compose selectors
+    const COMPOSE_SELECTORS = {
+      "x.com":        '[data-testid="tweetTextarea_0"], [role="textbox"][data-testid]',
+      "twitter.com":  '[data-testid="tweetTextarea_0"], [role="textbox"][data-testid]',
+      "linkedin.com": '.ql-editor[data-placeholder], .comments-comment-box__form-container [role="textbox"]',
+      "reddit.com":   '[name="body"], .DraftEditor-root [contenteditable]',
+      "facebook.com": '[role="textbox"][contenteditable]',
+      "threads.net":  '[role="textbox"][contenteditable]',
+    };
+
+    const selector = COMPOSE_SELECTORS[social.domain];
+    if (!selector) return;
+
+    let lastFocusedCompose = null;
+
+    document.addEventListener("focusin", (e) => {
+      const compose = e.target.closest?.(selector) || (e.target.matches?.(selector) ? e.target : null);
+      if (!compose || compose === lastFocusedCompose) return;
+      lastFocusedCompose = compose;
+
+      // Grab surrounding context — the post being replied to, etc.
+      let postContext = "";
+      // On X: find the tweet text above the compose box
+      if (social.domain === "x.com" || social.domain === "twitter.com") {
+        const tweetArticle = compose.closest('div[data-testid="cellInnerDiv"]')
+          || compose.closest('[role="dialog"]')
+          || compose.closest('article');
+        if (tweetArticle) {
+          const tweetText = tweetArticle.querySelector('[data-testid="tweetText"]');
+          if (tweetText) postContext = tweetText.textContent?.trim().slice(0, 500) || "";
+        }
+      }
+      // On LinkedIn: find the post content
+      if (social.domain === "linkedin.com") {
+        const feedUpdate = compose.closest('.feed-shared-update-v2, .comments-comment-item');
+        if (feedUpdate) {
+          const postText = feedUpdate.querySelector('.feed-shared-text, .break-words');
+          if (postText) postContext = postText.textContent?.trim().slice(0, 500) || "";
+        }
+      }
+
+      // Auto-open the companion panel with a draft-ready context
+      const draftAction = compose.closest('[data-testid*="reply"]') || compose.closest('[role="dialog"]')
+        ? "Draft a reply"
+        : "Draft a post";
+
+      const prefill = postContext
+        ? `${draftAction} to this: "${postContext.slice(0, 200)}${postContext.length > 200 ? '…' : ''}"`
+        : draftAction;
+
+      // Open the panel if not already open, with the draft prefilled
+      if (!chatPanel || chatPanel.style.display === "none") {
+        createChatPanel({ prefill, selectedText: postContext });
+      } else {
+        // Panel already open — add context as a suggestion chip
+        const input = shadowRoot?.querySelector(".uc-input");
+        if (input && !input.value.trim()) {
+          input.value = prefill;
+          input.style.height = "auto";
+          input.style.height = Math.min(input.scrollHeight, 120) + "px";
+        }
+      }
+    }, true);
+  }
+
+  // Start watcher after a short delay so it doesn't interfere with page load
+  setTimeout(setupSocialComposeWatcher, 3000);
+
   function formatTimeAgo(ts) {
     const diff = Date.now() - ts;
     if (diff < 60000) return "just now";
@@ -4974,4 +5050,7 @@
     if (diff < 86400000) return `${Math.floor(diff/3600000)}h ago`;
     return `${Math.floor(diff/86400000)}d ago`;
   }
+
+})();
+
 
