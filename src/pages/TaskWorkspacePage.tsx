@@ -1194,7 +1194,7 @@ Deliver the full results now.`;
               {focusedStep !== null ? (
                 <div className="flex items-center gap-2 flex-1 min-w-0">
                   <span className="text-sm font-medium text-primary">
-                    Editing Step {focusedStep + 1}
+                    Refine Step {focusedStep + 1}
                   </span>
                   <span className="text-xs text-muted-foreground truncate">
                     {steps[focusedStep]?.slice(0, 40)}…
