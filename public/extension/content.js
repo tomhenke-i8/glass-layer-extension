@@ -39,19 +39,19 @@
         goal: window.__glassai_goal || reactiveGoal || "",
         steps: steps,
         currentStepIndex: currentStepIndex,
-        chatMessages: chatMessages.slice(-50), // cap history
+        chatMessages: chatMessages.slice(-50),
         url: window.location.href,
         title: document.title,
         savedAt: Date.now(),
         executionActive: executionActive,
       };
-      await chrome.storage.session.set({ [SESSION_KEY]: state });
-      // Notify background that this tab has an active session
+      // Content scripts can't use chrome.storage.session — use local instead
+      await chrome.storage.local.set({ [SESSION_KEY]: state });
       if (state.goal) {
         chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ACTIVE" }).catch(() => {});
       }
     } catch (e) {
-      console.warn("[Glass AI] Failed to save session state:", e);
+      // Silently ignore — storage may not be available in all contexts
     }
   }
 
