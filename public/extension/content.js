@@ -1306,8 +1306,9 @@
   async function storeCapturedValues(captures) {
     if (captures.length === 0) return;
     try {
-      const result = await chrome.storage.session.get("capturedValues");
-      const existing = result.capturedValues || [];
+      // Content scripts cannot use chrome.storage.session — use local with prefix
+      const result = await chrome.storage.local.get("glassai_capturedValues");
+      const existing = result.glassai_capturedValues || [];
       
       // Remove expired entries
       const now = Date.now();
@@ -1318,7 +1319,7 @@
       const newCaptures = captures.filter(c => !existingValues.has(c.value));
       
       const merged = [...valid, ...newCaptures].slice(-50); // cap at 50 entries
-      await chrome.storage.session.set({ capturedValues: merged });
+      await chrome.storage.local.set({ glassai_capturedValues: merged });
       
       if (newCaptures.length > 0) {
         console.log(`[Glass AI] Captured ${newCaptures.length} value(s) from this page`);
@@ -1330,8 +1331,8 @@
 
   async function getCapturedValues() {
     try {
-      const result = await chrome.storage.session.get("capturedValues");
-      const all = result.capturedValues || [];
+      const result = await chrome.storage.local.get("glassai_capturedValues");
+      const all = result.glassai_capturedValues || [];
       const now = Date.now();
       return all.filter(v => v.expiresAt > now);
     } catch (e) {

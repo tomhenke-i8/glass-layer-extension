@@ -279,9 +279,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "CHECK_VERSION") {
-    fetch(`${APP_URL}/extension/manifest.json`)
-      .then(r => r.ok ? r.json() : null)
-      .then(data => sendResponse({ latestVersion: data?.version || null }))
+    // Use the manifest bundled with the extension — no network fetch needed
+    const manifest = chrome.runtime.getManifest();
+    sendResponse({ latestVersion: manifest.version });
+    return false;
       .catch(() => sendResponse({ latestVersion: null }));
     return true;
   }
