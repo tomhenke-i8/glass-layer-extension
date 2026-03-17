@@ -4,6 +4,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Send, Bot, User, Loader2, Zap, Wand2 } from "lucide-react";
+import ChatAttachButton from "@/components/ChatAttachButton";
 import { useAgentRun } from "@/hooks/useAgentRun";
 import { useEarnedTrust } from "@/hooks/useEarnedTrust";
 import { ConsentModal } from "./ConsentModal";
