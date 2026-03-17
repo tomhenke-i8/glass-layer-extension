@@ -299,10 +299,16 @@ export default function ChatPage() {
                           </div>
                           <p className="leading-relaxed">{step.description}</p>
 
-                          {step.url && step.actionType === "navigate" && step.url.startsWith("/") && (
-                            <span className="inline-flex items-center gap-1 mt-1.5 text-primary/80 text-xs">
-                              Navigate to: {step.url}
-                            </span>
+                          {step.url && step.actionType === "navigate" && (
+                            <a
+                              href={step.url}
+                              target={step.url.startsWith("/") ? "_self" : "_blank"}
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 mt-1.5 text-primary/80 text-xs hover:text-primary underline break-all"
+                            >
+                              {step.url}
+                              {!step.url.startsWith("/") && <ExternalLink className="w-3 h-3 shrink-0" />}
+                            </a>
                           )}
 
                           {/* Actions — only on active step */}
