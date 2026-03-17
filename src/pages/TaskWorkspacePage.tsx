@@ -808,7 +808,14 @@ Deliver the full results now.`;
         animate={{ opacity: 1, y: 0 }}
         className="flex items-center gap-3"
       >
-        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5">
+        <Button variant="ghost" size="sm" onClick={() => {
+          if (prelaunchDone && !creationId) {
+            // Go back to prelaunch gate instead of navigating away
+            setPrelaunchDone(false);
+          } else {
+            navigate("/dashboard");
+          }
+        }} className="gap-1.5">
           <ArrowLeft className="w-4 h-4" /> Back
         </Button>
         <Separator orientation="vertical" className="h-5" />
