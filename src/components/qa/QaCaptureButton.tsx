@@ -63,8 +63,8 @@ export default function QaCaptureButton() {
           <ClipboardCheck className="h-4 w-4" />
           <span className="hidden sm:inline">
             {capture.session && capture.session.items.length > 0
-              ? `Review (${capture.session.items.length})`
-              : "QA Review"
+              ? `Feedback (${capture.session.items.length})`
+              : "Feedback"
             }
           </span>
         </button>

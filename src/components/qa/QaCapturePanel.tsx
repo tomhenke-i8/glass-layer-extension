@@ -98,8 +98,9 @@ export default function QaCapturePanel({
           </button>
         )}
 
-        <span className="ml-auto text-[10px] text-muted-foreground/60 tabular-nums">
-          {session.items.length} note{session.items.length !== 1 ? "s" : ""}
+        <span className="ml-auto text-[10px] text-muted-foreground/60 tabular-nums flex items-center gap-1">
+          <span className="inline-block h-1.5 w-1.5 rounded-full bg-warning animate-pulse" />
+          Draft · {session.items.length} note{session.items.length !== 1 ? "s" : ""}
         </span>
 
         <button
@@ -136,7 +137,7 @@ export default function QaCapturePanel({
               value={note}
               onChange={(e) => setNote(e.target.value)}
               onKeyDown={handleKeyDown}
-              placeholder="What did you notice here?"
+              placeholder="Add your feedback note…"
               className="min-h-[60px] max-h-[120px] resize-none text-sm bg-secondary/30 border-border/30 rounded-xl focus-visible:ring-primary/30"
               rows={2}
             />
@@ -162,13 +163,14 @@ export default function QaCapturePanel({
                 onClick={handleSubmit}
                 disabled={!note.trim() && !includeScreenshot || isCapturing}
                 className="h-8 gap-1.5 rounded-xl text-xs"
+                title="Adds to draft — click Save to persist"
               >
                 {isCapturing ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
                   <Plus className="h-3 w-3" />
                 )}
-                Capture
+                Add to Draft
               </Button>
             </div>
           </div>
@@ -197,7 +199,7 @@ export default function QaCapturePanel({
                 ) : (
                   <Save className="h-3 w-3" />
                 )}
-                Save Review
+                💾 Save & Submit
               </Button>
             </div>
           )}
