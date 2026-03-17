@@ -117,14 +117,19 @@ export default function SharedPageView() {
   };
 
   return (
-    <div className="min-h-screen relative">
+    <div className="min-h-screen relative bg-background">
       <iframe
         srcDoc={html}
         title={page.title}
         className="w-full border-0"
-        style={{ height: bannerDismissed ? "100vh" : "calc(100vh - 56px)" }}
+        style={{ minHeight: bannerDismissed ? "100vh" : "calc(100vh - 56px)" }}
         sandbox="allow-scripts allow-same-origin"
       />
+
+      {/* Feedback widget */}
+      <div className="py-10 px-4 bg-gradient-to-b from-background to-secondary/20">
+        <ReportFeedbackWidget pageId={page.id} slug={slug!} />
+      </div>
 
       {/* Product gating overlay */}
       {listing && (
