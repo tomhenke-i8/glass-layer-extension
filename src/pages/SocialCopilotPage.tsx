@@ -323,7 +323,7 @@ export default function SocialCopilotPage() {
                 ))}
               </div>
               <Input
-                placeholder="Title — e.g. 'Product Overview' or 'My LinkedIn Bio'"
+                placeholder="Title — e.g. 'My Book Review of Atomic Habits' or 'Company Overview'"
                 value={kbTitle}
                 onChange={e => setKbTitle(e.target.value)}
               />
