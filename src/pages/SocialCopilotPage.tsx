@@ -12,7 +12,7 @@ import { toast } from "@/hooks/use-toast";
 import { Copy, Send, Sparkles, Upload, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
-import usePageTitle from "@/hooks/usePageTitle";
+import { usePageTitle } from "@/hooks/usePageTitle";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
