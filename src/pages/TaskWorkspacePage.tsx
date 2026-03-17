@@ -467,8 +467,11 @@ Deliver the full results now.`;
     );
   }
 
+  const { showWalkthrough, dismiss: dismissWalkthrough } = useTaskWorkspaceWalkthrough();
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-slide-up">
+      {showWalkthrough && <TaskWorkspaceWalkthrough onDismiss={dismissWalkthrough} />}
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}

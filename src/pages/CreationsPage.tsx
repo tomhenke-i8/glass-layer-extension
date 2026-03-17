@@ -325,12 +325,12 @@ export default function CreationsPage() {
         </motion.div>
       )}
 
-      {/* "Do It For Others" teaser — Phase 2 */}
+      {/* Sell Your Creations — active marketplace */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.4 }}
-        className="rounded-2xl border border-dashed border-primary/20 bg-gradient-to-r from-primary/5 to-transparent p-5"
+        className="rounded-2xl border border-primary/20 bg-gradient-to-r from-primary/5 to-transparent p-5"
       >
         <div className="flex items-start gap-4">
           <div className="rounded-xl bg-primary/10 p-2.5 shrink-0">
@@ -338,16 +338,15 @@ export default function CreationsPage() {
           </div>
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-foreground text-sm mb-1">
-              Coming Soon: Do It For Others
+              Sell Your Creations
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Become an expert at creating pages, documents, or videos — then offer your skills to others.
-              Set your price, Glass handles the rest. You keep 75%.
+              Turn your best work into products. Package tasks, templates, or pages — set your price, Glass handles delivery. You keep 75%.
             </p>
           </div>
-          <Badge variant="secondary" className="text-[10px] shrink-0">
-            Phase 2
-          </Badge>
+          <Button variant="outline" size="sm" className="text-xs shrink-0" onClick={() => navigate("/marketplace")}>
+            Explore Marketplace
+          </Button>
         </div>
       </motion.div>
 
