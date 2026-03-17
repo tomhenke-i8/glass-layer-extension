@@ -254,11 +254,17 @@ export default function EmailConnectionManager() {
             <Mail className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
             <p className="text-sm font-medium text-foreground">No email accounts connected</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Add your Gmail, Outlook, or custom SMTP to let agents send emails.
+              Connect via Google OAuth or add your SMTP credentials manually.
             </p>
-            <Button size="sm" className="mt-3" onClick={() => setShowAdd(true)}>
-              <Plus className="h-3 w-3 mr-1" /> Connect Email
-            </Button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mt-3">
+              <Button size="sm" onClick={handleGmailOAuth} disabled={oauthLoading} className="gap-2">
+                {oauthLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Chrome className="h-3 w-3" />}
+                Connect Gmail (OAuth)
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setShowAdd(true)}>
+                <Plus className="h-3 w-3 mr-1" /> Manual SMTP
+              </Button>
+            </div>
           </CardContent>
         </Card>
       ) : (
