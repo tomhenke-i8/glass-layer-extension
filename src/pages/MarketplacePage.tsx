@@ -185,7 +185,7 @@ export default function MarketplacePage() {
           <TrendingQueries />
           
           {/* Visual task catalog from consumer library */}
-          <CatalogBrowser />
+          <CatalogBrowser searchQuery={search} />
         </TabsContent>
 
         <TabsContent value="discover">
