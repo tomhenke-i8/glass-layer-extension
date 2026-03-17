@@ -133,7 +133,7 @@ export default function ProductStudioPage() {
                 <Rocket className="h-6 w-6 text-accent" />
               </div>
               <div className="space-y-2">
-                <h3 className="text-lg font-bold text-foreground">Your Business in a Box</h3>
+                <h3 className="text-lg font-bold text-foreground">Your Revenue Engine</h3>
                 <p className="text-sm text-muted-foreground">
                   You get <strong>1 free gated campaign per month</strong> to test the waters. 
                   Create a report, send it to up to 10 prospects, and see real engagement data. 

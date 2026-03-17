@@ -59,6 +59,7 @@ import TaskWorkspacePage from "@/pages/TaskWorkspacePage";
 import PurchaseSuccessPage from "@/pages/PurchaseSuccessPage";
 import CareerIntelligencePage from "@/pages/CareerIntelligencePage";
 import SocialCopilotPage from "@/pages/SocialCopilotPage";
+import MetricsPage from "@/pages/MetricsPage";
 
 const queryClient = new QueryClient();
 
@@ -123,6 +124,7 @@ const App = () => (
               <Route path="/task-workspace" element={<ProtectedRoute><AppShell><ErrorBoundary><TaskWorkspacePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/career" element={<BrowsableRoute><AppShell><ErrorBoundary><CareerIntelligencePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
               <Route path="/social-copilot" element={<ProtectedRoute><AppShell><ErrorBoundary><SocialCopilotPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/metrics" element={<ProtectedRoute><AppShell><ErrorBoundary><MetricsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>

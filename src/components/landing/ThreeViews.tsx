@@ -13,8 +13,8 @@ const views = [
   {
     icon: Briefcase,
     name: "Professional",
-    tagline: "For business",
-    description: "Same engine, business-tuned. CRM auto-builds as your agent works. Email campaigns, booking pages, deal tracking.",
+    tagline: "For getting things done",
+    description: "Same engine, outcome-tuned. CRM auto-builds as your agent works. Email campaigns, booking pages, deal tracking.",
     color: "accent",
     features: ["Invisible CRM", "Email campaigns", "Booking & scheduling"],
   },

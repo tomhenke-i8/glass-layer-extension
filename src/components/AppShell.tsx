@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, createContext, useContext } from "react";
+import { useTrackPageView } from "@/hooks/useTrackEvent";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
@@ -62,6 +63,7 @@ const insightsNav: NavItemData[] = [
   { to: "/reports", icon: FileText, label: "Reports" },
   { to: "/agent/ops", icon: BarChart3, label: "Agent Ops" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
+  { to: "/metrics", icon: Activity, label: "Metrics" },
   { to: "/achievements", icon: Trophy, label: "Milestones" },
 ];
 
@@ -194,6 +196,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return stored === "true";
   });
   useAchievementCelebration();
+  useTrackPageView();
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
   const [gatedFeature, setGatedFeature] = useState<string | null>(null);

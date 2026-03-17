@@ -191,8 +191,8 @@ function RoleStep({ value, onChange }: { value: string; onChange: (v: "individua
     {
       id: "company_admin" as const,
       icon: Building2,
-      title: "Setting up for my company",
-      description: "Company presence — brand materials, team management, and custom workflows.",
+      title: "Setting up for my organization",
+      description: "Shared workspace — brand materials, team management, and custom workflows.",
     },
   ];
 
@@ -281,7 +281,7 @@ function BrandImportStep() {
         <h2 className="text-xl font-bold text-foreground">Import Your Brand</h2>
         <p className="text-sm text-muted-foreground mt-1">
           Glass AI can use your brand materials for emails, proposals, and outreach.
-          This makes every AI-generated output look like it came from your company.
+          This makes every AI-generated output match your style.
         </p>
       </div>
       <div className="grid grid-cols-2 gap-3">
