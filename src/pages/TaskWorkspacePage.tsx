@@ -5,15 +5,24 @@
  * and a chat panel on the right for the user to adjust the task before running it.
  * Each suggestion card opens its own isolated workspace session.
  */
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
   Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
   Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap, Maximize2,
-  ExternalLink, Share2, ArrowRight
+  ExternalLink, Share2, ArrowRight, Plus, ArrowDown, ArrowUp, Link2
 } from "lucide-react";
+import {
+  DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
+  type DragEndEvent
+} from "@dnd-kit/core";
+import {
+  arrayMove, SortableContext, sortableKeyboardCoordinates, useSortable,
+  verticalListSortingStrategy
+} from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
@@ -321,6 +330,124 @@ function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; co
   return { taskData: null, consumerTask: null };
 }
 
+// ─── SortableStep component for drag-and-drop reordering ───
+interface SortableStepProps {
+  id: string;
+  index: number;
+  step: string;
+  isEditing: boolean;
+  editValue: string;
+  isFocused: boolean;
+  isAuto: boolean;
+  onEditChange: (v: string) => void;
+  onSaveEdit: () => void;
+  onStartEdit: () => void;
+  onRemove: () => void;
+  onToggleFocus: () => void;
+  onToggleAuto: () => void;
+  onExpand: () => void;
+  onInsertAbove: () => void;
+  onInsertBelow: () => void;
+  onClick: () => void;
+}
+
+function SortableStep({
+  id, index, step, isEditing, editValue, isFocused, isAuto,
+  onEditChange, onSaveEdit, onStartEdit, onRemove, onToggleFocus,
+  onToggleAuto, onExpand, onInsertAbove, onInsertBelow, onClick,
+}: SortableStepProps) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id });
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  return (
+    <motion.div
+      ref={setNodeRef}
+      style={style}
+      layout
+      initial={{ opacity: 0, y: 5 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, x: -20 }}
+      transition={{ delay: index * 0.05 }}
+      className={`group relative flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
+        isFocused
+          ? "border-primary bg-primary/5 ring-1 ring-primary/20"
+          : "border-border/50 bg-background/50 hover:border-primary/20"
+      }`}
+      onClick={onClick}
+    >
+      <div className="flex items-center gap-2 shrink-0 pt-0.5">
+        <div {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing">
+          <GripVertical className="w-3 h-3 text-muted-foreground/50 hover:text-muted-foreground transition-opacity" />
+        </div>
+        <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
+          isFocused ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
+        }`}>
+          {index + 1}
+        </div>
+      </div>
+
+      {isEditing ? (
+        <div className="flex-1 flex gap-2" onClick={(e) => e.stopPropagation()}>
+          <input
+            value={editValue}
+            onChange={(e) => onEditChange(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && onSaveEdit()}
+            className="flex-1 text-sm bg-transparent border-b border-primary/30 outline-none text-foreground"
+            autoFocus
+          />
+          <Button size="sm" variant="ghost" onClick={onSaveEdit} className="h-6 px-2 text-xs">
+            Save
+          </Button>
+        </div>
+      ) : (
+        <div className="flex-1 flex items-start justify-between gap-2">
+          <span className="text-sm text-foreground/90 leading-relaxed line-clamp-3">{step}</span>
+          <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
+            {step.length > 120 && (
+              <button onClick={onExpand} className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100" title="View full step">
+                <Maximize2 className="w-3 h-3" />
+              </button>
+            )}
+            <div className="flex flex-col gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity">
+              <button onClick={onInsertAbove} className="p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Insert step above">
+                <ArrowUp className="w-2.5 h-2.5" />
+              </button>
+              <button onClick={onInsertBelow} className="p-0.5 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors" title="Insert step below">
+                <ArrowDown className="w-2.5 h-2.5" />
+              </button>
+            </div>
+            <div className="flex items-center gap-1" title={isAuto ? "Auto — will run automatically" : "Manual — requires your approval"}>
+              <Zap className={`w-3 h-3 transition-colors ${isAuto ? "text-primary" : "text-muted-foreground/40"}`} />
+              <Switch checked={isAuto} onCheckedChange={onToggleAuto} className="h-4 w-8" />
+            </div>
+            <div className="w-px h-4 bg-border/50" />
+            <button
+              onClick={onToggleFocus}
+              className={`p-1 rounded transition-colors ${
+                isFocused ? "bg-primary/20 text-primary" : "opacity-0 group-hover:opacity-100 hover:bg-primary/10 text-muted-foreground hover:text-primary"
+              }`}
+              title={isFocused ? "Unfocus this step" : "Refine this step"}
+            >
+              <MessageCircle className="w-3 h-3" />
+            </button>
+            <button onClick={onStartEdit} className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100">
+              <Pencil className="w-3 h-3" />
+            </button>
+            <button onClick={onRemove} className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100">
+              ×
+            </button>
+          </div>
+        </div>
+      )}
+    </motion.div>
+  );
+}
+
 export default function TaskWorkspacePage() {
   const [searchParams] = useSearchParams();
   const navigate = useNavigate();
@@ -600,6 +727,22 @@ IMPORTANT: Return ONLY a JSON array of strings, nothing else.`;
 
   const removeStep = (index: number) => {
     setSteps(prev => prev.filter((_, i) => i !== index));
+    if (focusedStep === index) setFocusedStep(null);
+  };
+
+  const insertStep = (atIndex: number) => {
+    setSteps(prev => {
+      const updated = [...prev];
+      updated.splice(atIndex, 0, "New step — click to edit");
+      return updated;
+    });
+    setAutoSteps(prev => {
+      const updated = [...prev];
+      updated.splice(atIndex, 0, true);
+      return updated;
+    });
+    setEditingStep(atIndex);
+    setEditValue("New step — click to edit");
   };
 
   const addStep = () => {
@@ -619,6 +762,40 @@ IMPORTANT: Return ONLY a JSON array of strings, nothing else.`;
       updated[index] = !updated[index];
       return updated;
     });
+  };
+
+  // DnD sensors and handler
+  const dndSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  // Stable step IDs for drag-and-drop
+  const stepIdList = steps.map((_, i) => `step-${i}`);
+
+  const handleDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = stepIdList.indexOf(active.id as string);
+    const newIndex = stepIdList.indexOf(over.id as string);
+    if (oldIndex === -1 || newIndex === -1) return;
+    setSteps(prev => arrayMove(prev, oldIndex, newIndex));
+    setAutoSteps(prev => arrayMove(prev, oldIndex, newIndex));
+    if (focusedStep === oldIndex) setFocusedStep(newIndex);
+  }, [stepIdList, focusedStep]);
+
+  const handleStepFocus = (index: number) => {
+    if (focusedStep === index) {
+      setFocusedStep(null);
+      return;
+    }
+    setFocusedStep(index);
+    // Add a scoped message when entering step focus mode
+    setMessages(prev => [...prev, {
+      id: `focus-${Date.now()}`,
+      role: "assistant",
+      content: `🔍 **Refining Step ${index + 1}:** "${steps[index]}"\n\nTell me how you want this step to work differently. I'll update it when you're happy.`,
+    }]);
   };
 
   useEffect(() => {
@@ -931,107 +1108,48 @@ Deliver the full results now.`;
               </Badge>
             </div>
 
-            <div className="space-y-2">
-              <AnimatePresence mode="popLayout">
-                {steps.map((step, i) => (
-                  <motion.div
-                    key={`${i}-${step.slice(0, 20)}`}
-                    layout
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, x: -20 }}
-                    transition={{ delay: i * 0.05 }}
-                    className={`group flex items-start gap-3 p-3 rounded-xl border transition-all cursor-pointer ${
-                      focusedStep === i
-                        ? "border-primary bg-primary/5 ring-1 ring-primary/20"
-                        : "border-border/50 bg-background/50 hover:border-primary/20"
-                    }`}
-                    onClick={() => {
-                      if (steps[i].length > 120) {
-                        setExpandedStepIndex(i);
-                      } else if (focusedStep === i) {
-                        setFocusedStep(null);
-                      } else {
-                        setFocusedStep(i);
-                      }
-                    }}
-                  >
-                    <div className="flex items-center gap-2 shrink-0 pt-0.5">
-                      <GripVertical className="w-3 h-3 text-muted-foreground/30 opacity-0 group-hover:opacity-100 transition-opacity" />
-                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-colors ${
-                        focusedStep === i ? "bg-primary text-primary-foreground" : "bg-primary/10 text-primary"
-                      }`}>
-                        {i + 1}
-                      </div>
-                    </div>
-
-                    {editingStep === i ? (
-                      <div className="flex-1 flex gap-2" onClick={(e) => e.stopPropagation()}>
-                        <input
-                          value={editValue}
-                          onChange={(e) => setEditValue(e.target.value)}
-                          onKeyDown={(e) => e.key === "Enter" && saveStepEdit()}
-                          className="flex-1 text-sm bg-transparent border-b border-primary/30 outline-none text-foreground"
-                          autoFocus
-                        />
-                        <Button size="sm" variant="ghost" onClick={saveStepEdit} className="h-6 px-2 text-xs">
-                          Save
-                        </Button>
-                      </div>
-                    ) : (
-                      <div className="flex-1 flex items-start justify-between gap-2">
-                        <span className="text-sm text-foreground/90 leading-relaxed line-clamp-3">{step}</span>
-                        <div className="flex items-center gap-2 shrink-0" onClick={(e) => e.stopPropagation()}>
-                          {step.length > 120 && (
-                            <button
-                              onClick={() => setExpandedStepIndex(i)}
-                              className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
-                              title="View full step"
-                            >
-                              <Maximize2 className="w-3 h-3" />
-                            </button>
-                          )}
-                          <div className="flex items-center gap-1" title={autoSteps[i] ? "Auto — will run automatically" : "Manual — requires your approval"}>
-                            <Zap className={`w-3 h-3 transition-colors ${autoSteps[i] ? "text-primary" : "text-muted-foreground/40"}`} />
-                            <Switch
-                              checked={autoSteps[i] ?? false}
-                              onCheckedChange={() => toggleAutoStep(i)}
-                              className="h-4 w-8"
-                            />
-                          </div>
-                          <div className="w-px h-4 bg-border/50" />
-                          <button
-                            onClick={() => {
-                              setFocusedStep(focusedStep === i ? null : i);
-                            }}
-                            className={`p-1 rounded transition-colors ${
-                              focusedStep === i
-                                ? "bg-primary/20 text-primary"
-                                : "opacity-0 group-hover:opacity-100 hover:bg-primary/10 text-muted-foreground hover:text-primary"
-                            }`}
-                            title={focusedStep === i ? "Unfocus this step" : "Chat about this step"}
-                          >
-                            <MessageCircle className="w-3 h-3" />
-                          </button>
-                          <button
-                            onClick={() => handleEditStep(i)}
-                            className="p-1 rounded hover:bg-primary/10 text-muted-foreground hover:text-primary transition-colors opacity-0 group-hover:opacity-100"
-                          >
-                            <Pencil className="w-3 h-3" />
-                          </button>
-                          <button
-                            onClick={() => removeStep(i)}
-                            className="p-1 rounded hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors opacity-0 group-hover:opacity-100"
-                          >
-                            ×
-                          </button>
-                        </div>
-                      </div>
-                    )}
-                  </motion.div>
-                ))}
-              </AnimatePresence>
-            </div>
+            <DndContext
+              sensors={dndSensors}
+              collisionDetection={closestCenter}
+              onDragEnd={handleDragEnd}
+            >
+              <SortableContext items={stepIdList} strategy={verticalListSortingStrategy}>
+                <div className="space-y-2">
+                  <AnimatePresence mode="popLayout">
+                    {steps.map((step, i) => (
+                      <SortableStep
+                        key={stepIdList[i]}
+                        id={stepIdList[i]}
+                        index={i}
+                        step={step}
+                        isEditing={editingStep === i}
+                        editValue={editValue}
+                        isFocused={focusedStep === i}
+                        isAuto={autoSteps[i] ?? false}
+                        onEditChange={setEditValue}
+                        onSaveEdit={saveStepEdit}
+                        onStartEdit={() => handleEditStep(i)}
+                        onRemove={() => removeStep(i)}
+                        onToggleFocus={() => handleStepFocus(i)}
+                        onToggleAuto={() => toggleAutoStep(i)}
+                        onExpand={() => setExpandedStepIndex(i)}
+                        onInsertAbove={() => insertStep(i)}
+                        onInsertBelow={() => insertStep(i + 1)}
+                        onClick={() => {
+                          if (steps[i].length > 120) {
+                            setExpandedStepIndex(i);
+                          } else if (focusedStep === i) {
+                            setFocusedStep(null);
+                          } else {
+                            handleStepFocus(i);
+                          }
+                        }}
+                      />
+                    ))}
+                  </AnimatePresence>
+                </div>
+              </SortableContext>
+            </DndContext>
 
             <Button
               variant="ghost"
@@ -1039,7 +1157,7 @@ Deliver the full results now.`;
               onClick={addStep}
               className="mt-3 w-full text-xs text-muted-foreground hover:text-foreground gap-1"
             >
-              + Add a step
+              <Plus className="w-3 h-3" /> Add a step
             </Button>
           </div>
 
@@ -1075,7 +1193,7 @@ Deliver the full results now.`;
               {focusedStep !== null ? (
                 <div className="flex items-center gap-2 flex-1 min-w-0">
                   <span className="text-sm font-medium text-primary">
-                    Editing Step {focusedStep + 1}
+                    Refine Step {focusedStep + 1}
                   </span>
                   <span className="text-xs text-muted-foreground truncate">
                     {steps[focusedStep]?.slice(0, 40)}…
@@ -1091,7 +1209,7 @@ Deliver the full results now.`;
               ) : (
                 <>
                   <span className="text-sm font-medium text-foreground">Adjust this task</span>
-                  <Badge variant="outline" className="text-[10px] ml-auto">Click a step to focus</Badge>
+                  <Badge variant="outline" className="text-[10px] ml-auto">Click a step to refine it</Badge>
                 </>
               )}
             </div>
@@ -1250,8 +1368,11 @@ Deliver the full results now.`;
           {followUpSuggestions.length > 0 && (
             <div className="space-y-3">
               <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-primary" /> What to do next
+                <Link2 className="w-4 h-4 text-primary" /> Chain a follow-up task
               </h3>
+              <p className="text-xs text-muted-foreground">
+                Continue the workflow by adding a related task. Your outputs carry forward automatically.
+              </p>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {followUpSuggestions.map((task) => {
                   const Icon = resolveIcon(task.icon);
@@ -1271,7 +1392,7 @@ Deliver the full results now.`;
                         </div>
                       </div>
                       <div className="flex items-center gap-1 mt-3 text-xs text-primary font-medium">
-                        Start this task <ChevronRight className="w-3 h-3" />
+                        Chain this task <ChevronRight className="w-3 h-3" />
                       </div>
                     </Link>
                   );
@@ -1314,7 +1435,7 @@ Deliver the full results now.`;
                 setExpandedStepIndex(null);
               }
             }}>
-              <MessageCircle className="w-3 h-3 mr-1.5" /> Chat about this
+              <MessageCircle className="w-3 h-3 mr-1.5" /> Refine this step
             </Button>
           </div>
         </DialogContent>

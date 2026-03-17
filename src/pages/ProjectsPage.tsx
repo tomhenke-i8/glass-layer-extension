@@ -2,7 +2,8 @@ import { useState, useMemo } from "react";
 import { motion } from "framer-motion";
 import {
   FolderKanban, Search, Plus, ChevronRight, Globe, FileText,
-  Megaphone, Bot, BarChart3, Clock, ExternalLink, Eye
+  Megaphone, Bot, BarChart3, Clock, ExternalLink, Eye, ArrowLeft,
+  CheckCircle2, XCircle, Loader2, Share2, Mail, Users, Activity
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -10,13 +11,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Separator } from "@/components/ui/separator";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
+import { toast } from "sonner";
 
 type ProjectType = "all" | "campaigns" | "reports" | "agent-runs" | "creations" | "micro-sites";
 
@@ -41,6 +43,13 @@ const TYPE_META: Record<string, { icon: React.ElementType; color: string; label:
   "micro-sites": { icon: Globe, color: "text-pink-400", label: "Micro-Site" },
 };
 
+const statusIcon = (s: string) => {
+  if (["completed", "published", "active"].includes(s)) return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />;
+  if (["running", "in_progress", "warming"].includes(s)) return <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin" />;
+  if (["failed", "error"].includes(s)) return <XCircle className="w-3.5 h-3.5 text-destructive" />;
+  return <Clock className="w-3.5 h-3.5 text-muted-foreground" />;
+};
+
 export default function ProjectsPage() {
   usePageTitle("Projects");
   const { user } = useAuth();
@@ -55,7 +64,7 @@ export default function ProjectsPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("email_campaigns")
-        .select("id, name, status, created_at, updated_at, total_leads, campaign_type")
+        .select("id, name, status, created_at, updated_at, total_leads, campaign_type, emails_sent, emails_opened, emails_replied, leads_booked, leads_cooled, autonomy_mode")
         .eq("user_id", user!.id)
         .order("updated_at", { ascending: false });
       return data || [];
@@ -68,7 +77,7 @@ export default function ProjectsPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("creator_reports")
-        .select("id, influencer_name, status, created_at, updated_at, platform, tier, report_markdown, shared_page_slug, batch_id")
+        .select("id, influencer_name, status, created_at, updated_at, platform, tier, report_markdown, shared_page_slug, batch_id, category, subscribers")
         .eq("user_id", user!.id)
         .order("updated_at", { ascending: false });
       return data || [];
@@ -81,7 +90,7 @@ export default function ProjectsPage() {
     queryFn: async () => {
       const { data } = await supabase
         .from("agent_runs")
-        .select("id, goal, status, created_at, updated_at, total_steps, current_step")
+        .select("id, goal, status, created_at, updated_at, total_steps, current_step, execution_mode, error_message")
         .eq("user_id", user!.id)
         .order("updated_at", { ascending: false })
         .limit(50);
@@ -176,11 +185,209 @@ export default function ProjectsPage() {
     new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
   const statusColor = (s: string) => {
-    if (["completed", "published", "active"].includes(s)) return "default";
-    if (["running", "in_progress", "warming"].includes(s)) return "secondary";
-    return "outline";
+    if (["completed", "published", "active"].includes(s)) return "default" as const;
+    if (["running", "in_progress", "warming"].includes(s)) return "secondary" as const;
+    return "outline" as const;
   };
 
+  // ═══ PROJECT DETAIL VIEW (Command Center) ═══
+  if (selectedProject) {
+    const meta = TYPE_META[selectedProject.type] || TYPE_META.creations;
+    const Icon = meta.icon;
+    const d = selectedProject.details || {};
+
+    return (
+      <div className="space-y-6 animate-slide-up max-w-5xl mx-auto">
+        {/* Back + Header */}
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex items-center gap-3">
+          <Button variant="ghost" size="sm" onClick={() => setSelectedProject(null)} className="gap-1.5">
+            <ArrowLeft className="w-4 h-4" /> Projects
+          </Button>
+          <Separator orientation="vertical" className="h-5" />
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2">
+              <Icon className={`w-5 h-5 ${meta.color}`} />
+              <h1 className="text-xl font-bold text-foreground truncate">{selectedProject.name}</h1>
+              <Badge variant={statusColor(selectedProject.status)} className="text-[10px] shrink-0 gap-1">
+                {statusIcon(selectedProject.status)} {selectedProject.status}
+              </Badge>
+            </div>
+            <p className="text-xs text-muted-foreground mt-0.5">{meta.label} • Created {formatDate(selectedProject.created_at)}</p>
+          </div>
+          <div className="flex gap-2 shrink-0">
+            {selectedProject.previewUrl && (
+              <Button variant="outline" size="sm" className="gap-1.5" onClick={() => window.open(selectedProject.previewUrl, "_blank")}>
+                <ExternalLink className="w-3.5 h-3.5" /> Open Live
+              </Button>
+            )}
+            {selectedProject.markdown && (
+              <Button size="sm" className="gap-1.5" onClick={() => {
+                navigator.clipboard.writeText(selectedProject.markdown || "");
+                toast.success("Copied to clipboard");
+              }}>
+                <Share2 className="w-3.5 h-3.5" /> Copy
+              </Button>
+            )}
+          </div>
+        </motion.div>
+
+        {/* Stats Cards — campaign-specific metrics */}
+        {selectedProject.type === "campaigns" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: "Emails Sent", value: d.emails_sent ?? 0, icon: Mail },
+              { label: "Opened", value: d.emails_opened ?? 0, icon: Eye },
+              { label: "Replied", value: d.emails_replied ?? 0, icon: Activity },
+              { label: "Meetings Booked", value: d.leads_booked ?? 0, icon: Users },
+            ].map((stat) => (
+              <Card key={stat.label}>
+                <CardContent className="p-4 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <stat.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-bold text-foreground">{stat.value}</p>
+                    <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Stats Cards — agent run metrics */}
+        {selectedProject.type === "agent-runs" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            {[
+              { label: "Steps Completed", value: `${d.current_step ?? 0} / ${d.total_steps ?? 0}`, icon: CheckCircle2 },
+              { label: "Execution Mode", value: d.execution_mode || "standard", icon: Bot },
+              { label: "Last Updated", value: formatDate(selectedProject.updated_at), icon: Clock },
+            ].map((stat) => (
+              <Card key={stat.label}>
+                <CardContent className="p-4 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <stat.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-lg font-bold text-foreground">{stat.value}</p>
+                    <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Stats Cards — report metrics */}
+        {selectedProject.type === "reports" && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.05 }} className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {[
+              { label: "Platform", value: d.platform || "—", icon: Globe },
+              { label: "Tier", value: d.tier || "—", icon: BarChart3 },
+              { label: "Category", value: d.category || "—", icon: FileText },
+              { label: "Subscribers", value: d.subscribers || "—", icon: Users },
+            ].map((stat) => (
+              <Card key={stat.label}>
+                <CardContent className="p-4 flex items-center gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center">
+                    <stat.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-bold text-foreground">{stat.value}</p>
+                    <p className="text-[10px] text-muted-foreground">{stat.label}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </motion.div>
+        )}
+
+        {/* Task Configuration / Details */}
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
+          <Card>
+            <CardContent className="p-5 space-y-4">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <BarChart3 className="w-4 h-4 text-primary" /> Project Details
+              </h3>
+              <div className="grid grid-cols-2 gap-4 text-sm">
+                <div><span className="text-muted-foreground">Created:</span> <span className="text-foreground ml-2">{formatDate(selectedProject.created_at)}</span></div>
+                <div><span className="text-muted-foreground">Updated:</span> <span className="text-foreground ml-2">{formatDate(selectedProject.updated_at)}</span></div>
+                <div><span className="text-muted-foreground">Type:</span> <span className="text-foreground ml-2">{meta.label}</span></div>
+                <div><span className="text-muted-foreground">Status:</span> <span className="text-foreground ml-2 capitalize">{selectedProject.status}</span></div>
+                {selectedProject.type === "campaigns" && (
+                  <>
+                    <div><span className="text-muted-foreground">Total Leads:</span> <span className="text-foreground ml-2">{d.total_leads ?? 0}</span></div>
+                    <div><span className="text-muted-foreground">Autonomy:</span> <span className="text-foreground ml-2 capitalize">{d.autonomy_mode || "copilot"}</span></div>
+                  </>
+                )}
+                {d.error_message && (
+                  <div className="col-span-2"><span className="text-destructive">Error:</span> <span className="text-foreground ml-2">{d.error_message}</span></div>
+                )}
+              </div>
+            </CardContent>
+          </Card>
+        </motion.div>
+
+        {/* Deliverable / Content */}
+        {selectedProject.markdown && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+            <Card className="border-primary/20">
+              <CardContent className="p-5 space-y-3">
+                <div className="flex items-center justify-between">
+                  <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                    <FileText className="w-4 h-4 text-primary" /> Deliverable
+                  </h3>
+                  <Button variant="outline" size="sm" className="gap-1.5 text-xs" onClick={() => {
+                    navigator.clipboard.writeText(selectedProject.markdown || "");
+                    toast.success("Report copied");
+                  }}>
+                    <Share2 className="w-3 h-3" /> Copy
+                  </Button>
+                </div>
+                <ScrollArea className="max-h-[500px]">
+                  <div className="prose prose-sm dark:prose-invert max-w-none rounded-xl border border-border bg-background/50 p-5">
+                    <ReactMarkdown>{selectedProject.markdown}</ReactMarkdown>
+                  </div>
+                </ScrollArea>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Raw details for non-report types without markdown */}
+        {!selectedProject.markdown && selectedProject.details && (
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 }}>
+            <Card>
+              <CardContent className="p-5">
+                <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-primary" /> Raw Data
+                </h3>
+                <pre className="text-xs text-muted-foreground bg-muted/30 rounded-xl p-4 font-mono whitespace-pre-wrap max-h-60 overflow-auto">
+                  {JSON.stringify(selectedProject.details, null, 2)}
+                </pre>
+              </CardContent>
+            </Card>
+          </motion.div>
+        )}
+
+        {/* Actions */}
+        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }} className="flex gap-3">
+          {selectedProject.type === "creations" && (
+            <Button variant="outline" className="gap-2" onClick={() => navigate(`/task-workspace?creation=${selectedProject.id}`)}>
+              <Bot className="w-4 h-4" /> Edit / Continue
+            </Button>
+          )}
+          {selectedProject.previewUrl && (
+            <Button variant="outline" className="gap-2" onClick={() => window.open(selectedProject.previewUrl, "_blank")}>
+              <Eye className="w-4 h-4" /> View Published
+            </Button>
+          )}
+        </motion.div>
+      </div>
+    );
+  }
+
+  // ═══ PROJECT LIST VIEW ═══
   return (
     <div className="space-y-6 animate-slide-up max-w-5xl mx-auto">
       {/* Header */}
@@ -193,7 +400,7 @@ export default function ProjectsPage() {
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Projects</h1>
           </div>
           <p className="text-muted-foreground text-sm mt-1">
-            Every campaign, report, agent run, creation, and micro-site — all in one place.
+            Your command center — campaigns, reports, agent runs, creations, and micro-sites.
           </p>
         </div>
         <Button onClick={() => navigate("/task-workspace")} className="gap-2">
@@ -221,15 +428,15 @@ export default function ProjectsPage() {
       {/* Stats row */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {(["campaigns", "reports", "agent-runs", "creations", "micro-sites"] as const).map(type => {
-          const meta = TYPE_META[type];
-          const Icon = meta.icon;
+          const m = TYPE_META[type];
+          const TypeIcon = m.icon;
           return (
             <Card key={type} className="cursor-pointer hover:border-primary/30 transition-colors" onClick={() => setTypeFilter(type)}>
               <CardContent className="p-3 flex items-center gap-3">
-                <Icon className={`h-5 w-5 ${meta.color}`} />
+                <TypeIcon className={`h-5 w-5 ${m.color}`} />
                 <div>
                   <p className="text-lg font-bold text-foreground">{counts[type] || 0}</p>
-                  <p className="text-[10px] text-muted-foreground">{meta.label}s</p>
+                  <p className="text-[10px] text-muted-foreground">{m.label}s</p>
                 </div>
               </CardContent>
             </Card>
@@ -241,8 +448,8 @@ export default function ProjectsPage() {
       {filtered.length > 0 ? (
         <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.15 }} className="space-y-2">
           {filtered.map((project, i) => {
-            const meta = TYPE_META[project.type] || TYPE_META.creations;
-            const Icon = meta.icon;
+            const m = TYPE_META[project.type] || TYPE_META.creations;
+            const PIcon = m.icon;
             return (
               <motion.div key={`${project.type}-${project.id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.03 }}>
                 <Card
@@ -250,17 +457,19 @@ export default function ProjectsPage() {
                   onClick={() => setSelectedProject(project)}
                 >
                   <CardContent className="p-4 flex items-center gap-4">
-                    <div className={`h-10 w-10 rounded-xl bg-card flex items-center justify-center border border-border/50 shrink-0`}>
-                      <Icon className={`h-5 w-5 ${meta.color}`} />
+                    <div className="h-10 w-10 rounded-xl bg-card flex items-center justify-center border border-border/50 shrink-0">
+                      <PIcon className={`h-5 w-5 ${m.color}`} />
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-0.5">
                         <h3 className="font-semibold text-sm text-foreground truncate">{project.name}</h3>
-                        <Badge variant={statusColor(project.status)} className="text-[10px] shrink-0">{project.status}</Badge>
+                        <Badge variant={statusColor(project.status)} className="text-[10px] shrink-0 gap-1">
+                          {statusIcon(project.status)} {project.status}
+                        </Badge>
                       </div>
                       <p className="text-xs text-muted-foreground flex items-center gap-3">
                         <span className="flex items-center gap-1"><Clock className="h-3 w-3" />{formatDate(project.updated_at)}</span>
-                        <span>{meta.label}</span>
+                        <span>{m.label}</span>
                         {project.artifactCount > 0 && <span>{project.artifactCount} {project.type === "reports" ? "doc" : project.type === "campaigns" ? "leads" : "items"}</span>}
                       </p>
                     </div>
@@ -299,66 +508,6 @@ export default function ProjectsPage() {
           )}
         </motion.div>
       )}
-
-      {/* Project Detail Dialog */}
-      <Dialog open={!!selectedProject} onOpenChange={open => !open && setSelectedProject(null)}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-hidden flex flex-col">
-          {selectedProject && (
-            <>
-              <DialogHeader>
-                <div className="flex items-center gap-3">
-                  {(() => { const M = TYPE_META[selectedProject.type] || TYPE_META.creations; return <M.icon className={`h-5 w-5 ${M.color}`} />; })()}
-                  <DialogTitle className="text-lg">{selectedProject.name}</DialogTitle>
-                  <Badge variant={statusColor(selectedProject.status)} className="text-[10px]">{selectedProject.status}</Badge>
-                </div>
-              </DialogHeader>
-              <ScrollArea className="flex-1 pr-4">
-                <div className="space-y-4 py-2">
-                  {/* Metadata */}
-                  <div className="grid grid-cols-2 gap-3 text-sm">
-                    <div><span className="text-muted-foreground">Created:</span> <span className="text-foreground">{formatDate(selectedProject.created_at)}</span></div>
-                    <div><span className="text-muted-foreground">Updated:</span> <span className="text-foreground">{formatDate(selectedProject.updated_at)}</span></div>
-                    <div><span className="text-muted-foreground">Type:</span> <span className="text-foreground">{TYPE_META[selectedProject.type]?.label}</span></div>
-                    {selectedProject.previewUrl && (
-                      <div>
-                        <a href={selectedProject.previewUrl} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline flex items-center gap-1">
-                          <ExternalLink className="h-3 w-3" /> View Live
-                        </a>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Report markdown content */}
-                  {selectedProject.markdown && (
-                    <div className="prose prose-invert prose-sm max-w-none border border-border/50 rounded-xl p-4 bg-card">
-                      <ReactMarkdown>{selectedProject.markdown}</ReactMarkdown>
-                    </div>
-                  )}
-
-                  {/* Raw details fallback */}
-                  {!selectedProject.markdown && selectedProject.details && (
-                    <div className="text-xs text-muted-foreground bg-muted/30 rounded-xl p-4 font-mono whitespace-pre-wrap max-h-60 overflow-auto">
-                      {JSON.stringify(selectedProject.details, null, 2)}
-                    </div>
-                  )}
-                </div>
-              </ScrollArea>
-              <div className="flex gap-2 pt-3 border-t border-border">
-                {selectedProject.previewUrl && (
-                  <Button variant="outline" size="sm" className="gap-2" onClick={() => window.open(selectedProject.previewUrl, "_blank")}>
-                    <Eye className="h-3.5 w-3.5" /> Open
-                  </Button>
-                )}
-                {selectedProject.type === "reports" && (
-                  <Button size="sm" className="gap-2" onClick={() => { navigator.clipboard.writeText(selectedProject.markdown || ""); }}>
-                    Copy Report
-                  </Button>
-                )}
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
