@@ -89,7 +89,7 @@ const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
     coCreationTemplateId: "event",
   },
   {
-    icon: Camera,
+    icon: Camera, iconName: "Camera",
     title: "Photo Album",
     description: "Create a shareable photo gallery for any occasion. Upload, arrange, share a link.",
     action: "Create a photo album page I can share with family and friends",
