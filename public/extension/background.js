@@ -737,7 +737,13 @@ async function planSteps(goal, domData) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
   });
-  if (!resp.ok) throw new Error(`API error: ${resp.status}`);
+  if (!resp.ok) {
+    if (resp.status === 401) {
+      const errData = await resp.json().catch(() => ({}));
+      return { error: errData.error || "Not authenticated. Please log in via the Glass AI extension popup.", authRequired: true };
+    }
+    throw new Error(`API error: ${resp.status}`);
+  }
   const data = await resp.json();
 
   const validated = await watchdogValidate(goal, data);
