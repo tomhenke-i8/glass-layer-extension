@@ -10,6 +10,8 @@ import { cn } from "@/lib/utils";
  * Floating QA Capture button + panel.
  * Renders a small pill in the bottom-right that expands into the capture panel.
  */
+
+
 export default function QaCaptureButton() {
   const { user } = useAuth();
   const [panelOpen, setPanelOpen] = useState(false);
@@ -34,9 +36,15 @@ export default function QaCaptureButton() {
     }
   };
 
-  const handleSave = async () => {
+  const handleSaveAndFinish = async () => {
     await capture.saveSession();
     setPanelOpen(false);
+  };
+
+  const handleSaveAndContinue = async () => {
+    await capture.saveSession();
+    // Immediately start a new session to keep capturing
+    capture.startSession();
   };
 
   const handleDiscard = () => {
@@ -79,7 +87,8 @@ export default function QaCaptureButton() {
             isSaving={capture.isSaving}
             onAddItem={capture.addItem}
             onRemoveItem={capture.removeItem}
-            onSave={handleSave}
+            onSave={handleSaveAndFinish}
+            onSaveAndContinue={handleSaveAndContinue}
             onDiscard={handleDiscard}
             onUpdateTitle={(title) =>
               capture.setSession((prev) => (prev ? { ...prev, title } : prev))

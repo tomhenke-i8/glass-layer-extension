@@ -18,6 +18,7 @@ interface QaCapturePanelProps {
   onAddItem: (note: string, includeScreenshot: boolean) => void;
   onRemoveItem: (index: number) => void;
   onSave: () => void;
+  onSaveAndContinue?: () => void;
   onDiscard: () => void;
   onUpdateTitle: (title: string) => void;
   onClose: () => void;
@@ -30,6 +31,7 @@ export default function QaCapturePanel({
   onAddItem,
   onRemoveItem,
   onSave,
+  onSaveAndContinue,
   onDiscard,
   onUpdateTitle,
   onClose,
@@ -190,16 +192,33 @@ export default function QaCapturePanel({
               <div className="flex-1" />
               <Button
                 size="sm"
-                onClick={onSave}
+                variant="outline"
+                onClick={onSaveAndContinue || onSave}
                 disabled={isSaving}
-                className="h-7 text-[11px] gap-1.5 rounded-xl bg-primary hover:bg-primary/90"
+                className="h-7 text-[11px] gap-1.5 rounded-xl"
+                title="Save current notes and continue adding more"
               >
                 {isSaving ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
                   <Save className="h-3 w-3" />
                 )}
-                💾 Save & Submit
+                Save & Continue
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => { onSave(); }}
+                disabled={isSaving}
+                className="h-7 text-[11px] gap-1.5 rounded-xl bg-primary hover:bg-primary/90"
+                title="Save and close the feedback session"
+                data-close-after-save="true"
+              >
+                {isSaving ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <Save className="h-3 w-3" />
+                )}
+                💾 Save & Finish
               </Button>
             </div>
           )}
