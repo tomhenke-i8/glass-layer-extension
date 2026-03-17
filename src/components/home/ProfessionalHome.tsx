@@ -22,6 +22,13 @@ import InlineChatSheet from "@/components/InlineChatSheet";
 // Flagship AGENT TASKS — pre-configured, run through the same agent engine
 const FLAGSHIP_AGENT_TASKS = [
   {
+    icon: Sparkles,
+    title: "Create a New Task",
+    description: "Describe what you need done and Glass will build an agent task with steps you can edit and run.",
+    action: "I want to create a custom task. Here's what I need help with:",
+    tag: "Start Here",
+  },
+  {
     icon: Shield,
     title: "Audit My Website",
     description: "Full marketing, SEO, and accessibility analysis. Professional report in 30 seconds — powered by SiteElev8 engine.",
