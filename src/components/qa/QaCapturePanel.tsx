@@ -31,6 +31,7 @@ export default function QaCapturePanel({
   onAddItem,
   onRemoveItem,
   onSave,
+  onSaveAndContinue,
   onDiscard,
   onUpdateTitle,
   onClose,
