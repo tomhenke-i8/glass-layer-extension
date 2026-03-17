@@ -256,10 +256,10 @@ export default function CampaignsPage() {
               </Card>
             );
           })}
-        </div>
 
-        {/* Always show template library */}
-        <CampaignTemplateLibrary onTemplateApplied={() => queryClient.invalidateQueries({ queryKey: ["campaigns"] })} />
+          {/* Always show template library */}
+          <CampaignTemplateLibrary onTemplateApplied={() => queryClient.invalidateQueries({ queryKey: ["campaigns"] })} />
+        </div>
       )}
     </div>
     </PersonaGate>
