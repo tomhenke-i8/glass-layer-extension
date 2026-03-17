@@ -13,7 +13,7 @@ const CHROME_STORE_URL = "";
 
 const GITHUB_REPO = "tomhenke-i8/glassai";
 const GITHUB_RELEASES_BASE = `https://github.com/${GITHUB_REPO}/releases`;
-const WINDOWS_MSI_URL = `${GITHUB_RELEASES_BASE}/latest/download/Glass.AI_${DESKTOP_VERSION}_x64-setup.exe`;
+const WINDOWS_MSI_URL = `${GITHUB_RELEASES_BASE}/latest/download/Glass.AI_${DESKTOP_VERSION}_x64_en-US.msi`;
 const MACOS_DMG_URL = `${GITHUB_RELEASES_BASE}/latest/download/Glass.AI_${DESKTOP_VERSION}_aarch64.dmg`;
 
 const EXTENSION_FILES = ["manifest.json", "background.js", "content.js", "popup.html", "popup.js"];
