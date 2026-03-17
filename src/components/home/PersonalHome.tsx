@@ -33,6 +33,7 @@ interface DiscoveryCard {
 
 interface FlagshipTask {
   icon: React.ElementType;
+  iconName: string;
   title: string;
   description: string;
   action: string;
