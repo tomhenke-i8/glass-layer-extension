@@ -33,7 +33,7 @@ interface ReviewItemRow {
 }
 
 export default function ReviewSessionsPage() {
-  usePageTitle("QA Reviews");
+  usePageTitle("Feedback");
   const { user } = useAuth();
   const [sessions, setSessions] = useState<ReviewSessionRow[]>([]);
   const [loading, setLoading] = useState(true);
