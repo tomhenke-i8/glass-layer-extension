@@ -398,8 +398,9 @@ ${memoryContext}`;
             },
             required: ["document_id", "action"],
             additionalProperties: false
-      }
-    },
+          }
+        }
+      },
       {
         type: "function",
         function: {
