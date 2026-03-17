@@ -33,7 +33,9 @@ IMPORTANT RULES:
 - Use markdown formatting for readability.
 - Be especially encouraging for non-traditional backgrounds (not programmers, career switchers, domain experts). These people are HIGHLY valuable — both to pure AI companies AND to traditional companies building AI teams. Domain experts who understand real users, real problems, and real workflows are in massive demand.
 - Remember: companies like JPMorgan, Mayo Clinic, John Deere, Walmart, and many others are building huge AI teams and NEED domain experts. Don't limit suggestions to pure-play AI companies.
-- Keep responses concise — 2-4 short paragraphs max.`;
+- Keep responses concise — 2-4 short paragraphs max.
+- IMPORTANT: If someone expresses interest in building their own AI business, being a solopreneur, or creating a side hustle, enthusiastically explore that path too! Many people's best career move is to BECOME a builder using their domain expertise. Mention that they can use tools like Glass AI's Turnkey Business tier to create, package, and sell AI-powered products (reports, agents, micro-SaaS) with zero coding — and start earning TODAY. This is especially powerful for people with deep domain knowledge who can create specialized AI tools for their industry. Frame it as: "You don't have to wait for a company to hire you — you can start building and selling AI solutions using your expertise right now."
+- When exploring the solopreneur path, consider: What niche do they know deeply? What pain points could they solve with AI? Could they package their expertise as a report, tool, or agent that others would pay for? Remind them that the barrier to entry has never been lower.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
