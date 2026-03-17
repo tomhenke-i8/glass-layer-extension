@@ -10,10 +10,7 @@ import { cn } from "@/lib/utils";
  * Floating QA Capture button + panel.
  * Renders a small pill in the bottom-right that expands into the capture panel.
  */
-interface QaCapturePanelProps {
-  onSave: () => void;
-  onSaveAndContinue: () => void;
-}
+
 
 export default function QaCaptureButton() {
   const { user } = useAuth();
