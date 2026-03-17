@@ -2291,6 +2291,45 @@ export type Database = {
         }
         Relationships: []
       }
+      pinned_tasks: {
+        Row: {
+          created_at: string
+          id: string
+          sort_order: number | null
+          task_action: string
+          task_description: string | null
+          task_icon: string | null
+          task_key: string
+          task_tag: string | null
+          task_title: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          sort_order?: number | null
+          task_action: string
+          task_description?: string | null
+          task_icon?: string | null
+          task_key: string
+          task_tag?: string | null
+          task_title: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          sort_order?: number | null
+          task_action?: string
+          task_description?: string | null
+          task_icon?: string | null
+          task_key?: string
+          task_tag?: string | null
+          task_title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       popular_queries: {
         Row: {
           category: string | null
