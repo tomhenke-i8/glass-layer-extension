@@ -17,7 +17,7 @@ import {
 import SessionsPanel from "@/components/admin/SessionsPanel";
 import ArtifactsPanel from "@/components/admin/ArtifactsPanel";
 import AppShell from "@/components/AppShell";
-import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
+import { TASK_LIBRARY as CONSUMER_TASK_LIBRARY } from "@/lib/task-library";
 
 interface TaskSubmission {
   id: string;

@@ -13,7 +13,7 @@
  * Run with: vitest (or the run-tests tool)
  */
 import { describe, it, expect } from "vitest";
-import { CONSUMER_TASK_LIBRARY } from "@/components/home/ConsumerTaskLibrary";
+import { TASK_LIBRARY as CONSUMER_TASK_LIBRARY } from "@/lib/task-library";
 
 // ─── Inline the resolver logic for testing ───
 interface TaskTemplate {

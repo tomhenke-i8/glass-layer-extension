@@ -15,7 +15,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { Search, Download, Star, Shield, Plus, Package, Lock, Loader2, Zap, BookOpen, ArrowRight } from "lucide-react";
 import PublishAgentWizard from "@/components/marketplace/PublishAgentWizard";
 import { TrendingQueries } from "@/components/marketplace/TrendingQueries";
-import { CONSUMER_TASK_LIBRARY, type ConsumerTask } from "@/components/home/ConsumerTaskLibrary";
+import { TASK_LIBRARY as CONSUMER_TASK_LIBRARY, type UnifiedTask } from "@/lib/task-library";
+import { resolveIcon } from "@/lib/task-icons";
 
 interface MarketplaceAgent {
   id: string;
@@ -276,7 +277,7 @@ function CatalogBrowser() {
   const categories = [...new Set(CONSUMER_TASK_LIBRARY.map((t) => t.category))];
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
 
-  const handleTaskClick = (task: ConsumerTask) => {
+  const handleTaskClick = (task: UnifiedTask) => {
     navigate(`/chat?q=${encodeURIComponent(task.prompt)}`);
   };
 
@@ -293,7 +294,7 @@ function CatalogBrowser() {
         {categories.map((cat) => {
           const tasks = CONSUMER_TASK_LIBRARY.filter((t) => t.category === cat);
           const isExpanded = expandedCat === cat;
-          const FirstIcon = tasks[0]?.icon;
+          const FirstIcon = tasks[0] ? resolveIcon(tasks[0].icon) : null;
           return (
             <button
               key={cat}
@@ -316,10 +317,10 @@ function CatalogBrowser() {
       {expandedCat && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in slide-in-from-top-2 fade-in duration-200">
           {CONSUMER_TASK_LIBRARY.filter((t) => t.category === expandedCat).map((task) => {
-            const Icon = task.icon;
+            const Icon = resolveIcon(task.icon);
             return (
               <button
-                key={task.label}
+                key={task.id}
                 onClick={() => handleTaskClick(task)}
                 className="group flex items-start gap-3 p-3 rounded-xl border border-border/50 bg-card/50 hover:bg-primary/5 hover:border-primary/30 transition-all text-left"
               >
