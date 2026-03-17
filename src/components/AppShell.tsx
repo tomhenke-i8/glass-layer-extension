@@ -240,7 +240,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     [config.navLabels.chat]
   );
 
-  useEffect(() => { setMobileOpen(false); }, [location.pathname]);
+  useEffect(() => { setMobileOpen(false); window.scrollTo(0, 0); }, [location.pathname]);
 
   // Wrap persona switch: navigate home + reset to simple mode (except OpenClaw)
   const handlePersonaSwitch = (newPersona: Persona) => {
