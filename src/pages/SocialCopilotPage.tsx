@@ -178,9 +178,9 @@ export default function SocialCopilotPage() {
           <CardContent className="p-4 flex items-start gap-3">
             <BookOpen className="h-5 w-5 text-primary mt-0.5 shrink-0" />
             <div className="space-y-1">
-              <p className="text-sm font-medium text-foreground">Add business context for better drafts</p>
+              <p className="text-sm font-medium text-foreground">Add context for better drafts</p>
               <p className="text-xs text-muted-foreground">
-                Upload product descriptions, company info, or tone guidelines so drafts reflect your brand.
+                Upload anything that gives your responses depth — book notes, product descriptions, your bio, a manifesto, tone guidelines, whatever represents you.
                 You can skip this and add context later — we'll prompt you when it helps.
               </p>
             </div>
