@@ -199,7 +199,7 @@ export default function QaCapturePanel({
                 ) : (
                   <Save className="h-3 w-3" />
                 )}
-                Save Review
+                💾 Save & Submit
               </Button>
             </div>
           )}

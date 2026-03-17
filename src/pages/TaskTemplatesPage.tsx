@@ -309,8 +309,8 @@ const TEMPLATES: TaskTemplate[] = [
   },
   {
     id: "social-augmentation",
-    title: "Social Media Augmentation",
-    description: "Load your context and voice, then get AI-powered reply suggestions and post improvements on any social platform via right-click.",
+    title: "Social Media Augmentation — X, LinkedIn, YouTube",
+    description: "Load your context and voice, then get AI-powered reply suggestions and post improvements on X (Twitter), LinkedIn, YouTube, Facebook, and any social platform via right-click.",
     category: "Social",
     icon: <Sparkles className="h-5 w-5" />,
     estimatedSteps: 4,
@@ -321,6 +321,21 @@ const TEMPLATES: TaskTemplate[] = [
       { action_type: "api_call", description: "Activate Social Copilot overlay for real-time augmentation", consent_required: true, params: { type: "activate_overlay" } },
       { action_type: "web_navigate", description: "Navigate to your social platform (X, LinkedIn, YouTube, etc.)", consent_required: true, params: {} },
       { action_type: "api_call", description: "Right-click any post or comment to get AI-improved responses grounded in your loaded context", consent_required: false, params: { type: "augment_loop" } },
+    ] },
+  },
+  {
+    id: "feedback-capture",
+    title: "Visual Feedback & Annotation",
+    description: "Capture screenshots with inline notes to share feedback on a website, document, or project. Generates a shareable report with visuals and commentary.",
+    category: "Productivity",
+    icon: <FileText className="h-5 w-5" />,
+    estimatedSteps: 3,
+    riskLevel: "low",
+    badge: "new",
+    template_json: { steps: [
+      { action_type: "api_call", description: "Open the Feedback capture panel — name your review session and navigate to the page you want to annotate", consent_required: false, params: { type: "open_feedback_panel" } },
+      { action_type: "web_screenshot", description: "Capture screenshots and add notes for each observation — repeat as many times as needed", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Save your review — all screenshots and notes are stored and can be shared or exported as a report", consent_required: true, params: { type: "save_review" } },
     ] },
   },
 
