@@ -117,6 +117,11 @@
   let reactiveGoal = "";            // the original goal for continuation
   let reactivePanel = null;         // reference to chat panel for auto-continuation
 
+  // ===== Social Draft Context State =====
+  let activeSocialContext = null;
+  let socialLauncher = null;
+  let autoLoginLastOpenedAt = 0;
+
   // ===== Constants =====
   const ACCENT = "#3B82F6";
   const ACCENT_RGB = "59, 130, 246";
