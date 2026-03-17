@@ -2223,10 +2223,7 @@
         <button class="uc-header-btn uc-btn-close" title="Close">✕</button>
       </div>
       <div class="uc-messages">
-        <div class="uc-msg uc-msg-assistant">
-          Hey! I'm Glass AI — your Universal Task Engine. Ask me anything or tell me what you're trying to do on this page. 🚀
-        </div>
-        ${options.selectedText ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>` : ''}
+        ${buildWelcomeMessage(options)}
       </div>
       <div class="uc-composer">
         <textarea class="uc-input" placeholder="Ask anything or describe your task…" rows="1"></textarea>
