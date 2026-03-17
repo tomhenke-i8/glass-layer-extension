@@ -996,7 +996,7 @@ Deliver the full results now.`;
               collisionDetection={closestCenter}
               onDragEnd={handleDragEnd}
             >
-              <SortableContext items={stepIds} strategy={verticalListSortingStrategy}>
+              <SortableContext items={stepIdList} strategy={verticalListSortingStrategy}>
                 <div className="space-y-2">
                   <AnimatePresence mode="popLayout">
                     {steps.map((step, i) => (
