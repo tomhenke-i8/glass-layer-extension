@@ -2223,7 +2223,10 @@
   }
 
   // Run proactive preprocessing after page settles (8s delay to not compete with primary UX)
-  setTimeout(() => runProactivePreprocessing(), 8000);
+  setTimeout(() => {
+    if (isPerformanceSensitiveSite()) return;
+    runProactivePreprocessing();
+  }, 8000);
 
   function buildWelcomeMessage(options) {
     const social = detectSocialPlatform();
