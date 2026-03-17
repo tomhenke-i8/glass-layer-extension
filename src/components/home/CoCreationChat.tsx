@@ -561,6 +561,7 @@ export default function CoCreationChat({
               </div>
             )}
             <div className="flex gap-2">
+              <ChatAttachButton attachedFile={null} onFileAttach={() => {}} className="self-end" />
               <Textarea
                 ref={textareaRef}
                 value={input}
