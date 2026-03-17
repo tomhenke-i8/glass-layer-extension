@@ -2359,7 +2359,16 @@
       ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>`
       : '';
 
-    // Social platform — show contextual quick actions
+    // Social reply mode — context is shown in a separate banner, not here
+    if (social && activeSocialContext?.postText) {
+      return `
+        <div class="uc-msg uc-msg-assistant">
+          ${social.icon} <strong>Reply Mode</strong> — Pick an intent below or type your own angle, and I'll draft a response.
+        </div>
+      `;
+    }
+
+    // Social platform (no specific post context) — show quick actions
     if (social) {
       const actionButtons = social.actions.map(a =>
         `<button class="uc-quick-action" data-action="${a}">${a}</button>`
@@ -2373,7 +2382,7 @@
       `;
     }
 
-    // Normal page — clean, minimal welcome
+    // Normal page
     return `
       <div class="uc-msg uc-msg-assistant">
         What can I help you with on this page?
