@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import ProductConfig from "@/components/storefront/ProductConfig";
 import ProductBuilder from "@/components/storefront/ProductBuilder";
 import SellerOnboarding from "@/components/storefront/SellerOnboarding";
+import RevenueFlywheelExplainer from "@/components/storefront/RevenueFlywheelExplainer";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 
 export default function ProductStudioPage() {
