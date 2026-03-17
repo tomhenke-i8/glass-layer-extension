@@ -41,6 +41,7 @@ export function AgentChatInterface() {
     },
   ]);
   const [input, setInput] = useState("");
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
   const {
