@@ -61,6 +61,7 @@ const proNav: NavItemData[] = [
 const insightsNav: NavItemData[] = [
   { to: "/sessions", icon: Activity, label: "History" },
   { to: "/reports", icon: FileText, label: "Reports" },
+  { to: "/reviews", icon: ClipboardCheck, label: "QA Reviews" },
   { to: "/agent/ops", icon: BarChart3, label: "Agent Ops" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
   { to: "/metrics", icon: Activity, label: "Metrics" },
