@@ -279,7 +279,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "CHECK_VERSION") {
-    fetch("https://glassai.dev/extension/manifest.json")
+    fetch(`${APP_URL}/extension/manifest.json`)
       .then(r => r.ok ? r.json() : null)
       .then(data => sendResponse({ latestVersion: data?.version || null }))
       .catch(() => sendResponse({ latestVersion: null }));

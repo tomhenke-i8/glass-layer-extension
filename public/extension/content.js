@@ -4381,7 +4381,7 @@
   function detectProjectName() {
     const url = window.location.href;
     // Detect Glass AI pages
-    if (url.includes("glassai.dev") || url.includes("innov8.healthcare")) {
+    if (url.includes(APP_HOST) || url.includes("innov8.healthcare")) {
       const titleMatch = document.title.match(/^(.+?)(?:\s*[-|])/);
       return titleMatch ? titleMatch[1].trim() : "Glass AI";
     }
