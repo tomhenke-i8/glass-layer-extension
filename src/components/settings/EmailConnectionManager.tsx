@@ -8,7 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, Di
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
-import { Mail, Plus, Trash2, Check, AlertCircle, Loader2, Star } from "lucide-react";
+import { Mail, Plus, Trash2, Check, AlertCircle, Loader2, Star, Chrome } from "lucide-react";
 
 interface EmailConnection {
   id: string;
@@ -38,6 +38,7 @@ export default function EmailConnectionManager() {
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [oauthLoading, setOauthLoading] = useState(false);
 
   // Form state
   const [provider, setProvider] = useState("gmail");
@@ -87,6 +88,69 @@ export default function EmailConnectionManager() {
     setSmtpUsername("");
     setSmtpPassword("");
   };
+
+  const handleGmailOAuth = async () => {
+    setOauthLoading(true);
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        toast.error("Please sign in first");
+        return;
+      }
+
+      const redirectUri = `${window.location.origin}/settings?gmail_callback=true`;
+
+      const { data, error } = await supabase.functions.invoke("gmail-oauth", {
+        body: { action: "authorize", redirect_uri: redirectUri },
+      });
+
+      if (error || !data?.auth_url) {
+        toast.error(data?.error || "Failed to start Gmail OAuth");
+        return;
+      }
+
+      // Open Google consent screen
+      window.location.href = data.auth_url;
+    } catch (err) {
+      console.error("Gmail OAuth error:", err);
+      toast.error("Could not connect to Gmail");
+    } finally {
+      setOauthLoading(false);
+    }
+  };
+
+  // Handle OAuth callback
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("code");
+    const isGmailCallback = params.get("gmail_callback") === "true" || code;
+    
+    if (code && isGmailCallback) {
+      (async () => {
+        try {
+          const { data, error } = await supabase.functions.invoke("gmail-oauth", {
+            body: {
+              action: "callback",
+              code,
+              redirect_uri: `${window.location.origin}/settings?gmail_callback=true`,
+            },
+          });
+
+          if (error || !data?.success) {
+            toast.error(data?.error || "Gmail connection failed");
+          } else {
+            toast.success(`Connected ${data.email} via Google OAuth!`);
+            fetchConnections();
+          }
+        } catch (err) {
+          console.error("Gmail callback error:", err);
+          toast.error("Failed to complete Gmail connection");
+        }
+        // Clean URL
+        window.history.replaceState({}, "", "/settings");
+      })();
+    }
+  }, []);
 
   const handleSave = async () => {
     if (!emailAddress.trim()) {
@@ -178,9 +242,15 @@ export default function EmailConnectionManager() {
             Connect your email so Glass AI agents can send on your behalf.
           </p>
         </div>
-        <Button size="sm" variant="outline" onClick={() => setShowAdd(true)}>
-          <Plus className="h-3 w-3 mr-1" /> Add Account
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button size="sm" onClick={handleGmailOAuth} disabled={oauthLoading} className="gap-1.5">
+            {oauthLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Chrome className="h-3 w-3" />}
+            Gmail OAuth
+          </Button>
+          <Button size="sm" variant="outline" onClick={() => setShowAdd(true)}>
+            <Plus className="h-3 w-3 mr-1" /> SMTP
+          </Button>
+        </div>
       </div>
 
       {connections.length === 0 ? (
@@ -189,11 +259,17 @@ export default function EmailConnectionManager() {
             <Mail className="h-8 w-8 mx-auto text-muted-foreground mb-2" />
             <p className="text-sm font-medium text-foreground">No email accounts connected</p>
             <p className="text-xs text-muted-foreground mt-1">
-              Add your Gmail, Outlook, or custom SMTP to let agents send emails.
+              Connect via Google OAuth or add your SMTP credentials manually.
             </p>
-            <Button size="sm" className="mt-3" onClick={() => setShowAdd(true)}>
-              <Plus className="h-3 w-3 mr-1" /> Connect Email
-            </Button>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-2 mt-3">
+              <Button size="sm" onClick={handleGmailOAuth} disabled={oauthLoading} className="gap-2">
+                {oauthLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Chrome className="h-3 w-3" />}
+                Connect Gmail (OAuth)
+              </Button>
+              <Button size="sm" variant="outline" onClick={() => setShowAdd(true)}>
+                <Plus className="h-3 w-3 mr-1" /> Manual SMTP
+              </Button>
+            </div>
           </CardContent>
         </Card>
       ) : (
