@@ -5,10 +5,11 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import {
   Mail, Phone, MessageCircle, Send,
-  Lock, ExternalLink, Check, ChevronRight, QrCode, Bot, Zap,
+  Lock, ExternalLink, Check, ChevronRight, QrCode, Bot, Zap, Loader2,
 } from "lucide-react";
 
 interface ConnectorConfig {
