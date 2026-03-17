@@ -295,11 +295,13 @@ function CatalogBrowser({ searchQuery }: { searchQuery: string }) {
         <h2 className="text-lg font-bold">What Can Glass AI Do?</h2>
       </div>
       <p className="text-sm text-muted-foreground">
-        Browse {CONSUMER_TASK_LIBRARY.length}+ tasks like a catalog. Tap any to start — the chat does the same thing, this just shows you what's possible.
+        {searchQuery
+          ? `${allTasks.length} tasks matching "${searchQuery}"`
+          : `Browse ${CONSUMER_TASK_LIBRARY.length}+ tasks like a catalog. Tap any to start — the chat does the same thing, this just shows you what's possible.`}
       </p>
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
         {categories.map((cat) => {
-          const tasks = CONSUMER_TASK_LIBRARY.filter((t) => t.category === cat);
+          const tasks = allTasks.filter((t) => t.category === cat);
           const isExpanded = expandedCat === cat;
           const FirstIcon = tasks[0] ? resolveIcon(tasks[0].icon) : null;
           return (
