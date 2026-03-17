@@ -163,13 +163,14 @@ export default function QaCapturePanel({
                 onClick={handleSubmit}
                 disabled={!note.trim() && !includeScreenshot || isCapturing}
                 className="h-8 gap-1.5 rounded-xl text-xs"
+                title="Adds to draft — click Save to persist"
               >
                 {isCapturing ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
                 ) : (
                   <Plus className="h-3 w-3" />
                 )}
-                Capture
+                Add to Draft
               </Button>
             </div>
           </div>
