@@ -48,7 +48,6 @@ import DocumentsPage from "@/pages/DocumentsPage";
 import LaunchCommandPage from "@/pages/LaunchCommandPage";
 import SupportPage from "@/pages/SupportPage";
 import RoadmapPage from "@/pages/RoadmapPage";
-import HelpButton from "@/components/HelpButton";
 import QaCaptureButton from "@/components/qa/QaCaptureButton";
 import TermsPage from "@/pages/TermsPage";
 import ProductSpecsPage from "@/pages/ProductSpecsPage";
