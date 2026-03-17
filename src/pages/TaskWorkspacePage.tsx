@@ -791,8 +791,16 @@ Deliver the full results now.`;
             ))}
           </div>
 
-          <Button onClick={handleStartTaskBuilder} className="w-full gap-2" size="lg">
-            <ArrowRight className="w-4 h-4" /> Continue to Task Builder
+          <Button onClick={handleStartTaskBuilder} disabled={generatingSteps} className="w-full gap-2" size="lg">
+            {generatingSteps ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" /> Building your task plan…
+              </>
+            ) : (
+              <>
+                <ArrowRight className="w-4 h-4" /> Continue to Task Builder
+              </>
+            )}
           </Button>
         </motion.div>
       </div>
