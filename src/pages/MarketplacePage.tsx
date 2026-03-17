@@ -325,7 +325,7 @@ function CatalogBrowser({ searchQuery }: { searchQuery: string }) {
       {/* Expanded category tasks */}
       {expandedCat && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 animate-in slide-in-from-top-2 fade-in duration-200">
-          {CONSUMER_TASK_LIBRARY.filter((t) => t.category === expandedCat).map((task) => {
+          {allTasks.filter((t) => t.category === expandedCat).map((task) => {
             const Icon = resolveIcon(task.icon);
             return (
               <button
