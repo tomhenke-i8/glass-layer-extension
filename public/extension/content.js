@@ -2822,7 +2822,7 @@
           const now = Date.now();
           if (now - autoLoginLastOpenedAt > 120000) {
             autoLoginLastOpenedAt = now;
-            window.open("https://glassai.dev/auth?extension_login=true&auto_reauth=true", "_blank", "noopener,noreferrer");
+            window.open(`${APP_URL}/auth?extension_login=true&auto_reauth=true`, "_blank", "noopener,noreferrer");
           }
         } else {
           appendMessage(panel, "assistant", "⚠️ " + response.error);
