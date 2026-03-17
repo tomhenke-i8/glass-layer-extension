@@ -70,6 +70,14 @@ const SUGGESTED_FOR_YOU: DiscoveryCard[] = [
 // Flagship AGENT TASKS — pre-configured but run through the same agent engine
 const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
   {
+    icon: Sparkles, iconName: "Sparkles",
+    title: "Create a New Task",
+    description: "Describe what you need done and Glass will build an agent task with steps you can edit and run.",
+    action: "I want to create a custom task. Here's what I need help with:",
+    tag: "Start Here",
+    gradient: "from-primary/30 to-accent/20",
+  },
+  {
     icon: Share2, iconName: "Share2",
     title: "Share Something",
     description: "Create a shareable page in seconds — reunion invites, event RSVPs, photo albums, team updates.",
