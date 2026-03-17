@@ -43,6 +43,7 @@ interface GuidanceOffer {
   external_domain?: string | null;
   walkthrough_title: string;
   steps: Array<{ instruction: string; route?: string; target_text?: string }>;
+  prefill_fields?: Array<{ field_name: string; remembered_value: string; step_index?: number }>;
 }
 
 interface Step {
@@ -764,6 +765,21 @@ export default function FloatingChatPanel({
                                       <p className="text-[10px] text-muted-foreground mb-2">
                                         Glass AI can walk you through this visually — highlighting each button and field as you go.
                                       </p>
+                                      {/* Memory prefill indicator */}
+                                      {msg.guidanceOffer.prefill_fields && msg.guidanceOffer.prefill_fields.length > 0 && (
+                                        <div className="mb-2.5 rounded-md bg-accent/30 border border-accent/40 px-2.5 py-1.5">
+                                          <p className="text-[10px] font-semibold text-accent-foreground flex items-center gap-1 mb-1">
+                                            <span>🧠</span> I remember your info — I can prefill:
+                                          </p>
+                                          <div className="flex flex-wrap gap-1">
+                                            {msg.guidanceOffer.prefill_fields.map((f, i) => (
+                                              <span key={i} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-background/60 text-[9px] text-foreground font-medium">
+                                                {f.field_name.replace(/_/g, ' ')} <span className="text-muted-foreground">({f.remembered_value})</span>
+                                              </span>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      )}
                                       <div className="flex gap-2">
                                         <button
                                           onClick={() => navigate("/download")}

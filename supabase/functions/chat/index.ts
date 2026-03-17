@@ -171,19 +171,51 @@ Deno.serve(async (req) => {
       throw new Error('LOVABLE_API_KEY not configured');
     }
 
-    // ─── Real-time signal classification on user messages ───────────────
+    // ─── Real-time signal classification + memory fetch ───────────────
     const userId = getUserIdFromAuth(req);
-    if (userId) {
-      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
-      const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-      const supabase = createClient(supabaseUrl, supabaseKey);
+    let memoryContext = '';
+    let memorySummary: { field_name: string; value: string; domain: string | null }[] = [];
 
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const supabaseKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const supabase = createClient(supabaseUrl, supabaseKey);
+
+    if (userId) {
       // Classify the latest user message
       const lastUserMsg = [...messages].reverse().find((m: any) => m.role === 'user');
       if (lastUserMsg?.content) {
         const signals = classifyMessage(lastUserMsg.content);
-        // Fire-and-forget — don't block the AI response
         logSignals(supabase, userId, signals);
+      }
+
+      // Fetch behavioral memory for prefill context
+      try {
+        const { data: memories } = await supabase
+          .from("behavioral_memory")
+          .select("field_name, value, domain, label, type")
+          .eq("user_id", userId)
+          .gte("expires_at", new Date().toISOString())
+          .order("captured_at", { ascending: false })
+          .limit(50);
+        
+        if (memories && memories.length > 0) {
+          memorySummary = memories
+            .filter((m: any) => m.field_name && m.value)
+            .map((m: any) => ({ field_name: m.field_name, value: m.value, domain: m.domain }));
+          
+          const grouped: Record<string, string[]> = {};
+          for (const m of memories) {
+            const key = m.domain || 'general';
+            if (!grouped[key]) grouped[key] = [];
+            grouped[key].push(`${m.label || m.field_name || m.type}: ${m.value}`);
+          }
+          const memParts = Object.entries(grouped).map(([domain, items]) => 
+            `[${domain}]: ${items.slice(0, 5).join(', ')}`
+          );
+          memoryContext = `\n\n─── USER'S BEHAVIORAL MEMORY (for prefill) ───\nGlass AI has remembered these values from the user's past activity:\n${memParts.join('\n')}\n\nWhen offering visual guidance, ALWAYS mention that Glass AI can prefill forms with remembered data. This is a KEY differentiator — no other AI does this. Include relevant remembered fields in the prefill_fields parameter of offer_visual_guidance.`;
+        }
+      } catch (e) {
+        console.error("Memory fetch error:", e);
       }
     }
 
@@ -306,7 +338,8 @@ Guidelines:
 - If a user reports a bug or issue, acknowledge it warmly and let them know it's been logged
 - If a user makes a feature request, acknowledge it and confirm it's been captured
 - Be warm and professional
-- Never give the same generic response twice`;
+- Never give the same generic response twice
+${memoryContext}`;
 
     const aiMessages = [
       { role: 'system', content: systemPrompt },
@@ -397,6 +430,20 @@ Guidelines:
                     target_text: { type: "string", description: "Text of the element to highlight" },
                   },
                   required: ["instruction"],
+                  additionalProperties: false
+                }
+              },
+              prefill_fields: {
+                type: "array",
+                description: "Fields Glass AI can auto-fill from behavioral memory. Include these whenever the user's remembered data matches fields in the guidance flow.",
+                items: {
+                  type: "object",
+                  properties: {
+                    field_name: { type: "string", description: "Name of the form field (e.g., 'full_name', 'email', 'ssn_last4', 'address')" },
+                    remembered_value: { type: "string", description: "The value Glass AI has in memory (show first/last chars only for sensitive data)" },
+                    step_index: { type: "number", description: "Which step this field appears in (0-indexed)" }
+                  },
+                  required: ["field_name", "remembered_value"],
                   additionalProperties: false
                 }
               }
@@ -531,6 +578,7 @@ Guidelines:
               external_domain: args.external_domain || null,
               walkthrough_title: args.walkthrough_title || 'Visual Walkthrough',
               steps: args.steps || [],
+              prefill_fields: args.prefill_fields || [],
             };
           } catch (e) {
             console.error('Failed to parse offer_visual_guidance tool call:', e);
