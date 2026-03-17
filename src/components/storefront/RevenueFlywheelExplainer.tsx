@@ -159,7 +159,7 @@ export default function RevenueFlywheelExplainer({ forceOpen, onClose }: Props) 
               {steps.map((s, i) => (
                 <div key={i} className="flex items-center gap-2">
                   <span className={`text-2xl transition-all duration-300 ${i === step ? "scale-125 drop-shadow-lg" : "opacity-40 scale-90"}`}>
-                    {i === 0 ? "💡" : i === 1 ? "🔒" : i === 2 ? "🤝" : "💰"}
+                    {i === 0 ? "💡" : i === 1 ? "🔒" : i === 2 ? "🤝" : i === 3 ? "💰" : "🚀"}
                   </span>
                   {i < steps.length - 1 && (
                     <ArrowRight className={`w-3.5 h-3.5 ${i < step ? "text-primary" : "text-muted-foreground/30"}`} />
