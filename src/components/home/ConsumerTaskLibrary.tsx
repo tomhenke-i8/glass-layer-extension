@@ -533,8 +533,30 @@ export const CONSUMER_TASK_LIBRARY: ConsumerTask[] = [
     description: "Never scramble at tax time again. The agent creates a personalized checklist of documents, deductions, and deadlines based on your business type.",
     capabilities: ["Document checklist by entity type", "Deduction reminders", "Quarterly deadline tracking", "CPA prep package"],
     powerUps: ["app"] },
-];
 
+  // ── Social Media ──
+  { icon: Sparkles, label: "Social Media Augmentation", prompt: "/task-workspace?task=social-augmentation", category: "Social Media", popular: true,
+    description: "Load your context and voice, then get AI-powered reply suggestions and post improvements on X (Twitter), LinkedIn, YouTube, Facebook, and any social platform.",
+    capabilities: ["Load your voice profile and goals", "AI-improved replies on any platform", "Right-click augmentation via overlay", "Platform-aware tone adaptation"],
+    powerUps: ["app"] },
+  { icon: MessageCircle, label: "Draft Social Posts", prompt: "Help me draft a week of social media posts for my accounts on X, LinkedIn, and Facebook", category: "Social Media",
+    description: "The agent interviews you about your goals and audience, then drafts a full week of platform-specific posts. Edit, approve, and you're done.",
+    capabilities: ["Platform-specific formatting", "Hashtag suggestions", "Posting schedule", "Engagement hooks"],
+    powerUps: ["app"] },
+  { icon: Globe, label: "Social Media Bio Refresh", prompt: "Help me rewrite my social media bios across all platforms to be more compelling", category: "Social Media",
+    description: "Your bio is your first impression. The agent analyzes your current bios and rewrites them for each platform's unique style and character limits.",
+    capabilities: ["Platform-specific bios", "Character limit optimization", "Keyword optimization", "Consistent branding"] },
+  { icon: Search, label: "Social Media Audit", prompt: "Audit my social media presence and give me actionable improvements", category: "Social Media",
+    description: "The agent reviews your profiles, recent posts, and engagement patterns, then gives you a prioritized list of improvements to grow your presence.",
+    capabilities: ["Profile completeness check", "Content mix analysis", "Engagement pattern review", "Competitor benchmarking"],
+    powerUps: ["app"] },
+
+  // ── Feedback & Annotation ──
+  { icon: Camera, label: "Visual Feedback & Annotation", prompt: "/task-workspace?task=feedback-capture", category: "Productivity", popular: true,
+    description: "Capture screenshots with inline notes to share feedback on a website, document, or project. Generates a shareable report with visuals and commentary.",
+    capabilities: ["Screenshot capture with notes", "Drag-and-drop panel", "Session-based grouping", "Save and share reports"],
+    powerUps: ["app"] },
+];
 // Extract unique categories
 const ALL_CATEGORIES = Array.from(new Set(CONSUMER_TASK_LIBRARY.map(t => t.category)));
 
