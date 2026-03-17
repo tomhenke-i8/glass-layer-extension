@@ -338,7 +338,8 @@ Guidelines:
 - If a user reports a bug or issue, acknowledge it warmly and let them know it's been logged
 - If a user makes a feature request, acknowledge it and confirm it's been captured
 - Be warm and professional
-- Never give the same generic response twice`;
+- Never give the same generic response twice
+${memoryContext}`;
 
     const aiMessages = [
       { role: 'system', content: systemPrompt },
