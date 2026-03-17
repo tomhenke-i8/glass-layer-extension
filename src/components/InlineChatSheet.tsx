@@ -925,8 +925,17 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
               </button>
             </div>
           </div>
-        </SheetContent>
-      </Sheet>
+
+          {/* Resize handle */}
+          {!isMaximized && !isMinimized && (
+            <div
+              onMouseDown={handleResizeStart}
+              className="absolute bottom-1 right-1 w-4 h-4 cursor-se-resize opacity-30 hover:opacity-70 transition-opacity"
+              style={{ background: "linear-gradient(135deg, transparent 50%, hsl(var(--muted-foreground)) 50%)", borderRadius: "0 0 8px 0" }}
+            />
+          )}
+        </div>
+      </div>
     </>
   );
 }
