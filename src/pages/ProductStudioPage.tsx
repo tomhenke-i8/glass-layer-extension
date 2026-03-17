@@ -41,6 +41,7 @@ export default function ProductStudioPage() {
   const [tab, setTab] = useState("products");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [showFlywheelExplainer, setShowFlywheelExplainer] = useState(false);
 
   // Fetch product listings
   const { data: listings = [], isLoading: listingsLoading } = useQuery({
