@@ -2370,6 +2370,9 @@
       const input = panel.querySelector(".uc-input");
       input.value = options.prefill;
     }
+
+    // Hide fab while panel is open
+    if (fabEl) fabEl.classList.add("uc-fab-hidden");
   }
 
   // ===== Drag Logic =====
