@@ -12,6 +12,11 @@ import {
   ExternalLink,
   Copy,
   Paperclip,
+  X,
+  Minus,
+  Maximize2,
+  Minimize2,
+  GripVertical,
 } from "lucide-react";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
@@ -26,13 +31,6 @@ import GuideMeButton, { type GuidanceStep } from "./chat/GuideMeButton";
 import TaskPlanCard, { type TaskPlan } from "./agent/TaskPlanCard";
 import AgentPhaseIndicator, { type AgentPhase } from "./agent/AgentPhaseIndicator";
 import { useAgentRun } from "@/hooks/useAgentRun";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
 
 const PDF_CSS = [
   '@page{margin:.75in;size:letter}',
