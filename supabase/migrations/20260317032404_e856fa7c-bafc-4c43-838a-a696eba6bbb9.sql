@@ -1,0 +1,1 @@
+ALTER TABLE public.user_preferences ADD COLUMN IF NOT EXISTS active_surfaces text[] NOT NULL DEFAULT '{web}'::text[];
