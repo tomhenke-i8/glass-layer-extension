@@ -6,22 +6,25 @@
  * Each suggestion card opens its own isolated workspace session.
  */
 import { useState, useRef, useEffect } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, Play, Send, Loader2, CheckCircle2, Pencil,
   Sparkles, ChevronRight, GripVertical, Paperclip, X, FileText,
-  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap, Maximize2
+  Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap, Maximize2,
+  ExternalLink, Share2, ArrowRight
 } from "lucide-react";
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Switch } from "@/components/ui/switch";
 import { Separator } from "@/components/ui/separator";
+import { Label } from "@/components/ui/label";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
@@ -109,73 +112,96 @@ function normalizeTaskAction(rawTaskAction: string): string {
   return trimmed;
 }
 
+// ─── Prelaunch configuration per task type ───
 interface PrelaunchConfig {
-  questions: string[];
-  requiredLabel: string; // label for the main required field (e.g. "Website URL")
-  placeholder: string;
+  questions: { label: string; placeholder: string }[];
+  requiredLabel: string;
+  requiredPlaceholder: string;
 }
 
 function getPrelaunchConfig(label: string): PrelaunchConfig {
   const lower = label.toLowerCase();
 
-  if (lower.includes("audit") || lower.includes("crawl") || lower.includes("seo") || lower.includes("score")) {
+  if (lower.includes("audit") || lower.includes("crawl") || lower.includes("seo") || lower.includes("score") || lower.includes("standards")) {
     return {
-      questions: [
-        "What specific areas should we focus on (SEO, accessibility, performance, content)?",
-      ],
       requiredLabel: "Website URL to audit",
-      placeholder: "https://example.com",
+      requiredPlaceholder: "https://example.com",
+      questions: [
+        { label: "Focus areas", placeholder: "e.g. SEO, accessibility, performance, content (or leave blank for all)" },
+      ],
     };
   }
 
-  if (lower.includes("site") || lower.includes("website") || lower.includes("page") || lower.includes("build")) {
+  if (lower.includes("site") || lower.includes("website") || lower.includes("build a") || lower.includes("launch a")) {
     return {
-      questions: [
-        "Who is the target audience?",
-        "Do you have a domain, or should we propose one?",
-      ],
       requiredLabel: "Business/brand name and value proposition",
-      placeholder: "e.g. Acme Consulting — we help startups scale",
+      requiredPlaceholder: "e.g. Acme Consulting — we help startups scale",
+      questions: [
+        { label: "Target audience", placeholder: "Who is this site for?" },
+        { label: "Domain", placeholder: "Do you have a domain, or should we propose one?" },
+      ],
     };
   }
 
   if (lower.includes("social") || lower.includes("augmentation")) {
     return {
-      questions: [
-        "What voice/tone should responses match?",
-      ],
       requiredLabel: "Which platforms are you focused on?",
-      placeholder: "e.g. X, LinkedIn",
+      requiredPlaceholder: "e.g. X, LinkedIn",
+      questions: [
+        { label: "Voice/tone", placeholder: "How should replies sound?" },
+      ],
     };
   }
 
   if (lower.includes("outreach") || lower.includes("campaign") || lower.includes("email")) {
     return {
-      questions: [
-        "What offer or value are you leading with?",
-      ],
       requiredLabel: "Who are you trying to reach?",
-      placeholder: "e.g. SaaS founders in the healthcare space",
+      requiredPlaceholder: "e.g. SaaS founders in healthcare",
+      questions: [
+        { label: "Offer/value", placeholder: "What are you leading with?" },
+      ],
     };
   }
 
   if (lower.includes("career")) {
     return {
+      requiredLabel: "Role or career direction",
+      requiredPlaceholder: "e.g. Product Manager at an AI company",
       questions: [],
-      requiredLabel: "What role or career direction are you exploring?",
-      placeholder: "e.g. Product Manager at an AI company",
+    };
+  }
+
+  if (lower.includes("party") || lower.includes("event") || lower.includes("invite") || lower.includes("reunion")) {
+    return {
+      requiredLabel: "What's the event?",
+      requiredPlaceholder: "e.g. Sarah's 7th Birthday Party, July 15",
+      questions: [
+        { label: "Location", placeholder: "Where is it?" },
+        { label: "Special details", placeholder: "Theme, RSVP deadline, etc." },
+      ],
+    };
+  }
+
+  if (lower.includes("announcement") || lower.includes("baby") || lower.includes("wedding") || lower.includes("memorial")) {
+    return {
+      requiredLabel: "What are you announcing?",
+      requiredPlaceholder: "Brief description of the announcement",
+      questions: [
+        { label: "Who should see this?", placeholder: "Family, friends, public?" },
+      ],
     };
   }
 
   return {
+    requiredLabel: "What outcome should this task deliver?",
+    requiredPlaceholder: "Describe the end result you want",
     questions: [
-      "Any constraints (tone, audience, timeline, format)?",
+      { label: "Constraints", placeholder: "Tone, audience, timeline, format (optional)" },
     ],
-    requiredLabel: "What exact outcome should this task deliver?",
-    placeholder: "Describe the end result you want",
   };
 }
 
+// ─── Follow-up task suggestions ───
 function getFollowUpSuggestions(currentTask: ConsumerTask | null, label: string): ConsumerTask[] {
   const picks = new Map<string, ConsumerTask>();
 
@@ -189,17 +215,24 @@ function getFollowUpSuggestions(currentTask: ConsumerTask | null, label: string)
   const lower = label.toLowerCase();
   if (lower.includes("site") || lower.includes("website") || lower.includes("page")) {
     addById("influencer-outreach");
-    addById("social-augmentation-pro");
-    addById("visual-feedback");
-  }
-  if (lower.includes("event") || lower.includes("invite") || lower.includes("party")) {
     addById("social-augmentation-personal");
-    addById("influencer-outreach");
-    addById("feedback-capture-pro");
+    addById("draft-social-posts");
+  }
+  if (lower.includes("audit") || lower.includes("seo")) {
+    addById("website-audit-review");
+    addById("social-audit");
+  }
+  if (lower.includes("event") || lower.includes("party") || lower.includes("invite")) {
+    addById("social-augmentation-personal");
+    addById("photo-album");
   }
   if (lower.includes("career")) {
-    addById("influencer-outreach");
-    addById("social-augmentation-pro");
+    addById("linkedin-outreach");
+    addById("social-augmentation-personal");
+  }
+  if (lower.includes("outreach") || lower.includes("campaign")) {
+    addById("email-followup");
+    addById("social-augmentation-personal");
   }
 
   if (currentTask?.category) {
@@ -382,29 +415,33 @@ export default function TaskWorkspacePage() {
     })();
   }, [creationId, user]);
 
-  // Initialize with a welcome message for new tasks
+  // Initialize with a welcome message for new tasks (only if prelaunch is already done, e.g. creationId)
   useEffect(() => {
-    if (taskData && !creationId) {
+    if (taskData && !creationId && prelaunchDone && messages.length === 0) {
       setMessages([{
         id: "welcome",
         role: "assistant",
         content: `Here's your **${taskData.label}** task — ${steps.length} steps ready to go.\n\nYou can run it as-is, or tell me what to change. For example:\n- "Skip step 3"\n- "Add a step to check my email first"\n- "Make it focus on work contacts only"\n\nWhat would you like to adjust?`,
       }]);
     }
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [prelaunchDone]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // ─── Prelaunch handlers ───
   const handleStartTaskBuilder = () => {
+    if (!prelaunchIntent.trim()) {
+      toast.error("Please fill in the required field.");
+      return;
+    }
     setPrelaunchDone(true);
-    if (!prelaunchIntent.trim()) return;
-    setMessages(prev => [
-      ...prev,
-      { id: `intent-${Date.now()}`, role: "user", content: prelaunchIntent.trim() },
-      {
-        id: `intent-reply-${Date.now() + 1}`,
-        role: "assistant",
-        content: `Perfect — I’ll tailor **${workspaceLabel}** around this outcome:\n\n> ${prelaunchIntent.trim()}\n\nReview the steps, tweak anything, then run.`
-      }
-    ]);
+    const briefParts = [`> **${prelaunchConfig.requiredLabel}:** ${prelaunchIntent.trim()}`];
+    Object.entries(prelaunchAnswers)
+      .filter(([, v]) => v.trim())
+      .forEach(([k, v]) => briefParts.push(`> **${k}:** ${v}`));
+    setMessages([{
+      id: "welcome",
+      role: "assistant",
+      content: `Here's your **${workspaceLabel}** task — ${steps.length} steps ready to go.\n\n📋 **Your brief:**\n${briefParts.join("\n")}\n\nReview the steps, tweak anything, then hit **Run Task**.`,
+    }]);
   };
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -499,11 +536,10 @@ export default function TaskWorkspacePage() {
 
   const addStep = () => {
     setSteps(prev => [...prev, "New step — click to edit"]);
-    // New step becomes the last, so set it to manual; previous last becomes auto
     setAutoSteps(prev => {
       const updated = [...prev];
-      if (updated.length > 0) updated[updated.length - 1] = true; // previous last → auto
-      return [...updated, false]; // new last → manual
+      if (updated.length > 0) updated[updated.length - 1] = true;
+      return [...updated, false];
     });
     setEditingStep(steps.length);
     setEditValue("New step — click to edit");
@@ -517,7 +553,6 @@ export default function TaskWorkspacePage() {
     });
   };
 
-  // Keep autoSteps in sync when steps change length (e.g. removal)
   useEffect(() => {
     setAutoSteps(prev => {
       if (prev.length === steps.length) return prev;
@@ -541,20 +576,7 @@ export default function TaskWorkspacePage() {
     setWorkspaceMode("chat");
   };
 
-  // Build post-run guidance based on task label
-  const getPostRunGuidance = (label: string): string => {
-    const lower = label.toLowerCase();
-    if (lower.includes("social media") || lower.includes("augmentation"))
-      return `\n\n---\n\n🚀 **What to do next:**\n1. Open your social media (X, LinkedIn, etc.) in a new tab\n2. The Glass AI browser extension will activate automatically\n3. Look for the Glass overlay in the bottom-right corner\n4. Click "Draft reply" on any post to use your new voice profile\n\n> **Tip:** If you don't see the overlay, make sure the Glass AI extension is installed and enabled.`;
-    if (lower.includes("outreach") || lower.includes("email"))
-      return `\n\n---\n\n🚀 **What to do next:**\n1. Go to **Campaigns** to review your drafted outreach\n2. Verify the email drafts and recipient list\n3. Hit "Send" when you're ready — or schedule them for later`;
-    if (lower.includes("site") || lower.includes("page") || lower.includes("micro"))
-      return `\n\n---\n\n🚀 **What to do next:**\n1. Check **My Creations** to see your published page\n2. Click "Open Live Page" to preview it\n3. Share the link with your audience`;
-    if (lower.includes("party") || lower.includes("event") || lower.includes("invite"))
-      return `\n\n---\n\n🚀 **What to do next:**\n1. Review the invite in **My Creations**\n2. Copy the shareable link and send it to your guests\n3. Want to send it as an email campaign? Create a follow-up task!`;
-    return `\n\n---\n\n🚀 **What to do next:**\n1. Review the results above\n2. Save this to **My Creations** if you'd like to revisit it\n3. Want to chain another task? Describe what you'd like to do next in the chat.`;
-  };
-
+  // ─── Run Task with prelaunch context ───
   const handleRunTask = async () => {
     setTaskStarted(true);
     
@@ -565,9 +587,21 @@ export default function TaskWorkspacePage() {
       content: `⏳ **Running task: ${workspaceLabel}**\n\nExecuting ${steps.length} steps…`,
     }]);
 
+    // Build context from prelaunch answers
+    const briefParts: string[] = [];
+    if (prelaunchIntent.trim()) {
+      briefParts.push(`${prelaunchConfig.requiredLabel}: ${prelaunchIntent.trim()}`);
+    }
+    Object.entries(prelaunchAnswers)
+      .filter(([, v]) => v.trim())
+      .forEach(([k, v]) => briefParts.push(`${k}: ${v}`));
+    const briefContext = briefParts.length > 0
+      ? `\n\nUser's brief:\n${briefParts.join("\n")}\n\nIMPORTANT: Use this brief to guide your work. Do NOT make up or assume information the user didn't provide.`
+      : "";
+
     try {
       const taskPrompt = `You are Glass AI, executing a task for the user. The task is "${workspaceLabel}".
-
+${briefContext}
 Here are the steps to execute:
 ${steps.map((s, i) => `${i + 1}. ${s}`).join("\n")}
 
@@ -576,7 +610,7 @@ Execute each step and provide concrete, actionable results. For each step:
 - Provide specific details, names, drafts, or recommendations
 - Use markdown formatting for readability
 
-If a step requires access to external services you don't have (like email or calendar), describe what WOULD happen and provide the draft content ready to use.
+If a step requires a URL or specific input that the user provided in their brief, use that. If critical information is missing, say so clearly — do NOT invent URLs, names, or data.
 
 Deliver the full results now.`;
 
@@ -589,14 +623,20 @@ Deliver the full results now.`;
 
       if (error) throw error;
       const reply = data?.content || data?.reply || data?.message || "Task completed but no output was generated.";
-      const guidance = getPostRunGuidance(workspaceLabel);
+
+      // Store the artifact
+      setTaskArtifact(reply);
+
+      // Generate follow-up suggestions
+      const suggestions = getFollowUpSuggestions(consumerTask, workspaceLabel);
+      setFollowUpSuggestions(suggestions);
 
       setMessages(prev => prev.map(msg =>
         msg.id === runningMsgId
-          ? { ...msg, content: `✅ **Task Complete: ${workspaceLabel}**\n\n${reply}${guidance}` }
+          ? { ...msg, content: `✅ **Task Complete: ${workspaceLabel}**\n\nResults are ready — scroll down to see your deliverable.` }
           : msg
       ));
-      toast.success("Task complete — results are in the chat.");
+      toast.success("Task complete!");
     } catch (err) {
       setMessages(prev => prev.map(msg =>
         msg.id === runningMsgId
@@ -629,6 +669,75 @@ Deliver the full results now.`;
     );
   }
 
+  // ═══════════════════════════════════════════════════════════
+  // PRELAUNCH GATE — collect required info before showing workspace
+  // ═══════════════════════════════════════════════════════════
+  if (!prelaunchDone && !creationId) {
+    return (
+      <div className="max-w-xl mx-auto py-12 px-4 animate-slide-up">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5 mb-6">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </Button>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                <Sparkles className="w-4 h-4 text-primary" />
+              </div>
+              <h1 className="text-xl font-bold text-foreground">{workspaceLabel}</h1>
+            </div>
+            <p className="text-sm text-muted-foreground">{workspaceDescription}</p>
+          </div>
+
+          <Separator />
+
+          <div className="space-y-4">
+            <p className="text-sm font-medium text-foreground">Before we start, tell me a bit about what you need:</p>
+
+            {/* Required field */}
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-foreground">
+                {prelaunchConfig.requiredLabel} <span className="text-destructive">*</span>
+              </Label>
+              <Input
+                value={prelaunchIntent}
+                onChange={(e) => setPrelaunchIntent(e.target.value)}
+                placeholder={prelaunchConfig.requiredPlaceholder}
+                className="bg-background"
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && prelaunchConfig.questions.length === 0) {
+                    handleStartTaskBuilder();
+                  }
+                }}
+              />
+            </div>
+
+            {/* Optional questions */}
+            {prelaunchConfig.questions.map((q, i) => (
+              <div key={i} className="space-y-2">
+                <Label className="text-sm text-muted-foreground">{q.label}</Label>
+                <Input
+                  value={prelaunchAnswers[q.label] || ""}
+                  onChange={(e) => setPrelaunchAnswers(prev => ({ ...prev, [q.label]: e.target.value }))}
+                  placeholder={q.placeholder}
+                  className="bg-background"
+                />
+              </div>
+            ))}
+          </div>
+
+          <Button onClick={handleStartTaskBuilder} className="w-full gap-2" size="lg">
+            <ArrowRight className="w-4 h-4" /> Continue to Task Builder
+          </Button>
+        </motion.div>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-slide-up">
@@ -799,13 +908,12 @@ Deliver the full results now.`;
                               <Maximize2 className="w-3 h-3" />
                             </button>
                           )}
-                          {/* Automation toggle */}
                           <div className="flex items-center gap-1" title={autoSteps[i] ? "Auto — will run automatically" : "Manual — requires your approval"}>
-                            <Zap className={`w-3 h-3 transition-colors ${autoSteps[i] ? "text-emerald-400" : "text-muted-foreground/40"}`} />
+                            <Zap className={`w-3 h-3 transition-colors ${autoSteps[i] ? "text-primary" : "text-muted-foreground/40"}`} />
                             <Switch
                               checked={autoSteps[i] ?? false}
                               onCheckedChange={() => toggleAutoStep(i)}
-                              className="h-4 w-8 data-[state=checked]:bg-emerald-500 data-[state=unchecked]:bg-muted"
+                              className="h-4 w-8"
                             />
                           </div>
                           <div className="w-px h-4 bg-border/50" />
@@ -952,7 +1060,6 @@ Deliver the full results now.`;
 
             {/* Input */}
             <div className="px-5 py-4 border-t border-border space-y-3">
-              {/* Attachments preview */}
               {attachments.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {attachments.map((att, i) => (
@@ -1016,6 +1123,80 @@ Deliver the full results now.`;
         </motion.div>
           </div>
         </>
+      )}
+
+      {/* ═══ TASK ARTIFACT — shows after Run Task completes ═══ */}
+      {taskArtifact && (
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="space-y-6"
+        >
+          <Separator />
+          <div className="rounded-2xl border border-primary/30 bg-card p-6 space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
+                  <CheckCircle2 className="w-5 h-5 text-primary" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-foreground">Deliverable: {workspaceLabel}</h2>
+                  <p className="text-xs text-muted-foreground">Generated just now • {steps.length} steps executed</p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Button variant="outline" size="sm" className="gap-1.5" onClick={() => {
+                  navigator.clipboard.writeText(taskArtifact);
+                  toast.success("Copied to clipboard");
+                }}>
+                  <Share2 className="w-3.5 h-3.5" /> Copy
+                </Button>
+                <Link to="/creations">
+                  <Button variant="outline" size="sm" className="gap-1.5">
+                    <ExternalLink className="w-3.5 h-3.5" /> My Creations
+                  </Button>
+                </Link>
+              </div>
+            </div>
+            <div className="prose prose-sm dark:prose-invert max-w-none rounded-xl border border-border bg-background/50 p-5 max-h-[500px] overflow-y-auto">
+              <ReactMarkdown>{taskArtifact}</ReactMarkdown>
+            </div>
+          </div>
+
+          {/* ═══ FOLLOW-UP SUGGESTIONS ═══ */}
+          {followUpSuggestions.length > 0 && (
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-primary" /> What to do next
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {followUpSuggestions.map((task) => {
+                  const Icon = resolveIcon(task.icon);
+                  return (
+                    <Link
+                      key={task.id}
+                      to={`/task-workspace?task=${encodeURIComponent(task.id)}`}
+                      className="rounded-xl border border-border bg-card p-4 hover:border-primary/30 hover:bg-primary/5 transition-all group"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0 group-hover:bg-primary/20 transition-colors">
+                          <Icon className="w-4 h-4 text-primary" />
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">{task.label}</p>
+                          <p className="text-xs text-muted-foreground line-clamp-2 mt-0.5">{task.description}</p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-1 mt-3 text-xs text-primary font-medium">
+                        Start this task <ChevronRight className="w-3 h-3" />
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+        </motion.div>
       )}
 
       {/* Expanded step detail dialog */}
