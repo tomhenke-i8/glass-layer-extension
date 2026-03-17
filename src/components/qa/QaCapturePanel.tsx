@@ -193,7 +193,7 @@ export default function QaCapturePanel({
               <Button
                 size="sm"
                 variant="outline"
-                onClick={onSave}
+                onClick={onSaveAndContinue || onSave}
                 disabled={isSaving}
                 className="h-7 text-[11px] gap-1.5 rounded-xl"
                 title="Save current notes and continue adding more"
