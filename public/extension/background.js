@@ -268,7 +268,14 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  if (message.type === "CHAT_MESSAGE") {
+  if (message.type === "CHECK_VERSION") {
+    fetch("https://glassai.dev/extension/manifest.json")
+      .then(r => r.ok ? r.json() : null)
+      .then(data => sendResponse({ latestVersion: data?.version || null }))
+      .catch(() => sendResponse({ latestVersion: null }));
+    return true;
+  }
+
     handleChatMessage(message.payload)
       .then(sendResponse)
       .catch(err => sendResponse({ error: err.message }));
