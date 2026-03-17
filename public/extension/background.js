@@ -275,7 +275,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  if (message.type === "LOG_SESSION") {
+  if (message.type === "SOCIAL_DRAFT") {
+    handleSocialDraft(message.payload)
+      .then(sendResponse)
+      .catch(err => sendResponse({ error: err.message }));
+    return true;
+  }
+
     // Auto-disable Scribe when session ends (if it was auto-started)
     disableAutoScribe(sender?.tab?.id);
     logSession(message.data || message.payload)
