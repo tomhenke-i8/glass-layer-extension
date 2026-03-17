@@ -31,7 +31,7 @@ import { cn } from "@/lib/utils";
 import glassIcon from "@/assets/glass-ai-icon-purple.png";
 import CapabilityCascade, { useCapabilityCascade } from "@/components/onboarding/CapabilityCascade";
 import ActivationPrompt from "@/components/ActivationPrompt";
-import VisualGuidance from "@/components/VisualGuidance";
+import GlassGuide from "@/components/GlassGuide";
 
 // Export cascade context so child pages can trigger reveals
 const CascadeContext = createContext<{ triggerCascade: (trigger: string) => void }>({ triggerCascade: () => {} });
@@ -499,7 +499,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <KeyboardShortcuts />
       <NotificationToast />
       <CapabilityCascade reveal={activeReveal} onDismiss={dismissCascade} />
-      <VisualGuidance isOpen={guidanceOpen} onClose={() => setGuidanceOpen(false)} />
+      <GlassGuide isOpen={guidanceOpen} onToggle={() => setGuidanceOpen(!guidanceOpen)} />
     </div>
     </CascadeContext.Provider>
   );
