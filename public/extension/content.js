@@ -21,6 +21,10 @@
   const FONT_MAX = 22;
   const FONT_STEP = 1;
 
+  const RAW_APP_URL = "%%DASHBOARD_URL%%";
+  const APP_URL = RAW_APP_URL.startsWith("%%") ? "https://glassai.dev" : RAW_APP_URL;
+  const APP_HOST = (() => { try { return new URL(APP_URL).hostname; } catch { return "glassai.dev"; } })();
+
   // ===== Step Execution Engine State =====
   let executionActive = false;
   let executionObserver = null;  // MutationObserver for DOM changes
@@ -2818,7 +2822,7 @@
           const now = Date.now();
           if (now - autoLoginLastOpenedAt > 120000) {
             autoLoginLastOpenedAt = now;
-            window.open("https://glassai.dev/auth?extension_login=true&auto_reauth=true", "_blank", "noopener,noreferrer");
+            window.open(`${APP_URL}/auth?extension_login=true&auto_reauth=true`, "_blank", "noopener,noreferrer");
           }
         } else {
           appendMessage(panel, "assistant", "⚠️ " + response.error);
@@ -2971,7 +2975,7 @@
           const now = Date.now();
           if (now - autoLoginLastOpenedAt > 120000) {
             autoLoginLastOpenedAt = now;
-            window.open("https://glassai.dev/auth?extension_login=true&auto_reauth=true", "_blank", "noopener,noreferrer");
+            window.open(`${APP_URL}/auth?extension_login=true&auto_reauth=true`, "_blank", "noopener,noreferrer");
           }
         } else {
           appendMessage(panel, "assistant", "⚠️ " + response.error);
@@ -4377,7 +4381,7 @@
   function detectProjectName() {
     const url = window.location.href;
     // Detect Glass AI pages
-    if (url.includes("glassai.dev") || url.includes("innov8.healthcare")) {
+    if (url.includes(APP_HOST) || url.includes("innov8.healthcare")) {
       const titleMatch = document.title.match(/^(.+?)(?:\s*[-|])/);
       return titleMatch ? titleMatch[1].trim() : "Glass AI";
     }

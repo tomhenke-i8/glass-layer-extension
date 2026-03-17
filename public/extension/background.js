@@ -3,6 +3,8 @@
 
 const API_BASE = "https://nxksvhovnjgfuszekjdc.supabase.co/functions/v1";
 const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im54a3N2aG92bmpnZnVzemVramRjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzI0MzQ3NTYsImV4cCI6MjA4ODAxMDc1Nn0.Q-wWU7xKa8UnL5lpgRAsid2bjeANt0ETwZgpbVS-Ihg";
+const RAW_APP_URL = "%%DASHBOARD_URL%%";
+const APP_URL = RAW_APP_URL.startsWith("%%") ? "https://glassai.dev" : RAW_APP_URL;
 
 // ===== Auth Token Helper =====
 async function getAuthToken() {
@@ -83,7 +85,7 @@ async function triggerAutoReauth() {
   autoReauthInProgress = true;
   console.log("[Glass AI] Triggering auto re-auth via web app...");
   try {
-    await chrome.tabs.create({ url: "https://glassai.dev/auth?extension_login=true&auto_reauth=true", active: true });
+    await chrome.tabs.create({ url: `${APP_URL}/auth?extension_login=true&auto_reauth=true`, active: true });
   } catch (e) {
     console.warn("[Glass AI] Auto re-auth failed:", e);
   }
@@ -277,7 +279,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "CHECK_VERSION") {
-    fetch("https://glassai.dev/extension/manifest.json")
+    fetch(`${APP_URL}/extension/manifest.json`)
       .then(r => r.ok ? r.json() : null)
       .then(data => sendResponse({ latestVersion: data?.version || null }))
       .catch(() => sendResponse({ latestVersion: null }));
