@@ -123,8 +123,9 @@ export default function EmailConnectionManager() {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
-    const isGmailCallback = params.get("gmail_callback") === "true" || code;
-    
+    const state = params.get("state");
+    const isGmailCallback = params.get("gmail_callback") === "true" || Boolean(code);
+
     if (code && isGmailCallback) {
       (async () => {
         try {
@@ -132,6 +133,7 @@ export default function EmailConnectionManager() {
             body: {
               action: "callback",
               code,
+              state,
               redirect_uri: `${window.location.origin}/settings?gmail_callback=true`,
             },
           });
@@ -146,11 +148,11 @@ export default function EmailConnectionManager() {
           console.error("Gmail callback error:", err);
           toast.error("Failed to complete Gmail connection");
         }
-        // Clean URL
+
         window.history.replaceState({}, "", "/settings");
       })();
     }
-  }, []);
+  }, [fetchConnections]);
 
   const handleSave = async () => {
     if (!emailAddress.trim()) {
