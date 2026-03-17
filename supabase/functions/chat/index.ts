@@ -404,6 +404,7 @@ Guidelines:
     let content = message?.content || '';
     let highlights: any[] = [];
     let documentAction: any = null;
+    let attachedPdfAction: any = null;
 
     // Parse tool calls
     if (message?.tool_calls && message.tool_calls.length > 0) {
@@ -436,11 +437,27 @@ Guidelines:
             console.error('Failed to parse document tool call:', e);
           }
         }
+        if (tc.function?.name === 'render_attached_pdf') {
+          try {
+            const args = typeof tc.function.arguments === 'string'
+              ? JSON.parse(tc.function.arguments)
+              : tc.function.arguments;
+            attachedPdfAction = {
+              title: args.title || 'Attached Document',
+              content: args.content || '',
+              action: 'download_pdf',
+            };
+          } catch (e) {
+            console.error('Failed to parse render_attached_pdf tool call:', e);
+          }
+        }
       }
 
       // Generate text if model only returned tool calls
       if (!content) {
-        if (highlights.length > 0 && documentAction) {
+        if (attachedPdfAction) {
+          content = `I've prepared **${attachedPdfAction.title}** from your attached file. Click the button below to download it as a PDF.`;
+        } else if (highlights.length > 0 && documentAction) {
           content = `I've highlighted the relevant elements and prepared **${documentAction.title}** for you.`;
         } else if (highlights.length > 0) {
           content = highlights.length === 1
@@ -457,7 +474,7 @@ Guidelines:
     }
 
     return new Response(
-      JSON.stringify({ content, highlights, documentAction }),
+      JSON.stringify({ content, highlights, documentAction, attachedPdfAction }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
