@@ -4,7 +4,7 @@ import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   Home, Sparkles, Users, CalendarDays, Settings, LogOut, LogIn, Menu,
-  ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen,
+  ChevronDown, ChevronRight, Megaphone, Kanban, FolderOpen, FolderKanban,
   LayoutTemplate, Package, Activity, FileText, Trophy, Share2,
   Brain, BarChart3, Building2, Puzzle, Download, Map, CreditCard,
   MessageCircle, Compass, Play, ToggleLeft, ToggleRight, ListChecks,

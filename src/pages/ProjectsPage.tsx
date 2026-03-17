@@ -140,7 +140,7 @@ export default function ProjectsPage() {
       artifactCount: a.total_steps || 0, details: a,
     }));
 
-    creations.forEach(c => items.push({
+    creations.forEach((c: any) => items.push({
       id: c.id, name: c.title, type: "creations", status: c.status,
       created_at: c.created_at, updated_at: c.updated_at,
       artifactCount: c.view_count || 0,
