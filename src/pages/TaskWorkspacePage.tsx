@@ -109,38 +109,71 @@ function normalizeTaskAction(rawTaskAction: string): string {
   return trimmed;
 }
 
-function getPrelaunchQuestions(label: string): string[] {
+interface PrelaunchConfig {
+  questions: string[];
+  requiredLabel: string; // label for the main required field (e.g. "Website URL")
+  placeholder: string;
+}
+
+function getPrelaunchConfig(label: string): PrelaunchConfig {
   const lower = label.toLowerCase();
 
-  if (lower.includes("site") || lower.includes("website") || lower.includes("page")) {
-    return [
-      "What is the business/brand name and one-line value proposition?",
-      "Who is the target audience and what action should they take on the site?",
-      "Do you already have a domain, or should we propose one?",
-    ];
+  if (lower.includes("audit") || lower.includes("crawl") || lower.includes("seo") || lower.includes("score")) {
+    return {
+      questions: [
+        "What specific areas should we focus on (SEO, accessibility, performance, content)?",
+      ],
+      requiredLabel: "Website URL to audit",
+      placeholder: "https://example.com",
+    };
+  }
+
+  if (lower.includes("site") || lower.includes("website") || lower.includes("page") || lower.includes("build")) {
+    return {
+      questions: [
+        "Who is the target audience?",
+        "Do you have a domain, or should we propose one?",
+      ],
+      requiredLabel: "Business/brand name and value proposition",
+      placeholder: "e.g. Acme Consulting — we help startups scale",
+    };
   }
 
   if (lower.includes("social") || lower.includes("augmentation")) {
-    return [
-      "Which platforms are you focused on first (X, LinkedIn, YouTube, etc.)?",
-      "What voice/tone should responses match?",
-      "What outcome matters most: engagement, leads, or brand trust?",
-    ];
+    return {
+      questions: [
+        "What voice/tone should responses match?",
+      ],
+      requiredLabel: "Which platforms are you focused on?",
+      placeholder: "e.g. X, LinkedIn",
+    };
   }
 
   if (lower.includes("outreach") || lower.includes("campaign") || lower.includes("email")) {
-    return [
-      "Who are you trying to reach and what do they care about most?",
-      "What offer or value are you leading with?",
-      "What does success look like for this run?",
-    ];
+    return {
+      questions: [
+        "What offer or value are you leading with?",
+      ],
+      requiredLabel: "Who are you trying to reach?",
+      placeholder: "e.g. SaaS founders in the healthcare space",
+    };
   }
 
-  return [
-    "What exact outcome do you want this task to deliver?",
-    "Any constraints (tone, audience, timeline, format)?",
-    "What should be considered a successful result?",
-  ];
+  if (lower.includes("career")) {
+    return {
+      questions: [],
+      requiredLabel: "What role or career direction are you exploring?",
+      placeholder: "e.g. Product Manager at an AI company",
+    };
+  }
+
+  return {
+    questions: [
+      "Any constraints (tone, audience, timeline, format)?",
+    ],
+    requiredLabel: "What exact outcome should this task deliver?",
+    placeholder: "Describe the end result you want",
+  };
 }
 
 function getFollowUpSuggestions(currentTask: ConsumerTask | null, label: string): ConsumerTask[] {
