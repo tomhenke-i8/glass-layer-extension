@@ -277,7 +277,7 @@ function CatalogBrowser() {
   const categories = [...new Set(CONSUMER_TASK_LIBRARY.map((t) => t.category))];
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
 
-  const handleTaskClick = (task: ConsumerTask) => {
+  const handleTaskClick = (task: UnifiedTask) => {
     navigate(`/chat?q=${encodeURIComponent(task.prompt)}`);
   };
 
