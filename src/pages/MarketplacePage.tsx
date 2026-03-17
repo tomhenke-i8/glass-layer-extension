@@ -294,7 +294,7 @@ function CatalogBrowser() {
         {categories.map((cat) => {
           const tasks = CONSUMER_TASK_LIBRARY.filter((t) => t.category === cat);
           const isExpanded = expandedCat === cat;
-          const FirstIcon = tasks[0]?.icon;
+          const FirstIcon = tasks[0] ? resolveIcon(tasks[0].icon) : null;
           return (
             <button
               key={cat}
