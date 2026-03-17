@@ -6,6 +6,7 @@ import {
   Search, ArrowRight, Star, Clock, Zap, MessageCircle,
   BookOpen, Home as HomeIcon, Car, Stethoscope, Globe,
   Camera, Rocket, Share2, Link2, PartyPopper, Library,
+  Film, Layers, Briefcase, Terminal, Paperclip
   Film, Layers, Briefcase, Terminal
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
