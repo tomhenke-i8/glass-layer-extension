@@ -609,6 +609,22 @@ IMPORTANT: Return ONLY a JSON array of strings, nothing else.`;
 
   const removeStep = (index: number) => {
     setSteps(prev => prev.filter((_, i) => i !== index));
+    if (focusedStep === index) setFocusedStep(null);
+  };
+
+  const insertStep = (atIndex: number) => {
+    setSteps(prev => {
+      const updated = [...prev];
+      updated.splice(atIndex, 0, "New step — click to edit");
+      return updated;
+    });
+    setAutoSteps(prev => {
+      const updated = [...prev];
+      updated.splice(atIndex, 0, true);
+      return updated;
+    });
+    setEditingStep(atIndex);
+    setEditValue("New step — click to edit");
   };
 
   const addStep = () => {
@@ -628,6 +644,41 @@ IMPORTANT: Return ONLY a JSON array of strings, nothing else.`;
       updated[index] = !updated[index];
       return updated;
     });
+  };
+
+  // DnD sensors and handler
+  const dndSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
+  );
+
+  const [stepIds] = useState(() => steps.map((_, i) => `step-${i}`));
+  // Keep stepIds in sync with steps length
+  const stepIdList = steps.map((_, i) => `step-${i}`);
+
+  const handleDragEnd = useCallback((event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = stepIdList.indexOf(active.id as string);
+    const newIndex = stepIdList.indexOf(over.id as string);
+    if (oldIndex === -1 || newIndex === -1) return;
+    setSteps(prev => arrayMove(prev, oldIndex, newIndex));
+    setAutoSteps(prev => arrayMove(prev, oldIndex, newIndex));
+    if (focusedStep === oldIndex) setFocusedStep(newIndex);
+  }, [stepIdList, focusedStep]);
+
+  const handleStepFocus = (index: number) => {
+    if (focusedStep === index) {
+      setFocusedStep(null);
+      return;
+    }
+    setFocusedStep(index);
+    // Add a scoped message when entering step focus mode
+    setMessages(prev => [...prev, {
+      id: `focus-${Date.now()}`,
+      role: "assistant",
+      content: `🔍 **Refining Step ${index + 1}:** "${steps[index]}"\n\nTell me how you want this step to work differently. I'll update it when you're happy.`,
+    }]);
   };
 
   useEffect(() => {
