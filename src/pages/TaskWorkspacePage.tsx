@@ -358,6 +358,20 @@ export default function TaskWorkspacePage() {
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const handleStartTaskBuilder = () => {
+    setPrelaunchDone(true);
+    if (!prelaunchIntent.trim()) return;
+    setMessages(prev => [
+      ...prev,
+      { id: `intent-${Date.now()}`, role: "user", content: prelaunchIntent.trim() },
+      {
+        id: `intent-reply-${Date.now() + 1}`,
+        role: "assistant",
+        content: `Perfect — I’ll tailor **${workspaceLabel}** around this outcome:\n\n> ${prelaunchIntent.trim()}\n\nReview the steps, tweak anything, then run.`
+      }
+    ]);
+  };
+
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = e.target.files;
     if (!files) return;
