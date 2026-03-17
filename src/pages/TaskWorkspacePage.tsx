@@ -27,7 +27,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
-import { CONSUMER_TASK_LIBRARY, type ConsumerTask } from "@/components/home/ConsumerTaskLibrary";
+import { TASK_LIBRARY, type UnifiedTask } from "@/lib/task-library";
+import { resolveIcon } from "@/lib/task-icons";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 
 interface TaskTemplate {
