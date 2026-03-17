@@ -272,9 +272,16 @@ export default function MarketplacePage() {
 }
 
 /** Visual "Sears catalog" browser for the consumer task library */
-function CatalogBrowser() {
+function CatalogBrowser({ searchQuery }: { searchQuery: string }) {
   const navigate = useNavigate();
-  const categories = [...new Set(CONSUMER_TASK_LIBRARY.map((t) => t.category))];
+  const allTasks = searchQuery
+    ? CONSUMER_TASK_LIBRARY.filter(t =>
+        t.label.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        t.category.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        (t.description || "").toLowerCase().includes(searchQuery.toLowerCase())
+      )
+    : CONSUMER_TASK_LIBRARY;
+  const categories = [...new Set(allTasks.map((t) => t.category))];
   const [expandedCat, setExpandedCat] = useState<string | null>(null);
 
   const handleTaskClick = (task: UnifiedTask) => {
