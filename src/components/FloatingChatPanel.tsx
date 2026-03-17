@@ -286,12 +286,13 @@ export default function FloatingChatPanel({
       return {
         content: data.content || "I'm not sure how to help with that.",
         highlights: data.highlights || [],
+        guidanceOffer: data.guidanceOffer || null,
       };
     } catch (err) {
       console.warn("AI chat error, falling back to local:", err);
       const lastUserMsg = allMessages.filter(m => m.role === "user").pop();
       const result = generatePageAwareResponse(lastUserMsg?.content || "");
-      return { content: result.content, highlights: result.highlights || [] };
+      return { content: result.content, highlights: result.highlights || [], guidanceOffer: null };
     }
   }, [getPageContext]);
 
