@@ -11,11 +11,6 @@ const features = [
   { icon: BarChart3, label: "Daily Reports", desc: "AI analyzes your patterns and suggests automations" },
 ];
 
-function triggerInstallWalkthrough() {
-  window.dispatchEvent(
-    new CustomEvent("start-walkthrough", { detail: { walkthroughId: "install-extension" } })
-  );
-}
 
 export default function ExtensionPage() {
   usePageTitle("Extension");
