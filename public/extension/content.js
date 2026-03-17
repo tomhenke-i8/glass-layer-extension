@@ -5270,13 +5270,13 @@
   });
 
   // ===== Social Compose Auto-Detection =====
-  // When on X/Twitter/LinkedIn etc., watch for the user clicking into a compose box
-  // (reply, quote, new post) and auto-open the companion with a draft-ready prompt.
+  // When user clicks a reply/compose box on social media, Glass AI opens in Reply Mode
+  // with the original post pulled in as context + intent chips. Complete isolation:
+  // Glass AI NEVER writes into the host page's compose box.
   function setupSocialComposeWatcher() {
     const social = detectSocialPlatform();
     if (!social) return;
 
-    // Platform-specific compose selectors
     const COMPOSE_SELECTORS = {
       "x.com":        '[data-testid="tweetTextarea_0"], [role="textbox"][data-testid]',
       "twitter.com":  '[data-testid="tweetTextarea_0"], [role="textbox"][data-testid]',
@@ -5290,15 +5290,26 @@
     if (!selector) return;
 
     let lastFocusedCompose = null;
+    let lastFocusTime = 0;
 
     document.addEventListener("focusin", (e) => {
-      const compose = e.target.closest?.(selector) || (e.target.matches?.(selector) ? e.target : null);
-      if (!compose || compose === lastFocusedCompose) return;
-      lastFocusedCompose = compose;
+      // ISOLATION: Ignore focus events from within our own shadow DOM
+      if (e.target.closest?.("#glassai-shadow-host")) return;
+      if (shadowHost?.contains(e.target)) return;
 
-      // Grab surrounding context — the post being replied to, etc.
+      const compose = e.target.closest?.(selector) || (e.target.matches?.(selector) ? e.target : null);
+      if (!compose) return;
+
+      // Debounce: don't re-trigger within 2 seconds
+      const now = Date.now();
+      if (compose === lastFocusedCompose && now - lastFocusTime < 2000) return;
+      lastFocusedCompose = compose;
+      lastFocusTime = now;
+
+      // Extract the original post being replied to
       let postContext = "";
-      // On X: find the tweet text above the compose box
+      let authorName = "";
+
       if (social.domain === "x.com" || social.domain === "twitter.com") {
         const tweetArticle = compose.closest('div[data-testid="cellInnerDiv"]')
           || compose.closest('[role="dialog"]')
@@ -5306,38 +5317,58 @@
         if (tweetArticle) {
           const tweetText = tweetArticle.querySelector('[data-testid="tweetText"]');
           if (tweetText) postContext = tweetText.textContent?.trim().slice(0, 500) || "";
+          const nameEl = tweetArticle.querySelector('[data-testid="User-Name"]');
+          if (nameEl) authorName = nameEl.textContent?.trim().split("\n")[0] || "";
         }
       }
-      // On LinkedIn: find the post content
+
       if (social.domain === "linkedin.com") {
         const feedUpdate = compose.closest('.feed-shared-update-v2, .comments-comment-item');
         if (feedUpdate) {
           const postText = feedUpdate.querySelector('.feed-shared-text, .break-words');
           if (postText) postContext = postText.textContent?.trim().slice(0, 500) || "";
+          const nameEl = feedUpdate.querySelector('.feed-shared-actor__name, .update-components-actor__name');
+          if (nameEl) authorName = nameEl.textContent?.trim() || "";
         }
       }
 
-      // Auto-open the companion panel with a draft-ready context
-      const draftAction = compose.closest('[data-testid*="reply"]') || compose.closest('[role="dialog"]')
-        ? "Draft a reply"
-        : "Draft a post";
-
-      const prefill = postContext
-        ? `${draftAction} to this: "${postContext.slice(0, 200)}${postContext.length > 200 ? '…' : ''}"`
-        : draftAction;
-
-      // Open the panel if not already open, with the draft prefilled
-      if (!chatPanel || chatPanel.style.display === "none") {
-        createChatPanel({ prefill, selectedText: postContext });
-      } else {
-        // Panel already open — add context as a suggestion chip
-        const input = shadowRoot?.querySelector(".uc-input");
-        if (input && !input.value.trim()) {
-          input.value = prefill;
-          input.style.height = "auto";
-          input.style.height = Math.min(input.scrollHeight, 120) + "px";
+      if (social.domain === "reddit.com") {
+        const postEl = compose.closest('[data-testid="comment"], .Comment, .thing');
+        if (postEl) {
+          const body = postEl.querySelector('[data-testid="comment-body"], .md, .RichTextJSON-root');
+          if (body) postContext = body.textContent?.trim().slice(0, 500) || "";
         }
       }
+
+      if (social.domain === "youtube.com") {
+        // Try to get comment being replied to or video title
+        const commentThread = compose.closest('ytd-comment-thread-renderer, ytd-comment-renderer');
+        if (commentThread) {
+          const contentEl = commentThread.querySelector('#content-text');
+          if (contentEl) postContext = contentEl.textContent?.trim().slice(0, 500) || "";
+        } else {
+          // Fallback to video title
+          const titleEl = document.querySelector('h1.ytd-watch-metadata yt-formatted-string, h1.title');
+          if (titleEl) postContext = titleEl.textContent?.trim() || "";
+        }
+      }
+
+      // Set social context state — this drives the Reply Mode UI
+      activeSocialContext = {
+        postText: postContext || "(Post content not detected — describe what you're replying to)",
+        authorName: authorName,
+        platform: social.domain,
+        composeType: compose.closest('[data-testid*="reply"]') || compose.closest('[role="dialog"]') ? "reply" : "post",
+      };
+
+      // Close existing panel to reset to Reply Mode
+      if (chatPanel) {
+        closePanel(chatPanel);
+        chatPanel = null;
+      }
+
+      // Open panel in Reply Mode (no prefill — user picks intent or types)
+      createChatPanel({ selectedText: postContext });
     }, true);
   }
 
