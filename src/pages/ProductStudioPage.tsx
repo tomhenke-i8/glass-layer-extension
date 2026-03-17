@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import ProductConfig from "@/components/storefront/ProductConfig";
 import ProductBuilder from "@/components/storefront/ProductBuilder";
 import SellerOnboarding from "@/components/storefront/SellerOnboarding";
+import RevenueFlywheelExplainer from "@/components/storefront/RevenueFlywheelExplainer";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 
 export default function ProductStudioPage() {
@@ -40,6 +41,7 @@ export default function ProductStudioPage() {
   const [tab, setTab] = useState("products");
   const [showCreateDialog, setShowCreateDialog] = useState(false);
   const [categoryFilter, setCategoryFilter] = useState<string>("all");
+  const [showFlywheelExplainer, setShowFlywheelExplainer] = useState(false);
 
   // Fetch product listings
   const { data: listings = [], isLoading: listingsLoading } = useQuery({
@@ -117,6 +119,7 @@ export default function ProductStudioPage() {
 
   return (
     <PersonaGate requiredPersona="professional" featureLabel="Product Studio">
+      <RevenueFlywheelExplainer forceOpen={showFlywheelExplainer} onClose={() => setShowFlywheelExplainer(false)} />
       <div className="space-y-8 animate-slide-up max-w-5xl mx-auto">
         {/* Free/non-Turnkey upgrade banner */}
         {!canAccessProductStudio && !isTrial && (
@@ -185,10 +188,15 @@ export default function ProductStudioPage() {
               Create, price, and sell reports and services. You keep 75% of every sale.
             </p>
           </div>
-          <Button onClick={() => setShowCreateDialog(true)} className="gap-2">
-            <Plus className="h-4 w-4" />
-            New Product
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowFlywheelExplainer(true)} className="gap-1.5 text-muted-foreground">
+              <Sparkles className="h-3.5 w-3.5" /> How It Works
+            </Button>
+            <Button onClick={() => setShowCreateDialog(true)} className="gap-2">
+              <Plus className="h-4 w-4" />
+              New Product
+            </Button>
+          </div>
         </motion.div>
 
         {/* Stats Cards */}
