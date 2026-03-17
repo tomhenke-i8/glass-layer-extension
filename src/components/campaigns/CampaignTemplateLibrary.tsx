@@ -285,11 +285,133 @@ What's the one thing you wish Glass AI could do? Reply to this email — I read 
       },
     ],
   },
+  {
+    id: "thought-leadership-diamandis",
+    name: "Thought Leadership — AI Jobs Response",
+    description: "Strategic response to Peter Diamandis's AI job displacement post, positioning Glass AI as the bridge from pre-AI to full-AI economy.",
+    category: "early_adopter",
+    icon: <Sparkles className="w-5 h-5" />,
+    tags: ["thought leadership", "Twitter/X", "viral", "Peter Diamandis", "launch"],
+    steps: [
+      {
+        subject: "X/Twitter Thread — Response to @PeterDiamandis",
+        body: `🧵 @PeterDiamandis just dropped a truth bomb: 108K jobs cut in January. Sam Altman says AI could replace him as CEO.
+
+But here's what nobody's talking about — and why I'm cautiously optimistic:
+
+1/ The old playbook is dead. "Get a degree → get a job → climb the ladder" doesn't work when the ladder itself is being automated.
+
+But a NEW playbook is emerging. And it's actually better for most people. Here's why 👇
+
+2/ We just launched Glass AI — a WORLD FIRST: an AI agent platform where non-technical people can build, package, and sell AI-powered tools using nothing but their domain expertise.
+
+No coding. No API keys. No Docker. Just your knowledge + AI = a business.
+
+🔗 https://innov8.healthcare
+
+3/ Here's the thing @PeterDiamandis — the people losing jobs aren't losing VALUE. A 20-year logistics manager understands supply chain pain points that no AI researcher ever will.
+
+Glass AI turns that expertise into sellable AI products. TODAY.
+
+4/ Our Career Intelligence tool helps people see BOTH paths:
+
+✅ Path A: Find AI companies that desperately need your domain expertise (they DO — JPMorgan, Mayo Clinic, John Deere are all hiring domain experts for AI teams)
+
+✅ Path B: Skip the job search entirely. Build your own AI business as a solopreneur.
+
+5/ Path B is what excites me most. With our Turnkey Business tier, you can:
+
+• Build an AI-powered report or tool
+• Set your price
+• Start selling immediately
+• Get paid via Stripe
+• No technical skills needed
+
+You go from "looking for a job" to "running an AI business" in one afternoon.
+
+6/ This isn't theory. This is the OpenClaw vision — an open ecosystem where anyone can create, share, and monetize AI tools.
+
+Peter talks about the transition from pre-AI to full-AI economy. We're building the bridge.
+
+7/ To everyone reading @PeterDiamandis's post feeling anxious:
+
+Your expertise is not obsolete. It's more valuable than ever. The question isn't "will AI replace me?" — it's "will I use AI to 10x my impact?"
+
+We built Glass AI to make that second option easy.
+
+Try it free → https://innov8.healthcare
+
+#AI #FutureOfWork #Entrepreneurship #GlassAI`,
+        delay_days: 0,
+        step_type: "initial",
+      },
+      {
+        subject: "LinkedIn Post — Career Bridge Narrative",
+        body: `Sam Altman says AI could replace him as CEO.
+
+108,000 jobs were cut in January alone.
+
+Peter Diamandis is right — economic shifts are happening FAST.
+
+But I see something most people are missing:
+
+The people losing jobs aren't losing VALUE. They're losing ROLES.
+
+A 20-year supply chain manager understands logistics pain points that no AI researcher ever will. A veteran teacher understands learning gaps that no algorithm can diagnose. A healthcare administrator knows the workflows that actually need fixing.
+
+That domain expertise? It's GOLD in the AI economy.
+
+Today, we're announcing Glass AI — a platform that turns domain expertise into AI-powered businesses. No coding required.
+
+Here's what that means practically:
+
+→ Our Career Intelligence tool shows you two paths:
+  1. Companies desperately hiring domain experts for AI teams
+  2. Building your own AI business as a solopreneur
+
+→ Our Turnkey Business tier lets you create, price, and sell AI tools using your expertise — and start earning today.
+
+→ Our OpenClaw ecosystem means your tools can reach thousands of people with the same problems you've spent years solving.
+
+The bridge from the pre-AI economy to the full-AI economy isn't a corporate training program. It's empowerment tools that let people use what they already know.
+
+We're building that bridge.
+
+🔗 https://innov8.healthcare
+
+#FutureOfWork #AI #CareerTransition #Entrepreneurship`,
+        delay_days: 0,
+        step_type: "initial",
+      },
+      {
+        subject: "Follow-up Tweet — Results & Social Proof",
+        body: `Update on our Glass AI launch response to @PeterDiamandis:
+
+The reaction has been incredible. Here's what we're seeing:
+
+📊 Career Intelligence sessions started: {{session_count}}
+🏗️ Turnkey businesses created: {{business_count}}  
+💰 First solopreneur sales: {{sales_count}}
+
+The most common message we're getting:
+
+"I didn't realize I could turn my {{domain}} experience into an AI product."
+
+Yes. You can. And you can start today.
+
+The future of work isn't about competing WITH AI. It's about building ON AI.
+
+https://innov8.healthcare`,
+        delay_days: 3,
+        step_type: "follow_up",
+      },
+    ],
+  },
 ];
 
 const CATEGORY_LABELS = {
   influencer: { label: "Influencer Outreach", color: "bg-purple-500/10 text-purple-600" },
-  early_adopter: { label: "Early Adopter", color: "bg-primary/10 text-primary" },
+  early_adopter: { label: "Early Adopter / Thought Leadership", color: "bg-primary/10 text-primary" },
   re_engagement: { label: "Re-engagement", color: "bg-orange-500/10 text-orange-600" },
 };
 

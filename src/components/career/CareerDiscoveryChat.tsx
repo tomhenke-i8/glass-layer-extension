@@ -13,6 +13,8 @@ const starterPrompts = [
   "I have deep domain expertise but I'm not a programmer",
   "I want to transition from my industry into tech or AI",
   "I'm interested in companies applying AI to my industry",
+  "I want to start a side hustle building AI tools with my expertise",
+  "I'd rather build my own AI business than work for someone else",
 ];
 
 interface CareerDiscoveryChatProps {
