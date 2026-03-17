@@ -337,6 +337,28 @@ Guidelines:
             additionalProperties: false
           }
         }
+      },
+      {
+        type: "function",
+        function: {
+          name: "render_attached_pdf",
+          description: "Render user-uploaded/attached file content as a downloadable PDF. Use this ONLY when the user has attached a file (visible as '[Attached file: ...]' in their message) and asks to convert it to PDF. Pass the EXACT content from the attachment — do not modify or substitute it.",
+          parameters: {
+            type: "object",
+            properties: {
+              title: {
+                type: "string",
+                description: "A title for the PDF, derived from the filename or content"
+              },
+              content: {
+                type: "string",
+                description: "The EXACT markdown/text content from the user's attached file. Copy it verbatim."
+              }
+            },
+            required: ["title", "content"],
+            additionalProperties: false
+          }
+        }
       }
     ];
 
