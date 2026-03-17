@@ -770,8 +770,7 @@ IMPORTANT: Return ONLY a JSON array of strings, nothing else.`;
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   );
 
-  const [stepIds] = useState(() => steps.map((_, i) => `step-${i}`));
-  // Keep stepIds in sync with steps length
+  // Stable step IDs for drag-and-drop
   const stepIdList = steps.map((_, i) => `step-${i}`);
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
