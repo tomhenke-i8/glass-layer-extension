@@ -275,7 +275,13 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
-  if (message.type === "LOG_SESSION") {
+  if (message.type === "SOCIAL_DRAFT") {
+    handleSocialDraft(message.payload)
+      .then(sendResponse)
+      .catch(err => sendResponse({ error: err.message }));
+    return true;
+  }
+
     // Auto-disable Scribe when session ends (if it was auto-started)
     disableAutoScribe(sender?.tab?.id);
     logSession(message.data || message.payload)
@@ -644,6 +650,38 @@ async function handleChatMessage({ messages, pageContext }) {
   }
 
   return data;
+}
+
+// ===== Social Draft Handler =====
+const CLOUD_API_BASE = "https://mmgooizxfzrexioyzqvl.supabase.co/functions/v1";
+const CLOUD_API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1tZ29vaXp4ZnpyZXhpb3l6cXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODUzMzksImV4cCI6MjA4OTE2MTMzOX0.Wqjwg2aY5TLSkJjguDSpXprn9oyI0PeC4TlzKVaEViE";
+
+async function handleSocialDraft({ platform, source_url, source_text, user_angle }) {
+  const token = await getAuthToken();
+  if (!token) {
+    triggerAutoReauth();
+    return { error: "Not authenticated. Please log in.", authRequired: true };
+  }
+
+  const resp = await fetch(`${CLOUD_API_BASE}/social-draft`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${token}`,
+      "apikey": CLOUD_API_KEY,
+    },
+    body: JSON.stringify({ platform, source_url, source_text, user_angle }),
+  });
+
+  if (!resp.ok) {
+    if (resp.status === 401) {
+      return { error: "Not authenticated.", authRequired: true };
+    }
+    const errText = await resp.text().catch(() => "Unknown error");
+    throw new Error(`Social draft error: ${resp.status} - ${errText}`);
+  }
+
+  return await resp.json();
 }
 
 // ===== Plan Steps =====

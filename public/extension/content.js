@@ -430,6 +430,86 @@
         margin-bottom: 4px;
       }
 
+      /* ===== Social Context Banner ===== */
+      .uc-social-context {
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        flex-shrink: 0;
+      }
+      .uc-social-context-label {
+        font-size: 10px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: rgba(${ACCENT_RGB}, 0.7);
+        margin-bottom: 4px;
+      }
+      .uc-social-context-post {
+        font-size: 12px;
+        color: #9ca3af;
+        line-height: 1.4;
+        max-height: 60px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255,255,255,0.1) transparent;
+      }
+
+      /* ===== Intent Chips ===== */
+      .uc-intent-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        padding: 8px 12px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        flex-shrink: 0;
+      }
+      .uc-intent-chip {
+        padding: 5px 12px;
+        border-radius: 16px;
+        border: 1px solid rgba(${ACCENT_RGB}, 0.25);
+        background: rgba(${ACCENT_RGB}, 0.08);
+        color: rgba(${ACCENT_RGB}, 0.95);
+        font-size: 11px;
+        font-weight: 500;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.15s;
+        pointer-events: auto;
+      }
+      .uc-intent-chip:hover {
+        background: rgba(${ACCENT_RGB}, 0.2);
+        border-color: rgba(${ACCENT_RGB}, 0.4);
+        transform: translateY(-1px);
+      }
+
+      /* ===== Copy Draft Button ===== */
+      .uc-copy-draft {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 6px 14px;
+        border-radius: 12px;
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        background: rgba(16, 185, 129, 0.12);
+        color: ${SUCCESS};
+        font-size: 12px;
+        font-weight: 600;
+        font-family: inherit;
+        cursor: pointer;
+        transition: all 0.15s;
+        pointer-events: auto;
+        margin-top: 6px;
+      }
+      .uc-copy-draft:hover {
+        background: rgba(16, 185, 129, 0.25);
+        border-color: rgba(16, 185, 129, 0.5);
+      }
+      .uc-copy-draft.copied {
+        background: rgba(16, 185, 129, 0.3);
+        color: #fff;
+      }
+
       /* ===== Quick Action Buttons ===== */
       .uc-quick-actions {
         display: flex;
@@ -2279,7 +2359,16 @@
       ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>`
       : '';
 
-    // Social platform — show contextual quick actions
+    // Social reply mode — context is shown in a separate banner, not here
+    if (social && activeSocialContext?.postText) {
+      return `
+        <div class="uc-msg uc-msg-assistant">
+          ${social.icon} <strong>Reply Mode</strong> — Pick an intent below or type your own angle, and I'll draft a response.
+        </div>
+      `;
+    }
+
+    // Social platform (no specific post context) — show quick actions
     if (social) {
       const actionButtons = social.actions.map(a =>
         `<button class="uc-quick-action" data-action="${a}">${a}</button>`
@@ -2293,7 +2382,7 @@
       `;
     }
 
-    // Normal page — clean, minimal welcome
+    // Normal page
     return `
       <div class="uc-msg uc-msg-assistant">
         What can I help you with on this page?
@@ -2326,12 +2415,27 @@
     panel.style.left = x + "px";
     panel.style.top = y + "px";
 
+    // Build social context sections if in reply mode
+    const hasSocialContext = activeSocialContext?.postText;
+    const socialContextHTML = hasSocialContext ? `
+      <div class="uc-social-context">
+        <div class="uc-social-context-label">📌 Replying to</div>
+        <div class="uc-social-context-post">${activeSocialContext.postText.slice(0, 300)}${activeSocialContext.postText.length > 300 ? '…' : ''}</div>
+      </div>
+      <div class="uc-intent-chips">
+        <button class="uc-intent-chip" data-intent="engage">💬 Engage authentically</button>
+        <button class="uc-intent-chip" data-intent="promote">🚀 Subtly mention our product</button>
+        <button class="uc-intent-chip" data-intent="insight">🧠 Add industry insight</button>
+        <button class="uc-intent-chip" data-intent="helpful">🤝 Be helpful/supportive</button>
+      </div>
+    ` : '';
+
     panel.innerHTML = `
       <div class="uc-header">
         <div class="uc-logo">G</div>
         <div style="flex:1">
           <div class="uc-title">Glass AI</div>
-          <div class="uc-mode">Ready</div>
+          <div class="uc-mode">${hasSocialContext ? '📝 Reply Mode' : 'Ready'}</div>
         </div>
         <button class="uc-header-btn uc-btn-history" title="Session History" style="font-size:16px;">📋</button>
         <div class="uc-font-ctrl">
@@ -2341,11 +2445,12 @@
         <button class="uc-header-btn uc-btn-minimize" title="Minimize">─</button>
         <button class="uc-header-btn uc-btn-close" title="Close">✕</button>
       </div>
+      ${socialContextHTML}
       <div class="uc-messages">
         ${buildWelcomeMessage(options)}
       </div>
       <div class="uc-composer">
-        <textarea class="uc-input" placeholder="Ask anything or describe your task…" rows="1"></textarea>
+        <textarea class="uc-input" placeholder="${hasSocialContext ? 'Type your angle or pick an intent above…' : 'Ask anything or describe your task…'}" rows="1"></textarea>
         <button class="uc-send" title="Send">▶</button>
       </div>
       <div class="uc-resize-handle uc-resize-n" data-dir="n"></div>
@@ -2513,12 +2618,33 @@
     closeBtn.addEventListener("click", () => closePanel(panel));
     minBtn.addEventListener("click", () => minimizeToFab(panel));
 
+    // ===== Intent Chips (social reply mode) =====
+    panel.querySelectorAll(".uc-intent-chip").forEach(chip => {
+      chip.addEventListener("click", () => {
+        const intent = chip.dataset.intent;
+        const social = detectSocialPlatform();
+        const postText = activeSocialContext?.postText || "";
+        const intentMap = {
+          engage: "Write an authentic, conversational reply that adds value to the discussion",
+          promote: "Write a reply that subtly positions Glass AI as a helpful solution — no hard sell, just naturally relevant",
+          insight: "Write a reply that adds genuine industry insight or a fresh perspective to this conversation",
+          helpful: "Write a supportive, helpful reply that offers genuine value or encouragement",
+        };
+        const intentPrompt = intentMap[intent] || "Draft a thoughtful reply";
+        // Remove intent chips after selection
+        const chipsRow = panel.querySelector(".uc-intent-chips");
+        if (chipsRow) chipsRow.remove();
+        // Build the full prompt with context
+        input.value = intentPrompt;
+        sendSocialDraft(panel, intentPrompt, postText, social);
+      });
+    });
+
     // ===== Quick Action Buttons (social platforms) =====
     panel.querySelectorAll(".uc-quick-action").forEach(btn => {
       btn.addEventListener("click", () => {
         const action = btn.dataset.action;
         const social = detectSocialPlatform();
-        // Build a contextual prompt from the action + page content
         const pageTitle = document.title || "";
         const selectedText = window.getSelection()?.toString()?.trim() || "";
         let prompt = action;
@@ -2527,10 +2653,8 @@
         } else if (pageTitle) {
           prompt = `${action} — I'm looking at: "${pageTitle}"`;
         }
-        // Remove the quick actions row after click
         const actionsRow = panel.querySelector(".uc-quick-actions");
         if (actionsRow) actionsRow.remove();
-        // Set input and auto-send
         input.value = prompt;
         sendMessage(panel);
       });
@@ -2651,10 +2775,136 @@
     }
   }
 
+  // ===== Social Draft Sender =====
+  // Sends to the social-draft edge function, shows result with copy button
+  async function sendSocialDraft(panel, userAngle, postText, social) {
+    const input = panel.querySelector(".uc-input");
+    appendMessage(panel, "user", userAngle);
+    input.value = "";
+    input.style.height = "auto";
+
+    const messages = panel.querySelector(".uc-messages");
+    const typing = document.createElement("div");
+    typing.className = "uc-typing";
+    typing.innerHTML = '<div class="uc-typing-dot"></div><div class="uc-typing-dot"></div><div class="uc-typing-dot"></div>';
+    messages.appendChild(typing);
+    messages.scrollTop = messages.scrollHeight;
+
+    const mode = panel.querySelector(".uc-mode");
+    mode.textContent = "Drafting…";
+
+    try {
+      // Call via background script which has auth
+      const response = await new Promise((resolve) => {
+        chrome.runtime.sendMessage({
+          type: "SOCIAL_DRAFT",
+          payload: {
+            platform: social?.domain?.replace(".com", "").replace(".net", "") || "other",
+            source_url: window.location.href,
+            source_text: postText,
+            user_angle: userAngle,
+          },
+        }, (resp) => {
+          if (chrome.runtime.lastError) resolve({ error: chrome.runtime.lastError.message });
+          else resolve(resp || { error: "No response" });
+        });
+      });
+
+      typing.remove();
+      mode.textContent = "📝 Reply Mode";
+
+      if (response?.error) {
+        if (response.authRequired || response.error.toLowerCase().includes("not authenticated")) {
+          appendMessage(panel, "assistant", "🔑 Please sign in first.");
+          const now = Date.now();
+          if (now - autoLoginLastOpenedAt > 120000) {
+            autoLoginLastOpenedAt = now;
+            window.open("https://glassai.dev/auth?extension_login=true&auto_reauth=true", "_blank", "noopener,noreferrer");
+          }
+        } else {
+          appendMessage(panel, "assistant", "⚠️ " + response.error);
+        }
+        return;
+      }
+
+      const draft = response?.draft || "";
+      if (!draft) {
+        appendMessage(panel, "assistant", "I couldn't generate a draft. Try rephrasing your angle.");
+        return;
+      }
+
+      // Show draft with copy button
+      appendDraftMessage(panel, draft);
+
+    } catch (err) {
+      typing.remove();
+      mode.textContent = "📝 Reply Mode";
+      appendMessage(panel, "assistant", "⚠️ Something went wrong. Please try again.");
+    }
+  }
+
+  function appendDraftMessage(panel, draftText) {
+    const messages = panel.querySelector(".uc-messages");
+    const wrapper = document.createElement("div");
+    wrapper.style.cssText = "align-self:flex-start;max-width:90%;animation:uc-msg-in 0.2s ease-out;";
+
+    const msg = document.createElement("div");
+    msg.className = "uc-msg uc-msg-assistant";
+    msg.style.cssText = "max-width:100%;margin-bottom:4px;";
+    msg.textContent = draftText;
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "uc-copy-draft";
+    copyBtn.innerHTML = "📋 Copy to clipboard";
+    copyBtn.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(draftText);
+        copyBtn.innerHTML = "✅ Copied!";
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.innerHTML = "📋 Copy to clipboard";
+          copyBtn.classList.remove("copied");
+        }, 2000);
+      } catch (e) {
+        // Fallback
+        const ta = document.createElement("textarea");
+        ta.value = draftText;
+        ta.style.cssText = "position:fixed;left:-9999px;";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+        copyBtn.innerHTML = "✅ Copied!";
+        copyBtn.classList.add("copied");
+        setTimeout(() => {
+          copyBtn.innerHTML = "📋 Copy to clipboard";
+          copyBtn.classList.remove("copied");
+        }, 2000);
+      }
+    });
+
+    wrapper.appendChild(msg);
+    wrapper.appendChild(copyBtn);
+    messages.appendChild(wrapper);
+    messages.scrollTop = messages.scrollHeight;
+
+    if (isMinimized) {
+      unreadCount++;
+      updatePillBadge();
+    }
+  }
+
   async function sendMessage(panel) {
     const input = panel.querySelector(".uc-input");
     const text = input.value.trim();
     if (!text) return;
+
+    // If in social reply mode, route through social draft
+    if (activeSocialContext?.postText) {
+      const social = detectSocialPlatform();
+      sendSocialDraft(panel, text, activeSocialContext.postText, social);
+      return;
+    }
 
     // Add user message
     appendMessage(panel, "user", text);
@@ -3512,6 +3762,7 @@
       saveSessionToHistory(goal, chatMessages.length, steps.length);
     }
     clearSessionState();
+    activeSocialContext = null; // Clear social reply context
     panel.classList.add("uc-closing");
     setTimeout(() => {
       panel.style.display = "none";
@@ -5020,13 +5271,13 @@
   });
 
   // ===== Social Compose Auto-Detection =====
-  // When on X/Twitter/LinkedIn etc., watch for the user clicking into a compose box
-  // (reply, quote, new post) and auto-open the companion with a draft-ready prompt.
+  // When user clicks a reply/compose box on social media, Glass AI opens in Reply Mode
+  // with the original post pulled in as context + intent chips. Complete isolation:
+  // Glass AI NEVER writes into the host page's compose box.
   function setupSocialComposeWatcher() {
     const social = detectSocialPlatform();
     if (!social) return;
 
-    // Platform-specific compose selectors
     const COMPOSE_SELECTORS = {
       "x.com":        '[data-testid="tweetTextarea_0"], [role="textbox"][data-testid]',
       "twitter.com":  '[data-testid="tweetTextarea_0"], [role="textbox"][data-testid]',
@@ -5040,15 +5291,26 @@
     if (!selector) return;
 
     let lastFocusedCompose = null;
+    let lastFocusTime = 0;
 
     document.addEventListener("focusin", (e) => {
-      const compose = e.target.closest?.(selector) || (e.target.matches?.(selector) ? e.target : null);
-      if (!compose || compose === lastFocusedCompose) return;
-      lastFocusedCompose = compose;
+      // ISOLATION: Ignore focus events from within our own shadow DOM
+      if (e.target.closest?.("#glassai-shadow-host")) return;
+      if (shadowHost?.contains(e.target)) return;
 
-      // Grab surrounding context — the post being replied to, etc.
+      const compose = e.target.closest?.(selector) || (e.target.matches?.(selector) ? e.target : null);
+      if (!compose) return;
+
+      // Debounce: don't re-trigger within 2 seconds
+      const now = Date.now();
+      if (compose === lastFocusedCompose && now - lastFocusTime < 2000) return;
+      lastFocusedCompose = compose;
+      lastFocusTime = now;
+
+      // Extract the original post being replied to
       let postContext = "";
-      // On X: find the tweet text above the compose box
+      let authorName = "";
+
       if (social.domain === "x.com" || social.domain === "twitter.com") {
         const tweetArticle = compose.closest('div[data-testid="cellInnerDiv"]')
           || compose.closest('[role="dialog"]')
@@ -5056,38 +5318,58 @@
         if (tweetArticle) {
           const tweetText = tweetArticle.querySelector('[data-testid="tweetText"]');
           if (tweetText) postContext = tweetText.textContent?.trim().slice(0, 500) || "";
+          const nameEl = tweetArticle.querySelector('[data-testid="User-Name"]');
+          if (nameEl) authorName = nameEl.textContent?.trim().split("\n")[0] || "";
         }
       }
-      // On LinkedIn: find the post content
+
       if (social.domain === "linkedin.com") {
         const feedUpdate = compose.closest('.feed-shared-update-v2, .comments-comment-item');
         if (feedUpdate) {
           const postText = feedUpdate.querySelector('.feed-shared-text, .break-words');
           if (postText) postContext = postText.textContent?.trim().slice(0, 500) || "";
+          const nameEl = feedUpdate.querySelector('.feed-shared-actor__name, .update-components-actor__name');
+          if (nameEl) authorName = nameEl.textContent?.trim() || "";
         }
       }
 
-      // Auto-open the companion panel with a draft-ready context
-      const draftAction = compose.closest('[data-testid*="reply"]') || compose.closest('[role="dialog"]')
-        ? "Draft a reply"
-        : "Draft a post";
-
-      const prefill = postContext
-        ? `${draftAction} to this: "${postContext.slice(0, 200)}${postContext.length > 200 ? '…' : ''}"`
-        : draftAction;
-
-      // Open the panel if not already open, with the draft prefilled
-      if (!chatPanel || chatPanel.style.display === "none") {
-        createChatPanel({ prefill, selectedText: postContext });
-      } else {
-        // Panel already open — add context as a suggestion chip
-        const input = shadowRoot?.querySelector(".uc-input");
-        if (input && !input.value.trim()) {
-          input.value = prefill;
-          input.style.height = "auto";
-          input.style.height = Math.min(input.scrollHeight, 120) + "px";
+      if (social.domain === "reddit.com") {
+        const postEl = compose.closest('[data-testid="comment"], .Comment, .thing');
+        if (postEl) {
+          const body = postEl.querySelector('[data-testid="comment-body"], .md, .RichTextJSON-root');
+          if (body) postContext = body.textContent?.trim().slice(0, 500) || "";
         }
       }
+
+      if (social.domain === "youtube.com") {
+        // Try to get comment being replied to or video title
+        const commentThread = compose.closest('ytd-comment-thread-renderer, ytd-comment-renderer');
+        if (commentThread) {
+          const contentEl = commentThread.querySelector('#content-text');
+          if (contentEl) postContext = contentEl.textContent?.trim().slice(0, 500) || "";
+        } else {
+          // Fallback to video title
+          const titleEl = document.querySelector('h1.ytd-watch-metadata yt-formatted-string, h1.title');
+          if (titleEl) postContext = titleEl.textContent?.trim() || "";
+        }
+      }
+
+      // Set social context state — this drives the Reply Mode UI
+      activeSocialContext = {
+        postText: postContext || "(Post content not detected — describe what you're replying to)",
+        authorName: authorName,
+        platform: social.domain,
+        composeType: compose.closest('[data-testid*="reply"]') || compose.closest('[role="dialog"]') ? "reply" : "post",
+      };
+
+      // Close existing panel to reset to Reply Mode
+      if (chatPanel) {
+        closePanel(chatPanel);
+        chatPanel = null;
+      }
+
+      // Open panel in Reply Mode (no prefill — user picks intent or types)
+      createChatPanel({ selectedText: postContext });
     }, true);
   }
 
