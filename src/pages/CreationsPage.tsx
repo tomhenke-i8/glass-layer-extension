@@ -144,7 +144,7 @@ export default function CreationsPage() {
           </p>
         </div>
         <Button
-          onClick={() => navigate("/dashboard")}
+          onClick={() => navigate("/task-workspace?task=" + encodeURIComponent("I want to create something new"))}
           className="gap-2"
         >
           <Plus className="h-4 w-4" />
