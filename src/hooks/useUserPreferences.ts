@@ -20,6 +20,7 @@ export interface UserPreferences {
   retention_days: number;
   persona: string;
   active_context: string;
+  active_surfaces: string[];
 }
 
 export function useUserPreferences() {
