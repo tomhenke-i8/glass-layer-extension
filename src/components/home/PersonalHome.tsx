@@ -287,7 +287,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         </motion.div>
       )}
 
-      {/* Flagship Agent Tasks */}
+      {/* Quick Actions — pinned or defaults */}
       <motion.section
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
@@ -295,38 +295,104 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
       >
         <div className="flex items-center gap-2 mb-4">
           <Rocket className="w-5 h-5 text-primary" />
-          <h2 className="text-lg font-semibold text-foreground">Quick Actions</h2>
+          <h2 className="text-lg font-semibold text-foreground">
+            {pinnedTasks.length > 0 ? "My Quick Actions" : "Quick Actions"}
+          </h2>
+          {pinnedTasks.length > 0 && (
+            <Badge variant="outline" className="text-[10px] ml-1">
+              <Pin className="w-2.5 h-2.5 mr-1" /> {pinnedTasks.length} pinned
+            </Badge>
+          )}
           <span className="text-xs text-muted-foreground ml-auto">Guided by Glass</span>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {FLAGSHIP_AGENT_TASKS.map((task, i) => (
-            <motion.button
-              key={task.title}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.2 + i * 0.08 }}
-              onClick={() => handleFlagshipClick(task)}
-              className={`relative text-left p-5 rounded-2xl border border-border bg-gradient-to-br ${task.gradient} hover:border-primary/40 transition-all group overflow-hidden`}
-            >
-              <div className="absolute top-3 right-3">
-                <Badge variant="default" className="text-[10px] px-2 py-0">
-                  <Zap className="w-2.5 h-2.5 mr-1" />
-                  {task.tag}
-                </Badge>
+
+        {/* Pinned tasks (if any) */}
+        {pinnedTasks.length > 0 ? (
+          <>
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {(showAllPinned ? pinnedTasks : pinnedTasks.slice(0, 4)).map((pin, i) => (
+                <PinnedTaskCard
+                  key={pin.id}
+                  pin={pin}
+                  index={i}
+                  onUnpin={() => unpinTask.mutate(pin.task_key)}
+                  onClick={() => requireAuth("agent tasks", () => {
+                    if (pin.task_action.startsWith("/")) {
+                      navigate(pin.task_action);
+                    } else {
+                      navigate(`/task-workspace?task=${encodeURIComponent(pin.task_action)}`);
+                    }
+                  })}
+                />
+              ))}
+            </div>
+            {pinnedTasks.length > 4 && (
+              <button
+                onClick={() => setShowAllPinned(!showAllPinned)}
+                className="mt-3 mx-auto flex items-center gap-1 text-xs text-primary hover:text-primary/80 transition-colors"
+              >
+                {showAllPinned ? (
+                  <>Show less <ChevronUp className="w-3 h-3" /></>
+                ) : (
+                  <>Show all {pinnedTasks.length} pinned <ChevronDown className="w-3 h-3" /></>
+                )}
+              </button>
+            )}
+            {/* Still show defaults collapsed */}
+            <details className="mt-4 group">
+              <summary className="text-xs text-muted-foreground cursor-pointer hover:text-foreground transition-colors flex items-center gap-1">
+                <ChevronDown className="w-3 h-3 group-open:rotate-180 transition-transform" />
+                Default quick actions
+              </summary>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-3">
+                {FLAGSHIP_AGENT_TASKS.map((task, i) => (
+                  <FlagshipCard
+                    key={task.title}
+                    task={task}
+                    index={i}
+                    onClick={() => handleFlagshipClick(task)}
+                    onPin={() => pinTask.mutate({
+                      task_key: task.title.toLowerCase().replace(/\s+/g, "-"),
+                      task_title: task.title,
+                      task_description: task.description,
+                      task_icon: task.icon.displayName || "Zap",
+                      task_action: task.workspaceTaskKey
+                        ? `/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`
+                        : task.action,
+                      task_tag: task.tag,
+                    })}
+                    isPinned={isPinned(task.title.toLowerCase().replace(/\s+/g, "-"))}
+                    onUnpin={() => unpinTask.mutate(task.title.toLowerCase().replace(/\s+/g, "-"))}
+                  />
+                ))}
               </div>
-              <task.icon className="w-8 h-8 text-primary mb-3" />
-              <h3 className="font-semibold text-foreground text-sm mb-1">
-                {task.title}
-              </h3>
-              <p className="text-xs text-muted-foreground mb-3 leading-relaxed">
-                {task.description}
-              </p>
-              <span className="text-xs text-primary flex items-center gap-1 group-hover:gap-2 transition-all">
-                Get started <ArrowRight className="w-3 h-3" />
-              </span>
-            </motion.button>
-          ))}
-        </div>
+            </details>
+          </>
+        ) : (
+          /* Default: show flagship tasks with pin option */
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {FLAGSHIP_AGENT_TASKS.map((task, i) => (
+              <FlagshipCard
+                key={task.title}
+                task={task}
+                index={i}
+                onClick={() => handleFlagshipClick(task)}
+                onPin={() => pinTask.mutate({
+                  task_key: task.title.toLowerCase().replace(/\s+/g, "-"),
+                  task_title: task.title,
+                  task_description: task.description,
+                  task_icon: task.icon.displayName || "Zap",
+                  task_action: task.workspaceTaskKey
+                    ? `/task-workspace?task=${encodeURIComponent(task.workspaceTaskKey)}`
+                    : task.action,
+                  task_tag: task.tag,
+                })}
+                isPinned={isPinned(task.title.toLowerCase().replace(/\s+/g, "-"))}
+                onUnpin={() => unpinTask.mutate(task.title.toLowerCase().replace(/\s+/g, "-"))}
+              />
+            ))}
+          </div>
+        )}
       </motion.section>
 
       {/* CoCreate Hub — AI Creative Tools */}
