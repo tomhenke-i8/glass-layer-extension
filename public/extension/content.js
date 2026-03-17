@@ -3473,10 +3473,10 @@
     if (minimizedBar) { minimizedBar.remove(); minimizedBar = null; }
     const oldBar = shadowRoot?.querySelector("[data-role='minimized-bar']");
     if (oldBar) oldBar.remove();
-    // Also remove legacy pills
     const pill = shadowRoot?.querySelector("[data-role='pill']");
     if (pill) pill.remove();
     if (chatPanel) chatPanel.style.display = "flex";
+    if (fabEl) fabEl.classList.add("uc-fab-hidden");
   }
 
   // Keep legacy restoreFromPill as alias
