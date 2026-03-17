@@ -252,18 +252,29 @@ export default function BatchReportGenerator() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="preset" className="mt-3">
+          <TabsContent value="preset" className="mt-3 space-y-3">
             <Select value={range} onValueChange={setRange}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="1-10">Tier 1: #1–10 (Flagship)</SelectItem>
-                <SelectItem value="11-20">Tier 2: #11–20 (AI Niche)</SelectItem>
-                <SelectItem value="21-50">Tier 3: #21–50 (Tech/Dev)</SelectItem>
-                <SelectItem value="1-50">All Tech: #1–50</SelectItem>
+                <SelectItem value="1-10">🏆 Tier 1: #1–10 — Flagship Tech (Matt Wolfe, Fireship…)</SelectItem>
+                <SelectItem value="11-20">🎯 Tier 2: #11–20 — AI Niche (AI Jason, Skill Leap AI…)</SelectItem>
+                <SelectItem value="21-50">⚡ Tier 3: #21–50 — Tech/Dev (Theo, NetworkChuck…)</SelectItem>
+                <SelectItem value="1-50">📦 All Tech: #1–50 (50 targets)</SelectItem>
+                <SelectItem value="51-60">💰 Biz Tier 1: #51–60 — Top Business (Hormozi, Ali Abdaal…)</SelectItem>
+                <SelectItem value="61-80">📈 Biz Tier 2: #61–80 — Business/MMO (Brett Malinowski…)</SelectItem>
+                <SelectItem value="51-80">📦 All Business: #51–80 (30 targets)</SelectItem>
+                <SelectItem value="81-100">🎨 Content Creators: #81–100 (Peter McKinnon, MKBHD…)</SelectItem>
+                <SelectItem value="1-100">🚀 ALL 100 TARGETS — Full Campaign</SelectItem>
               </SelectContent>
             </Select>
+            <div className="rounded-lg border border-border/50 bg-secondary/30 p-3">
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                <strong className="text-foreground">Campaign playbook:</strong> Generate reports first → deploy an outreach template below → assign contacts → launch. 
+                Each report becomes a personalized lead magnet with a shareable link.
+              </p>
+            </div>
           </TabsContent>
 
           <TabsContent value="custom" className="mt-3 space-y-3">
