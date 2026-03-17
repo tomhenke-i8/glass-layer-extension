@@ -21,6 +21,10 @@
   const FONT_MAX = 22;
   const FONT_STEP = 1;
 
+  const RAW_APP_URL = "%%DASHBOARD_URL%%";
+  const APP_URL = RAW_APP_URL.startsWith("%%") ? "https://glassai.dev" : RAW_APP_URL;
+  const APP_HOST = (() => { try { return new URL(APP_URL).hostname; } catch { return "glassai.dev"; } })();
+
   // ===== Step Execution Engine State =====
   let executionActive = false;
   let executionObserver = null;  // MutationObserver for DOM changes
