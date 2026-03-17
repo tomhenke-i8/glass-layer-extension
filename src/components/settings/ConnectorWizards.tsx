@@ -26,9 +26,9 @@ const CONNECTORS: ConnectorConfig[] = [
     id: "gmail",
     name: "Gmail",
     icon: Mail,
-    description: "Read, send, and draft emails via your Google account",
+    description: "Read, send, and draft emails via Google OAuth",
     tier: "simple",
-    status: "coming_soon",
+    status: "available",
     setupType: "auto",
   },
   {
