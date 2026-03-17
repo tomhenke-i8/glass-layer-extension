@@ -817,10 +817,29 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
 ];
 
 // ═══════════════════════════════════════════════════════════════
+// EXTERNAL TASKS — integrated from external projects
+// ═══════════════════════════════════════════════════════════════
+
+import { externalTasksAsUnified } from "@/lib/external-task-manifest";
+
+const EXTERNAL_AS_UNIFIED: UnifiedTask[] = externalTasksAsUnified().map(ext => ({
+  id: ext.id,
+  label: ext.label,
+  icon: ext.icon,
+  prompt: ext.prompt,
+  category: ext.category,
+  description: ext.description,
+  capabilities: ext.capabilities,
+  personas: ext.personas as PersonaTag,
+  premium: ext.premium,
+  badge: ext.badge as TaskBadge | undefined,
+}));
+
+// ═══════════════════════════════════════════════════════════════
 // MERGED LIBRARY — single source of truth
 // ═══════════════════════════════════════════════════════════════
 
-export const TASK_LIBRARY: UnifiedTask[] = [...PERSONAL_TASKS, ...PROFESSIONAL_TASKS];
+export const TASK_LIBRARY: UnifiedTask[] = [...PERSONAL_TASKS, ...PROFESSIONAL_TASKS, ...EXTERNAL_AS_UNIFIED];
 
 // ═══════════════════════════════════════════════════════════════
 // HELPER FUNCTIONS
