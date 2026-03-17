@@ -14,8 +14,9 @@ import {
   ChevronRight, RotateCcw, Film, Music, Image, FileText,
   BookOpen, Layout, MessageCircle, Check, Pencil, Plus,
   Trash2, GripVertical, Copy, ExternalLink, Share2,
-  Crown, Zap
+  Crown, Zap, Paperclip
 } from "lucide-react";
+import ChatAttachButton from "@/components/ChatAttachButton";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
