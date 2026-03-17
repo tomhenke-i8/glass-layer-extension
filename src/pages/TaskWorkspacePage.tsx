@@ -41,6 +41,7 @@ import { toast } from "sonner";
 import ReactMarkdown from "react-markdown";
 import { TASK_LIBRARY as CONSUMER_TASK_LIBRARY, type UnifiedTask as ConsumerTask } from "@/lib/task-library";
 import { resolveIcon } from "@/lib/task-icons";
+import { getExternalTaskById, buildLaunchUrl, type ExternalTaskManifest } from "@/lib/external-task-manifest";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 import TaskWorkspaceWalkthrough, { useTaskWorkspaceWalkthrough } from "@/components/onboarding/TaskWorkspaceWalkthrough";
 
@@ -264,10 +265,11 @@ function getFollowUpSuggestions(currentTask: ConsumerTask | null, label: string)
 /**
  * Resolve a task from any source:
  * 1. Hardcoded SUGGESTED_TASK_MAP (for suggested-for-you cards)
+ * 1b. External task manifest (ext-* prefixed tasks from external projects)
  * 2. Consumer task library (500+ tasks matched by id, label, or prompt)
  * 3. Falls back to generating a dynamic task from the raw task string
  */
-function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; consumerTask: ConsumerTask | null } {
+function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; consumerTask: ConsumerTask | null; externalTask: ExternalTaskManifest | null } {
   const taskAction = normalizeTaskAction(taskActionRaw);
 
   // 1. Check hardcoded map first
@@ -277,7 +279,21 @@ function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; co
       t.prompt.toLowerCase().includes(taskAction.toLowerCase()) ||
       t.label.toLowerCase().includes((mapped.label || "").toLowerCase())
     );
-    return { taskData: mapped, consumerTask: ct || null };
+    return { taskData: mapped, consumerTask: ct || null, externalTask: null };
+  }
+
+  // 1b. Check external task manifest
+  const extTask = getExternalTaskById(taskAction);
+  if (extTask) {
+    return {
+      taskData: {
+        label: extTask.label,
+        description: extTask.description,
+        steps: extTask.outputs.deliverables.map(d => `Deliver: ${d}`),
+      },
+      consumerTask: null,
+      externalTask: extTask,
+    };
   }
 
   // 2. Search consumer task library by id, label (exact), then prompt/label substring
@@ -311,6 +327,7 @@ function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; co
         steps: autoSteps,
       },
       consumerTask: consumerMatch,
+      externalTask: null,
     };
   }
 
@@ -324,10 +341,11 @@ function resolveTask(taskActionRaw: string): { taskData: TaskTemplate | null; co
         steps: [], // Empty — AI will generate steps after prelaunch
       },
       consumerTask: null,
+      externalTask: null,
     };
   }
 
-  return { taskData: null, consumerTask: null };
+  return { taskData: null, consumerTask: null, externalTask: null };
 }
 
 // ─── SortableStep component for drag-and-drop reordering ───
@@ -457,9 +475,10 @@ export default function TaskWorkspacePage() {
   const initialMode = searchParams.get("mode") === "form" ? "form" : "chat";
 
   // Only resolve from task library if NOT loading a creation from DB
-  const resolved = creationId ? { taskData: null, consumerTask: null } : resolveTask(taskAction);
+  const resolved = creationId ? { taskData: null, consumerTask: null, externalTask: null } : resolveTask(taskAction);
   const [resolvedTaskData, setResolvedTaskData] = useState<TaskTemplate | null>(resolved.taskData);
   const consumerTask = creationId ? null : resolved.consumerTask;
+  const externalTask = creationId ? null : resolved.externalTask;
   const taskData = resolvedTaskData;
   const coCreationTemplate = taskData?.coCreationTemplateId
     ? CO_CREATION_TEMPLATES.find(t => t.id === taskData.coCreationTemplateId) || null
@@ -910,6 +929,157 @@ Deliver the full results now.`;
         <Button variant="ghost" onClick={() => navigate("/dashboard")}>
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
         </Button>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // EXTERNAL TASK GATE — collect inputs then launch external tool
+  // ═══════════════════════════════════════════════════════════
+  if (externalTask && !prelaunchDone && !creationId) {
+    const extInputs = externalTask.inputs;
+    const handleLaunchExternal = () => {
+      // Validate required fields
+      const missing = extInputs.required.filter(f => !prelaunchAnswers[f.key]?.trim());
+      if (missing.length > 0) {
+        toast.error(`Please fill in: ${missing.map(f => f.label).join(", ")}`);
+        return;
+      }
+      const url = buildLaunchUrl(externalTask, prelaunchAnswers);
+      window.open(url, "_blank", "noopener,noreferrer");
+      toast.success(`Launched ${externalTask.label} — check the new tab`);
+      // Mark as done so they see the workspace view with chaining options
+      setPrelaunchDone(true);
+      setMessages([{
+        id: "ext-launch",
+        role: "assistant",
+        content: `✅ **${externalTask.label}** has been launched in a new tab.\n\nThis tool is powered by **${externalTask.integration.sourceProject}**.\n\n**What you'll get:**\n${externalTask.outputs.deliverables.map(d => `- ${d}`).join("\n")}\n\nWhen you're done, come back here to chain follow-up tasks or save the results to your projects.`,
+      }]);
+      // Set follow-up suggestions from the external task's suggested next tasks
+      if (externalTask.outputs.suggestedNextTasks?.length) {
+        const suggestions = externalTask.outputs.suggestedNextTasks
+          .map(id => CONSUMER_TASK_LIBRARY.find(t => t.id === id) || CONSUMER_TASK_LIBRARY.find(t => t.id === id.replace("ext-", "")))
+          .filter(Boolean) as ConsumerTask[];
+        if (suggestions.length > 0) setFollowUpSuggestions(suggestions);
+      }
+    };
+
+    return (
+      <div className="max-w-xl mx-auto py-12 px-4 animate-slide-up">
+        <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5 mb-6">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </Button>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-border bg-card p-6 sm:p-8 space-y-6"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
+                {(() => { const Icon = resolveIcon(externalTask.icon); return <Icon className="w-5 h-5 text-primary" />; })()}
+              </div>
+              <div>
+                <div className="flex items-center gap-2">
+                  <h1 className="text-xl font-bold text-foreground">{externalTask.label}</h1>
+                  <Badge variant="secondary" className="text-[10px]">
+                    <ExternalLink className="w-3 h-3 mr-1" /> External Tool
+                  </Badge>
+                </div>
+                <p className="text-xs text-muted-foreground">Powered by {externalTask.integration.sourceProject}</p>
+              </div>
+            </div>
+            <p className="text-sm text-muted-foreground mt-2">{externalTask.description}</p>
+          </div>
+
+          {externalTask.details?.features && (
+            <>
+              <Separator />
+              <div className="space-y-2">
+                <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">What you'll get</p>
+                <div className="grid gap-2">
+                  {externalTask.details.features.slice(0, 4).map((f, i) => (
+                    <div key={i} className="flex items-start gap-2 text-sm">
+                      <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                      <div>
+                        <span className="font-medium">{f.name}</span>
+                        <span className="text-muted-foreground"> — {f.detail}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          <Separator />
+
+          <div className="space-y-4">
+            <p className="text-sm font-medium text-foreground">Configure before launch:</p>
+
+            {extInputs.required.map((field) => (
+              <div key={field.key} className="space-y-2">
+                <Label className="text-sm font-medium text-foreground">
+                  {field.label} <span className="text-destructive">*</span>
+                </Label>
+                {field.type === "textarea" ? (
+                  <Textarea
+                    value={prelaunchAnswers[field.key] || ""}
+                    onChange={(e) => setPrelaunchAnswers(prev => ({ ...prev, [field.key]: e.target.value }))}
+                    placeholder={field.placeholder}
+                    className="bg-background"
+                    rows={3}
+                  />
+                ) : (
+                  <Input
+                    type={field.type === "url" ? "url" : "text"}
+                    value={prelaunchAnswers[field.key] || ""}
+                    onChange={(e) => setPrelaunchAnswers(prev => ({ ...prev, [field.key]: e.target.value }))}
+                    placeholder={field.placeholder}
+                    className="bg-background"
+                  />
+                )}
+              </div>
+            ))}
+
+            {extInputs.optional?.map((field) => (
+              <div key={field.key} className="space-y-2">
+                <Label className="text-sm text-muted-foreground">{field.label}</Label>
+                {field.type === "textarea" ? (
+                  <Textarea
+                    value={prelaunchAnswers[field.key] || ""}
+                    onChange={(e) => setPrelaunchAnswers(prev => ({ ...prev, [field.key]: e.target.value }))}
+                    placeholder={field.placeholder}
+                    className="bg-background"
+                    rows={2}
+                  />
+                ) : (
+                  <Input
+                    type={field.type === "url" ? "url" : "text"}
+                    value={prelaunchAnswers[field.key] || ""}
+                    onChange={(e) => setPrelaunchAnswers(prev => ({ ...prev, [field.key]: e.target.value }))}
+                    placeholder={field.placeholder}
+                    className="bg-background"
+                  />
+                )}
+              </div>
+            ))}
+          </div>
+
+          <Button onClick={handleLaunchExternal} className="w-full gap-2" size="lg">
+            <ExternalLink className="w-4 h-4" /> Launch {externalTask.label}
+          </Button>
+
+          {externalTask.outputs.chainable && (
+            <p className="text-xs text-center text-muted-foreground">
+              After using this tool, you can chain follow-up tasks like {externalTask.outputs.suggestedNextTasks?.slice(0, 2).map(id => {
+                const t = CONSUMER_TASK_LIBRARY.find(t => t.id === id);
+                return t?.label;
+              }).filter(Boolean).join(", ") || "email follow-ups"}.
+            </p>
+          )}
+        </motion.div>
       </div>
     );
   }
