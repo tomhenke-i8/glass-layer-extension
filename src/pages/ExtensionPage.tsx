@@ -1,4 +1,4 @@
-import { Download, Chrome, Puzzle, Zap, Eye, BarChart3, Clock, Play } from "lucide-react";
+import { Download, Chrome, Puzzle, Zap, Eye, BarChart3, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate } from "react-router-dom";
