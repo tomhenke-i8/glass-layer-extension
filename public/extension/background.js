@@ -652,6 +652,26 @@ async function handleChatMessage({ messages, pageContext }) {
   return data;
 }
 
+// ===== Social Draft Handler =====
+async function handleSocialDraft({ platform, source_url, source_text, user_angle }) {
+  const resp = await authFetch(`${API_BASE}/social-draft`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ platform, source_url, source_text, user_angle }),
+  });
+
+  if (!resp.ok) {
+    const status = resp.status;
+    if (status === 401) {
+      const errData = await resp.json().catch(() => ({}));
+      return { error: errData.error || "Not authenticated.", authRequired: true };
+    }
+    throw new Error(`Social draft API error: ${status}`);
+  }
+
+  return await resp.json();
+}
+
 // ===== Plan Steps =====
 async function planSteps(goal, domData) {
   const payload = domData
