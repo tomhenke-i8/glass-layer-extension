@@ -287,6 +287,9 @@ export default function TaskWorkspacePage() {
   const [taskStarted, setTaskStarted] = useState(false);
   const [attachments, setAttachments] = useState<{ name: string; content: string; type: string }[]>([]);
   const [focusedStep, setFocusedStep] = useState<number | null>(null);
+  const [prelaunchDone, setPrelaunchDone] = useState(!!creationId);
+  const [prelaunchIntent, setPrelaunchIntent] = useState("");
+  const [followUpSuggestions, setFollowUpSuggestions] = useState<ConsumerTask[]>([]);
   // Automation toggles: all steps auto except the last one
   const [autoSteps, setAutoSteps] = useState<boolean[]>(() =>
     (taskData?.steps || []).map((_, i, arr) => i < arr.length - 1)
@@ -298,6 +301,7 @@ export default function TaskWorkspacePage() {
 
   const workspaceLabel = creationTitle || taskData?.label || "Task Workspace";
   const workspaceDescription = taskData?.description || "Refine the framework and run it when ready.";
+  const prelaunchQuestions = getPrelaunchQuestions(workspaceLabel);
 
   const { showWalkthrough, dismiss: dismissWalkthrough } = useTaskWorkspaceWalkthrough();
 
