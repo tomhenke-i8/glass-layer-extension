@@ -34,9 +34,9 @@ const TOPIC_CLUSTERS = [
 const SAMPLE_PROFILES = [
   {
     name: "Dev Session Tracker",
-    description: "Track development progress and capture decisions across Lovable projects",
+    description: "Track development progress and capture decisions across projects",
     trigger_type: "domain",
-    domain_patterns: ["*.lovable.app", "lovable.dev"],
+    domain_patterns: ["glassai.dev", "*.glassai.dev"],
     topic_cluster: "development",
     profile_config: {
       goal: "Track development progress and capture decisions",

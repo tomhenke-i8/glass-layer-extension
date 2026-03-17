@@ -410,7 +410,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
         
         toast.info("Generating video scenes with AI...", { duration: 8000 });
         
-        // Generate AI images for each scene via Lovable AI image generation
+        // Generate AI images for each scene via Glass AI image generation
         const frames = await Promise.all(
           sceneLines.map(async (line: string, i: number) => {
             const description = line.replace(/^scene\s*\d+[:\-]?\s*/i, "").trim();

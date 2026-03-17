@@ -22,7 +22,7 @@ serve(async (req) => {
 
     const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY")!, { apiVersion: "2023-10-16" });
     const { action } = await req.json();
-    const origin = req.headers.get("origin") || "https://glassai.lovable.app";
+    const origin = req.headers.get("origin") || "https://glassai.dev";
 
     if (action === "create_account") {
       // Check if user already has a Connect account

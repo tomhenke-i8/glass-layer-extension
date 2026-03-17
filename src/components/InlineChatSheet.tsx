@@ -153,7 +153,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
       if (error) {
         const errBody = typeof error === 'object' && error !== null ? error : {};
         if ((errBody as any).status === 402 || (data as any)?.error === 'credits_exhausted') {
-          toast.error("AI credits exhausted. Add credits in your Lovable workspace settings to continue.", { duration: 8000 });
+          toast.error("AI credits exhausted. Please contact support to continue.", { duration: 8000 });
           return { content: "⚠️ AI credits exhausted. Please add credits to your workspace to continue using Glass AI.", highlights: [] };
         }
         if ((errBody as any).status === 429 || (data as any)?.error === 'rate_limit') {

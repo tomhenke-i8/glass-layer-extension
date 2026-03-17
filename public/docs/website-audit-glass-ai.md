@@ -2,7 +2,7 @@
 
 **Date:** March 14, 2026  
 **Auditor:** Glass AI Website Audit Agent  
-**Target:** https://glassai.dev (dom-navigator-buddy.lovable.app)  
+**Target:** https://glassai.dev  
 **Pages Crawled:** 10 (with `waitFor: 3000ms` for SPA hydration)
 
 ---
@@ -51,16 +51,16 @@ Landing page now shows footer with: Roadmap & Feature Requests, Privacy, Support
 **Status:** Unchanged from v1 (was C7, now wider)  
 **Impact:** Every single link on the site — navbar, sidebar, footer, buttons — resolves to `https://glassai.dev/...` instead of relative paths. This means:
 - If `glassai.dev` DNS isn't configured, every click is a dead end
-- Google sees cross-domain links on a `lovableproject.com` site, hurting SEO
+- Google sees cross-domain links on the hosting platform's domain, hurting SEO
 - The `url` meta tag on every page also points to `glassai.dev`
 
 **Evidence:** Landing page links: `glassai.dev/#features`, `glassai.dev/demo`, `glassai.dev/auth`, `glassai.dev/roadmap`. Dashboard sidebar: `glassai.dev/dashboard`, `glassai.dev/creations`, `glassai.dev/contacts`, `glassai.dev/scheduling`.
 
 **Fix:** Use relative paths (`/dashboard`, `/auth`, `/demo`) throughout the app. Set canonical URL dynamically based on `window.location.origin`.
 
-### C2. OG image URL points to an old Lovable preview domain
+### C2. OG image URL points to an old preview domain
 **Severity:** Critical  
-**Impact:** The OG image on every page is `https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c4c5f427-1383-4a59-850c-09de5535b6f6/id-preview-6783e617--a2d9112d-45c2-4c7f-bcc4-70db95f560c2.lovable.app-...png`. This is:
+**Impact:** The OG image on every page is an auto-generated preview screenshot from the hosting platform. This is:
 - An auto-generated preview screenshot, not a designed OG image
 - Hosted on a temporary R2 URL that may expire
 - Not branded or informative

@@ -3945,10 +3945,10 @@
 
   function detectProjectName() {
     const url = window.location.href;
-    // Detect Lovable project pages
-    if (url.includes("lovable.dev") || url.includes("lovable.app")) {
+    // Detect Glass AI pages
+    if (url.includes("glassai.dev") || url.includes("innov8.healthcare")) {
       const titleMatch = document.title.match(/^(.+?)(?:\s*[-|])/);
-      return titleMatch ? titleMatch[1].trim() : "Lovable Project";
+      return titleMatch ? titleMatch[1].trim() : "Glass AI";
     }
     // Generic: use domain
     return window.location.hostname;

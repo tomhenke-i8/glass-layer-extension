@@ -1345,7 +1345,7 @@ async function executeAction(
           return { success: true, data: { booking_url: null, message: "No active booking page found. Create one at /scheduling first." } };
         }
 
-        const bookingUrl = `${supabaseUrl.replace('.supabase.co', '.lovable.app')}/book/${bookingPage.slug}`;
+        const bookingUrl = `https://glassai.dev/book/${bookingPage.slug}`;
         return {
           success: true,
           data: {

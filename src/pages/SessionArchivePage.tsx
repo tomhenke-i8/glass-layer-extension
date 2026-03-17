@@ -190,7 +190,7 @@ export default function SessionArchivePage() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-2xl font-bold text-foreground">Session Archives</h1>
-          <p className="text-sm text-muted-foreground mt-1">Historical record of all Lovable development sessions</p>
+          <p className="text-sm text-muted-foreground mt-1">Historical record of all development sessions</p>
         </div>
         <Button variant="ghost" size="sm" asChild>
           <Link to="/dashboard"><ArrowLeft className="w-4 h-4 mr-1" /> Dashboard</Link>
@@ -214,7 +214,7 @@ export default function SessionArchivePage() {
             <FileText className="w-10 h-10 text-muted-foreground mx-auto mb-3" />
             <p className="font-medium text-foreground">No session archives yet</p>
             <p className="text-sm text-muted-foreground mt-1">
-              At the end of each Lovable session, ask the AI to archive the session. It will be saved here for future reference.
+              At the end of each session, ask the AI to archive it. It will be saved here for future reference.
             </p>
           </CardContent>
         </Card>
