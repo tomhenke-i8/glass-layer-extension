@@ -140,6 +140,43 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
+  // ── Drag handlers ──
+  const handleDragStart = useCallback((e: React.MouseEvent) => {
+    if (isMaximized) return;
+    setIsDragging(true);
+    dragOffset.current = { x: e.clientX - position.x, y: e.clientY - position.y };
+  }, [position, isMaximized]);
+
+  useEffect(() => {
+    if (!isDragging) return;
+    const handleMove = (e: MouseEvent) => {
+      setPosition({ x: Math.max(0, e.clientX - dragOffset.current.x), y: Math.max(0, e.clientY - dragOffset.current.y) });
+    };
+    const handleUp = () => setIsDragging(false);
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleUp);
+    return () => { window.removeEventListener("mousemove", handleMove); window.removeEventListener("mouseup", handleUp); };
+  }, [isDragging]);
+
+  // ── Resize handlers ──
+  const handleResizeStart = useCallback((e: React.MouseEvent) => {
+    if (isMaximized) return;
+    e.stopPropagation();
+    setIsResizing(true);
+    resizeStart.current = { x: e.clientX, y: e.clientY, w: size.width, h: size.height };
+  }, [size, isMaximized]);
+
+  useEffect(() => {
+    if (!isResizing) return;
+    const handleMove = (e: MouseEvent) => {
+      setSize({ width: Math.max(340, resizeStart.current.w + (e.clientX - resizeStart.current.x)), height: Math.max(400, resizeStart.current.h + (e.clientY - resizeStart.current.y)) });
+    };
+    const handleUp = () => setIsResizing(false);
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleUp);
+    return () => { window.removeEventListener("mousemove", handleMove); window.removeEventListener("mouseup", handleUp); };
+  }, [isResizing]);
+
   const getPageContext = useCallback(() => {
     const navLinks = Array.from(document.querySelectorAll("nav a, nav button, header a"))
       .map((el) => el.textContent?.trim())
