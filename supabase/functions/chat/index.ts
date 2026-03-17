@@ -364,8 +364,48 @@ Guidelines:
             },
             required: ["document_id", "action"],
             additionalProperties: false
+      }
+    },
+      {
+        type: "function",
+        function: {
+          name: "offer_visual_guidance",
+          description: "Offer the user an interactive visual walkthrough. Use this EVERY TIME you answer a how-to, navigational, or step-by-step question — for BOTH in-app features AND external websites. This is Glass AI's killer differentiator.",
+          parameters: {
+            type: "object",
+            properties: {
+              target_type: {
+                type: "string",
+                enum: ["in_app", "external"],
+                description: "Whether the guidance is for this app or an external website"
+              },
+              external_domain: {
+                type: "string",
+                description: "The domain name if external (e.g., 'irs.gov', 'amazon.com'). Leave empty for in_app."
+              },
+              walkthrough_title: {
+                type: "string",
+                description: "Short title for the walkthrough (e.g., 'File your federal taxes', 'Set up a campaign')"
+              },
+              steps: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    instruction: { type: "string", description: "What the user should do in this step" },
+                    route: { type: "string", description: "For in_app: the route to navigate to (e.g., '/campaigns')" },
+                    target_text: { type: "string", description: "Text of the element to highlight" },
+                  },
+                  required: ["instruction"],
+                  additionalProperties: false
+                }
+              }
+            },
+            required: ["target_type", "walkthrough_title", "steps"],
+            additionalProperties: false
           }
         }
+      }
       },
       {
         type: "function",
