@@ -694,6 +694,10 @@ async function handleChatMessage({ messages, pageContext }) {
 
   if (!resp.ok) {
     const status = resp.status;
+    if (status === 401) {
+      const errData = await resp.json().catch(() => ({}));
+      return { error: errData.error || "Not authenticated. Please log in via the Glass AI extension popup.", authRequired: true };
+    }
     if (status === 429) return { error: "Rate limit exceeded. Please try again in a moment." };
     if (status === 402) return { error: "AI credits exhausted. Please add credits to continue." };
     throw new Error(`API error: ${status}`);
