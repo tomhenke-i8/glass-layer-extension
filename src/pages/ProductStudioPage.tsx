@@ -188,10 +188,15 @@ export default function ProductStudioPage() {
               Create, price, and sell reports and services. You keep 75% of every sale.
             </p>
           </div>
-          <Button onClick={() => setShowCreateDialog(true)} className="gap-2">
-            <Plus className="h-4 w-4" />
-            New Product
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setShowFlywheelExplainer(true)} className="gap-1.5 text-muted-foreground">
+              <Sparkles className="h-3.5 w-3.5" /> How It Works
+            </Button>
+            <Button onClick={() => setShowCreateDialog(true)} className="gap-2">
+              <Plus className="h-4 w-4" />
+              New Product
+            </Button>
+          </div>
         </motion.div>
 
         {/* Stats Cards */}
