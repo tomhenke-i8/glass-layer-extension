@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import ReportGate from "@/components/storefront/ReportGate";
+import ReportFeedbackWidget from "@/components/storefront/ReportFeedbackWidget";
 
 export default function SharedPageView() {
   const { slug } = useParams<{ slug: string }>();
