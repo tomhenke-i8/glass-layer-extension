@@ -117,7 +117,31 @@ function ConnectorCard({
 
 // ===== Gmail Wizard =====
 function GmailWizard({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const [step, setStep] = useState(0);
+  const [loading, setLoading] = useState(false);
+
+  const handleConnect = async () => {
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.functions.invoke("gmail-oauth", {
+        body: {
+          action: "authorize",
+          redirect_uri: `${window.location.origin}/settings?gmail_callback=true`,
+        },
+      });
+
+      if (error || !data?.auth_url) {
+        toast.error(data?.error || "Failed to start Gmail OAuth");
+        setLoading(false);
+        return;
+      }
+
+      window.location.href = data.auth_url;
+    } catch (err) {
+      console.error("Gmail OAuth error:", err);
+      toast.error("Could not connect to Gmail");
+      setLoading(false);
+    }
+  };
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -127,46 +151,30 @@ function GmailWizard({ open, onClose }: { open: boolean; onClose: () => void }) 
             <Mail className="h-5 w-5 text-primary" /> Connect Gmail
           </DialogTitle>
           <DialogDescription>
-            Glass AI will request read/send/draft access via Google OAuth.
+            Glass AI will request read/send access via Google OAuth.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-4 py-4">
-          {step === 0 && (
-            <div className="space-y-3">
-              <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
-                <p className="text-sm font-medium text-foreground mb-1">What Glass AI will access:</p>
-                <ul className="text-xs text-muted-foreground space-y-1">
-                  <li className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" /> Read emails for context</li>
-                  <li className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" /> Send emails on your behalf</li>
-                  <li className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" /> Create drafts</li>
-                </ul>
-              </div>
-              <p className="text-xs text-muted-foreground">
-                You can revoke access at any time from your Google Account settings.
-              </p>
+          <div className="space-y-3">
+            <div className="p-3 rounded-lg bg-primary/5 border border-primary/20">
+              <p className="text-sm font-medium text-foreground mb-1">What Glass AI will access:</p>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" /> Read emails for context</li>
+                <li className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" /> Send emails on your behalf</li>
+                <li className="flex items-center gap-2"><Check className="h-3 w-3 text-primary" /> Create drafts</li>
+              </ul>
             </div>
-          )}
-          {step === 1 && (
-            <div className="text-center space-y-3">
-              <div className="h-16 w-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto">
-                <Check className="h-8 w-8 text-green-500" />
-              </div>
-              <p className="text-sm font-medium">Gmail connected successfully!</p>
-              <p className="text-xs text-muted-foreground">Your agent can now read, send, and draft emails.</p>
-            </div>
-          )}
+            <p className="text-xs text-muted-foreground">
+              You can revoke access at any time from your Google Account settings.
+            </p>
+          </div>
         </div>
         <DialogFooter>
-          {step === 0 ? (
-            <>
-              <Button variant="outline" onClick={onClose}>Cancel</Button>
-              <Button onClick={() => { toast.info("Gmail OAuth flow would launch here"); setStep(1); }}>
-                <ExternalLink className="h-4 w-4 mr-1" /> Connect with Google
-              </Button>
-            </>
-          ) : (
-            <Button onClick={onClose}>Done</Button>
-          )}
+          <Button variant="outline" onClick={onClose}>Cancel</Button>
+          <Button onClick={handleConnect} disabled={loading}>
+            {loading ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <ExternalLink className="h-4 w-4 mr-1" />}
+            Connect with Google
+          </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
