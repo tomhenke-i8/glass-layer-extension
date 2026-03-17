@@ -2446,6 +2446,29 @@
     closeBtn.addEventListener("click", () => closePanel(panel));
     minBtn.addEventListener("click", () => minimizeToFab(panel));
 
+    // ===== Quick Action Buttons (social platforms) =====
+    panel.querySelectorAll(".uc-quick-action").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const action = btn.dataset.action;
+        const social = detectSocialPlatform();
+        // Build a contextual prompt from the action + page content
+        const pageTitle = document.title || "";
+        const selectedText = window.getSelection()?.toString()?.trim() || "";
+        let prompt = action;
+        if (selectedText) {
+          prompt = `${action} about this: "${selectedText.slice(0, 300)}"`;
+        } else if (pageTitle) {
+          prompt = `${action} — I'm looking at: "${pageTitle}"`;
+        }
+        // Remove the quick actions row after click
+        const actionsRow = panel.querySelector(".uc-quick-actions");
+        if (actionsRow) actionsRow.remove();
+        // Set input and auto-send
+        input.value = prompt;
+        sendMessage(panel);
+      });
+    });
+
     // ===== History Button =====
     const historyBtn = panel.querySelector(".uc-btn-history");
     let historyDrawerOpen = false;
