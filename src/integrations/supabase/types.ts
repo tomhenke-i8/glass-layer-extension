@@ -2603,6 +2603,50 @@ export type Database = {
         }
         Relationships: []
       }
+      report_feedback: {
+        Row: {
+          accuracy_rating: string | null
+          comment: string | null
+          created_at: string
+          id: string
+          metadata: Json | null
+          rating: string
+          respondent_email: string | null
+          shared_page_id: string | null
+          slug: string
+        }
+        Insert: {
+          accuracy_rating?: string | null
+          comment?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          rating: string
+          respondent_email?: string | null
+          shared_page_id?: string | null
+          slug: string
+        }
+        Update: {
+          accuracy_rating?: string | null
+          comment?: string | null
+          created_at?: string
+          id?: string
+          metadata?: Json | null
+          rating?: string
+          respondent_email?: string | null
+          shared_page_id?: string | null
+          slug?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "report_feedback_shared_page_id_fkey"
+            columns: ["shared_page_id"]
+            isOneToOne: false
+            referencedRelation: "shared_pages"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       sales_documents: {
         Row: {
           category: string | null
