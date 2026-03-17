@@ -58,9 +58,9 @@ Landing page now shows footer with: Roadmap & Feature Requests, Privacy, Support
 
 **Fix:** Use relative paths (`/dashboard`, `/auth`, `/demo`) throughout the app. Set canonical URL dynamically based on `window.location.origin`.
 
-### C2. OG image URL points to an old Lovable preview domain
+### C2. OG image URL points to an old preview domain
 **Severity:** Critical  
-**Impact:** The OG image on every page is `https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/c4c5f427-1383-4a59-850c-09de5535b6f6/id-preview-6783e617--a2d9112d-45c2-4c7f-bcc4-70db95f560c2.lovable.app-...png`. This is:
+**Impact:** The OG image on every page is an auto-generated preview screenshot from the hosting platform. This is:
 - An auto-generated preview screenshot, not a designed OG image
 - Hosted on a temporary R2 URL that may expire
 - Not branded or informative
