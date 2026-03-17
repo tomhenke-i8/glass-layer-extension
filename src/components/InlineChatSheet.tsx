@@ -12,6 +12,11 @@ import {
   ExternalLink,
   Copy,
   Paperclip,
+  X,
+  Minus,
+  Maximize2,
+  Minimize2,
+  GripVertical,
 } from "lucide-react";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
@@ -26,13 +31,6 @@ import GuideMeButton, { type GuidanceStep } from "./chat/GuideMeButton";
 import TaskPlanCard, { type TaskPlan } from "./agent/TaskPlanCard";
 import AgentPhaseIndicator, { type AgentPhase } from "./agent/AgentPhaseIndicator";
 import { useAgentRun } from "@/hooks/useAgentRun";
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetDescription,
-} from "@/components/ui/sheet";
 
 const PDF_CSS = [
   '@page{margin:.75in;size:letter}',
@@ -127,9 +125,57 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
   const [isExecutingPlan, setIsExecutingPlan] = useState(false);
   const { startRun } = useAgentRun();
 
+  // ── Floating panel state ──
+  const [position, setPosition] = useState({ x: window.innerWidth - 480, y: 80 });
+  const [size, setSize] = useState({ width: 420, height: 560 });
+  const [isMaximized, setIsMaximized] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
+  const [isDragging, setIsDragging] = useState(false);
+  const [isResizing, setIsResizing] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const dragOffset = useRef({ x: 0, y: 0 });
+  const resizeStart = useRef({ x: 0, y: 0, w: 0, h: 0 });
+
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  // ── Drag handlers ──
+  const handleDragStart = useCallback((e: React.MouseEvent) => {
+    if (isMaximized) return;
+    setIsDragging(true);
+    dragOffset.current = { x: e.clientX - position.x, y: e.clientY - position.y };
+  }, [position, isMaximized]);
+
+  useEffect(() => {
+    if (!isDragging) return;
+    const handleMove = (e: MouseEvent) => {
+      setPosition({ x: Math.max(0, e.clientX - dragOffset.current.x), y: Math.max(0, e.clientY - dragOffset.current.y) });
+    };
+    const handleUp = () => setIsDragging(false);
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleUp);
+    return () => { window.removeEventListener("mousemove", handleMove); window.removeEventListener("mouseup", handleUp); };
+  }, [isDragging]);
+
+  // ── Resize handlers ──
+  const handleResizeStart = useCallback((e: React.MouseEvent) => {
+    if (isMaximized) return;
+    e.stopPropagation();
+    setIsResizing(true);
+    resizeStart.current = { x: e.clientX, y: e.clientY, w: size.width, h: size.height };
+  }, [size, isMaximized]);
+
+  useEffect(() => {
+    if (!isResizing) return;
+    const handleMove = (e: MouseEvent) => {
+      setSize({ width: Math.max(340, resizeStart.current.w + (e.clientX - resizeStart.current.x)), height: Math.max(400, resizeStart.current.h + (e.clientY - resizeStart.current.y)) });
+    };
+    const handleUp = () => setIsResizing(false);
+    window.addEventListener("mousemove", handleMove);
+    window.addEventListener("mouseup", handleUp);
+    return () => { window.removeEventListener("mousemove", handleMove); window.removeEventListener("mouseup", handleUp); };
+  }, [isResizing]);
 
   const getPageContext = useCallback(() => {
     const navLinks = Array.from(document.querySelectorAll("nav a, nav button, header a"))
@@ -501,25 +547,61 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
 
   const progress = steps.length ? (steps.filter((s) => s.status === "done").length / steps.length) * 100 : 0;
 
+  if (!isOpen) return null;
+
+  const panelStyle = isMaximized
+    ? { top: 0, left: 0, right: 0, bottom: 0, width: "100%" as const, height: "100%" as const }
+    : { top: position.y, left: position.x, width: size.width, height: isMinimized ? "auto" as const : size.height };
+
   return (
     <>
       {highlightTargets.length > 0 && (
         <PageHighlights targets={highlightTargets} onDismiss={() => setHighlightTargets([])} />
       )}
 
-      <Sheet open={isOpen} onOpenChange={(open) => !open && onClose()}>
-        <SheetContent side="right" className="w-full sm:max-w-md p-0 flex flex-col gap-0">
-          <SheetHeader className="px-4 pt-4 pb-2 shrink-0">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
-                <Sparkles className="w-4 h-4 text-primary" />
-              </div>
-              <div>
-                <SheetTitle className="text-base">{taskMode ? "Task Co-Creator" : "Glass AI"}</SheetTitle>
-                <SheetDescription className="text-xs">{taskMode ? "Plan → Build → Execute" : "Your in-app assistant"}</SheetDescription>
-              </div>
-            </div>
-          </SheetHeader>
+      <div
+        ref={panelRef}
+        data-glass-panel="true"
+        className={cn(
+          "fixed z-[10002] flex flex-col rounded-[32px] border border-border/30 overflow-hidden",
+          "backdrop-blur-xl bg-card/70",
+          isMaximized && "rounded-none",
+          isDragging && "cursor-grabbing select-none",
+          "transition-shadow duration-200 animate-slide-up"
+        )}
+        style={{
+          ...panelStyle,
+          boxShadow: "0 0 60px hsl(var(--primary) / 0.12), 0 25px 50px -12px rgba(0,0,0,0.4)",
+        }}
+      >
+        {/* ── Glassmorphic title bar — draggable ── */}
+        <div
+          onMouseDown={handleDragStart}
+          className={cn(
+            "flex items-center justify-between px-4 py-2.5 border-b border-border/20 bg-secondary/20 backdrop-blur shrink-0",
+            !isMaximized && "cursor-grab",
+            isDragging && "cursor-grabbing"
+          )}
+        >
+          <div className="flex items-center gap-2">
+            <GripVertical className="w-3.5 h-3.5 text-muted-foreground/50" />
+            <Sparkles className="w-4 h-4 text-primary" />
+            <span className="text-sm font-semibold text-foreground">{taskMode ? "Task Co-Creator" : "Glass AI"}</span>
+            <span className="text-[10px] text-primary/80 font-medium">{taskMode ? "Plan → Execute" : "Ready"}</span>
+          </div>
+          <div className="flex items-center gap-0.5">
+            <button onClick={() => setIsMinimized(!isMinimized)} className="p-1.5 rounded-full hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors">
+              <Minus className="w-3.5 h-3.5" />
+            </button>
+            <button onClick={() => { setIsMaximized(!isMaximized); setIsMinimized(false); }} className="p-1.5 rounded-full hover:bg-secondary/60 text-muted-foreground hover:text-foreground transition-colors">
+              {isMaximized ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
+            </button>
+            <button onClick={onClose} className="p-1.5 rounded-full hover:bg-destructive/20 text-muted-foreground hover:text-destructive transition-colors">
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+
 
           {/* Agent phase indicator */}
           <AgentPhaseIndicator phase={agentPhase} />
@@ -770,7 +852,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
           </div>
 
           {/* Input bar */}
-          <div className="border-t border-border p-3 shrink-0">
+          <div className="border-t border-border/20 p-3 shrink-0 bg-secondary/10 backdrop-blur">
             {attachedFile && (
               <div className="flex items-center gap-2 mb-2 px-2 py-1.5 rounded-lg bg-secondary/60 border border-border/50 text-xs text-muted-foreground">
                 <Paperclip className="w-3 h-3" />
@@ -843,8 +925,16 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
               </button>
             </div>
           </div>
-        </SheetContent>
-      </Sheet>
+
+          {/* Resize handle */}
+          {!isMaximized && !isMinimized && (
+            <div
+              onMouseDown={handleResizeStart}
+              className="absolute bottom-1 right-1 w-4 h-4 cursor-se-resize opacity-30 hover:opacity-70 transition-opacity"
+              style={{ background: "linear-gradient(135deg, transparent 50%, hsl(var(--muted-foreground)) 50%)", borderRadius: "0 0 8px 0" }}
+            />
+          )}
+        </div>
     </>
   );
 }
