@@ -92,7 +92,7 @@ export default function TaskTemplatesPage() {
   );
 
   return (
-    <div className="container mx-auto p-4 space-y-8">
+    <div className="container mx-auto p-4 space-y-8 overflow-y-auto max-h-[calc(100vh-4rem)]">
       {/* Header */}
       <div className="flex items-start justify-between gap-4">
         <div>

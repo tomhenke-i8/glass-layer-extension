@@ -394,10 +394,23 @@ export default function TaskWorkspacePage() {
     setWorkspaceMode("chat");
   };
 
+  // Build post-run guidance based on task label
+  const getPostRunGuidance = (label: string): string => {
+    const lower = label.toLowerCase();
+    if (lower.includes("social media") || lower.includes("augmentation"))
+      return `\n\n---\n\n🚀 **What to do next:**\n1. Open your social media (X, LinkedIn, etc.) in a new tab\n2. The Glass AI browser extension will activate automatically\n3. Look for the Glass overlay in the bottom-right corner\n4. Click "Draft reply" on any post to use your new voice profile\n\n> **Tip:** If you don't see the overlay, make sure the Glass AI extension is installed and enabled.`;
+    if (lower.includes("outreach") || lower.includes("email"))
+      return `\n\n---\n\n🚀 **What to do next:**\n1. Go to **Campaigns** to review your drafted outreach\n2. Verify the email drafts and recipient list\n3. Hit "Send" when you're ready — or schedule them for later`;
+    if (lower.includes("site") || lower.includes("page") || lower.includes("micro"))
+      return `\n\n---\n\n🚀 **What to do next:**\n1. Check **My Creations** to see your published page\n2. Click "Open Live Page" to preview it\n3. Share the link with your audience`;
+    if (lower.includes("party") || lower.includes("event") || lower.includes("invite"))
+      return `\n\n---\n\n🚀 **What to do next:**\n1. Review the invite in **My Creations**\n2. Copy the shareable link and send it to your guests\n3. Want to send it as an email campaign? Create a follow-up task!`;
+    return `\n\n---\n\n🚀 **What to do next:**\n1. Review the results above\n2. Save this to **My Creations** if you'd like to revisit it\n3. Want to chain another task? Describe what you'd like to do next in the chat.`;
+  };
+
   const handleRunTask = async () => {
     setTaskStarted(true);
     
-    // Add a "running" message to the chat
     const runningMsgId = `run-${Date.now()}`;
     setMessages(prev => [...prev, {
       id: runningMsgId,
@@ -429,11 +442,11 @@ Deliver the full results now.`;
 
       if (error) throw error;
       const reply = data?.content || data?.reply || data?.message || "Task completed but no output was generated.";
+      const guidance = getPostRunGuidance(workspaceLabel);
 
-      // Replace the "running" message with the actual results
       setMessages(prev => prev.map(msg =>
         msg.id === runningMsgId
-          ? { ...msg, content: `✅ **Task Complete: ${workspaceLabel}**\n\n${reply}` }
+          ? { ...msg, content: `✅ **Task Complete: ${workspaceLabel}**\n\n${reply}${guidance}` }
           : msg
       ));
       toast.success("Task complete — results are in the chat.");
