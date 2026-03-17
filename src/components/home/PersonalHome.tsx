@@ -98,7 +98,7 @@ const FLAGSHIP_AGENT_TASKS: FlagshipTask[] = [
     coCreationTemplateId: "gallery",
   },
   {
-    icon: Search,
+    icon: Search, iconName: "Search",
     title: "Research Something",
     description: "Get a comprehensive research report on any topic — with sources, summaries, and key takeaways.",
     action: "Research a topic for me and create a comprehensive report with sources",
