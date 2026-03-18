@@ -99,12 +99,21 @@ serve(async (req) => {
         );
       }
 
+      const brandingSection = branding ? `
+BRAND IDENTITY (auto-extracted):
+- Color Scheme: ${branding.colorScheme || "unknown"}
+- Primary Color: ${branding.colors?.primary || "N/A"}
+- Secondary Color: ${branding.colors?.secondary || "N/A"}
+- Fonts: ${branding.fonts?.map((f: any) => f.family).join(", ") || "N/A"}
+- Logo: ${branding.images?.logo || branding.logo || "N/A"}
+` : "";
+
       const analysisPrompt = `${planningPrefix ? planningPrefix + "\n\n---\n\n" : ""}Analyze the following website page and provide a structured audit report.
 
 PAGE URL: ${formattedUrl}
 PAGE TITLE: ${metadata.title || "Unknown"}
 PAGE DESCRIPTION: ${metadata.description || "Not available"}
-
+${brandingSection}
 PAGE CONTENT:
 ${markdown.slice(0, 12000)}
 
@@ -112,6 +121,8 @@ LINKS FOUND: ${links.length} total
 ${links.slice(0, 20).map((l: string) => `- ${l}`).join("\n")}
 
 Provide a comprehensive, evidence-based analysis. Every claim must reference specific content from the page. Every recommendation must include an estimated impact. Structure your output with clear markdown headings, tables, and actionable items.
+
+${branding ? "BRAND CONTEXT: You have the site's actual brand identity above. Use it to evaluate brand consistency, assess whether the visual identity is distinctive or generic (e.g. default AI-generated aesthetics), and recommend improvements that honor the existing brand while enhancing differentiation." : ""}
 
 IMPORTANT: Your output will be scored against a verification checklist. Ensure specificity over generality, evidence over claims, and quantified impact for every recommendation.`;
 
