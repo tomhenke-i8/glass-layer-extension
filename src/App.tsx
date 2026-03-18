@@ -69,6 +69,7 @@ import TryOutreachPage from "@/pages/TryOutreachPage";
 import TryAgencyPage from "@/pages/TryAgencyPage";
 import TrySchedulingPage from "@/pages/TrySchedulingPage";
 import WellnessPage from "@/pages/WellnessPage";
+import WaitlistPage from "@/pages/WaitlistPage";
 
 const queryClient = new QueryClient();
 
