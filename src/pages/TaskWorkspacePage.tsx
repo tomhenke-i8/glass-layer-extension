@@ -1241,6 +1241,100 @@ Deliver the full results now.`;
     );
   }
 
+  // ═══════════════════════════════════════════════════════════
+  // PLAN PREVIEW GATE — "Here's my approach" before generating
+  // ═══════════════════════════════════════════════════════════
+  if (showPlanPreview && planPreview && !creationId) {
+    return (
+      <div className="max-w-2xl mx-auto py-12 px-4 animate-slide-up">
+        <Button variant="ghost" size="sm" onClick={handleRejectPlan} className="gap-1.5 mb-6">
+          <ArrowLeft className="w-4 h-4" /> Adjust Brief
+        </Button>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-primary/30 bg-card p-6 sm:p-8 space-y-6"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-foreground">Here's My Approach</h1>
+                <p className="text-xs text-muted-foreground">Review before I build your task plan</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Approach summary */}
+          <div className="rounded-xl border border-border bg-background/50 p-4 space-y-2">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Strategy</p>
+            <p className="text-sm text-foreground leading-relaxed">{planPreview.approach}</p>
+          </div>
+
+          {/* Dimensions */}
+          {planPreview.dimensions.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Focus Areas</p>
+              <div className="flex flex-wrap gap-2">
+                {planPreview.dimensions.map((dim, i) => (
+                  <Badge key={i} variant="secondary" className="text-xs py-1 px-3">
+                    {dim}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Verification criteria */}
+          {planPreview.verificationCriteria.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Quality Checks</p>
+              <div className="space-y-2">
+                {planPreview.verificationCriteria.map((criterion, i) => (
+                  <div key={i} className="flex items-start gap-2 text-sm">
+                    <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span className="text-foreground/80">{criterion}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Steps preview */}
+          {steps.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Planned Steps ({steps.length})</p>
+              <div className="space-y-1.5">
+                {steps.map((step, i) => (
+                  <div key={i} className="flex items-start gap-2.5 text-sm">
+                    <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary shrink-0 mt-0.5">
+                      {i + 1}
+                    </div>
+                    <span className="text-foreground/80 leading-relaxed">{step}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Separator />
+
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={handleRejectPlan} className="flex-1 gap-2">
+              <ArrowLeft className="w-4 h-4" /> Adjust
+            </Button>
+            <Button onClick={handleApprovePlan} className="flex-1 gap-2">
+              <Play className="w-4 h-4" /> Looks Good — Build It
+            </Button>
+          </div>
+        </motion.div>
+      </div>
+    );
+  }
+
   return (
     <div className="max-w-6xl mx-auto space-y-6 animate-slide-up">
       {showWalkthrough && <TaskWorkspaceWalkthrough onDismiss={dismissWalkthrough} />}
