@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { motion } from "framer-motion";
-import { Download, Chrome, ArrowLeft, Monitor, Apple, CheckCircle, RefreshCw } from "lucide-react";
+import { Download, Chrome, ArrowLeft, Monitor, Apple, CheckCircle, RefreshCw, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import JSZip from "jszip";
@@ -98,6 +98,42 @@ const DownloadExtension = () => {
             <p className="text-muted-foreground">Choose your platform below.</p>
           </motion.div>
 
+          {/* ─── Mobile Detection ─── */}
+          {/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 p-5 rounded-xl border border-primary/30 bg-primary/5 text-center"
+            >
+              <Smartphone className="h-8 w-8 text-primary mx-auto mb-3" />
+              <h2 className="text-base font-semibold text-foreground mb-2">Use Glass AI on Mobile</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Install Glass AI as an app directly from your browser — no app store needed.
+              </p>
+              <div className="space-y-2 text-sm text-muted-foreground text-left max-w-xs mx-auto">
+                {/iPhone|iPad/i.test(navigator.userAgent) ? (
+                  <>
+                    <p>1. Tap the <strong className="text-foreground">Share</strong> button (↑) in Safari</p>
+                    <p>2. Scroll down and tap <strong className="text-foreground">Add to Home Screen</strong></p>
+                    <p>3. Tap <strong className="text-foreground">Add</strong> — done! 🎉</p>
+                  </>
+                ) : (
+                  <>
+                    <p>1. Tap the <strong className="text-foreground">⋮ menu</strong> in your browser</p>
+                    <p>2. Tap <strong className="text-foreground">Install app</strong> or <strong className="text-foreground">Add to Home Screen</strong></p>
+                    <p>3. Confirm — done! 🎉</p>
+                  </>
+                )}
+              </div>
+              <a
+                href="/"
+                className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm"
+              >
+                Open Glass AI →
+              </a>
+            </motion.div>
+          )}
+
           {/* ─── Desktop Downloads ─── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -186,7 +222,11 @@ const DownloadExtension = () => {
               transition={{ delay: 0.15 }}
               className="rounded-xl border border-border bg-card p-6"
             >
-              <h3 className="text-sm font-semibold text-foreground mb-4">Install in 5 steps</h3>
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="text-sm font-semibold text-foreground">Install in 5 steps</h3>
+                <span className="px-2 py-0.5 rounded-full bg-accent/10 text-accent text-[10px] font-medium">Chrome Web Store submission pending</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground mb-4">One-click install coming soon. For now, manual setup takes ~2 minutes:</p>
               <ol className="space-y-3 text-sm">
                 <li className="flex gap-3">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">1</span>

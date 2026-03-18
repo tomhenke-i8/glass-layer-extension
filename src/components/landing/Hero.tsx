@@ -164,19 +164,22 @@ const Hero = () => {
               transition={{ duration: 0.7, delay: 0.3 }}
             >
               <button
-                onClick={() => navigate('/download')}
+                onClick={() => navigate('/auth')}
                 className="group px-7 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base hover:scale-[1.03] transition-all flex items-center gap-2 shadow-lg"
                 style={{ boxShadow: "0 8px 32px hsl(174 72% 50% / 0.3)" }}
               >
-                Start Free — 14 Days
+                Start Free
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
               </button>
               <button
                 onClick={() => setShowVideo(true)}
                 className="group px-7 py-3.5 rounded-xl border border-border text-foreground font-medium text-base hover:border-primary/30 hover:bg-card/50 transition-all flex items-center gap-2"
               >
-                <Play className="w-4 h-4 text-primary" />
-                Watch Demo
+                <div className="relative w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                  <Play className="w-4 h-4 text-primary ml-0.5" />
+                  <span className="absolute inset-0 rounded-full border-2 border-primary/30 animate-ping" />
+                </div>
+                <span>Watch 60-Second Demo</span>
               </button>
             </motion.div>
 
