@@ -498,7 +498,26 @@ const PERSONAL_TASKS: UnifiedTask[] = [
     capabilities: ["Profile completeness check", "Content mix analysis", "Engagement pattern review", "Competitor benchmarking"],
     powerUps: ["app"] },
 
-  // ── Feedback ──
+  // ── Marketing Strategy ──
+  { id: "brand-strategy-generator", icon: "Target", label: "Brand Strategy Generator", prompt: "Analyze my website and generate a complete brand positioning strategy with audience segments, content pillars, and viral hooks", category: "Marketing", popular: true, personas: "professional", badge: "new", premium: true,
+    description: "Crawl your website and produce a full brand strategy: unique positioning, audience personas, 5 content pillars with post ideas, viral hook templates, and voice/tone guidelines.",
+    capabilities: ["Website crawl and competitive analysis", "Audience segment identification with pain points", "Brand positioning and core message development", "5 content pillars with post ideas per platform", "Curiosity, controversy, and storytelling viral hooks", "Voice and tone guidelines document"],
+    powerUps: ["app", "email"],
+    agentSteps: { estimatedSteps: 7, riskLevel: "low", steps: [
+      { action_type: "web_navigate", description: "Crawl target website and key pages", consent_required: true, params: {} },
+      { action_type: "web_screenshot", description: "Capture homepage, pricing, and features", consent_required: false, params: {} },
+      { action_type: "web_navigate", description: "Research competitors and market positioning", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Analyze audience segments and pain points", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Generate brand positioning and content pillars", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Create viral hooks and voice guidelines", consent_required: false, params: {} },
+      { action_type: "file_operation", description: "Compile brand strategy document", consent_required: true, params: {} },
+    ] } },
+  { id: "content-calendar", icon: "CalendarDays", label: "Content Calendar Builder", prompt: "Generate a 30-day content calendar based on my brand strategy and content pillars", category: "Marketing", personas: "professional", badge: "new",
+    description: "Turn your brand pillars into a month of scheduled posts across platforms.",
+    capabilities: ["Platform-specific post drafts", "Posting schedule with optimal times", "Hashtag and hook suggestions", "Content mix balancing across pillars"],
+    powerUps: ["app"] },
+
+
   { id: "visual-feedback", icon: "Camera", label: "Visual Feedback & Annotation", prompt: "/task-workspace?task=feedback-capture", category: "Productivity", popular: true, personas: "both",
     description: "Capture screenshots with inline notes for feedback on any project.",
     capabilities: ["Screenshot capture with notes", "Drag-and-drop panel", "Session-based grouping", "Save and share reports"],
