@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useGoogleCalendar } from "@/hooks/useGoogleCalendar";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone, Heart, Briefcase, Terminal } from "lucide-react";
 import { usePersona, type Persona } from "@/hooks/usePersona";
