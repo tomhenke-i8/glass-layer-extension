@@ -64,6 +64,7 @@ import MetricsPage from "@/pages/MetricsPage";
 import ReviewSessionsPage from "@/pages/ReviewSessionsPage";
 import ProjectsPage from "@/pages/ProjectsPage";
 import TryOutreachPage from "@/pages/TryOutreachPage";
+import TryAgencyPage from "@/pages/TryAgencyPage";
 
 const queryClient = new QueryClient();
 
