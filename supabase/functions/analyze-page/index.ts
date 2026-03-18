@@ -79,7 +79,7 @@ serve(async (req) => {
         const planningRes = await fetch(`${supabaseUrl}/functions/v1/planning-context`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${anonKey}` },
-          body: JSON.stringify({ skill_id: skillId, context: { url: formattedUrl, title: metadata.title } }),
+          body: JSON.stringify({ skill_id: skillId, context: { url: formattedUrl, title: metadata.title, branding } }),
         });
         const planningData = await planningRes.json();
         if (planningData.success) {
