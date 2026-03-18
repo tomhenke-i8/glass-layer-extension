@@ -18,7 +18,7 @@ const comparisonRows = [
   { feature: "Email outreach campaigns",   us: true, ghl: true, cost: "Included" },
   { feature: "Booking & scheduling",       us: true, ghl: true, cost: "Included" },
   { feature: "AI agent automation",        us: true, ghl: false, cost: "N/A" },
-  { feature: "Per-client white-label",     us: "Coming soon", ghl: true, cost: "$497/mo tier" },
+  { feature: "Per-client white-label",     us: true, ghl: true, cost: "$497/mo tier" },
   { feature: "Managed website changes",    us: true, ghl: false, cost: "DIY only" },
   { feature: "Social media scheduling",    us: true, ghl: true, cost: "Included" },
   { feature: "Reputation management",      us: "Planned", ghl: true, cost: "Included" },
