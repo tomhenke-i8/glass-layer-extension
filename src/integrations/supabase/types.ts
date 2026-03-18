@@ -3033,6 +3033,57 @@ export type Database = {
         }
         Relationships: []
       }
+      social_posts: {
+        Row: {
+          content: string
+          created_at: string
+          id: string
+          media_urls: string[] | null
+          metadata: Json | null
+          platform: string
+          published_at: string | null
+          scheduled_for: string | null
+          source_text: string | null
+          source_url: string | null
+          status: string
+          updated_at: string
+          user_angle: string | null
+          user_id: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          id?: string
+          media_urls?: string[] | null
+          metadata?: Json | null
+          platform?: string
+          published_at?: string | null
+          scheduled_for?: string | null
+          source_text?: string | null
+          source_url?: string | null
+          status?: string
+          updated_at?: string
+          user_angle?: string | null
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          id?: string
+          media_urls?: string[] | null
+          metadata?: Json | null
+          platform?: string
+          published_at?: string | null
+          scheduled_for?: string | null
+          source_text?: string | null
+          source_url?: string | null
+          status?: string
+          updated_at?: string
+          user_angle?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           created_at: string

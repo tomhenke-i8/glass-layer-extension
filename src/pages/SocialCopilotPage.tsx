@@ -13,6 +13,7 @@ import { Copy, Send, Sparkles, Upload, FileText, Trash2, Loader2, ExternalLink, 
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
@@ -191,9 +192,15 @@ export default function SocialCopilotPage() {
       <Tabs defaultValue="draft" className="space-y-4">
         <TabsList>
           <TabsTrigger value="draft">Draft a Response</TabsTrigger>
+          <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge Base ({knowledgeBase.length})</TabsTrigger>
           <TabsTrigger value="history">History ({draftHistory.length})</TabsTrigger>
         </TabsList>
+
+        {/* ===== SCHEDULE TAB ===== */}
+        <TabsContent value="schedule">
+          <SocialScheduleQueue />
+        </TabsContent>
 
         {/* ===== DRAFT TAB ===== */}
         <TabsContent value="draft" className="space-y-4">
