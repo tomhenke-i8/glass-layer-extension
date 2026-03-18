@@ -585,6 +585,11 @@ export default function SettingsPage() {
             </Link>
           </div>
         </TabsContent>
+
+        {/* ===== White-Label / Branding Tab ===== */}
+        <TabsContent value="branding" className="space-y-6 mt-6">
+          <ClientBrandingManager />
+        </TabsContent>
       </Tabs>
     </div>
   );
