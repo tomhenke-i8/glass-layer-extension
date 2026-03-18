@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import {
   Building2, Globe, Mail, Bot, BarChart3, Users,
   ArrowRight, Check, X, ChevronRight, Sparkles,
-  FileSearch, Palette, Megaphone, TrendingUp, Shield
+  FileSearch, Palette, Megaphone, TrendingUp, Shield, Paintbrush, Monitor
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
