@@ -6,11 +6,14 @@ import RecentSessions from "@/components/RecentSessions";
 import { X } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { SessionsSkeleton } from "@/components/PageSkeletons";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import ToolOutputsPanel from "@/components/ToolOutputsPanel";
 
 export default function SessionsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   usePageTitle("Sessions");
   const domainFilter = searchParams.get("domain") || undefined;
+  const tab = searchParams.get("tab") || "sessions";
 
   const { data: sessions = [], isLoading } = useQuery({
     queryKey: ["sessions", domainFilter],
@@ -33,16 +36,29 @@ export default function SessionsPage() {
               </Badge>
             </span>
           ) : (
-            "All your guided coaching sessions"
+            "Sessions and tool outputs"
           )}
         </p>
       </div>
 
-      {isLoading ? (
-        <SessionsSkeleton />
-      ) : (
-        <RecentSessions sessions={sessions} />
-      )}
+      <Tabs defaultValue={tab} onValueChange={(v) => {
+        const params = new URLSearchParams(searchParams);
+        params.set("tab", v);
+        setSearchParams(params);
+      }}>
+        <TabsList>
+          <TabsTrigger value="sessions">Sessions</TabsTrigger>
+          <TabsTrigger value="results">Tool Results</TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="sessions" className="mt-4">
+          {isLoading ? <SessionsSkeleton /> : <RecentSessions sessions={sessions} />}
+        </TabsContent>
+
+        <TabsContent value="results" className="mt-4">
+          <ToolOutputsPanel />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }
