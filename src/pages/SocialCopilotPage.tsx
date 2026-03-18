@@ -192,9 +192,15 @@ export default function SocialCopilotPage() {
       <Tabs defaultValue="draft" className="space-y-4">
         <TabsList>
           <TabsTrigger value="draft">Draft a Response</TabsTrigger>
+          <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge Base ({knowledgeBase.length})</TabsTrigger>
           <TabsTrigger value="history">History ({draftHistory.length})</TabsTrigger>
         </TabsList>
+
+        {/* ===== SCHEDULE TAB ===== */}
+        <TabsContent value="schedule">
+          <SocialScheduleQueue />
+        </TabsContent>
 
         {/* ===== DRAFT TAB ===== */}
         <TabsContent value="draft" className="space-y-4">
