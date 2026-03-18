@@ -925,6 +925,7 @@ export default function WellnessPage() {
                 <button
                   key={tab.id}
                   onClick={handleGuestSaveAttempt}
+                  title={tab.label}
                   className="flex flex-col items-center gap-0.5 px-4 py-1.5 text-muted-foreground hover:text-foreground"
                 >
                   <Icon className="h-4.5 w-4.5" />
