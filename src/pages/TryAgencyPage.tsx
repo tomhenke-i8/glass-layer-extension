@@ -266,7 +266,7 @@ export default function TryAgencyPage() {
                 <p className="text-xs text-muted-foreground">{card.desc}</p>
                 {card.live ? (
                   <Button variant="outline" size="sm" asChild className="gap-1">
-                    <Link to={card.route}>
+                    <Link to={card.route} onClick={() => window.scrollTo(0, 0)}>
                       View <ChevronRight className="h-3.5 w-3.5" />
                     </Link>
                   </Button>
