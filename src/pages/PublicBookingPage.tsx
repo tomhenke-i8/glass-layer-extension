@@ -45,6 +45,7 @@ export default function PublicBookingPage() {
     phone: "",
     company: "",
     notes: "",
+    additionalAttendees: "",
   });
 
   useEffect(() => {
