@@ -359,13 +359,14 @@ export default function TryAgencyPage() {
           <h2 className="text-2xl font-bold text-foreground mb-3">
             Ready to simplify your agency?
           </h2>
-          <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-            No 6-week onboarding. No $500 course. Just sign up and start closing clients.
+          <p className="text-muted-foreground mb-2 max-w-lg mx-auto">
+            No 6-week onboarding. No $500 course. Unlimited clients, one price.
           </p>
+          <p className="text-lg font-semibold text-primary mb-6">$79/mo — 14 days free</p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <Button size="lg" className="gap-2" asChild>
               <Link to="/auth">
-                Get started free <ArrowRight className="h-4 w-4" />
+                Start your free trial <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button variant="outline" size="lg" className="gap-2" asChild>
