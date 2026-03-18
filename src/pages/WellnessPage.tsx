@@ -826,7 +826,7 @@ function BottomNav({ active, onChange }: { active: TabId; onChange: (tab: TabId)
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-20 border-t bg-card/95 backdrop-blur-sm safe-area-pb">
       <div className="mx-auto max-w-lg">
-        <ScrollArea className="w-full" orientation="horizontal">
+        <div className="overflow-x-auto scrollbar-hide">
           <div className="flex justify-between px-1 py-1.5 min-w-max">
             {TABS.map((tab) => {
               const Icon = tab.icon;
