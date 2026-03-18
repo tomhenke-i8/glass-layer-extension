@@ -294,6 +294,11 @@ export default function TryAgencyPage() {
                 Get started free <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
+            <Button variant="outline" size="lg" className="gap-2" asChild>
+              <Link to="/migrate/ghl">
+                GHL migration guide <ArrowRight className="h-4 w-4" />
+              </Link>
+            </Button>
             <Button variant="ghost" size="lg" className="gap-2" asChild>
               <Link to="/">
                 Back to Glass AI <ChevronRight className="h-4 w-4" />
