@@ -288,9 +288,12 @@ export default function TryAgencyPage() {
             </div>
           ))}
           <div className="flex justify-between items-center px-4 py-3 rounded-lg bg-primary/10 border border-primary/20">
-            <span className="text-sm font-bold text-foreground">Glass AI — everything included</span>
-            <span className="text-sm font-bold text-primary">$29/mo</span>
+            <span className="text-sm font-bold text-foreground">Glass AI — unlimited clients, everything included</span>
+            <span className="text-sm font-bold text-primary">$79/mo</span>
           </div>
+          <p className="text-xs text-center text-muted-foreground pt-1">
+            14-day free trial. No credit card required to start.
+          </p>
         </div>
       </section>
 
