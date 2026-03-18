@@ -97,6 +97,7 @@ const App = () => (
               <Route path="/purchase-success" element={<PurchaseSuccessPage />} />
               <Route path="/try/outreach" element={<TryOutreachPage />} />
               <Route path="/try/agency" element={<TryAgencyPage />} />
+              <Route path="/try/wellness" element={<WellnessPage />} />
 
               {/* Anchor redirects — prevent 404s for marketing links */}
               <Route path="/features" element={<AnchorRedirect hash="#features" />} />
