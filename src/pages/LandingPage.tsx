@@ -32,9 +32,13 @@ const LandingPage = () => {
       <div id="usecases">
         <ErrorBoundary><UseCases /></ErrorBoundary>
       </div>
-      <ErrorBoundary><SecondBrain /></ErrorBoundary>
+      <div id="about">
+        <ErrorBoundary><SecondBrain /></ErrorBoundary>
+      </div>
       <ErrorBoundary><SocialProof /></ErrorBoundary>
-      <ErrorBoundary><CTA /></ErrorBoundary>
+      <div id="pricing">
+        <ErrorBoundary><CTA /></ErrorBoundary>
+      </div>
       <footer className="border-t border-border py-10">
         <div className="container mx-auto px-6">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 mb-8">

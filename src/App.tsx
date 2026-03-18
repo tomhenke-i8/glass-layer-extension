@@ -9,6 +9,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import BrowsableRoute from "@/components/BrowsableRoute";
 import AppShell from "@/components/AppShell";
 import DesktopRedirect from "@/components/DesktopRedirect";
+import AnchorRedirect from "@/components/AnchorRedirect";
 import AuthPage from "@/pages/AuthPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import Dashboard from "@/pages/Dashboard";
@@ -91,6 +92,11 @@ const App = () => (
               <Route path="/s/:slug" element={<SharedPageView />} />
               <Route path="/patent-download" element={<PatentDownloadPage />} />
               <Route path="/purchase-success" element={<PurchaseSuccessPage />} />
+
+              {/* Anchor redirects — prevent 404s for marketing links */}
+              <Route path="/features" element={<AnchorRedirect hash="#features" />} />
+              <Route path="/about" element={<AnchorRedirect hash="#about" />} />
+              <Route path="/pricing" element={<AnchorRedirect hash="#pricing" />} />
 
               {/* Protected pages */}
               <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
