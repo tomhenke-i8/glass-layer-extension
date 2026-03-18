@@ -28,6 +28,8 @@ import FollowUpQueue from "@/pages/FollowUpQueue";
 import SessionDetailPage from "@/pages/SessionDetailPage";
 import NotFound from "./pages/NotFound";
 import SharedPageView from "@/pages/SharedPageView";
+import MigrateFromInstantlyPage from "@/pages/MigrateFromInstantlyPage";
+import MigrateFromGHLPage from "@/pages/MigrateFromGHLPage";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CommandPalette from "@/components/CommandPalette";
 import BillingPage from "@/pages/BillingPage";
