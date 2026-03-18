@@ -31,6 +31,7 @@ const SKIP_PATTERNS = [
   /\.env$/,                               // env file
   /src\/docs\//,                          // founder history
   /public\/docs\//,                       // founder docs
+  /public\/extension\/content\.js$/,      // extension infra (domain detection)
   /lovable-url-guard\.test\.ts$/,         // this file
   /\.png$|\.jpg$|\.ico$|\.svg$|\.mp4$/,   // binary files
   /\.icns$|\.woff2?$|\.ttf$/,
