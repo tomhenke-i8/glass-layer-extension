@@ -112,7 +112,7 @@ export default function TryAgencyPage() {
                 </Link>
               </Button>
               <Button variant="outline" size="lg" className="gap-2" asChild>
-                <Link to="/demo">
+                <Link to="/demo?flow=agency">
                   See the demo <Sparkles className="h-4 w-4" />
                 </Link>
               </Button>

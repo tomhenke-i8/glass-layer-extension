@@ -609,7 +609,7 @@ export default function DemoPage() {
               <ChevronRight className="w-4 h-4" />
             </Button>
           ) : (
-            <Link to="/download">
+            <Link to={flow === "agency" ? "/try/agency" : "/download"}>
               <Button size="sm" className="gap-1">
                 Get Started
                 <ArrowRight className="w-4 h-4" />
