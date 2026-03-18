@@ -152,9 +152,9 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
             >
-              You're paying $200+/mo for CRM, outreach, scheduling, and a dozen tabs.
-              Glass AI replaces them with one autonomous agent that acts for you —
-              with your approval on every action. No setup. No switching cost.
+              Eliminate SaaS bloat. Automate anything. Glass AI™ is the Action-Engine
+              that replaces your $200+/mo tool stack with one autonomous agent —
+              with your consent on every action. Radical efficiency starts here.
             </motion.p>
 
             <motion.div
