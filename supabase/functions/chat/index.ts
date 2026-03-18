@@ -1,8 +1,136 @@
 // Glass AI — Chat Edge Function
 // Receives conversation messages + page context, returns AI response with optional visual highlights
-// Also performs real-time sentiment detection and support request classification
+// Also performs real-time sentiment detection, support request classification, and intent extraction
 
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// ─── Intent Extraction Layer ────────────────────────────────────────────────
+// Pre-processes ambiguous or voice-transcribed prompts before plan generation.
+// Uses Gemini Flash Lite (~1s) for minimal latency. Only triggers when the
+// prompt looks ambiguous — clean typed prompts pass through untouched.
+
+const AMBIGUITY_SIGNALS = [
+  /\b(um|uh|like|you know|i mean|basically|actually|so yeah)\b/i,
+  /\b(i think|maybe|i guess|i don't know|not sure|kind of|sort of)\b/i,
+  /\.{3,}/, // trailing ellipsis
+  /\b(wrong word|i meant|no wait|let me rephrase)\b/i,
+  /[^.!?]\s*$/,  // no sentence-ending punctuation (voice transcripts)
+];
+
+const VOICE_TRANSCRIPT_SIGNALS = [
+  /\b(whisper|transcript|voice)\b/i, // explicit voice markers
+  /(.)\1{3,}/, // repeated characters (transcription artifacts)
+];
+
+function looksAmbiguous(text: string): boolean {
+  if (text.length < 20) return false; // Short prompts are fine
+  let score = 0;
+  for (const pattern of AMBIGUITY_SIGNALS) {
+    if (pattern.test(text)) score++;
+  }
+  for (const pattern of VOICE_TRANSCRIPT_SIGNALS) {
+    if (pattern.test(text)) score += 2;
+  }
+  // Also check sentence count vs word count ratio (rambling = high words, few sentences)
+  const words = text.split(/\s+/).length;
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim()).length;
+  if (words > 30 && sentences <= 1) score += 2; // Long single sentence = likely voice
+  if (words > 50 && sentences <= 2) score += 1;
+  
+  return score >= 2;
+}
+
+async function extractIntent(
+  rawPrompt: string,
+  apiKey: string,
+  isVoiceInput: boolean
+): Promise<{ clarifiedPrompt: string; intentSummary: string } | null> {
+  // Skip if prompt is clean and typed
+  if (!isVoiceInput && !looksAmbiguous(rawPrompt)) {
+    return null; // Pass through unchanged
+  }
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000); // 3s max
+
+    console.log("Intent extraction triggered — ambiguous or voice input detected");
+
+    const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash-lite",
+        messages: [
+          {
+            role: "system",
+            content: `You are an intent extraction preprocessor for Glass AI. The user's input may be stream-of-consciousness, voice-transcribed (with Whisper artifacts), or ambiguous.
+
+Your job:
+1. Fix obvious transcription errors (wrong words, hallucinated phrases)
+2. Resolve ambiguities and contradictions
+3. Remove filler words and redundancies
+4. Extract the single clearest actionable intent
+5. Preserve every important nuance — don't oversimplify
+
+Respond with ONLY valid JSON:
+{
+  "clarified_prompt": "The cleaned, reorganized version of what the user meant",
+  "intent_summary": "One sentence: what the user actually wants to accomplish"
+}
+
+Be fast. Be faithful to what they meant, not what they literally said.`,
+          },
+          {
+            role: "user",
+            content: rawPrompt,
+          },
+        ],
+        temperature: 0.1,
+        max_tokens: 500,
+      }),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeout);
+
+    if (!response.ok) {
+      console.error("Intent extraction failed:", response.status);
+      return null; // Graceful fallback — use raw prompt
+    }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content || "";
+
+    try {
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (parsed.clarified_prompt) {
+          console.log("Intent extracted successfully:", parsed.intent_summary);
+          return {
+            clarifiedPrompt: parsed.clarified_prompt,
+            intentSummary: parsed.intent_summary,
+          };
+        }
+      }
+    } catch {
+      console.error("Intent extraction JSON parse failed");
+    }
+
+    return null;
+  } catch (err) {
+    if (err instanceof Error && err.name === "AbortError") {
+      console.log("Intent extraction timed out — using raw prompt");
+    } else {
+      console.error("Intent extraction error:", err);
+    }
+    return null; // Always graceful — never block the main flow
+  }
+}
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
