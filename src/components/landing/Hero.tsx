@@ -130,7 +130,7 @@ const Hero = () => {
             >
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 mb-8 bg-primary/5">
                 <Sparkles className="w-3.5 h-3.5 text-primary" />
-                <span className="text-sm text-primary font-medium">Stop paying for 6 tools. Use one.</span>
+                <span className="text-sm text-primary font-medium">The world's first Action-Engine™</span>
               </div>
             </motion.div>
 
