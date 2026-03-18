@@ -19,6 +19,10 @@ import {
   Trophy,
   ArrowRight,
   Monitor,
+  Building2,
+  FileSearch,
+  Mail,
+  Calendar,
 } from "lucide-react";
 
 interface DemoSlide {
