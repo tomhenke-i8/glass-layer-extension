@@ -19,7 +19,7 @@ import {
   Heart, Pill, BookOpen, Plus, X, Clock, Trash2,
   CalendarIcon, ChevronDown, ChevronUp, ArrowLeft,
   CalendarClock, History, Users, Shield, Info,
-  Home, Share2, FileText, Bot, CalendarHeart
+  Home, Share2, FileText, Bot, CalendarHeart, Stethoscope
 } from "lucide-react";
 import { WellnessBodyMap } from "@/components/wellness/WellnessBodyMap";
 import { JourneyDisclaimer } from "@/components/wellness/JourneyDisclaimer";
