@@ -28,8 +28,8 @@ const comparisonRows = [
 const features = [
   {
     icon: Calendar,
-    title: "One-click booking pages",
-    desc: "Shareable scheduling links with availability rules, buffer times, and custom durations. Live in under 60 seconds.",
+    title: "Unlimited booking pages",
+    desc: "Create as many event types as you need — different durations, names, availability rules. No limits, no tiers, no per-seat pricing.",
   },
   {
     icon: Shield,
