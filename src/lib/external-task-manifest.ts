@@ -558,6 +558,76 @@ export const EXTERNAL_TASKS: ExternalTaskManifest[] = [
     },
   },
 
+  // ─── SiteElev8 — Website Audit & Marketing Intelligence ───
+  {
+    id: "ext-siteelev8-audit",
+    label: "Website Audit & Marketing Scan",
+    icon: "Globe",
+    description: "Full UX + marketing audit with revenue impact scores, letter grades, and AI-generated fix proposals — in 60 seconds.",
+    category: "Marketing",
+    personas: "professional",
+    premium: true,
+    badge: "staff-pick",
+    integration: {
+      sourceProject: "SiteElev8",
+      toolUrl: "https://siteelev8.com",
+      launchMode: "tab",
+      contextParams: ["url"],
+      returnsOutput: true,
+      outputFormat: "markdown",
+    },
+    inputs: {
+      required: [
+        { key: "url", label: "Website URL", placeholder: "https://example.com", type: "url" },
+      ],
+      optional: [
+        { key: "competitorUrl", label: "Competitor URL", placeholder: "https://competitor.com", type: "url" },
+        { key: "industry", label: "Industry", placeholder: "e.g. SaaS, healthcare, e-commerce", type: "text" },
+      ],
+    },
+    outputs: {
+      deliverables: [
+        "Letter-grade scorecard (A–F)",
+        "Revenue impact estimate ($X/mo lost)",
+        "Before/After hero preview",
+        "Google PageSpeed real data",
+        "Tech stack detection",
+        "Industry benchmarking",
+        "Brand strategy breakdown",
+        "Instant client proposal (printable PDF)",
+        "Competitor side-by-side comparison",
+      ],
+      chainable: true,
+      suggestedNextTasks: ["brand-strategy-generator", "ext-report-studio", "ext-pitch-deck"],
+    },
+    details: {
+      summary: "Enterprise-grade website audit that used to cost $10K+, delivered free in 60 seconds. Combines technical UX analysis with marketing effectiveness scoring.",
+      howItWorks: "Enter any URL → SiteElev8 crawls up to 200 pages, runs AI analysis across performance, accessibility, SEO, UX, and content quality, then layers on marketing effectiveness scoring with brand strategy and competitive positioning.",
+      features: [
+        { name: "Revenue Impact Estimator", detail: "Quantifies UX/SEO issues into estimated monthly dollar losses using industry conversion benchmarks." },
+        { name: "Letter Grade Scorecard", detail: "Visual A–F grade with color-coded scores, key stats, and weakest categories — perfect for sharing with prospects." },
+        { name: "Before/After Preview", detail: "AI rewrites the hero section with improved copy, shown side-by-side with the original." },
+        { name: "Google PageSpeed Real Data", detail: "Pulls actual Core Web Vitals from the Chrome UX Report — real field data, not estimates." },
+        { name: "Tech Stack Detection", detail: "Pattern-based detection of 20+ technologies (WordPress, React, GA, Shopify, etc.)." },
+        { name: "Industry Benchmarking", detail: "Compares scores against SaaS, e-commerce, and content industry averages." },
+        { name: "Brand Strategy Breakdown", detail: "AI evaluates messaging clarity, audience targeting, content pillars, and viral hooks." },
+        { name: "Instant Proposal Generator", detail: "One-click generates a phased improvement proposal with estimated hours and expected impact — printable as a client-ready PDF." },
+        { name: "Competitor Comparison", detail: "Side-by-side scorecard comparing UX, performance, content, and marketing effectiveness against competitors." },
+      ],
+      useCases: [
+        "Agency pitching a prospect: run the audit, share the scorecard, close the deal",
+        "Small business owner diagnosing why their site isn't converting",
+        "Marketing team benchmarking against competitors before a rebrand",
+        "Freelancer building a proposal for a web redesign project",
+      ],
+      proTips: [
+        "Add a competitor URL for an instant side-by-side comparison that makes your proposal irresistible",
+        "The Revenue Impact Estimator turns abstract findings into dollar signs — lead with this in client meetings",
+        "Use the Before/After Preview as the hero slide in your pitch deck",
+      ],
+    },
+  },
+
   // ─── External Apps ───
   {
     id: "ext-studio-gateway",
