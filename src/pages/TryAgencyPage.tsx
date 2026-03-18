@@ -70,7 +70,7 @@ const tradeoffs = [
   "No phone system or SMS (use Twilio integration instead)",
   "No course/membership builder (yet)",
   "Fewer native integrations than GHL's 3+ year ecosystem",
-  "White-label customization is coming, not fully live",
+  "White-label customization is included free (GHL charges $497/mo)",
 ];
 
 /* ─── savings calculator breakdown ─── */
