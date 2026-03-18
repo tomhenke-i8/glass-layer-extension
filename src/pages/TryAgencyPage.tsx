@@ -257,7 +257,7 @@ export default function TryAgencyPage() {
             { icon: Mail, label: "Email Outreach", route: "/try/outreach", desc: "Replace Instantly", live: true },
             { icon: BarChart3, label: "Creator Reports", route: "/try/reports", desc: "Replace HypeAuditor", live: false },
             { icon: Globe, label: "Social Scheduling", route: "/try/social", desc: "Replace Buffer", live: false },
-            { icon: Users, label: "Scheduling", route: "/try/scheduling", desc: "Replace Calendly", live: false },
+            { icon: Users, label: "Scheduling", route: "/try/scheduling", desc: "Replace Calendly", live: true },
           ].map((card) => (
             <Card key={card.label} className="hover:border-primary/30 transition-colors">
               <CardContent className="pt-5 pb-4 text-center space-y-2">
