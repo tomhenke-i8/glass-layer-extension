@@ -417,7 +417,8 @@ Return valid JSON only:
 
     } else {
       // ── Navigate mode — NOW ENRICHED with Perplexity + Firecrawl fallback ──
-      const goal = body.goal || body.domData?.goal;
+      const rawGoal = body.goal || body.domData?.goal;
+      const goal = await extractGoalIntent(rawGoal, LOVABLE_API_KEY);
       const url = body.url || body.domData?.url || "";
       const title = body.title || body.domData?.title || "";
       const elements = body.elements || body.domData?.elements || [];
