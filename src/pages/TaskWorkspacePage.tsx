@@ -499,6 +499,14 @@ export default function TaskWorkspacePage() {
   const [prelaunchAnswers, setPrelaunchAnswers] = useState<Record<string, string>>({});
   const [followUpSuggestions, setFollowUpSuggestions] = useState<ConsumerTask[]>([]);
   const [taskArtifact, setTaskArtifact] = useState<string | null>(null);
+  // Plan Preview state — shows AI approach before generating steps
+  const [planPreview, setPlanPreview] = useState<{
+    dimensions: string[];
+    approach: string;
+    verificationCriteria: string[];
+    brief: string;
+  } | null>(null);
+  const [showPlanPreview, setShowPlanPreview] = useState(false);
   // Automation toggles: all steps auto except the last one
   const [autoSteps, setAutoSteps] = useState<boolean[]>(() =>
     (taskData?.steps || []).map((_, i, arr) => i < arr.length - 1)
