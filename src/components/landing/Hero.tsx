@@ -130,7 +130,7 @@ const Hero = () => {
             >
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-primary/20 mb-8 bg-primary/5">
                 <Sparkles className="w-3.5 h-3.5 text-primary" />
-                <span className="text-sm text-primary font-medium">Stop paying for 6 tools. Use one.</span>
+                <span className="text-sm text-primary font-medium">The world's first Action-Engine™</span>
               </div>
             </motion.div>
 
@@ -140,10 +140,10 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
             >
-              <span className="text-foreground">Kill your SaaS stack.</span>
+              <span className="text-foreground">We don't just chat.</span>
               <br />
-              <span className="text-foreground">Replace it with </span>
-              <span className="text-gradient-warm">one AI agent.</span>
+              <span className="text-foreground">We </span>
+              <span className="text-gradient-warm">do the work.</span>
             </motion.h1>
 
             <motion.p
@@ -152,9 +152,9 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.2 }}
             >
-              You're paying $200+/mo for CRM, outreach, scheduling, and a dozen tabs.
-              Glass AI replaces them with one autonomous agent that acts for you —
-              with your approval on every action. No setup. No switching cost.
+              Eliminate SaaS bloat. Automate anything. Glass AI™ is the Action-Engine
+              that replaces your $200+/mo tool stack with one autonomous agent —
+              with your consent on every action. Radical efficiency starts here.
             </motion.p>
 
             <motion.div
@@ -219,7 +219,7 @@ const Hero = () => {
             >
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-success/20 bg-success/5">
                 <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                <span className="text-success font-medium">Replaces 6+ tools</span>
+                <span className="text-success font-medium">Kills 6+ subscriptions</span>
               </span>
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/20 bg-primary/5">
                 <span className="w-2 h-2 rounded-full bg-primary" />

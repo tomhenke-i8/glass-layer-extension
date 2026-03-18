@@ -40,11 +40,11 @@ const TrustSecurity = () => (
           Security &amp; Privacy
         </p>
         <h2 className="text-3xl md:text-5xl font-bold mb-4">
-          Built for <span className="text-gradient-warm">total trust</span>
+          The <span className="text-gradient-warm">'Glass' Principle</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-          Glass AI handles sensitive tasks — so we built security into every layer. 
-          Your data stays yours. Period.
+          Transparency is non-negotiable for autonomous AI. Your passwords never leave your device.
+          Your data stays yours. Every action is visible, auditable, and consent-gated.
         </p>
       </motion.div>
 

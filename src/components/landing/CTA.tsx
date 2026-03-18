@@ -22,13 +22,13 @@ const CTA = () => {
           </div>
 
           <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-            Stop configuring.
+            Stop paying for software.
             <br />
-            <span className="text-gradient-warm">Start doing.</span>
+            <span className="text-gradient-warm">Start leveraging AI that acts.</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-lg mx-auto mb-8 leading-relaxed">
-            Real agent power. Full user control. No GitHub repos, no API keys, no setup pain. 
-            Just tell Glass AI what you need done.
+            This isn't another AI tool. This is the operating system for your autonomous enterprise.
+            Eliminate SaaS bloat — Glass AI™ does the work.
           </p>
           <p className="text-sm text-muted-foreground mb-10">
             Join <span className="text-foreground font-semibold">200+ early adopters</span> already saving hours every week.

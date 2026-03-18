@@ -53,10 +53,10 @@ const SavingsCalculator = () => {
             SaaS Savings Calculator
           </p>
           <h2 className="text-3xl md:text-5xl font-bold mb-4">
-            How much is your <span className="text-gradient-warm">SaaS stack</span> costing you?
+            Your SaaS subscriptions are a <span className="text-gradient-warm">money pit.</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-2xl mx-auto leading-relaxed">
-            Select the tools you're currently paying for. Glass AI replaces them all.
+            Select the tools you're paying for. Glass AI™ replaces them all — for a fraction of the cost.
           </p>
         </motion.div>
 
