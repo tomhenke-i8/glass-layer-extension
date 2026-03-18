@@ -47,7 +47,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           url: formattedUrl,
-          formats: ["markdown", "links"],
+          formats: ["markdown", "links", "branding"],
           onlyMainContent: true,
           waitFor: options?.waitFor,
         }),
@@ -56,6 +56,11 @@ serve(async (req) => {
       const markdown = scrapeData?.data?.markdown || scrapeData?.markdown || "";
       const links = scrapeData?.data?.links || scrapeData?.links || [];
       const metadata = scrapeData?.data?.metadata || scrapeData?.metadata || {};
+      const branding = scrapeData?.data?.branding || scrapeData?.branding || null;
+
+      if (branding) {
+        console.log(`[analyze-page] Brand identity extracted: ${JSON.stringify(branding).slice(0, 200)}...`);
+      }
 
       if (!markdown || markdown.length < 50) {
         return new Response(
