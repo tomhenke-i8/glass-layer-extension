@@ -194,6 +194,25 @@ export default function PublicBookingPage() {
         });
 
       if (error) throw error;
+
+      // Create Google Calendar event (fire-and-forget, don't block confirmation)
+      const endTime = new Date(selectedTime.getTime() + pageData.duration_minutes * 60000);
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      fetch(`https://${projectId}.supabase.co/functions/v1/google-calendar-sync`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: anonKey },
+        body: JSON.stringify({
+          action: "create-event",
+          user_id: pageData.user_id,
+          summary: `Meeting with ${formData.name}${formData.company ? ` (${formData.company})` : ""}`,
+          description: `Booked via Glass AI\nEmail: ${formData.email}${formData.notes ? `\nNotes: ${formData.notes}` : ""}`,
+          start_time: selectedTime.toISOString(),
+          end_time: endTime.toISOString(),
+          attendees: [formData.email],
+        }),
+      }).catch(() => { /* silent — calendar event is best-effort */ });
+
       setStep("confirmed");
     } catch {
       toast.error("Failed to book. Please try again.");
