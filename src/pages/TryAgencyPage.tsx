@@ -101,9 +101,12 @@ export default function TryAgencyPage() {
               Run your entire agency<br />
               <span className="text-primary">without GoHighLevel</span>
             </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-4">
               Find prospects, audit their sites, send outreach, book meetings, build websites,
               and manage clients — all from one platform that actually makes sense.
+            </p>
+            <p className="text-xl font-semibold text-foreground mb-8">
+              Unlimited clients. One price. <span className="text-primary">$79/mo</span> — try it free for 14 days.
             </p>
             <div className="flex items-center justify-center gap-4 flex-wrap">
               <Button size="lg" className="gap-2" asChild>
