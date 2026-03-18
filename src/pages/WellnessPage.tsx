@@ -837,6 +837,7 @@ function BottomNav({ active, onChange }: { active: TabId; onChange: (tab: TabId)
                 <button
                   key={tab.id}
                   onClick={() => onChange(tab.id)}
+                  title={tab.label}
                   className={cn(
                     "flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-all min-w-[52px]",
                     isActive
@@ -924,6 +925,7 @@ export default function WellnessPage() {
                 <button
                   key={tab.id}
                   onClick={handleGuestSaveAttempt}
+                  title={tab.label}
                   className="flex flex-col items-center gap-0.5 px-4 py-1.5 text-muted-foreground hover:text-foreground"
                 >
                   <Icon className="h-4.5 w-4.5" />
@@ -967,7 +969,7 @@ export default function WellnessPage() {
       </header>
 
       <main className="mx-auto max-w-lg px-4 py-6">
-        {activeTab === "home" && <JourneyHome personId={personId} personName={personName} />}
+        {activeTab === "home" && <JourneyHome personId={personId} personName={personName} onNavigate={(tab) => setActiveTab(tab as TabId)} />}
         {activeTab === "journal" && <JournalTab personId={personId} userId={user.id} />}
         {activeTab === "meds" && <MedsTab personId={personId} personName={personName} userId={user.id} />}
         {activeTab === "doctor" && <JourneyDoctorVisit personId={personId} userId={user.id} />}
