@@ -34,6 +34,11 @@ That's an 84% cost reduction. And you get something none of those tools offer: t
 Try it yourself 👇
 🔗 https://glassai.dev/try/agency
 
+🚀 Early launch pricing. Early adopter influence. The agencies who show up now help decide what gets built next.
+
+**P.S.** Next launch: "Business in a Box" — go from idea → revenue with one click. No infrastructure costs. No tech skills needed.
+👉 https://glassai.dev/waitlist/business-in-a-box
+
 #AgencyLife #MarketingAgency #SaaS #WebDesign #LeadGeneration #GlassAI
 
 ---
