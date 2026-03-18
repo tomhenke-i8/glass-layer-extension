@@ -17,7 +17,7 @@ import {
   Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { scenarios, type Scenario, type PageElement, type SimStep } from "./scenarios";
+import { scenarios, agencyScenarios, type Scenario, type PageElement, type SimStep } from "./scenarios";
 
 /* ── Sub-components ────────────────────────────────────── */
 
