@@ -106,7 +106,7 @@ export default function WaitlistPage() {
               animate={{ opacity: 1, scale: 1 }}
               className="bg-card/60 border border-border/40 rounded-2xl p-8 max-w-md mx-auto"
             >
-              <CheckCircle2 className="w-12 h-12 text-green-500 mx-auto mb-4" />
+              <CheckCircle2 className="w-12 h-12 text-emerald-500 mx-auto mb-4" />
               <h2 className="text-xl font-semibold text-foreground mb-2">You're on the list!</h2>
               <p className="text-sm text-muted-foreground">
                 We'll email you before anyone else when Business in a Box launches. Early feedback = features built for you.
