@@ -12,6 +12,8 @@ import UseCases from "@/components/landing/UseCases";
 import SecondBrain from "@/components/landing/SecondBrain";
 import SocialProof from "@/components/landing/SocialProof";
 import CTA from "@/components/landing/CTA";
+import TrustSecurity from "@/components/landing/TrustSecurity";
+import SavingsCalculator from "@/components/landing/SavingsCalculator";
 import FloatingChatPanel from "@/components/FloatingChatPanel";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
@@ -32,6 +34,8 @@ const LandingPage = () => {
       <div id="usecases">
         <ErrorBoundary><UseCases /></ErrorBoundary>
       </div>
+      <ErrorBoundary><TrustSecurity /></ErrorBoundary>
+      <ErrorBoundary><SavingsCalculator /></ErrorBoundary>
       <div id="about">
         <ErrorBoundary><SecondBrain /></ErrorBoundary>
       </div>
