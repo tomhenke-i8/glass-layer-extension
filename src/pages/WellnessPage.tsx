@@ -11,7 +11,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { cn } from "@/lib/utils";
 import { format, formatDistanceToNow } from "date-fns";
@@ -19,9 +18,17 @@ import { toast } from "sonner";
 import {
   Heart, Pill, BookOpen, Plus, X, Clock, Trash2,
   CalendarIcon, ChevronDown, ChevronUp, ArrowLeft,
-  CalendarClock, History, Users, Shield, Info
+  CalendarClock, History, Users, Shield, Info,
+  Home, Share2, FileText, Bot, CalendarHeart
 } from "lucide-react";
 import { WellnessBodyMap } from "@/components/wellness/WellnessBodyMap";
+import { JourneyDisclaimer } from "@/components/wellness/JourneyDisclaimer";
+import { JourneyHome } from "@/components/wellness/JourneyHome";
+import { JourneyAppointments } from "@/components/wellness/JourneyAppointments";
+import { JourneyFamilyUpdates } from "@/components/wellness/JourneyFamilyUpdates";
+import { JourneySupportCalendar } from "@/components/wellness/JourneySupportCalendar";
+import { JourneyLabsRecords } from "@/components/wellness/JourneyLabsRecords";
+import { JourneyCompanionChat } from "@/components/wellness/JourneyCompanionChat";
 import { Link } from "react-router-dom";
 import ActivationPrompt from "@/components/ActivationPrompt";
 
@@ -40,6 +47,19 @@ const MODIFIERS = [
   { emoji: "🥱", label: "Fatigue" },
   { emoji: "🤕", label: "Headache" },
 ];
+
+const TABS = [
+  { id: "home", icon: Home, label: "Home" },
+  { id: "journal", icon: BookOpen, label: "Log" },
+  { id: "meds", icon: Pill, label: "Meds" },
+  { id: "appointments", icon: CalendarIcon, label: "Appts" },
+  { id: "updates", icon: Share2, label: "Updates" },
+  { id: "calendar", icon: CalendarHeart, label: "Support" },
+  { id: "records", icon: FileText, label: "Records" },
+  { id: "chat", icon: Bot, label: "Chat" },
+] as const;
+
+type TabId = typeof TABS[number]["id"];
 
 /* ─── Guest Privacy Banner ─── */
 function GuestBanner() {
@@ -114,7 +134,7 @@ function PersonPicker({ userId, onSelect }: { userId: string; onSelect: (id: str
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
             <Heart className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Health Tracker</h1>
+          <h1 className="text-2xl font-bold text-foreground">Journey Companion</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Who are you tracking today?
           </p>
@@ -155,6 +175,8 @@ function PersonPicker({ userId, onSelect }: { userId: string; onSelect: (id: str
             <Plus className="h-4 w-4 mr-1" /> Add person
           </Button>
         )}
+
+        <JourneyDisclaimer />
       </div>
     </div>
   );
@@ -455,7 +477,6 @@ function GuestJournalTab({ onSaveAttempt }: { onSaveAttempt: () => void }) {
             </Popover>
           </div>
 
-          {/* Mood picker */}
           <div className="flex justify-between gap-2">
             {MOODS.map((m) => (
               <button
@@ -474,7 +495,6 @@ function GuestJournalTab({ onSaveAttempt }: { onSaveAttempt: () => void }) {
             ))}
           </div>
 
-          {/* Modifiers */}
           <div className="space-y-2">
             <p className="text-xs font-medium text-muted-foreground">Extras (optional)</p>
             <div className="flex flex-wrap gap-2">
@@ -496,7 +516,6 @@ function GuestJournalTab({ onSaveAttempt }: { onSaveAttempt: () => void }) {
             </div>
           </div>
 
-          {/* Body map */}
           <div className="space-y-2">
             <p className="text-xs font-medium text-muted-foreground">Where does it hurt? (tap areas)</p>
             <WellnessBodyMap
@@ -526,6 +545,8 @@ function GuestJournalTab({ onSaveAttempt }: { onSaveAttempt: () => void }) {
           </Button>
         </CardContent>
       </Card>
+
+      <JourneyDisclaimer compact />
     </div>
   );
 }
@@ -585,7 +606,6 @@ function JournalTab({ personId, userId }: { personId: string; userId: string }) 
 
   return (
     <div className="space-y-5">
-      {/* New entry card */}
       <Card>
         <CardContent className="pt-5 pb-4 space-y-5">
           <div className="flex items-center justify-between">
@@ -610,7 +630,6 @@ function JournalTab({ personId, userId }: { personId: string; userId: string }) 
             </Popover>
           </div>
 
-          {/* Mood picker */}
           <div className="flex justify-between gap-2">
             {MOODS.map((m) => (
               <button
@@ -629,7 +648,6 @@ function JournalTab({ personId, userId }: { personId: string; userId: string }) 
             ))}
           </div>
 
-          {/* Modifiers */}
           <div className="space-y-2">
             <p className="text-xs font-medium text-muted-foreground">Extras (optional)</p>
             <div className="flex flex-wrap gap-2">
@@ -651,7 +669,6 @@ function JournalTab({ personId, userId }: { personId: string; userId: string }) 
             </div>
           </div>
 
-          {/* Body map */}
           <div className="space-y-2">
             <p className="text-xs font-medium text-muted-foreground">Where does it hurt? (tap areas)</p>
             <WellnessBodyMap
@@ -682,7 +699,6 @@ function JournalTab({ personId, userId }: { personId: string; userId: string }) 
         </CardContent>
       </Card>
 
-      {/* Past entries */}
       {entries.length > 0 && (
         <div className="space-y-3">
           <h2 className="text-sm font-semibold text-foreground">Past Entries</h2>
@@ -726,137 +742,8 @@ function JournalTab({ personId, userId }: { personId: string; userId: string }) 
           })}
         </div>
       )}
-    </div>
-  );
-}
 
-/* ─── Main Page ─── */
-export default function WellnessPage() {
-  usePageTitle("Health Tracker");
-  const { user } = useAuth();
-  const [personId, setPersonId] = useState<string | null>(() => localStorage.getItem("wellness-person-id"));
-  const [personName, setPersonName] = useState(() => localStorage.getItem("wellness-person-name") || "");
-  const [activeTab, setActiveTab] = useState("journal");
-  const [showActivation, setShowActivation] = useState(false);
-  const queryClient = useQueryClient();
-
-  const isGuest = !user;
-
-  const handleSelectPerson = (id: string, name: string) => {
-    setPersonId(id);
-    setPersonName(name);
-    localStorage.setItem("wellness-person-id", id);
-    localStorage.setItem("wellness-person-name", name);
-  };
-
-  const handleSwitchPerson = () => {
-    setPersonId(null);
-    setPersonName("");
-    localStorage.removeItem("wellness-person-id");
-    localStorage.removeItem("wellness-person-name");
-  };
-
-  const handleGuestSaveAttempt = () => {
-    setShowActivation(true);
-  };
-
-  // Guest experience — show full journal UI with "Your Health" header
-  if (isGuest) {
-    return (
-      <div className="min-h-screen bg-background">
-        <header className="sticky top-0 z-10 border-b bg-card/90 backdrop-blur-sm">
-          <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <Heart className="h-5 w-5 text-primary" />
-              <h1 className="text-lg font-bold text-foreground">Your Health</h1>
-            </div>
-            <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={() => setShowActivation(true)}>
-              <Shield className="h-3.5 w-3.5" />
-              Save my data
-            </Button>
-          </div>
-        </header>
-
-        <GuestBanner />
-
-        <main className="mx-auto max-w-lg px-4 py-6">
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid grid-cols-2 w-full mb-6">
-              <TabsTrigger value="journal" className="gap-1.5">
-                <BookOpen className="h-3.5 w-3.5" /> Journal
-              </TabsTrigger>
-              <TabsTrigger value="meds" className="gap-1.5" onClick={handleGuestSaveAttempt}>
-                <Pill className="h-3.5 w-3.5" /> Medications
-              </TabsTrigger>
-            </TabsList>
-
-            <TabsContent value="journal">
-              <GuestJournalTab onSaveAttempt={handleGuestSaveAttempt} />
-            </TabsContent>
-
-            <TabsContent value="meds">
-              {/* Meds tab requires auth — activation prompt handles it */}
-              <Card className="py-12 text-center">
-                <Pill className="mx-auto mb-3 h-10 w-10 text-muted-foreground/40" />
-                <p className="font-medium text-muted-foreground">Medication tracking</p>
-                <p className="text-sm text-muted-foreground mt-1 mb-4">Create a free account to track medications with dose timers</p>
-                <Button variant="outline" className="rounded-xl" onClick={handleGuestSaveAttempt}>
-                  Get Started Free
-                </Button>
-              </Card>
-            </TabsContent>
-          </Tabs>
-        </main>
-
-        <ActivationPrompt
-          open={showActivation}
-          onClose={() => setShowActivation(false)}
-          feature="your health tracker"
-        />
-      </div>
-    );
-  }
-
-  // Authenticated but no person selected yet
-  if (!personId) {
-    return <PersonPicker userId={user.id} onSelect={handleSelectPerson} />;
-  }
-
-  // Authenticated with person selected — full experience
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-10 border-b bg-card/90 backdrop-blur-sm">
-        <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <Heart className="h-5 w-5 text-primary" />
-            <h1 className="text-lg font-bold text-foreground">{personName}'s Health</h1>
-          </div>
-          <Button variant="ghost" size="sm" onClick={handleSwitchPerson} className="text-muted-foreground hover:text-foreground">
-            <Users className="h-4 w-4 mr-1" /> Switch
-          </Button>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-lg px-4 py-6">
-        <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-2 w-full mb-6">
-            <TabsTrigger value="journal" className="gap-1.5">
-              <BookOpen className="h-3.5 w-3.5" /> Journal
-            </TabsTrigger>
-            <TabsTrigger value="meds" className="gap-1.5">
-              <Pill className="h-3.5 w-3.5" /> Medications
-            </TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="journal">
-            <JournalTab personId={personId} userId={user.id} />
-          </TabsContent>
-
-          <TabsContent value="meds">
-            <MedsTab personId={personId} personName={personName} userId={user.id} />
-          </TabsContent>
-        </Tabs>
-      </main>
+      <JourneyDisclaimer compact />
     </div>
   );
 }
@@ -892,7 +779,6 @@ function MedsTab({ personId, personName, userId }: { personId: string; personNam
     },
   });
 
-  // Realtime
   useEffect(() => {
     const channel = supabase
       .channel("wellness-realtime")
@@ -931,6 +817,165 @@ function MedsTab({ personId, personName, userId }: { personId: string; personNam
       )}
 
       <DoseHistoryPanel personId={personId} />
+    </div>
+  );
+}
+
+/* ─── Bottom Navigation ─── */
+function BottomNav({ active, onChange }: { active: TabId; onChange: (tab: TabId) => void }) {
+  return (
+    <nav className="fixed bottom-0 left-0 right-0 z-20 border-t bg-card/95 backdrop-blur-sm safe-area-pb">
+      <div className="mx-auto max-w-lg">
+        <div className="overflow-x-auto scrollbar-hide">
+          <div className="flex justify-between px-1 py-1.5 min-w-max">
+            {TABS.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = active === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => onChange(tab.id)}
+                  className={cn(
+                    "flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-all min-w-[52px]",
+                    isActive
+                      ? "text-primary bg-primary/10"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  <Icon className="h-4 w-4" />
+                  <span className="text-[10px] font-medium">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </nav>
+  );
+}
+
+/* ─── Main Page ─── */
+export default function WellnessPage() {
+  usePageTitle("Journey Companion");
+  const { user } = useAuth();
+  const [personId, setPersonId] = useState<string | null>(() => localStorage.getItem("wellness-person-id"));
+  const [personName, setPersonName] = useState(() => localStorage.getItem("wellness-person-name") || "");
+  const [activeTab, setActiveTab] = useState<TabId>("home");
+  const [showActivation, setShowActivation] = useState(false);
+
+  const isGuest = !user;
+
+  const handleSelectPerson = (id: string, name: string) => {
+    setPersonId(id);
+    setPersonName(name);
+    localStorage.setItem("wellness-person-id", id);
+    localStorage.setItem("wellness-person-name", name);
+  };
+
+  const handleSwitchPerson = () => {
+    setPersonId(null);
+    setPersonName("");
+    localStorage.removeItem("wellness-person-id");
+    localStorage.removeItem("wellness-person-name");
+  };
+
+  const handleGuestSaveAttempt = () => {
+    setShowActivation(true);
+  };
+
+  // Guest experience
+  if (isGuest) {
+    return (
+      <div className="min-h-screen bg-background pb-20">
+        <header className="sticky top-0 z-10 border-b bg-card/90 backdrop-blur-sm">
+          <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
+            <div className="flex items-center gap-2.5">
+              <Heart className="h-5 w-5 text-primary" />
+              <div>
+                <h1 className="text-lg font-bold text-foreground">Journey Companion</h1>
+                <p className="text-[10px] text-muted-foreground -mt-0.5">by Glass AI™</p>
+              </div>
+            </div>
+            <Button variant="outline" size="sm" className="text-xs gap-1.5" onClick={() => setShowActivation(true)}>
+              <Shield className="h-3.5 w-3.5" />
+              Save my data
+            </Button>
+          </div>
+        </header>
+
+        <GuestBanner />
+
+        <main className="mx-auto max-w-lg px-4 py-6">
+          <GuestJournalTab onSaveAttempt={handleGuestSaveAttempt} />
+        </main>
+
+        {/* Guest bottom nav — limited tabs */}
+        <nav className="fixed bottom-0 left-0 right-0 z-20 border-t bg-card/95 backdrop-blur-sm">
+          <div className="mx-auto max-w-lg flex justify-around px-2 py-2">
+            {[
+              { id: "journal", icon: BookOpen, label: "Log" },
+              { id: "meds", icon: Pill, label: "Meds" },
+              { id: "chat", icon: Bot, label: "Chat" },
+            ].map((tab) => {
+              const Icon = tab.icon;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={handleGuestSaveAttempt}
+                  className="flex flex-col items-center gap-0.5 px-4 py-1.5 text-muted-foreground hover:text-foreground"
+                >
+                  <Icon className="h-4.5 w-4.5" />
+                  <span className="text-[10px] font-medium">{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+
+        <ActivationPrompt
+          open={showActivation}
+          onClose={() => setShowActivation(false)}
+          feature="Journey Companion"
+        />
+      </div>
+    );
+  }
+
+  // Authenticated but no person selected
+  if (!personId) {
+    return <PersonPicker userId={user.id} onSelect={handleSelectPerson} />;
+  }
+
+  // Full authenticated experience
+  return (
+    <div className="min-h-screen bg-background pb-20">
+      <header className="sticky top-0 z-10 border-b bg-card/90 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-lg items-center justify-between px-4 py-3">
+          <div className="flex items-center gap-2.5">
+            <Heart className="h-5 w-5 text-primary" />
+            <div>
+              <h1 className="text-lg font-bold text-foreground">{personName}'s Journey</h1>
+              <p className="text-[10px] text-muted-foreground -mt-0.5">Journey Companion · Glass AI™</p>
+            </div>
+          </div>
+          <Button variant="ghost" size="sm" onClick={handleSwitchPerson} className="text-muted-foreground hover:text-foreground">
+            <Users className="h-4 w-4 mr-1" /> Switch
+          </Button>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-lg px-4 py-6">
+        {activeTab === "home" && <JourneyHome personId={personId} personName={personName} />}
+        {activeTab === "journal" && <JournalTab personId={personId} userId={user.id} />}
+        {activeTab === "meds" && <MedsTab personId={personId} personName={personName} userId={user.id} />}
+        {activeTab === "appointments" && <JourneyAppointments personId={personId} userId={user.id} />}
+        {activeTab === "updates" && <JourneyFamilyUpdates personId={personId} userId={user.id} />}
+        {activeTab === "calendar" && <JourneySupportCalendar personId={personId} userId={user.id} />}
+        {activeTab === "records" && <JourneyLabsRecords personId={personId} userId={user.id} />}
+        {activeTab === "chat" && <JourneyCompanionChat personId={personId} userId={user.id} />}
+      </main>
+
+      <BottomNav active={activeTab} onChange={setActiveTab} />
     </div>
   );
 }
