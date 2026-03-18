@@ -93,6 +93,11 @@ const App = () => (
               <Route path="/patent-download" element={<PatentDownloadPage />} />
               <Route path="/purchase-success" element={<PurchaseSuccessPage />} />
 
+              {/* Anchor redirects — prevent 404s for marketing links */}
+              <Route path="/features" element={<AnchorRedirect hash="#features" />} />
+              <Route path="/about" element={<AnchorRedirect hash="#about" />} />
+              <Route path="/pricing" element={<AnchorRedirect hash="#pricing" />} />
+
               {/* Protected pages */}
               <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/coach" element={<ProtectedRoute><AppShell><ErrorBoundary><CoachingPanel /></ErrorBoundary></AppShell></ProtectedRoute>} />
