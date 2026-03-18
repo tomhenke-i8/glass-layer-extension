@@ -325,6 +325,38 @@ Individual contacts within an email campaign can have different autonomy levels:
 (c) persisting per-contact autonomy modes across campaign re-engagement cycles; and
 (d) enabling graduated trust escalation at the individual contact level based on accumulated interaction history.
 
+### Cluster G: Cross-Agent Context Orchestration and AI-to-AI Discovery Protocol (New Matter)
+
+**Independent Claim 71.** A computer-implemented method for centralized context orchestration across a plurality of autonomous AI agents operating in separate development environments, comprising:
+(a) maintaining a centralized context repository accessible by a plurality of independently operating AI agents, each agent associated with a distinct software project;
+(b) automatically capturing, via a browser-resident content script, development session artifacts including prompt-response pairs, code changes, architectural decisions, and build metadata from each AI agent's working environment;
+(c) tagging each captured artifact with a project identifier derived from domain detection of the active development environment;
+(d) synchronizing said tagged artifacts to a shared persistent memory store accessible by all participating AI agents;
+(e) providing a standardized architectural status document protocol wherein each project maintains a machine-readable inventory distinguishing functional ("wired") components from placeholder ("stub") components; and
+(f) enabling any participating AI agent to query the centralized repository to discover reuse opportunities, detect conflicts, and maintain architectural alignment across the plurality of projects before implementing new features.
+
+**Dependent Claim 72.** The method of Claim 71, wherein the browser-resident content script performs passive Document Object Model observation with configurable flush intervals, and wherein the project identifier is automatically extracted from the hostname, page title, or subdomain pattern of the active development environment without requiring manual user input.
+
+**Dependent Claim 73.** The method of Claim 71, further comprising an AI-to-AI discovery protocol wherein:
+(a) upon receiving a feature request from a human user, a first AI agent transmits a structured query to the centralized context repository describing the requested capability;
+(b) the repository returns a match score and references to existing implementations across all registered projects;
+(c) the first AI agent presents the human user with identified reuse opportunities before proceeding with new implementation; and
+(d) if the user elects to reuse an existing implementation, the first AI agent retrieves the referenced code, adapts it to the local project context, and maintains a provenance link to the source project.
+
+**Dependent Claim 74.** The method of Claim 71, further comprising cross-project change brief propagation wherein:
+(a) when an AI agent in a first project makes a structural change (schema update, new capability, breaking change, or refactor), it automatically generates a structured change brief;
+(b) the change brief is transmitted to the centralized repository with metadata including affected projects, recommended actions, and priority level;
+(c) AI agents in affected projects receive and assess the change brief at session start, proposing implementation plans to their respective human users; and
+(d) the system maintains an audit trail of cross-project change propagation and implementation status.
+
+**Dependent Claim 75.** The method of Claim 71, wherein the centralized context orchestration operates across heterogeneous AI agent types including but not limited to code-generation agents, conversational agents, design agents, and data-analysis agents, and wherein the standardized architectural status document is format-agnostic, enabling any AI agent regardless of underlying model or platform to participate in the discovery protocol.
+
+**Dependent Claim 76.** The method of Claim 71, further comprising a unified identity and persistence layer wherein:
+(a) a single orchestrator project maintains authentication, user identity, and longitudinal data storage for all participating projects;
+(b) satellite projects operate as stateless tools receiving context via URL parameters and returning results via a standardized message-passing contract;
+(c) the orchestrator persists tool outputs in a centralized artifact store linked to user identity; and
+(d) any satellite project may be replaced, upgraded, or forked without disrupting the orchestrator's data continuity or other satellite projects' operation.
+
 ---
 
 ## ABSTRACT
