@@ -36,12 +36,146 @@ serve(async (req) => {
 
     console.log(`Analyze page [${mode}]:`, formattedUrl);
 
+    // ── "analyze" mode: scrape + AI analysis with Superpowers planning + validation ──
+    if (mode === "analyze") {
+      // Step 1: Scrape the page
+      const scrapeRes = await fetch("https://api.firecrawl.dev/v1/scrape", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${FIRECRAWL_API_KEY}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          url: formattedUrl,
+          formats: ["markdown", "links"],
+          onlyMainContent: true,
+          waitFor: options?.waitFor,
+        }),
+      });
+      const scrapeData = await scrapeRes.json();
+      const markdown = scrapeData?.data?.markdown || scrapeData?.markdown || "";
+      const links = scrapeData?.data?.links || scrapeData?.links || [];
+      const metadata = scrapeData?.data?.metadata || scrapeData?.metadata || {};
+
+      if (!markdown || markdown.length < 50) {
+        return new Response(
+          JSON.stringify({ success: false, error: "Could not extract meaningful content from page" }),
+          { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      // Step 2: Fetch planning context (Superpowers methodology)
+      const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+      const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+      const skillId = options?.skill_id || "website-audit";
+
+      let planningPrefix = "";
+      try {
+        const planningRes = await fetch(`${supabaseUrl}/functions/v1/planning-context`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${anonKey}` },
+          body: JSON.stringify({ skill_id: skillId, context: { url: formattedUrl, title: metadata.title } }),
+        });
+        const planningData = await planningRes.json();
+        if (planningData.success) {
+          planningPrefix = planningData.system_prompt_prefix;
+          console.log(`[analyze-page] Loaded planning context for skill "${skillId}" (${planningPrefix.length} chars)`);
+        }
+      } catch (e) {
+        console.warn("[analyze-page] Planning context unavailable:", e.message);
+      }
+
+      // Step 3: AI analysis with planning context
+      const lovableKey = Deno.env.get("LOVABLE_API_KEY");
+      if (!lovableKey) {
+        return new Response(
+          JSON.stringify({ success: false, error: "AI not configured" }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const analysisPrompt = `${planningPrefix ? planningPrefix + "\n\n---\n\n" : ""}Analyze the following website page and provide a structured audit report.
+
+PAGE URL: ${formattedUrl}
+PAGE TITLE: ${metadata.title || "Unknown"}
+PAGE DESCRIPTION: ${metadata.description || "Not available"}
+
+PAGE CONTENT:
+${markdown.slice(0, 12000)}
+
+LINKS FOUND: ${links.length} total
+${links.slice(0, 20).map((l: string) => `- ${l}`).join("\n")}
+
+Provide a comprehensive, evidence-based analysis. Every claim must reference specific content from the page. Every recommendation must include an estimated impact. Structure your output with clear markdown headings, tables, and actionable items.
+
+IMPORTANT: Your output will be scored against a verification checklist. Ensure specificity over generality, evidence over claims, and quantified impact for every recommendation.`;
+
+      const aiRes = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${lovableKey}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model: "google/gemini-2.5-flash",
+          messages: [{ role: "user", content: analysisPrompt }],
+        }),
+      });
+
+      if (!aiRes.ok) {
+        const errText = await aiRes.text();
+        console.error(`[analyze-page] AI error: ${aiRes.status} ${errText}`);
+        return new Response(
+          JSON.stringify({ success: false, error: `AI analysis failed (${aiRes.status})` }),
+          { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+        );
+      }
+
+      const aiData = await aiRes.json();
+      const analysis = aiData.choices?.[0]?.message?.content || "";
+
+      // Step 4: Validate output (Superpowers review gate)
+      let validationResult = null;
+      try {
+        const validateRes = await fetch(`${supabaseUrl}/functions/v1/validate-output`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${anonKey}` },
+          body: JSON.stringify({ output: analysis, skill_id: skillId, source_function: "analyze-page" }),
+        });
+        const validateData = await validateRes.json();
+        if (validateData.success) {
+          validationResult = validateData.validation;
+          console.log(`[analyze-page] Validation: ${validationResult.overall_score}/100 | Passed: ${validationResult.passed}`);
+        }
+      } catch (e) {
+        console.warn("[analyze-page] Validation unavailable:", e.message);
+      }
+
+      console.log(`[analyze-page] Analysis complete: ${analysis.length} chars`);
+
+      return new Response(
+        JSON.stringify({
+          success: true,
+          analysis,
+          metadata,
+          links_count: links.length,
+          validation: validationResult ? {
+            score: validationResult.overall_score,
+            passed: validationResult.passed,
+            flags_count: validationResult.flags.length,
+            quality: validationResult.quality,
+          } : null,
+        }),
+        { headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
+    // ── Standard modes: scrape / map / search (unchanged) ──
     let endpoint: string;
     let body: Record<string, unknown>;
 
     switch (mode) {
       case "map":
-        // Discover all URLs on a site — useful for understanding site structure
         endpoint = "https://api.firecrawl.dev/v1/map";
         body = {
           url: formattedUrl,
@@ -52,7 +186,6 @@ serve(async (req) => {
         break;
 
       case "search":
-        // Web search with optional scraping — useful for finding related pages
         endpoint = "https://api.firecrawl.dev/v1/search";
         body = {
           query: options?.query || formattedUrl,
@@ -63,7 +196,6 @@ serve(async (req) => {
 
       case "scrape":
       default:
-        // Primary mode: scrape a single page for content + structure
         endpoint = "https://api.firecrawl.dev/v1/scrape";
         body = {
           url: formattedUrl,
@@ -95,7 +227,6 @@ serve(async (req) => {
 
     console.log(`Page analysis [${mode}] successful`);
 
-    // Normalize response — Firecrawl v1 nests content in data.data for scrape
     const result = mode === "scrape"
       ? {
           success: true,
