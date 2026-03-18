@@ -284,7 +284,8 @@ interface ChatMessage {
   showButton?: boolean;
 }
 
-export default function LiveWalkthrough() {
+export default function LiveWalkthrough({ flow }: { flow?: string }) {
+  const activeScenarios = flow === "agency" ? agencyScenarios : scenarios;
   const [phase, setPhase] = useState<Phase>("pick");
   const [selectedScenario, setSelectedScenario] = useState<Scenario | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
