@@ -34,6 +34,8 @@ const LandingPage = () => {
       <div id="usecases">
         <ErrorBoundary><UseCases /></ErrorBoundary>
       </div>
+      <ErrorBoundary><TrustSecurity /></ErrorBoundary>
+      <ErrorBoundary><SavingsCalculator /></ErrorBoundary>
       <div id="about">
         <ErrorBoundary><SecondBrain /></ErrorBoundary>
       </div>
