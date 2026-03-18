@@ -278,6 +278,38 @@ export default function BookingManagementPage() {
         </Dialog>
       </div>
 
+      {/* Google Calendar Connection Card */}
+      <Card className={calStatus.connected ? "border-green-500/30 bg-green-500/5" : "border-dashed border-primary/30"}>
+        <CardContent className="p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${calStatus.connected ? "bg-green-500/10" : "bg-primary/10"}`}>
+              <Calendar className={`h-5 w-5 ${calStatus.connected ? "text-green-500" : "text-primary"}`} />
+            </div>
+            <div>
+              <p className="font-medium text-sm">
+                {calStatus.connected ? "Google Calendar Connected" : "Connect Google Calendar"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {calStatus.connected
+                  ? `Synced with ${calStatus.email} — new bookings auto-create calendar events`
+                  : "Prevent double-bookings by syncing your calendar"}
+              </p>
+            </div>
+          </div>
+          {calStatus.loading ? (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          ) : calStatus.connected ? (
+            <Button size="sm" variant="ghost" onClick={disconnectCalendar}>
+              <Unlink className="h-3 w-3 mr-1" /> Disconnect
+            </Button>
+          ) : (
+            <Button size="sm" onClick={connectCalendar}>
+              <Calendar className="h-3 w-3 mr-1" /> Connect
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+
       <Tabs defaultValue="pages">
         <TabsList>
           <TabsTrigger value="pages"><Calendar className="h-4 w-4 mr-1" /> Pages</TabsTrigger>
