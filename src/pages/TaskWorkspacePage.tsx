@@ -499,6 +499,14 @@ export default function TaskWorkspacePage() {
   const [prelaunchAnswers, setPrelaunchAnswers] = useState<Record<string, string>>({});
   const [followUpSuggestions, setFollowUpSuggestions] = useState<ConsumerTask[]>([]);
   const [taskArtifact, setTaskArtifact] = useState<string | null>(null);
+  // Plan Preview state — shows AI approach before generating steps
+  const [planPreview, setPlanPreview] = useState<{
+    dimensions: string[];
+    approach: string;
+    verificationCriteria: string[];
+    brief: string;
+  } | null>(null);
+  const [showPlanPreview, setShowPlanPreview] = useState(false);
   // Automation toggles: all steps auto except the last one
   const [autoSteps, setAutoSteps] = useState<boolean[]>(() =>
     (taskData?.steps || []).map((_, i, arr) => i < arr.length - 1)
@@ -582,11 +590,84 @@ export default function TaskWorkspacePage() {
       .forEach(([k, v]) => briefParts.push(`> **${k}:** ${v}`));
     const briefText = briefParts.join("\n");
 
+    setGeneratingSteps(true);
+
+    // Generate a plan preview first (the "productive friction" step)
+    try {
+      const planPrompt = `You are Glass AI, a task planning assistant. The user wants help with: "${workspaceLabel}"
+
+User's brief:
+${prelaunchConfig.requiredLabel}: ${prelaunchIntent.trim()}
+${Object.entries(prelaunchAnswers).filter(([, v]) => v.trim()).map(([k, v]) => `${k}: ${v}`).join("\n")}
+
+Before generating steps, create a PLAN PREVIEW that shows the user your approach. Return ONLY a JSON object with these fields:
+{
+  "approach": "A 2-3 sentence summary of how you'll tackle this task and what methodology you'll use",
+  "dimensions": ["3-5 key dimensions or areas you'll focus on"],
+  "verificationCriteria": ["3-4 specific criteria you'll use to verify quality of the output"],
+  "steps": ["5-7 specific, actionable steps - concrete actions, not generic filler"]
+}
+
+IMPORTANT: Return ONLY valid JSON, nothing else.`;
+
+      const { data, error } = await supabase.functions.invoke("chat", {
+        body: {
+          messages: [{ role: "user", content: planPrompt }],
+          pageContext: { title: "Task Planning", url: "/task-workspace" },
+        },
+      });
+
+      if (!error) {
+        const reply = data?.content || data?.reply || data?.message || "";
+        const jsonMatch = reply.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          try {
+            const parsed = JSON.parse(jsonMatch[0]);
+            setPlanPreview({
+              approach: parsed.approach || "Glass will analyze your request and deliver structured results.",
+              dimensions: Array.isArray(parsed.dimensions) ? parsed.dimensions : [],
+              verificationCriteria: Array.isArray(parsed.verificationCriteria) ? parsed.verificationCriteria : [],
+              brief: briefText,
+            });
+            // Store the generated steps for when user approves
+            if (Array.isArray(parsed.steps) && parsed.steps.length > 0) {
+              setSteps(parsed.steps.map((s: unknown) => String(s)));
+              setAutoSteps(parsed.steps.map((_: unknown, i: number, arr: unknown[]) => i < arr.length - 1));
+            }
+            setShowPlanPreview(true);
+            setGeneratingSteps(false);
+            return; // Don't proceed to workspace yet
+          } catch { /* fall through */ }
+        }
+      }
+    } catch { /* fall through */ }
+
+    // Fallback: skip plan preview and go straight to workspace
+    await generateStepsAndProceed(briefText);
+  };
+
+  const handleApprovePlan = () => {
+    setShowPlanPreview(false);
+    setPrelaunchDone(true);
+    const briefText = planPreview?.brief || "";
+    setMessages([{
+      id: "welcome",
+      role: "assistant",
+      content: `Here's your **${workspaceLabel}** task — ${steps.length} steps ready to go.\n\n📋 **Your brief:**\n${briefText}\n\n🎯 **Approach:** ${planPreview?.approach || ""}\n\nReview the steps, tweak anything, then hit **Run Task**.`,
+    }]);
+  };
+
+  const handleRejectPlan = () => {
+    // Go back to prelaunch to adjust the brief
+    setShowPlanPreview(false);
+    setPlanPreview(null);
+    setGeneratingSteps(false);
+  };
+
+  const generateStepsAndProceed = async (briefText: string) => {
     let generatedStepCount = steps.length;
 
-    // If no library match (empty steps), generate AI-specific steps from the brief
     if (steps.length === 0) {
-      setGeneratingSteps(true);
       let newSteps: string[] = [];
       try {
         const prompt = `You are Glass AI, a task planning assistant. The user wants to create a custom task.
@@ -630,12 +711,9 @@ IMPORTANT: Return ONLY a JSON array of strings, nothing else.`;
         }
       } catch {
         // Fallback
-      } finally {
-        setGeneratingSteps(false);
       }
 
       if (newSteps.length === 0) {
-        // Last resort fallback based on the brief
         newSteps = [
           `Analyze the request: ${prelaunchIntent.trim().slice(0, 80)}`,
           "Research and gather required information",
@@ -650,6 +728,7 @@ IMPORTANT: Return ONLY a JSON array of strings, nothing else.`;
       generatedStepCount = newSteps.length;
     }
 
+    setGeneratingSteps(false);
     setPrelaunchDone(true);
     setMessages([{
       id: "welcome",
@@ -1157,6 +1236,100 @@ Deliver the full results now.`;
               </>
             )}
           </Button>
+        </motion.div>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // PLAN PREVIEW GATE — "Here's my approach" before generating
+  // ═══════════════════════════════════════════════════════════
+  if (showPlanPreview && planPreview && !creationId) {
+    return (
+      <div className="max-w-2xl mx-auto py-12 px-4 animate-slide-up">
+        <Button variant="ghost" size="sm" onClick={handleRejectPlan} className="gap-1.5 mb-6">
+          <ArrowLeft className="w-4 h-4" /> Adjust Brief
+        </Button>
+
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="rounded-2xl border border-primary/30 bg-card p-6 sm:p-8 space-y-6"
+        >
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary/20 flex items-center justify-center">
+                <Sparkles className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <h1 className="text-xl font-bold text-foreground">Here's My Approach</h1>
+                <p className="text-xs text-muted-foreground">Review before I build your task plan</p>
+              </div>
+            </div>
+          </div>
+
+          {/* Approach summary */}
+          <div className="rounded-xl border border-border bg-background/50 p-4 space-y-2">
+            <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Strategy</p>
+            <p className="text-sm text-foreground leading-relaxed">{planPreview.approach}</p>
+          </div>
+
+          {/* Dimensions */}
+          {planPreview.dimensions.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Focus Areas</p>
+              <div className="flex flex-wrap gap-2">
+                {planPreview.dimensions.map((dim, i) => (
+                  <Badge key={i} variant="secondary" className="text-xs py-1 px-3">
+                    {dim}
+                  </Badge>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Verification criteria */}
+          {planPreview.verificationCriteria.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Quality Checks</p>
+              <div className="space-y-2">
+                {planPreview.verificationCriteria.map((criterion, i) => (
+                  <div key={i} className="flex items-start gap-2 text-sm">
+                    <CheckCircle2 className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+                    <span className="text-foreground/80">{criterion}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Steps preview */}
+          {steps.length > 0 && (
+            <div className="space-y-3">
+              <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Planned Steps ({steps.length})</p>
+              <div className="space-y-1.5">
+                {steps.map((step, i) => (
+                  <div key={i} className="flex items-start gap-2.5 text-sm">
+                    <div className="w-5 h-5 rounded-full bg-primary/10 flex items-center justify-center text-[10px] font-bold text-primary shrink-0 mt-0.5">
+                      {i + 1}
+                    </div>
+                    <span className="text-foreground/80 leading-relaxed">{step}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <Separator />
+
+          <div className="flex gap-3">
+            <Button variant="outline" onClick={handleRejectPlan} className="flex-1 gap-2">
+              <ArrowLeft className="w-4 h-4" /> Adjust
+            </Button>
+            <Button onClick={handleApprovePlan} className="flex-1 gap-2">
+              <Play className="w-4 h-4" /> Looks Good — Build It
+            </Button>
+          </div>
         </motion.div>
       </div>
     );

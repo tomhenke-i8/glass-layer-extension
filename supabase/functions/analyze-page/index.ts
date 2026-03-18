@@ -47,7 +47,7 @@ serve(async (req) => {
         },
         body: JSON.stringify({
           url: formattedUrl,
-          formats: ["markdown", "links"],
+          formats: ["markdown", "links", "branding"],
           onlyMainContent: true,
           waitFor: options?.waitFor,
         }),
@@ -56,6 +56,11 @@ serve(async (req) => {
       const markdown = scrapeData?.data?.markdown || scrapeData?.markdown || "";
       const links = scrapeData?.data?.links || scrapeData?.links || [];
       const metadata = scrapeData?.data?.metadata || scrapeData?.metadata || {};
+      const branding = scrapeData?.data?.branding || scrapeData?.branding || null;
+
+      if (branding) {
+        console.log(`[analyze-page] Brand identity extracted: ${JSON.stringify(branding).slice(0, 200)}...`);
+      }
 
       if (!markdown || markdown.length < 50) {
         return new Response(
@@ -74,7 +79,7 @@ serve(async (req) => {
         const planningRes = await fetch(`${supabaseUrl}/functions/v1/planning-context`, {
           method: "POST",
           headers: { "Content-Type": "application/json", Authorization: `Bearer ${anonKey}` },
-          body: JSON.stringify({ skill_id: skillId, context: { url: formattedUrl, title: metadata.title } }),
+          body: JSON.stringify({ skill_id: skillId, context: { url: formattedUrl, title: metadata.title, branding } }),
         });
         const planningData = await planningRes.json();
         if (planningData.success) {
@@ -94,12 +99,21 @@ serve(async (req) => {
         );
       }
 
+      const brandingSection = branding ? `
+BRAND IDENTITY (auto-extracted):
+- Color Scheme: ${branding.colorScheme || "unknown"}
+- Primary Color: ${branding.colors?.primary || "N/A"}
+- Secondary Color: ${branding.colors?.secondary || "N/A"}
+- Fonts: ${branding.fonts?.map((f: any) => f.family).join(", ") || "N/A"}
+- Logo: ${branding.images?.logo || branding.logo || "N/A"}
+` : "";
+
       const analysisPrompt = `${planningPrefix ? planningPrefix + "\n\n---\n\n" : ""}Analyze the following website page and provide a structured audit report.
 
 PAGE URL: ${formattedUrl}
 PAGE TITLE: ${metadata.title || "Unknown"}
 PAGE DESCRIPTION: ${metadata.description || "Not available"}
-
+${brandingSection}
 PAGE CONTENT:
 ${markdown.slice(0, 12000)}
 
@@ -107,6 +121,8 @@ LINKS FOUND: ${links.length} total
 ${links.slice(0, 20).map((l: string) => `- ${l}`).join("\n")}
 
 Provide a comprehensive, evidence-based analysis. Every claim must reference specific content from the page. Every recommendation must include an estimated impact. Structure your output with clear markdown headings, tables, and actionable items.
+
+${branding ? "BRAND CONTEXT: You have the site's actual brand identity above. Use it to evaluate brand consistency, assess whether the visual identity is distinctive or generic (e.g. default AI-generated aesthetics), and recommend improvements that honor the existing brand while enhancing differentiation." : ""}
 
 IMPORTANT: Your output will be scored against a verification checklist. Ensure specificity over generality, evidence over claims, and quantified impact for every recommendation.`;
 
@@ -159,6 +175,7 @@ IMPORTANT: Your output will be scored against a verification checklist. Ensure s
           analysis,
           metadata,
           links_count: links.length,
+          branding: branding || null,
           validation: validationResult ? {
             score: validationResult.overall_score,
             passed: validationResult.passed,
