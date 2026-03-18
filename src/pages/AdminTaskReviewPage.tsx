@@ -661,6 +661,9 @@ export default function AdminTaskReviewPage() {
               ))
             )}
           </TabsContent>
+          <TabsContent value="wedges" className="mt-6">
+            <WedgeRoadmapPanel />
+          </TabsContent>
         </Tabs>
       </div>
     </AppShell>
