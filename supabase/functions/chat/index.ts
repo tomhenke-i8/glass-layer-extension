@@ -347,6 +347,34 @@ Deno.serve(async (req) => {
       }
     }
 
+    // ─── Intent Extraction (pre-processing for ambiguous/voice prompts) ──
+    let intentMetadata: { intentSummary: string } | null = null;
+    const lastUserMsg2 = [...messages].reverse().find((m: any) => m.role === 'user');
+    if (lastUserMsg2?.content) {
+      const extraction = await extractIntent(lastUserMsg2.content, LOVABLE_API_KEY, isVoiceInput);
+      if (extraction) {
+        // Replace the last user message with the clarified version
+        const lastIdx = messages.length - 1 - [...messages].reverse().findIndex((m: any) => m.role === 'user');
+        messages[lastIdx] = {
+          ...messages[lastIdx],
+          content: `[Intent Summary: ${extraction.intentSummary}]\n\n${extraction.clarifiedPrompt}`,
+        };
+        intentMetadata = { intentSummary: extraction.intentSummary };
+        console.log("Prompt clarified via intent extraction");
+
+        // Log the intent extraction as a signal for analytics
+        if (userId) {
+          logSignals(supabase, userId, [{
+            signal_type: 'capability_gap' as const,
+            signal_value: `intent_extracted: ${extraction.intentSummary}`,
+            source_message: lastUserMsg2.content.slice(0, 200),
+            confidence: 0.9,
+            metadata: { original_length: lastUserMsg2.content.length, was_voice: isVoiceInput },
+          }]);
+        }
+      }
+    }
+
     // ─── AI Response Generation ────────────────────────────────────────
     const pageInfo = pageContext
       ? `The user is currently on: "${pageContext.title}" (${pageContext.url}). Visible navigation links: ${pageContext.navLinks?.join(', ') || 'unknown'}. Visible buttons: ${pageContext.buttons?.join(', ') || 'unknown'}.`
