@@ -4381,13 +4381,22 @@
 
   function detectProjectName() {
     const url = window.location.href;
+    const hostname = window.location.hostname;
     // Detect Glass AI pages
     if (url.includes(APP_HOST) || url.includes("innov8.healthcare")) {
       const titleMatch = document.title.match(/^(.+?)(?:\s*[-|])/);
       return titleMatch ? titleMatch[1].trim() : "Glass AI";
     }
+    // Detect Lovable build sessions — extract project name from subdomain or title
+    if (hostname.endsWith(".lovable.app") || hostname.endsWith(".lovableproject.com")) {
+      const titleMatch = document.title.match(/^(.+?)(?:\s*[-|—])/);
+      if (titleMatch) return titleMatch[1].trim();
+      // Extract from subdomain: "projectname.lovable.app"
+      const sub = hostname.split(".")[0];
+      return sub || "Lovable Project";
+    }
     // Generic: use domain
-    return window.location.hostname;
+    return hostname;
   }
 
   function capturePageSnapshot() {
