@@ -388,8 +388,9 @@ ${customText}
 Parse into structured guidance steps as JSON.`;
 
     } else if (mode === "coach") {
-      // ── Coach mode — NOW ENRICHED with Perplexity ──────────────
-      const { goal } = body;
+      // ── Coach mode — NOW ENRICHED with Perplexity + Intent Extraction ──
+      const rawGoal = body.goal;
+      const goal = await extractGoalIntent(rawGoal, LOVABLE_API_KEY);
 
       // Fetch real-time context from Perplexity (non-blocking, 5s timeout)
       const webContext = await fetchWebContext(goal, "", "");
