@@ -837,6 +837,7 @@ function BottomNav({ active, onChange }: { active: TabId; onChange: (tab: TabId)
                 <button
                   key={tab.id}
                   onClick={() => onChange(tab.id)}
+                  title={tab.label}
                   className={cn(
                     "flex flex-col items-center gap-0.5 px-3 py-1.5 rounded-lg transition-all min-w-[52px]",
                     isActive
