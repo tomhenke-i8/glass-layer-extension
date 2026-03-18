@@ -175,6 +175,7 @@ IMPORTANT: Your output will be scored against a verification checklist. Ensure s
           analysis,
           metadata,
           links_count: links.length,
+          branding: branding || null,
           validation: validationResult ? {
             score: validationResult.overall_score,
             passed: validationResult.passed,
