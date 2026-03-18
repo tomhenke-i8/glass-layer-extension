@@ -416,7 +416,7 @@ const agencySlides: DemoSlide[] = [
           ))}
           <div className="flex items-center justify-between p-2.5 rounded-lg bg-primary/10 border border-primary/30 text-xs mt-1">
             <span className="text-foreground font-bold">Glass AI Agency</span>
-            <span className="text-primary font-bold">$29/mo</span>
+            <span className="text-primary font-bold">$79/mo</span>
           </div>
         </div>
       </div>

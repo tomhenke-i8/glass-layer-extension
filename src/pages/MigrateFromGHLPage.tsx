@@ -42,8 +42,8 @@ const betterItems = [
   },
   {
     icon: BarChart3,
-    title: "1/3 the price",
-    desc: "Starting at $29/mo vs GHL's $97–$497/mo. No per-sub-account charges eating into your margins.",
+    title: "84% less cost",
+    desc: "$79/mo for unlimited clients vs GHL's $97–$497/mo. No per-sub-account charges eating into your margins. 14-day free trial.",
   },
 ];
 
