@@ -4,7 +4,7 @@ import { Link } from "react-router-dom";
 import {
   Building2, Globe, Mail, Bot, BarChart3, Users,
   ArrowRight, Check, X, ChevronRight, Sparkles,
-  FileSearch, Palette, Megaphone, TrendingUp, Shield
+  FileSearch, Palette, Megaphone, TrendingUp, Shield, Paintbrush, Monitor
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -18,7 +18,7 @@ const comparisonRows = [
   { feature: "Email outreach campaigns",   us: true, ghl: true, cost: "Included" },
   { feature: "Booking & scheduling",       us: true, ghl: true, cost: "Included" },
   { feature: "AI agent automation",        us: true, ghl: false, cost: "N/A" },
-  { feature: "Per-client white-label",     us: "Coming soon", ghl: true, cost: "$497/mo tier" },
+  { feature: "Per-client white-label",     us: true, ghl: true, cost: "$497/mo tier" },
   { feature: "Managed website changes",    us: true, ghl: false, cost: "DIY only" },
   { feature: "Social media scheduling",    us: true, ghl: true, cost: "Included" },
   { feature: "Reputation management",      us: "Planned", ghl: true, cost: "Included" },
@@ -70,7 +70,6 @@ const tradeoffs = [
   "No phone system or SMS (use Twilio integration instead)",
   "No course/membership builder (yet)",
   "Fewer native integrations than GHL's 3+ year ecosystem",
-  "White-label customization is coming, not fully live",
 ];
 
 /* ─── savings calculator breakdown ─── */
@@ -160,6 +159,75 @@ export default function TryAgencyPage() {
               </Card>
             </motion.div>
           ))}
+        </div>
+      </section>
+
+      {/* ─── White-Label Value Prop ─── */}
+      <section className="bg-muted/30 border-y border-border">
+        <div className="max-w-5xl mx-auto px-6 py-16">
+          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+            <div className="text-center mb-10">
+              <Badge variant="outline" className="mb-3 gap-1.5">
+                <Paintbrush className="h-3.5 w-3.5" />
+                One-Click White-Label
+              </Badge>
+              <h2 className="text-2xl font-bold text-foreground mb-2">
+                Your clients' brand. Your agency's reputation.
+              </h2>
+              <p className="text-muted-foreground max-w-xl mx-auto text-sm">
+                Enter a client's website and we auto-detect their logo, colors, fonts, and tagline.
+                Every deliverable — reports, booking pages, proposals — instantly matches their brand.
+              </p>
+            </div>
+          </motion.div>
+
+          <div className="grid gap-5 sm:grid-cols-3">
+            {[
+              {
+                icon: Globe,
+                title: "Free hosted subdomain",
+                desc: "Every client gets clientname.glassai.dev — or agencyname-clientname.glassai.dev. No DNS config needed. Or bring your own domain.",
+              },
+              {
+                icon: Palette,
+                title: "Auto-detect branding",
+                desc: "We scrape their website and pull logo, color palette, fonts, and taglines automatically. Override anything manually.",
+              },
+              {
+                icon: Monitor,
+                title: "Their brand, everywhere",
+                desc: "Audit reports, booking pages, email signatures, proposals — all white-labeled to their look and feel. One click.",
+              },
+            ].map((item, i) => (
+              <motion.div
+                key={item.title}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true }}
+                variants={fadeUp}
+                transition={{ delay: i * 0.1 }}
+              >
+                <Card className="h-full">
+                  <CardContent className="pt-5 pb-4 text-center space-y-2">
+                    <item.icon className="h-8 w-8 text-primary mx-auto" />
+                    <h3 className="font-semibold text-foreground text-sm">{item.title}</h3>
+                    <p className="text-xs text-muted-foreground leading-relaxed">{item.desc}</p>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            ))}
+          </div>
+
+          <div className="text-center mt-6">
+            <p className="text-xs text-muted-foreground mb-3">
+              GHL charges $497/mo for white-label. We include it for every agency user — free.
+            </p>
+            <Button variant="outline" size="sm" className="gap-1" asChild>
+              <Link to="/settings?tab=branding" onClick={() => window.scrollTo(0, 0)}>
+                Set up your first client <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </Button>
+          </div>
         </div>
       </section>
 

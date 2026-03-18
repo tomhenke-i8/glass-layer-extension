@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useGoogleCalendar } from "@/hooks/useGoogleCalendar";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone, Heart, Briefcase, Terminal } from "lucide-react";
+import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone, Heart, Briefcase, Terminal, Building2 } from "lucide-react";
 import { usePersona, type Persona } from "@/hooks/usePersona";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SetPasswordSection from "@/components/settings/SetPasswordSection";
@@ -15,6 +15,7 @@ import CapturedValuesSection from "@/components/settings/CapturedValuesSection";
 import ConnectorWizards from "@/components/settings/ConnectorWizards";
 import EmailConnectionManager from "@/components/settings/EmailConnectionManager";
 import { AgentCredentialManager } from "@/components/settings/AgentCredentialManager";
+import ClientBrandingManager from "@/components/settings/ClientBrandingManager";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
@@ -347,13 +348,16 @@ export default function SettingsPage() {
         <p className="text-sm text-muted-foreground mt-1">Customize your Glass AI experience</p>
       </div>
 
-      <Tabs defaultValue="general" className="w-full">
+      <Tabs defaultValue={searchParams.get("tab") || "general"} className="w-full">
         <TabsList className="w-full justify-start flex-wrap h-auto gap-1 bg-secondary/30 p-1">
           <TabsTrigger value="general" className="text-xs">General</TabsTrigger>
           <TabsTrigger value="connectors" className="text-xs">Connectors</TabsTrigger>
           <TabsTrigger value="privacy" className="text-xs">Privacy</TabsTrigger>
           <TabsTrigger value="data" className="text-xs">Data & Memory</TabsTrigger>
           <TabsTrigger value="advanced" className="text-xs">Advanced</TabsTrigger>
+          <TabsTrigger value="branding" className="text-xs gap-1">
+            <Building2 className="h-3 w-3" /> White-Label
+          </TabsTrigger>
         </TabsList>
 
         {/* ===== General Tab ===== */}
@@ -580,6 +584,11 @@ export default function SettingsPage() {
               <Download className="w-3.5 h-3.5" /> Download Extension
             </Link>
           </div>
+        </TabsContent>
+
+        {/* ===== White-Label / Branding Tab ===== */}
+        <TabsContent value="branding" className="space-y-6 mt-6">
+          <ClientBrandingManager />
         </TabsContent>
       </Tabs>
     </div>

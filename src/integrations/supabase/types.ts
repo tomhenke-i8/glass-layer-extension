@@ -773,6 +773,102 @@ export type Database = {
         }
         Relationships: []
       }
+      client_branding: {
+        Row: {
+          agency_name: string | null
+          client_name: string
+          client_slug: string
+          color_accent: string | null
+          color_background: string | null
+          color_primary: string | null
+          color_scheme: string | null
+          color_secondary: string | null
+          color_text_primary: string | null
+          color_text_secondary: string | null
+          created_at: string
+          custom_domain: string | null
+          description: string | null
+          favicon_url: string | null
+          font_code: string | null
+          font_heading: string | null
+          font_primary: string | null
+          id: string
+          is_active: boolean | null
+          last_scraped_at: string | null
+          logo_url: string | null
+          og_image_url: string | null
+          scraped_from_url: string | null
+          source: string | null
+          subdomain: string | null
+          subdomain_format: string | null
+          tagline: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          agency_name?: string | null
+          client_name: string
+          client_slug: string
+          color_accent?: string | null
+          color_background?: string | null
+          color_primary?: string | null
+          color_scheme?: string | null
+          color_secondary?: string | null
+          color_text_primary?: string | null
+          color_text_secondary?: string | null
+          created_at?: string
+          custom_domain?: string | null
+          description?: string | null
+          favicon_url?: string | null
+          font_code?: string | null
+          font_heading?: string | null
+          font_primary?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_scraped_at?: string | null
+          logo_url?: string | null
+          og_image_url?: string | null
+          scraped_from_url?: string | null
+          source?: string | null
+          subdomain?: string | null
+          subdomain_format?: string | null
+          tagline?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          agency_name?: string | null
+          client_name?: string
+          client_slug?: string
+          color_accent?: string | null
+          color_background?: string | null
+          color_primary?: string | null
+          color_scheme?: string | null
+          color_secondary?: string | null
+          color_text_primary?: string | null
+          color_text_secondary?: string | null
+          created_at?: string
+          custom_domain?: string | null
+          description?: string | null
+          favicon_url?: string | null
+          font_code?: string | null
+          font_heading?: string | null
+          font_primary?: string | null
+          id?: string
+          is_active?: boolean | null
+          last_scraped_at?: string | null
+          logo_url?: string | null
+          og_image_url?: string | null
+          scraped_from_url?: string | null
+          source?: string | null
+          subdomain?: string | null
+          subdomain_format?: string | null
+          tagline?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       client_email_configs: {
         Row: {
           client_name: string
