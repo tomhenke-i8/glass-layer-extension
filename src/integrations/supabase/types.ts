@@ -3839,6 +3839,69 @@ export type Database = {
           },
         ]
       }
+      wellness_doctor_items: {
+        Row: {
+          answer_notes: string | null
+          appointment_id: string | null
+          content: string
+          created_at: string
+          id: string
+          is_answered: boolean
+          item_type: string
+          person_id: string
+          recording_duration_seconds: number | null
+          recording_url: string | null
+          sort_order: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          answer_notes?: string | null
+          appointment_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          is_answered?: boolean
+          item_type?: string
+          person_id: string
+          recording_duration_seconds?: number | null
+          recording_url?: string | null
+          sort_order?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          answer_notes?: string | null
+          appointment_id?: string | null
+          content?: string
+          created_at?: string
+          id?: string
+          is_answered?: boolean
+          item_type?: string
+          person_id?: string
+          recording_duration_seconds?: number | null
+          recording_url?: string | null
+          sort_order?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_doctor_items_appointment_id_fkey"
+            columns: ["appointment_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_appointments"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellness_doctor_items_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wellness_dose_logs: {
         Row: {
           created_at: string
