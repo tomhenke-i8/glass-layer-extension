@@ -970,6 +970,7 @@ export default function WellnessPage() {
         {activeTab === "home" && <JourneyHome personId={personId} personName={personName} />}
         {activeTab === "journal" && <JournalTab personId={personId} userId={user.id} />}
         {activeTab === "meds" && <MedsTab personId={personId} personName={personName} userId={user.id} />}
+        {activeTab === "doctor" && <JourneyDoctorVisit personId={personId} userId={user.id} />}
         {activeTab === "appointments" && <JourneyAppointments personId={personId} userId={user.id} />}
         {activeTab === "updates" && <JourneyFamilyUpdates personId={personId} userId={user.id} />}
         {activeTab === "calendar" && <JourneySupportCalendar personId={personId} userId={user.id} />}
