@@ -3838,6 +3838,30 @@ export type Database = {
         }
         Relationships: []
       }
+      waitlist_signups: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          product: string
+          source: string | null
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          product?: string
+          source?: string | null
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          product?: string
+          source?: string | null
+        }
+        Relationships: []
+      }
       wellness_appointments: {
         Row: {
           appointment_type: string
