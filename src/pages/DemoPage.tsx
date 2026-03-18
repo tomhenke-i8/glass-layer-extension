@@ -487,7 +487,7 @@ export default function DemoPage() {
           </Link>
           <div className="flex items-center gap-3">
             <span className="text-xs text-muted-foreground hidden sm:inline">
-              {current + 1} / {slides.length}
+              {current + 1} / {activeSlides.length}
             </span>
             <Link to="/">
               <Button variant="ghost" size="sm">Exit</Button>
