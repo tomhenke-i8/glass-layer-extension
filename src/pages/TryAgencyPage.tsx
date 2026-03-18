@@ -111,7 +111,7 @@ export default function TryAgencyPage() {
             <div className="flex items-center justify-center gap-4 flex-wrap">
               <Button size="lg" className="gap-2" asChild>
                 <Link to="/auth">
-                  Start free <ArrowRight className="h-4 w-4" />
+                  Start your 14-day free trial <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button variant="outline" size="lg" className="gap-2" asChild>
