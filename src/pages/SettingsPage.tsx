@@ -355,6 +355,9 @@ export default function SettingsPage() {
           <TabsTrigger value="privacy" className="text-xs">Privacy</TabsTrigger>
           <TabsTrigger value="data" className="text-xs">Data & Memory</TabsTrigger>
           <TabsTrigger value="advanced" className="text-xs">Advanced</TabsTrigger>
+          <TabsTrigger value="branding" className="text-xs gap-1">
+            <Building2 className="h-3 w-3" /> White-Label
+          </TabsTrigger>
         </TabsList>
 
         {/* ===== General Tab ===== */}
