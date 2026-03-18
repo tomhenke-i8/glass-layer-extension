@@ -199,6 +199,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return stored === "true";
   });
   useAchievementCelebration();
+  useToolResultListener();
   useTrackPageView();
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();
