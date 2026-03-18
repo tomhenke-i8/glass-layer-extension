@@ -34,6 +34,7 @@ export default function PublicBookingPage() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<Date | null>(null);
   const [existingBookings, setExistingBookings] = useState<{ start: Date; end: Date }[]>([]);
+  const [calendarBusy, setCalendarBusy] = useState<{ start: Date; end: Date }[]>([]);
   const [step, setStep] = useState<"date" | "time" | "details" | "confirmed">("date");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -86,6 +87,7 @@ export default function PublicBookingPage() {
     const dayStart = startOfDay(date);
     const dayEnd = addDays(dayStart, 1);
 
+    // Fetch existing bookings from database
     const { data } = await supabase
       .from("bookings")
       .select("scheduled_time, duration_minutes")
@@ -99,7 +101,45 @@ export default function PublicBookingPage() {
       return { start, end: new Date(start.getTime() + b.duration_minutes * 60000) };
     });
     setExistingBookings(busy);
+
+    // Also check Google Calendar conflicts
+    try {
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const resp = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/google-calendar-sync`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: anonKey,
+          },
+          body: JSON.stringify({
+            action: "check-conflicts",
+            user_id: pageData.user_id,
+            time_min: dayStart.toISOString(),
+            time_max: dayEnd.toISOString(),
+          }),
+        },
+      );
+      const calData = await resp.json();
+      if (calData.busy_slots) {
+        setCalendarBusy(
+          calData.busy_slots.map((s: any) => ({
+            start: new Date(s.start),
+            end: new Date(s.end),
+          })),
+        );
+      }
+    } catch {
+      // Calendar check failed silently — still allow booking based on availability rules
+      setCalendarBusy([]);
+    }
   };
+
+  const allBusySlots = useMemo(() => {
+    return [...existingBookings, ...calendarBusy];
+  }, [existingBookings, calendarBusy]);
 
   const timeSlots = useMemo(() => {
     if (!selectedDate || !pageData) return [];
@@ -118,7 +158,7 @@ export default function PublicBookingPage() {
       while (isBefore(current, end)) {
         if (isAfter(current, new Date())) {
           const slotEnd = new Date(current.getTime() + pageData.duration_minutes * 60000);
-          const isConflict = existingBookings.some(busy =>
+          const isConflict = allBusySlots.some(busy =>
             (isAfter(current, busy.start) && isBefore(current, busy.end)) ||
             (isAfter(slotEnd, busy.start) && isBefore(slotEnd, busy.end)) ||
             (isBefore(current, busy.start) && isAfter(slotEnd, busy.end)) ||
@@ -130,7 +170,7 @@ export default function PublicBookingPage() {
       }
     });
     return slots;
-  }, [selectedDate, pageData, availability, existingBookings]);
+  }, [selectedDate, pageData, availability, allBusySlots]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -154,6 +194,25 @@ export default function PublicBookingPage() {
         });
 
       if (error) throw error;
+
+      // Create Google Calendar event (fire-and-forget, don't block confirmation)
+      const endTime = new Date(selectedTime.getTime() + pageData.duration_minutes * 60000);
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      fetch(`https://${projectId}.supabase.co/functions/v1/google-calendar-sync`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: anonKey },
+        body: JSON.stringify({
+          action: "create-event",
+          user_id: pageData.user_id,
+          summary: `Meeting with ${formData.name}${formData.company ? ` (${formData.company})` : ""}`,
+          description: `Booked via Glass AI\nEmail: ${formData.email}${formData.notes ? `\nNotes: ${formData.notes}` : ""}`,
+          start_time: selectedTime.toISOString(),
+          end_time: endTime.toISOString(),
+          attendees: [formData.email],
+        }),
+      }).catch(() => { /* silent — calendar event is best-effort */ });
+
       setStep("confirmed");
     } catch {
       toast.error("Failed to book. Please try again.");

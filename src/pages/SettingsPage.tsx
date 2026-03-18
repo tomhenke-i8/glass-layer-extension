@@ -1,4 +1,6 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
+import { useGoogleCalendar } from "@/hooks/useGoogleCalendar";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Settings, Shield, Bell, Palette, Keyboard, Globe, Download, Eye, Lock, Server, Layers, RotateCcw, MonitorSmartphone, Heart, Briefcase, Terminal } from "lucide-react";
 import { usePersona, type Persona } from "@/hooks/usePersona";
@@ -269,6 +271,21 @@ function PersonaSwitcher() {
 export default function SettingsPage() {
   const { preferences, savePreferences } = useUserPreferences();
   usePageTitle("Settings");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { handleCallback: handleCalendarCallback } = useGoogleCalendar();
+  const calendarCallbackProcessed = useRef(false);
+
+  // Handle Google Calendar OAuth callback
+  useEffect(() => {
+    const code = searchParams.get("code");
+    const isCalendarCallback = searchParams.get("calendar_callback");
+    if (code && isCalendarCallback && !calendarCallbackProcessed.current) {
+      calendarCallbackProcessed.current = true;
+      handleCalendarCallback(code).then(() => {
+        setSearchParams({}, { replace: true });
+      });
+    }
+  }, [searchParams, handleCalendarCallback, setSearchParams]);
   const [aiStyle, setAiStyle] = useState<AiStyle>("concise");
   const [privacyTier, setPrivacyTier] = useState<PrivacyTier>("encrypted");
   const [reportTime, setReportTime] = useState("18:00");

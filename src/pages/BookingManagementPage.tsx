@@ -13,7 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Calendar, Clock, ExternalLink, Copy, Code, Video, FileText, Send, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { Plus, Calendar, Clock, ExternalLink, Copy, Code, Video, FileText, Send, CheckCircle, XCircle, Loader2, Unlink } from "lucide-react";
+import { useGoogleCalendar } from "@/hooks/useGoogleCalendar";
 import { format } from "date-fns";
 
 interface BookingPage {
@@ -62,6 +63,7 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 export default function BookingManagementPage() {
   usePageTitle("Scheduling");
   const { user } = useAuth();
+  const { status: calStatus, startConnect: connectCalendar, disconnect: disconnectCalendar } = useGoogleCalendar();
   const [pages, setPages] = useState<BookingPage[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [recordings, setRecordings] = useState<MeetingRecording[]>([]);
@@ -275,6 +277,38 @@ export default function BookingManagementPage() {
           </DialogContent>
         </Dialog>
       </div>
+
+      {/* Google Calendar Connection Card */}
+      <Card className={calStatus.connected ? "border-green-500/30 bg-green-500/5" : "border-dashed border-primary/30"}>
+        <CardContent className="p-4 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${calStatus.connected ? "bg-green-500/10" : "bg-primary/10"}`}>
+              <Calendar className={`h-5 w-5 ${calStatus.connected ? "text-green-500" : "text-primary"}`} />
+            </div>
+            <div>
+              <p className="font-medium text-sm">
+                {calStatus.connected ? "Google Calendar Connected" : "Connect Google Calendar"}
+              </p>
+              <p className="text-xs text-muted-foreground">
+                {calStatus.connected
+                  ? `Synced with ${calStatus.email} — new bookings auto-create calendar events`
+                  : "Prevent double-bookings by syncing your calendar"}
+              </p>
+            </div>
+          </div>
+          {calStatus.loading ? (
+            <Loader2 className="h-4 w-4 animate-spin text-muted-foreground" />
+          ) : calStatus.connected ? (
+            <Button size="sm" variant="ghost" onClick={disconnectCalendar}>
+              <Unlink className="h-3 w-3 mr-1" /> Disconnect
+            </Button>
+          ) : (
+            <Button size="sm" onClick={connectCalendar}>
+              <Calendar className="h-3 w-3 mr-1" /> Connect
+            </Button>
+          )}
+        </CardContent>
+      </Card>
 
       <Tabs defaultValue="pages">
         <TabsList>
