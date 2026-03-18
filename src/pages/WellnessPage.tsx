@@ -969,7 +969,7 @@ export default function WellnessPage() {
       </header>
 
       <main className="mx-auto max-w-lg px-4 py-6">
-        {activeTab === "home" && <JourneyHome personId={personId} personName={personName} />}
+        {activeTab === "home" && <JourneyHome personId={personId} personName={personName} onNavigate={(tab) => setActiveTab(tab as TabId)} />}
         {activeTab === "journal" && <JournalTab personId={personId} userId={user.id} />}
         {activeTab === "meds" && <MedsTab personId={personId} personName={personName} userId={user.id} />}
         {activeTab === "doctor" && <JourneyDoctorVisit personId={personId} userId={user.id} />}
