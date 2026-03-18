@@ -285,7 +285,7 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const { messages, pageContext } = await req.json();
+    const { messages, pageContext, isVoiceInput = false } = await req.json();
 
     if (!messages || !Array.isArray(messages) || messages.length === 0) {
       return new Response(
