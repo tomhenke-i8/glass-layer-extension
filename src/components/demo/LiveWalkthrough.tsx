@@ -17,7 +17,7 @@ import {
   Activity,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { scenarios, type Scenario, type PageElement, type SimStep } from "./scenarios";
+import { scenarios, agencyScenarios, type Scenario, type PageElement, type SimStep } from "./scenarios";
 
 /* ── Sub-components ────────────────────────────────────── */
 
@@ -284,7 +284,8 @@ interface ChatMessage {
   showButton?: boolean;
 }
 
-export default function LiveWalkthrough() {
+export default function LiveWalkthrough({ flow }: { flow?: string }) {
+  const activeScenarios = flow === "agency" ? agencyScenarios : scenarios;
   const [phase, setPhase] = useState<Phase>("pick");
   const [selectedScenario, setSelectedScenario] = useState<Scenario | null>(null);
   const [currentStep, setCurrentStep] = useState(0);
@@ -398,12 +399,20 @@ export default function LiveWalkthrough() {
     return () => clearTimeout(clickTimer);
   }, [phase, currentStep, clicking, showCoach, scenario]);
 
+  // Auto-start if only one scenario (agency flow)
+  useEffect(() => {
+    if (!scenario && activeScenarios.length === 1) {
+      startScenario(activeScenarios[0]);
+    }
+  }, [scenario, activeScenarios, startScenario]);
+
   if (!scenario) {
+    if (activeScenarios.length === 1) return null; // will auto-start
     // Scenario picker
     return (
       <div className="w-full max-w-4xl mx-auto">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
-          {scenarios.map((s) => (
+          {activeScenarios.map((s) => (
             <motion.button
               key={s.id}
               onClick={() => startScenario(s)}
