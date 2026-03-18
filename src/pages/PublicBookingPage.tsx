@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Clock, CheckCircle, User, Building2, Mail, Phone, ChevronLeft, Loader2 } from "lucide-react";
+import { Clock, CheckCircle, User, Building2, Mail, Phone, ChevronLeft, Loader2, Download } from "lucide-react";
 import { format, addDays, startOfDay, parse, setHours, setMinutes, isBefore, isAfter } from "date-fns";
 
 interface BookingPageData {
