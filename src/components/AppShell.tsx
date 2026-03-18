@@ -27,6 +27,7 @@ import KeyboardShortcuts from "@/components/KeyboardShortcuts";
 import NotificationCenter from "@/components/NotificationCenter";
 import NotificationToast from "@/components/NotificationToast";
 import { useAchievementCelebration } from "@/hooks/useAchievementCelebration";
+import { useToolResultListener } from "@/hooks/useToolResultListener";
 import { cn } from "@/lib/utils";
 import glassIcon from "@/assets/glass-ai-icon-purple.png";
 import CapabilityCascade, { useCapabilityCascade } from "@/components/onboarding/CapabilityCascade";
@@ -198,6 +199,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     return stored === "true";
   });
   useAchievementCelebration();
+  useToolResultListener();
   useTrackPageView();
   const isBrowsing = useIsBrowsing();
   const { activeReveal, triggerCascade, dismiss: dismissCascade } = useCapabilityCascade();

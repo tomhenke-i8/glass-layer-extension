@@ -3144,6 +3144,42 @@ export type Database = {
         }
         Relationships: []
       }
+      task_outputs: {
+        Row: {
+          content: string
+          created_at: string
+          format: string
+          id: string
+          metadata: Json | null
+          task_id: string | null
+          title: string
+          tool_id: string
+          user_id: string
+        }
+        Insert: {
+          content?: string
+          created_at?: string
+          format?: string
+          id?: string
+          metadata?: Json | null
+          task_id?: string | null
+          title?: string
+          tool_id: string
+          user_id: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          format?: string
+          id?: string
+          metadata?: Json | null
+          task_id?: string | null
+          title?: string
+          tool_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       task_submissions: {
         Row: {
           category: string
