@@ -223,7 +223,7 @@ const TrySchedulingPage = () => {
                       ) : row.us === false ? (
                         <span className="text-xs text-green-500 font-medium">No extra cost</span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">{String(row.us)}</span>
+                        <span className="text-xs text-green-500 font-semibold">{String(row.us)}</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-center">
