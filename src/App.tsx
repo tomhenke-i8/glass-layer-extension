@@ -9,6 +9,7 @@ import ProtectedRoute from "@/components/ProtectedRoute";
 import BrowsableRoute from "@/components/BrowsableRoute";
 import AppShell from "@/components/AppShell";
 import DesktopRedirect from "@/components/DesktopRedirect";
+import AnchorRedirect from "@/components/AnchorRedirect";
 import AuthPage from "@/pages/AuthPage";
 import ResetPasswordPage from "@/pages/ResetPasswordPage";
 import Dashboard from "@/pages/Dashboard";
