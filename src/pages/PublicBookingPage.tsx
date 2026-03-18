@@ -242,6 +242,38 @@ export default function PublicBookingPage() {
     );
   }
 
+  const generateIcsFile = () => {
+    if (!selectedTime || !pageData) return;
+    const endTime = new Date(selectedTime.getTime() + pageData.duration_minutes * 60000);
+    const pad = (d: Date) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+    const uid = `${Date.now()}@glassai.dev`;
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//Glass AI//Scheduling//EN",
+      "CALSCALE:GREGORIAN",
+      "METHOD:REQUEST",
+      "BEGIN:VEVENT",
+      `DTSTART:${pad(selectedTime)}`,
+      `DTEND:${pad(endTime)}`,
+      `SUMMARY:${pageData.title}`,
+      `DESCRIPTION:Meeting booked via Glass AI`,
+      `UID:${uid}`,
+      `ORGANIZER:MAILTO:noreply@glassai.dev`,
+      `ATTENDEE;RSVP=TRUE:MAILTO:${formData.email}`,
+      "STATUS:CONFIRMED",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "meeting.ics";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   if (step === "confirmed") {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
@@ -255,8 +287,12 @@ export default function PublicBookingPage() {
               Your meeting has been booked for{" "}
               {selectedTime && format(selectedTime, "EEEE, MMMM d, yyyy 'at' h:mm a")}.
             </p>
-            <p className="text-sm text-muted-foreground">
-              You'll receive a confirmation email with meeting details shortly.
+            <Button variant="outline" className="gap-2" onClick={generateIcsFile}>
+              <Download className="h-4 w-4" />
+              Add to Calendar (.ics)
+            </Button>
+            <p className="text-xs text-muted-foreground">
+              Works with Outlook, Apple Calendar, Google Calendar, and more.
             </p>
           </CardContent>
         </Card>
