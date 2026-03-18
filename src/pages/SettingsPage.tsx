@@ -348,7 +348,7 @@ export default function SettingsPage() {
         <p className="text-sm text-muted-foreground mt-1">Customize your Glass AI experience</p>
       </div>
 
-      <Tabs defaultValue="general" className="w-full">
+      <Tabs defaultValue={searchParams.get("tab") || "general"} className="w-full">
         <TabsList className="w-full justify-start flex-wrap h-auto gap-1 bg-secondary/30 p-1">
           <TabsTrigger value="general" className="text-xs">General</TabsTrigger>
           <TabsTrigger value="connectors" className="text-xs">Connectors</TabsTrigger>
