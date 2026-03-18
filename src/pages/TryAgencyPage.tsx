@@ -23,7 +23,7 @@ const comparisonRows = [
   { feature: "Social media scheduling",    us: true, ghl: true, cost: "Included" },
   { feature: "Reputation management",      us: "Planned", ghl: true, cost: "Included" },
   { feature: "Learning curve",             us: "Minutes", ghl: "Weeks–months", cost: "$500+ courses" },
-  { feature: "Starting price",             us: "$29/mo", ghl: "$97/mo", cost: "" },
+  { feature: "Starting price",             us: "$79/mo", ghl: "$97/mo", cost: "" },
 ];
 
 /* ─── agency workflow steps ─── */
