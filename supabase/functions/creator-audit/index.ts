@@ -293,6 +293,12 @@ Requirements:
         share_url: `/s/${slug}`,
         report_length: reportMarkdown.length,
         html_length: html.length,
+        validation: validationResult ? {
+          score: validationResult.overall_score,
+          passed: validationResult.passed,
+          flags_count: validationResult.flags.length,
+          quality: validationResult.quality,
+        } : null,
       }),
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
