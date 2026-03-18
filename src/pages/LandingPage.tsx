@@ -14,6 +14,7 @@ import SocialProof from "@/components/landing/SocialProof";
 import CTA from "@/components/landing/CTA";
 import TrustSecurity from "@/components/landing/TrustSecurity";
 import SavingsCalculator from "@/components/landing/SavingsCalculator";
+import TeamSection from "@/components/landing/TeamSection";
 import FloatingChatPanel from "@/components/FloatingChatPanel";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
