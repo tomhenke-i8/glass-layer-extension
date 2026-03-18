@@ -498,6 +498,108 @@ const scenarioCancel: Scenario = {
   ],
 };
 
+/* ────────────────────────────────────────────────────────── */
+/* Scenario 6: Agency — Website Audit to Client Onboarding   */
+/* ────────────────────────────────────────────────────────── */
+
+const scenarioAgency: Scenario = {
+  id: "agency",
+  label: "Agency Audit & Onboard",
+  emoji: "🏢",
+  shortDesc: "Run a full website audit, review results, and launch outreach — all from one platform",
+  userGoal: "I want to audit a prospect's website and pitch them a redesign with evidence they can't ignore",
+  aiResponse: "I'll run a full SiteElev8 audit on the prospect's website — marketing, SEO, and security — then generate a branded report you can share as a lead magnet. Let's start by entering their URL.",
+  navButtonLabel: "Begin SiteElev8 Audit Workflow",
+  completionTitle: "Prospect Pipeline Ready!",
+  completionDesc: "Audit complete, branded report generated, and outreach sequence queued. Your prospect just got a compelling reason to respond.",
+  completionStats: [
+    { icon: "📊", label: "Full audit generated", color: "primary" },
+    { icon: "🎨", label: "Branded report ready", color: "accent" },
+    { icon: "📧", label: "Outreach queued", color: "success" },
+  ],
+  pages: [
+    {
+      url: "glassai.dev/siteelev8",
+      siteName: "Glass AI — SiteElev8",
+      elements: [
+        { id: "logo", label: "Glass AI — SiteElev8", type: "heading", x: 3, y: 2, w: 30 },
+        { id: "nav-dashboard", label: "Dashboard", type: "link", x: 3, y: 10, w: 12 },
+        { id: "nav-audits", label: "Audits", type: "link", x: 16, y: 10, w: 8 },
+        { id: "nav-reports", label: "Reports", type: "link", x: 26, y: 10, w: 10 },
+        { id: "nav-outreach", label: "Outreach", type: "link", x: 38, y: 10, w: 10 },
+        { id: "title", label: "New Website Audit", type: "heading", x: 3, y: 20, w: 35 },
+        { id: "subtitle", label: "Enter a URL to generate a full marketing + security analysis", type: "text", x: 3, y: 27, w: 60 },
+        { id: "url-input", label: "https://joespizza.com", type: "input", x: 3, y: 36, w: 55, isTarget: true },
+        { id: "scan-btn", label: "Run Full Audit →", type: "button", x: 62, y: 36, w: 18, h: 6 },
+        { id: "recent-label", label: "Recent Audits", type: "heading", x: 3, y: 52, w: 16 },
+        { id: "recent1", label: "acmeplumbing.com — Score: 34/100", type: "search-result", x: 3, y: 58, w: 45, h: 10, sub: "17 critical issues • Last scanned 2 days ago" },
+        { id: "recent2", label: "sunriseyoga.co — Score: 61/100", type: "search-result", x: 3, y: 72, w: 45, h: 10, sub: "8 issues found • Last scanned yesterday" },
+      ],
+    },
+    {
+      url: "glassai.dev/siteelev8/audit/joespizza",
+      siteName: "Glass AI — SiteElev8",
+      elements: [
+        { id: "logo2", label: "Glass AI — SiteElev8", type: "heading", x: 3, y: 2, w: 30 },
+        { id: "breadcrumb", label: "Audits > joespizza.com", type: "text", x: 3, y: 9, w: 30 },
+        { id: "title2", label: "Marketing Audit — joespizza.com", type: "heading", x: 3, y: 16, w: 50 },
+        { id: "score", label: "Overall Score: 28/100", type: "heading", x: 70, y: 16, w: 25 },
+        { id: "seo-label", label: "SEO & Discovery", type: "heading", x: 3, y: 26, w: 20 },
+        { id: "seo1", label: "❌ No meta descriptions on 8 pages", type: "text", x: 3, y: 32, w: 50 },
+        { id: "seo2", label: "❌ Missing H1 tags — $2,400/mo estimated lost traffic", type: "text", x: 3, y: 38, w: 55 },
+        { id: "seo3", label: "⚠️ No Google Business Profile linked", type: "text", x: 3, y: 44, w: 45 },
+        { id: "perf-label", label: "Performance", type: "heading", x: 3, y: 54, w: 15 },
+        { id: "perf1", label: "❌ Page load: 8.2s (goal: <3s) — losing 53% of visitors", type: "text", x: 3, y: 60, w: 55 },
+        { id: "perf2", label: "❌ No image compression — 14MB total page weight", type: "text", x: 3, y: 66, w: 50 },
+        { id: "mobile-label", label: "Mobile", type: "heading", x: 3, y: 76, w: 10 },
+        { id: "mobile1", label: "❌ Not responsive — 62% of visitors are mobile", type: "text", x: 3, y: 82, w: 50 },
+        { id: "security-tab", label: "View Security Audit →", type: "button", x: 3, y: 92, w: 25, h: 6, isTarget: true },
+      ],
+    },
+    {
+      url: "glassai.dev/siteelev8/audit/joespizza/security",
+      siteName: "Glass AI — SiteElev8",
+      elements: [
+        { id: "logo3", label: "Glass AI — SiteElev8", type: "heading", x: 3, y: 2, w: 30 },
+        { id: "breadcrumb2", label: "Audits > joespizza.com > Security", type: "text", x: 3, y: 9, w: 40 },
+        { id: "title3", label: "Security Audit — joespizza.com", type: "heading", x: 3, y: 16, w: 45 },
+        { id: "sec-score", label: "Security Grade: D", type: "heading", x: 70, y: 16, w: 25 },
+        { id: "ssl-label", label: "SSL / HTTPS", type: "heading", x: 3, y: 26, w: 14 },
+        { id: "ssl1", label: "⚠️ SSL certificate expires in 12 days", type: "text", x: 3, y: 32, w: 45 },
+        { id: "ssl2", label: "❌ Mixed content — some assets loaded over HTTP", type: "text", x: 3, y: 38, w: 50 },
+        { id: "headers-label", label: "Security Headers", type: "heading", x: 3, y: 48, w: 18 },
+        { id: "hdr1", label: "❌ Missing Content-Security-Policy", type: "text", x: 3, y: 54, w: 40 },
+        { id: "hdr2", label: "❌ Missing X-Frame-Options", type: "text", x: 3, y: 60, w: 35 },
+        { id: "hdr3", label: "❌ No HSTS header — vulnerable to downgrade attacks", type: "text", x: 3, y: 66, w: 50 },
+        { id: "vuln-label", label: "Vulnerabilities", type: "heading", x: 3, y: 76, w: 15 },
+        { id: "vuln1", label: "⚠️ WordPress 5.4 — 3 known CVEs (update to 6.4+)", type: "text", x: 3, y: 82, w: 55 },
+        { id: "report-btn", label: "Generate Branded Report →", type: "button", x: 3, y: 92, w: 28, h: 6, isTarget: true },
+      ],
+    },
+    {
+      url: "glassai.dev/siteelev8/report/joespizza",
+      siteName: "Glass AI — SiteElev8",
+      elements: [
+        { id: "logo4", label: "Glass AI — SiteElev8", type: "heading", x: 3, y: 2, w: 30 },
+        { id: "title4", label: "📊 Branded Report Ready", type: "heading", x: 3, y: 14, w: 40 },
+        { id: "preview-label", label: "Report Preview — Your Agency Name + Client Branding", type: "text", x: 3, y: 22, w: 60 },
+        { id: "summary", label: "17 critical issues found • Est. $4,800/mo revenue at risk", type: "text", x: 3, y: 30, w: 60 },
+        { id: "report-card", label: "Joe's Pizza — Website Health Report", type: "card", x: 3, y: 38, w: 55, h: 22, sub: "Marketing Score: 28/100 | Security Grade: D" },
+        { id: "share-btn", label: "Share Report Link", type: "button", x: 3, y: 66, w: 20, h: 6 },
+        { id: "pdf-btn", label: "Download PDF", type: "button", x: 26, y: 66, w: 16, h: 6 },
+        { id: "next-label", label: "What's next?", type: "heading", x: 3, y: 78, w: 14 },
+        { id: "outreach-card", label: "🚀 One-Click Outreach — Send this report + pitch sequence to joespizza.com automatically", type: "search-result", x: 3, y: 84, w: 70, h: 12, isTarget: true, sub: "AI drafts a 3-step email sequence using audit findings as proof points" },
+      ],
+    },
+  ],
+  steps: [
+    { pageIndex: 0, targetId: "url-input", coachText: "Enter your prospect's website URL. We'll run a full marketing and security audit in under 60 seconds.", coachTip: "💡 Each audit generates a shareable, white-labeled report — perfect as a lead magnet.", actionLabel: "Type", confidence: 98 },
+    { pageIndex: 1, targetId: "security-tab", coachText: "Marketing audit found 17 issues with an estimated $4,800/mo in lost revenue. Now let's check the security side.", coachTip: "💡 The revenue impact numbers are calculated from industry benchmarks — real data, not guesses.", actionLabel: "Click", confidence: 97 },
+    { pageIndex: 2, targetId: "report-btn", coachText: "Security grade D — SSL expiring, missing headers, outdated WordPress. This is compelling evidence for a pitch. Generate the branded report.", coachTip: "💡 Reports are automatically branded with your agency logo, colors, and domain.", actionLabel: "Click", confidence: 96 },
+    { pageIndex: 3, targetId: "outreach-card", coachText: "Your branded report is ready to share! Now queue up a one-click outreach sequence — the AI drafts personalized emails using the audit findings as proof points.", coachTip: "💡 This is the full loop: Audit → Report → Outreach → Booking — all from one platform, replacing 4+ tools.", actionLabel: "Click", confidence: 99 },
+  ],
+};
+
 /* ── Export all scenarios ─────────────────────────────────── */
 
 export const scenarios: Scenario[] = [
@@ -506,4 +608,8 @@ export const scenarios: Scenario[] = [
   scenarioTSA,
   scenarioUnemployment,
   scenarioCancel,
+];
+
+export const agencyScenarios: Scenario[] = [
+  scenarioAgency,
 ];
