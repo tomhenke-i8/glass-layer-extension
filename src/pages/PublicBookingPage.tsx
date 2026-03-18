@@ -9,7 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
-import { Clock, CheckCircle, User, Building2, Mail, Phone, ChevronLeft, Loader2, Download } from "lucide-react";
+import { Clock, CheckCircle, User, Building2, Mail, Phone, ChevronLeft, Loader2, Download, Users } from "lucide-react";
 import { format, addDays, startOfDay, parse, setHours, setMinutes, isBefore, isAfter } from "date-fns";
 
 interface BookingPageData {
@@ -45,6 +45,7 @@ export default function PublicBookingPage() {
     phone: "",
     company: "",
     notes: "",
+    additionalAttendees: "",
   });
 
   useEffect(() => {
@@ -199,6 +200,13 @@ export default function PublicBookingPage() {
       const endTime = new Date(selectedTime.getTime() + pageData.duration_minutes * 60000);
       const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      // Parse additional attendees
+      const extraAttendees = formData.additionalAttendees
+        .split(/[,;\n]/)
+        .map(e => e.trim())
+        .filter(e => e.includes("@"));
+      const allAttendees = [formData.email, ...extraAttendees];
+
       fetch(`https://${projectId}.supabase.co/functions/v1/google-calendar-sync`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: anonKey },
@@ -206,10 +214,10 @@ export default function PublicBookingPage() {
           action: "create-event",
           user_id: pageData.user_id,
           summary: `Meeting with ${formData.name}${formData.company ? ` (${formData.company})` : ""}`,
-          description: `Booked via Glass AI\nEmail: ${formData.email}${formData.notes ? `\nNotes: ${formData.notes}` : ""}`,
+          description: `Booked via Glass AI\nEmail: ${formData.email}${extraAttendees.length ? `\nAdditional attendees: ${extraAttendees.join(", ")}` : ""}${formData.notes ? `\nNotes: ${formData.notes}` : ""}`,
           start_time: selectedTime.toISOString(),
           end_time: endTime.toISOString(),
-          attendees: [formData.email],
+          attendees: allAttendees,
         }),
       }).catch(() => { /* silent — calendar event is best-effort */ });
 
@@ -411,6 +419,17 @@ export default function PublicBookingPage() {
                   <div>
                     <Label htmlFor="company"><Building2 className="h-3 w-3 inline mr-1" />Company</Label>
                     <Input id="company" value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} />
+                  </div>
+                  <div>
+                    <Label htmlFor="additionalAttendees"><Users className="h-3 w-3 inline mr-1" />Additional Attendees</Label>
+                    <Textarea
+                      id="additionalAttendees"
+                      value={formData.additionalAttendees}
+                      onChange={(e) => setFormData({ ...formData, additionalAttendees: e.target.value })}
+                      rows={2}
+                      placeholder="colleague@company.com, teammate@company.com"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">Separate emails with commas. They'll receive a calendar invite.</p>
                   </div>
                   <div>
                     <Label htmlFor="notes">Notes</Label>
