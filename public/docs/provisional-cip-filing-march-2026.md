@@ -388,8 +388,34 @@ The undersigned inventor(s) declare that the above-described invention is origin
 | 66 | Cross-Platform Dual-AI Orchestration | 🟡 NEW — This CIP | Grok analysis (two-AI idea, 6.5–7/10 patentability) |
 | 67–69 | Behavioral Memory & Context | 🟡 NEW — This CIP | patentable-items-list Clusters 3 (items 3.1–3.4) |
 | 70 | Per-Contact Campaign Autonomy | 🟡 NEW — This CIP | patentable-items-list Cluster 5 (item 5.1) |
+| 71–76 | Cross-Agent Context Orchestration & AI-to-AI Discovery | 🟡 NEW — This CIP | March 2026 session — multi-project context sync |
 
 ### Items from Patentable List NOT Included (Reason)
+
+| Item | Reason |
+|------|--------|
+| 1.3 Category-Gated Permissions | Already covered as dependent claims in Parent Provisional |
+| 4.3 Consumer Task Library | Needs more research (⚪) — Google/Apple prior art risk |
+| 5.2 AI-Driven Email Warming Promotion | Folded into Claim 54 as dependent of the warming pool claim |
+| 3.3 Domain-Aware Task Profiles | Included as Claim 69 |
+| 3.4 Memory Expiration Lifecycle | Included as part of Claim 67 |
+
+### Estimated Patentability Scores (from Grok prior-art analysis)
+
+- Closed-Loop Micro-Business Monetization: **7.5–8/10** (no single system combines all elements)
+- Intelligence-to-Service Conversion: **7–8/10** (novel agent-driven fulfillment pipeline)
+- Vertical Expert-in-a-Box Kits: **6.5–7/10** (domain-specific instantiation is non-obvious)
+- Cross-Platform Dual-AI Orchestration: **6.5–7/10** (novel overlay + cross-AI context sharing)
+- Behavioral Context Graph: **6–7/10** (consumer-facing implementation may be novel)
+- Per-Contact Autonomy: **7/10** (no known email platform does per-contact autonomy modes)
+- Cross-Agent Context Orchestration: **7.5–8/10** (no known system combines passive build-session capture, AI-to-AI discovery, and cross-project change propagation across heterogeneous AI agents)
+
+### Next Steps
+
+1. Review with IP attorney for claim refinement
+2. File as CIP (if within 12-month window of Parent) or as new provisional
+3. Update patentable-items-list.md to mark all included items as 🟢 Filed
+4. Schedule June 2026 quarterly review for remaining ⚪ items
 
 | Item | Reason |
 |------|--------|
