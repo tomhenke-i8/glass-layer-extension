@@ -2,14 +2,18 @@ import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
 import { format } from "date-fns";
-import { Heart, Pill, CalendarIcon, BookOpen } from "lucide-react";
+import { Heart, Pill, CalendarIcon, ChevronRight } from "lucide-react";
 import { JourneyDisclaimer } from "./JourneyDisclaimer";
 
 const MOODS: Record<string, string> = {
   "😊": "Great", "🙂": "Good", "😐": "Okay", "😔": "Low", "😢": "Rough",
 };
 
-export function JourneyHome({ personId, personName }: { personId: string; personName: string }) {
+export function JourneyHome({ personId, personName, onNavigate }: {
+  personId: string;
+  personName: string;
+  onNavigate?: (tab: string) => void;
+}) {
   const today = format(new Date(), "yyyy-MM-dd");
 
   const { data: todayEntry } = useQuery({
@@ -64,12 +68,18 @@ export function JourneyHome({ personId, personName }: { personId: string; person
         </h2>
       </div>
 
-      {/* Today's Mood */}
-      <Card>
+      {/* Today's Mood — clickable */}
+      <Card
+        className="cursor-pointer hover:border-primary/30 transition-colors group"
+        onClick={() => onNavigate?.("journal")}
+      >
         <CardContent className="pt-5 pb-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Heart className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold text-sm text-foreground">Today's Check-in</h3>
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Heart className="h-4 w-4 text-primary" />
+              <h3 className="font-semibold text-sm text-foreground">Today's Check-in</h3>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
           </div>
           {todayEntry ? (
             <div className="flex items-center gap-3">
@@ -82,34 +92,46 @@ export function JourneyHome({ personId, personName }: { personId: string; person
               </div>
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">You haven't logged today yet. Go to <strong>Log Today</strong> to check in.</p>
+            <p className="text-sm text-muted-foreground">You haven't logged today yet. Tap here to check in.</p>
           )}
         </CardContent>
       </Card>
 
-      {/* Medications summary */}
-      <Card>
+      {/* Medications summary — clickable */}
+      <Card
+        className="cursor-pointer hover:border-primary/30 transition-colors group"
+        onClick={() => onNavigate?.("meds")}
+      >
         <CardContent className="pt-5 pb-4">
-          <div className="flex items-center gap-2 mb-3">
-            <Pill className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold text-sm text-foreground">Medications</h3>
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <Pill className="h-4 w-4 text-primary" />
+              <h3 className="font-semibold text-sm text-foreground">Medications</h3>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
           </div>
           {meds.length > 0 ? (
             <p className="text-sm text-muted-foreground">
-              Tracking <strong>{meds.length}</strong> medication{meds.length !== 1 ? "s" : ""}. Check the <strong>Meds</strong> tab for timers.
+              Tracking <strong>{meds.length}</strong> medication{meds.length !== 1 ? "s" : ""}. Tap to see timers.
             </p>
           ) : (
-            <p className="text-sm text-muted-foreground">No medications added yet.</p>
+            <p className="text-sm text-muted-foreground">No medications added yet. Tap to add one.</p>
           )}
         </CardContent>
       </Card>
 
-      {/* Upcoming appointments */}
-      <Card>
+      {/* Upcoming appointments — clickable */}
+      <Card
+        className="cursor-pointer hover:border-primary/30 transition-colors group"
+        onClick={() => onNavigate?.("appointments")}
+      >
         <CardContent className="pt-5 pb-4">
-          <div className="flex items-center gap-2 mb-3">
-            <CalendarIcon className="h-4 w-4 text-primary" />
-            <h3 className="font-semibold text-sm text-foreground">Upcoming</h3>
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center gap-2">
+              <CalendarIcon className="h-4 w-4 text-primary" />
+              <h3 className="font-semibold text-sm text-foreground">Upcoming</h3>
+            </div>
+            <ChevronRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
           </div>
           {appointments.length > 0 ? (
             <div className="space-y-2">
@@ -126,7 +148,7 @@ export function JourneyHome({ personId, personName }: { personId: string; person
               ))}
             </div>
           ) : (
-            <p className="text-sm text-muted-foreground">No upcoming appointments.</p>
+            <p className="text-sm text-muted-foreground">No upcoming appointments. Tap to schedule one.</p>
           )}
         </CardContent>
       </Card>
