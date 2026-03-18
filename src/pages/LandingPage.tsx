@@ -41,6 +41,9 @@ const LandingPage = () => {
         <ErrorBoundary><SecondBrain /></ErrorBoundary>
       </div>
       <ErrorBoundary><SocialProof /></ErrorBoundary>
+      <div id="team">
+        <ErrorBoundary><TeamSection /></ErrorBoundary>
+      </div>
       <div id="pricing">
         <ErrorBoundary><CTA /></ErrorBoundary>
       </div>

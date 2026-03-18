@@ -94,6 +94,31 @@ const PrivacyPolicyPage = () => {
               We implement industry-standard security measures including encryption in transit (TLS 1.3),
               encryption at rest, row-level security policies, and regular security audits.
             </p>
+
+            <h3 className="text-sm font-semibold text-foreground mt-4 mb-2">7.1 Credential & Token Storage</h3>
+            <p>
+              When you connect third-party services (e.g., Gmail, LinkedIn) through the Agent Credential Vault,
+              OAuth tokens are encrypted at rest using AES-256-GCM and stored in an isolated, access-controlled
+              database table. Tokens are never exposed to client-side code — all credential operations occur
+              server-side within secure edge functions. Access tokens are automatically refreshed server-side
+              and old tokens are overwritten upon renewal.
+            </p>
+
+            <h3 className="text-sm font-semibold text-foreground mt-4 mb-2">7.2 Session Management</h3>
+            <p>
+              Authentication sessions use industry-standard JWT tokens issued by our authentication provider.
+              Session tokens are stored in secure, HttpOnly cookies where supported, and in browser-managed
+              secure storage otherwise. Sessions expire after 1 hour of inactivity, with refresh tokens
+              enabling seamless re-authentication for up to 7 days. All session tokens are transmitted
+              exclusively over HTTPS (TLS 1.3).
+            </p>
+
+            <h3 className="text-sm font-semibold text-foreground mt-4 mb-2">7.3 Agent Action Audit Trail</h3>
+            <p>
+              Every action performed by the Glass AI agent on your behalf is logged in a tamper-evident
+              audit trail, including the action type, target, timestamp, and consent status. You can review
+              your complete action history in Settings → Agent Activity at any time.
+            </p>
           </section>
 
           <section>

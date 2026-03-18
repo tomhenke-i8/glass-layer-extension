@@ -222,7 +222,11 @@ const DownloadExtension = () => {
               transition={{ delay: 0.15 }}
               className="rounded-xl border border-border bg-card p-6"
             >
-              <h3 className="text-sm font-semibold text-foreground mb-4">Install in 5 steps</h3>
+              <div className="flex items-center gap-2 mb-1">
+                <h3 className="text-sm font-semibold text-foreground">Install in 5 steps</h3>
+                <span className="px-2 py-0.5 rounded-full bg-accent/10 text-accent text-[10px] font-medium">Chrome Web Store submission pending</span>
+              </div>
+              <p className="text-[11px] text-muted-foreground mb-4">One-click install coming soon. For now, manual setup takes ~2 minutes:</p>
               <ol className="space-y-3 text-sm">
                 <li className="flex gap-3">
                   <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">1</span>
