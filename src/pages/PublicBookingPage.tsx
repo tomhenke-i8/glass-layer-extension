@@ -86,6 +86,7 @@ export default function PublicBookingPage() {
     const dayStart = startOfDay(date);
     const dayEnd = addDays(dayStart, 1);
 
+    // Fetch existing bookings from database
     const { data } = await supabase
       .from("bookings")
       .select("scheduled_time, duration_minutes")
@@ -99,6 +100,40 @@ export default function PublicBookingPage() {
       return { start, end: new Date(start.getTime() + b.duration_minutes * 60000) };
     });
     setExistingBookings(busy);
+
+    // Also check Google Calendar conflicts
+    try {
+      const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
+      const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      const resp = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/google-calendar-sync`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: anonKey,
+          },
+          body: JSON.stringify({
+            action: "check-conflicts",
+            user_id: pageData.user_id,
+            time_min: dayStart.toISOString(),
+            time_max: dayEnd.toISOString(),
+          }),
+        },
+      );
+      const calData = await resp.json();
+      if (calData.busy_slots) {
+        setCalendarBusy(
+          calData.busy_slots.map((s: any) => ({
+            start: new Date(s.start),
+            end: new Date(s.end),
+          })),
+        );
+      }
+    } catch {
+      // Calendar check failed silently — still allow booking based on availability rules
+      setCalendarBusy([]);
+    }
   };
 
   const timeSlots = useMemo(() => {
