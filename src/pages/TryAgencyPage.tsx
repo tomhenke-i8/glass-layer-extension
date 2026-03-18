@@ -23,7 +23,7 @@ const comparisonRows = [
   { feature: "Social media scheduling",    us: true, ghl: true, cost: "Included" },
   { feature: "Reputation management",      us: "Planned", ghl: true, cost: "Included" },
   { feature: "Learning curve",             us: "Minutes", ghl: "Weeks–months", cost: "$500+ courses" },
-  { feature: "Starting price",             us: "$29/mo", ghl: "$97/mo", cost: "" },
+  { feature: "Starting price",             us: "$79/mo", ghl: "$97/mo", cost: "" },
 ];
 
 /* ─── agency workflow steps ─── */
@@ -101,14 +101,17 @@ export default function TryAgencyPage() {
               Run your entire agency<br />
               <span className="text-primary">without GoHighLevel</span>
             </h1>
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-8">
+            <p className="text-lg text-muted-foreground max-w-2xl mx-auto mb-4">
               Find prospects, audit their sites, send outreach, book meetings, build websites,
               and manage clients — all from one platform that actually makes sense.
+            </p>
+            <p className="text-xl font-semibold text-foreground mb-8">
+              Unlimited clients. One price. <span className="text-primary">$79/mo</span> — try it free for 14 days.
             </p>
             <div className="flex items-center justify-center gap-4 flex-wrap">
               <Button size="lg" className="gap-2" asChild>
                 <Link to="/auth">
-                  Start free <ArrowRight className="h-4 w-4" />
+                  Start your 14-day free trial <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
               <Button variant="outline" size="lg" className="gap-2" asChild>
@@ -285,9 +288,12 @@ export default function TryAgencyPage() {
             </div>
           ))}
           <div className="flex justify-between items-center px-4 py-3 rounded-lg bg-primary/10 border border-primary/20">
-            <span className="text-sm font-bold text-foreground">Glass AI — everything included</span>
-            <span className="text-sm font-bold text-primary">$29/mo</span>
+            <span className="text-sm font-bold text-foreground">Glass AI — unlimited clients, everything included</span>
+            <span className="text-sm font-bold text-primary">$79/mo</span>
           </div>
+          <p className="text-xs text-center text-muted-foreground pt-1">
+            14-day free trial. No credit card required to start.
+          </p>
         </div>
       </section>
 
@@ -353,13 +359,14 @@ export default function TryAgencyPage() {
           <h2 className="text-2xl font-bold text-foreground mb-3">
             Ready to simplify your agency?
           </h2>
-          <p className="text-muted-foreground mb-6 max-w-lg mx-auto">
-            No 6-week onboarding. No $500 course. Just sign up and start closing clients.
+          <p className="text-muted-foreground mb-2 max-w-lg mx-auto">
+            No 6-week onboarding. No $500 course. Unlimited clients, one price.
           </p>
+          <p className="text-lg font-semibold text-primary mb-6">$79/mo — 14 days free</p>
           <div className="flex items-center justify-center gap-4 flex-wrap">
             <Button size="lg" className="gap-2" asChild>
               <Link to="/auth">
-                Get started free <ArrowRight className="h-4 w-4" />
+                Start your free trial <ArrowRight className="h-4 w-4" />
               </Link>
             </Button>
             <Button variant="outline" size="lg" className="gap-2" asChild>
