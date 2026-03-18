@@ -140,10 +140,10 @@ const Hero = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.1 }}
             >
-              <span className="text-foreground">Kill your SaaS stack.</span>
+              <span className="text-foreground">We don't just chat.</span>
               <br />
-              <span className="text-foreground">Replace it with </span>
-              <span className="text-gradient-warm">one AI agent.</span>
+              <span className="text-foreground">We </span>
+              <span className="text-gradient-warm">do the work.</span>
             </motion.h1>
 
             <motion.p
