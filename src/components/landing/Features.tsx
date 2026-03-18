@@ -50,14 +50,14 @@ const Features = () => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
         >
-          <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">Why Glass AI</p>
+          <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">The Action-Engine</p>
           <h2 className="text-3xl md:text-5xl font-bold mb-4">
-            Agent power,
+            Your AI should pay for itself.
             <br />
-            <span className="text-gradient-warm">without the complexity.</span>
+            <span className="text-gradient-warm">Ours does.</span>
           </h2>
           <p className="text-muted-foreground text-lg max-w-xl mx-auto">
-            All the power of OpenClaw — running on your Mac, not a VPS. No GitHub repos, no API keys, no terminal commands.
+            Stop paying for software. Start leveraging an AI that acts — with full transparency, consent, and zero setup.
           </p>
         </motion.div>
 

@@ -43,12 +43,12 @@ const UseCases = () => (
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true }}
       >
-        <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">Real-world actions</p>
+        <p className="text-sm font-medium text-primary mb-3 tracking-wide uppercase">The Action-Engine at work</p>
         <h2 className="text-3xl md:text-5xl font-bold mb-4">
-          Things your agent <span className="text-gradient-warm">actually does.</span>
+          We're not automating tasks. <span className="text-gradient-warm">We're eliminating entire software categories.</span>
         </h2>
         <p className="text-muted-foreground text-lg max-w-2xl mx-auto">
-          Not demos. Not simulations. Real actions on real websites — with your approval every step of the way.
+          Real actions on real websites — with your consent every step of the way. No demos. No simulations.
         </p>
       </motion.div>
 

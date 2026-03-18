@@ -219,7 +219,7 @@ const Hero = () => {
             >
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-success/20 bg-success/5">
                 <span className="w-2 h-2 rounded-full bg-success animate-pulse" />
-                <span className="text-success font-medium">Replaces 6+ tools</span>
+                <span className="text-success font-medium">Kills 6+ subscriptions</span>
               </span>
               <span className="flex items-center gap-2 px-3 py-1.5 rounded-full border border-primary/20 bg-primary/5">
                 <span className="w-2 h-2 rounded-full bg-primary" />
