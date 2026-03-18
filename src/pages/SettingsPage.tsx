@@ -15,6 +15,7 @@ import CapturedValuesSection from "@/components/settings/CapturedValuesSection";
 import ConnectorWizards from "@/components/settings/ConnectorWizards";
 import EmailConnectionManager from "@/components/settings/EmailConnectionManager";
 import { AgentCredentialManager } from "@/components/settings/AgentCredentialManager";
+import ClientBrandingManager from "@/components/settings/ClientBrandingManager";
 import { Link } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { useUserPreferences } from "@/hooks/useUserPreferences";
