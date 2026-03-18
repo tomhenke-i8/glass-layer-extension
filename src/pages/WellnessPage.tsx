@@ -19,7 +19,7 @@ import {
   Heart, Pill, BookOpen, Plus, X, Clock, Trash2,
   CalendarIcon, ChevronDown, ChevronUp, ArrowLeft,
   CalendarClock, History, Users, Shield, Info,
-  Home, Share2, FileText, Bot, CalendarHeart
+  Home, Share2, FileText, Bot, CalendarHeart, Stethoscope
 } from "lucide-react";
 import { WellnessBodyMap } from "@/components/wellness/WellnessBodyMap";
 import { JourneyDisclaimer } from "@/components/wellness/JourneyDisclaimer";
@@ -29,6 +29,7 @@ import { JourneyFamilyUpdates } from "@/components/wellness/JourneyFamilyUpdates
 import { JourneySupportCalendar } from "@/components/wellness/JourneySupportCalendar";
 import { JourneyLabsRecords } from "@/components/wellness/JourneyLabsRecords";
 import { JourneyCompanionChat } from "@/components/wellness/JourneyCompanionChat";
+import { JourneyDoctorVisit } from "@/components/wellness/JourneyDoctorVisit";
 import { Link } from "react-router-dom";
 import ActivationPrompt from "@/components/ActivationPrompt";
 
@@ -52,6 +53,7 @@ const TABS = [
   { id: "home", icon: Home, label: "Home" },
   { id: "journal", icon: BookOpen, label: "Log" },
   { id: "meds", icon: Pill, label: "Meds" },
+  { id: "doctor", icon: Stethoscope, label: "Doctor" },
   { id: "appointments", icon: CalendarIcon, label: "Appts" },
   { id: "updates", icon: Share2, label: "Updates" },
   { id: "calendar", icon: CalendarHeart, label: "Support" },
@@ -968,6 +970,7 @@ export default function WellnessPage() {
         {activeTab === "home" && <JourneyHome personId={personId} personName={personName} />}
         {activeTab === "journal" && <JournalTab personId={personId} userId={user.id} />}
         {activeTab === "meds" && <MedsTab personId={personId} personName={personName} userId={user.id} />}
+        {activeTab === "doctor" && <JourneyDoctorVisit personId={personId} userId={user.id} />}
         {activeTab === "appointments" && <JourneyAppointments personId={personId} userId={user.id} />}
         {activeTab === "updates" && <JourneyFamilyUpdates personId={personId} userId={user.id} />}
         {activeTab === "calendar" && <JourneySupportCalendar personId={personId} userId={user.id} />}
