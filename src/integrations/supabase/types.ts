@@ -3742,6 +3742,148 @@ export type Database = {
         }
         Relationships: []
       }
+      wellness_dose_logs: {
+        Row: {
+          created_at: string
+          id: string
+          logged_by: string
+          medication_id: string
+          person_id: string
+          taken_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          logged_by?: string
+          medication_id: string
+          person_id: string
+          taken_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          logged_by?: string
+          medication_id?: string
+          person_id?: string
+          taken_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_dose_logs_medication_id_fkey"
+            columns: ["medication_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_medications"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "wellness_dose_logs_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_journal_entries: {
+        Row: {
+          body: string | null
+          body_parts: string[] | null
+          created_at: string
+          id: string
+          modifiers: string[] | null
+          mood: string
+          person_id: string
+          user_id: string
+        }
+        Insert: {
+          body?: string | null
+          body_parts?: string[] | null
+          created_at?: string
+          id?: string
+          modifiers?: string[] | null
+          mood: string
+          person_id: string
+          user_id: string
+        }
+        Update: {
+          body?: string | null
+          body_parts?: string[] | null
+          created_at?: string
+          id?: string
+          modifiers?: string[] | null
+          mood?: string
+          person_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_journal_entries_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_medications: {
+        Row: {
+          created_at: string
+          hours_between_doses: number
+          id: string
+          name: string
+          person_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          hours_between_doses?: number
+          id?: string
+          name: string
+          person_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          hours_between_doses?: number
+          id?: string
+          name?: string
+          person_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_medications_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_people: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       widget_analytics: {
         Row: {
           created_at: string

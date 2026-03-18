@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Link } from "react-router-dom";
 import {
   Mail, Calendar, Share2, FileBarChart, Building2, Briefcase,
-  Globe, ExternalLink, Rocket, Clock, CheckCircle2, Construction
+  Globe, ExternalLink, Rocket, Clock, CheckCircle2, Construction, Heart
 } from "lucide-react";
 
 type WedgeStatus = "live" | "building" | "planned";
@@ -102,6 +102,19 @@ const WEDGE_PRODUCTS: WedgeProduct[] = [
     progress: 0,
     notes: "Kanban pipeline live. Not leading with CRM — it's the pull-through.",
     keyDiff: "CRM populates itself from your agent activity",
+  },
+  {
+    id: "wellness",
+    title: "Health Tracker",
+    slug: "/try/wellness",
+    route: "/try/wellness",
+    icon: Heart,
+    status: "live",
+    competitor: "Medisafe / CareZone",
+    savingsRange: "Free → community entry",
+    progress: 100,
+    notes: "Med tracking, journal, body map, dose countdown. Cancer survivor community wedge.",
+    keyDiff: "Simple wellness tracker as ecosystem entry point",
   },
   {
     id: "website",
