@@ -500,7 +500,7 @@ export default function DemoPage() {
       <div className="h-1 bg-muted">
         <motion.div
           className="h-full bg-primary"
-          animate={{ width: `${((current + 1) / slides.length) * 100}%` }}
+          animate={{ width: `${((current + 1) / activeSlides.length) * 100}%` }}
           transition={{ duration: 0.3 }}
         />
       </div>
