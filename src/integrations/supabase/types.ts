@@ -3742,6 +3742,103 @@ export type Database = {
         }
         Relationships: []
       }
+      wellness_appointments: {
+        Row: {
+          appointment_type: string
+          created_at: string
+          id: string
+          location: string | null
+          notes: string | null
+          person_id: string
+          reminder_sent: boolean | null
+          scheduled_at: string
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          appointment_type?: string
+          created_at?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          person_id: string
+          reminder_sent?: boolean | null
+          scheduled_at: string
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          appointment_type?: string
+          created_at?: string
+          id?: string
+          location?: string | null
+          notes?: string | null
+          person_id?: string
+          reminder_sent?: boolean | null
+          scheduled_at?: string
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_appointments_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_contacts: {
+        Row: {
+          created_at: string
+          email: string | null
+          id: string
+          name: string
+          notes: string | null
+          organization: string | null
+          person_id: string
+          phone: string | null
+          role: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name: string
+          notes?: string | null
+          organization?: string | null
+          person_id: string
+          phone?: string | null
+          role?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          email?: string | null
+          id?: string
+          name?: string
+          notes?: string | null
+          organization?: string | null
+          person_id?: string
+          phone?: string | null
+          role?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_contacts_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wellness_dose_logs: {
         Row: {
           created_at: string
@@ -3780,6 +3877,91 @@ export type Database = {
           },
           {
             foreignKeyName: "wellness_dose_logs_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_family_comments: {
+        Row: {
+          author_email: string | null
+          author_name: string
+          body: string
+          created_at: string
+          id: string
+          update_id: string
+        }
+        Insert: {
+          author_email?: string | null
+          author_name: string
+          body: string
+          created_at?: string
+          id?: string
+          update_id: string
+        }
+        Update: {
+          author_email?: string | null
+          author_name?: string
+          body?: string
+          created_at?: string
+          id?: string
+          update_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_family_comments_update_id_fkey"
+            columns: ["update_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_family_updates"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      wellness_family_updates: {
+        Row: {
+          body: string
+          body_snapshot: Json | null
+          created_at: string
+          id: string
+          mood: string | null
+          person_id: string
+          share_token: string | null
+          title: string | null
+          updated_at: string
+          user_id: string
+          visibility: string
+        }
+        Insert: {
+          body: string
+          body_snapshot?: Json | null
+          created_at?: string
+          id?: string
+          mood?: string | null
+          person_id: string
+          share_token?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id: string
+          visibility?: string
+        }
+        Update: {
+          body?: string
+          body_snapshot?: Json | null
+          created_at?: string
+          id?: string
+          mood?: string | null
+          person_id?: string
+          share_token?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+          visibility?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_family_updates_person_id_fkey"
             columns: ["person_id"]
             isOneToOne: false
             referencedRelation: "wellness_people"
@@ -3828,6 +4010,53 @@ export type Database = {
           },
         ]
       }
+      wellness_labs_uploads: {
+        Row: {
+          created_at: string
+          description: string | null
+          file_name: string
+          file_type: string | null
+          file_url: string
+          id: string
+          key_values: Json | null
+          lab_date: string | null
+          person_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description?: string | null
+          file_name: string
+          file_type?: string | null
+          file_url: string
+          id?: string
+          key_values?: Json | null
+          lab_date?: string | null
+          person_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string | null
+          file_name?: string
+          file_type?: string | null
+          file_url?: string
+          id?: string
+          key_values?: Json | null
+          lab_date?: string | null
+          person_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_labs_uploads_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       wellness_medications: {
         Row: {
           created_at: string
@@ -3867,22 +4096,81 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          journey_type: string | null
           name: string
+          share_token: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
           id?: string
+          journey_type?: string | null
           name: string
+          share_token?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
           id?: string
+          journey_type?: string | null
           name?: string
+          share_token?: string | null
           user_id?: string
         }
         Relationships: []
+      }
+      wellness_support_calendar: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          notes: string | null
+          person_id: string
+          scheduled_date: string
+          share_token: string | null
+          status: string
+          supporter_email: string | null
+          supporter_name: string
+          supporter_phone: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          notes?: string | null
+          person_id: string
+          scheduled_date: string
+          share_token?: string | null
+          status?: string
+          supporter_email?: string | null
+          supporter_name: string
+          supporter_phone?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          notes?: string | null
+          person_id?: string
+          scheduled_date?: string
+          share_token?: string | null
+          status?: string
+          supporter_email?: string | null
+          supporter_name?: string
+          supporter_phone?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "wellness_support_calendar_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "wellness_people"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       widget_analytics: {
         Row: {
