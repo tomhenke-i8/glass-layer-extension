@@ -23,6 +23,7 @@ import {
   FileSearch,
   Mail,
   Calendar,
+  TrendingUp,
 } from "lucide-react";
 
 interface DemoSlide {
