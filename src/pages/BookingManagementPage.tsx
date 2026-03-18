@@ -63,6 +63,7 @@ const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", 
 export default function BookingManagementPage() {
   usePageTitle("Scheduling");
   const { user } = useAuth();
+  const { status: calStatus, startConnect: connectCalendar, disconnect: disconnectCalendar } = useGoogleCalendar();
   const [pages, setPages] = useState<BookingPage[]>([]);
   const [bookings, setBookings] = useState<Booking[]>([]);
   const [recordings, setRecordings] = useState<MeetingRecording[]>([]);
