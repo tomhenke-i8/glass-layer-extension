@@ -13,7 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { toast } from "sonner";
-import { Plus, Calendar, Clock, ExternalLink, Copy, Code, Video, FileText, Send, CheckCircle, XCircle, Loader2 } from "lucide-react";
+import { Plus, Calendar, Clock, ExternalLink, Copy, Code, Video, FileText, Send, CheckCircle, XCircle, Loader2, Unlink } from "lucide-react";
+import { useGoogleCalendar } from "@/hooks/useGoogleCalendar";
 import { format } from "date-fns";
 
 interface BookingPage {
