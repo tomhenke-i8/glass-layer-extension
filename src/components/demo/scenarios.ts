@@ -591,12 +591,29 @@ const scenarioAgency: Scenario = {
         { id: "outreach-card", label: "🚀 One-Click Outreach — Send this report + pitch sequence to joespizza.com automatically", type: "search-result", x: 3, y: 84, w: 70, h: 12, isTarget: true, sub: "AI drafts a 3-step email sequence using audit findings as proof points" },
       ],
     },
+    {
+      url: "glassai.dev/client/joespizza",
+      siteName: "Glass AI — Client Site Builder",
+      elements: [
+        { id: "logo5", label: "Glass AI — Client Sites", type: "heading", x: 3, y: 2, w: 30 },
+        { id: "breadcrumb3", label: "Clients > Joe's Pizza > Live Site", type: "text", x: 3, y: 9, w: 40 },
+        { id: "title5", label: "🌐 Client Website — Live in One Click", type: "heading", x: 3, y: 16, w: 55 },
+        { id: "site-url", label: "joespizza.glassai.dev", type: "text", x: 3, y: 24, w: 30 },
+        { id: "status-badge", label: "✅ Live", type: "text", x: 36, y: 24, w: 8 },
+        { id: "preview-card", label: "Joe's Pizza — Fresh Pies, Fast Delivery", type: "card", x: 3, y: 32, w: 60, h: 28, sub: "Mobile-responsive • SEO-optimized • Built from audit data" },
+        { id: "branding-note", label: "Auto-branded: Colors, logo, and content pulled from joespizza.com", type: "text", x: 3, y: 64, w: 60 },
+        { id: "edit-btn", label: "Edit Site", type: "button", x: 3, y: 74, w: 14, h: 6 },
+        { id: "domain-btn", label: "Connect Custom Domain", type: "button", x: 20, y: 74, w: 24, h: 6 },
+        { id: "launch-btn", label: "🚀 Deploy & Send Outreach", type: "button", x: 3, y: 86, w: 28, h: 8, isTarget: true },
+      ],
+    },
   ],
   steps: [
     { pageIndex: 0, targetId: "url-input", coachText: "Enter your prospect's website URL. We'll run a full marketing and security audit in under 60 seconds.", coachTip: "💡 Each audit generates a shareable, white-labeled report — perfect as a lead magnet.", actionLabel: "Type", confidence: 98 },
     { pageIndex: 1, targetId: "security-tab", coachText: "Marketing audit found 17 issues with an estimated $4,800/mo in lost revenue. Now let's check the security side.", coachTip: "💡 The revenue impact numbers are calculated from industry benchmarks — real data, not guesses.", actionLabel: "Click", confidence: 97 },
     { pageIndex: 2, targetId: "report-btn", coachText: "Security grade D — SSL expiring, missing headers, outdated WordPress. This is compelling evidence for a pitch. Generate the branded report.", coachTip: "💡 Reports are automatically branded with your agency logo, colors, and domain.", actionLabel: "Click", confidence: 96 },
     { pageIndex: 3, targetId: "outreach-card", coachText: "Your branded report is ready to share! Now queue up a one-click outreach sequence — the AI drafts personalized emails using the audit findings as proof points.", coachTip: "💡 This is the full loop: Audit → Report → Outreach → Booking — all from one platform, replacing 4+ tools.", actionLabel: "Click", confidence: 99 },
+    { pageIndex: 4, targetId: "launch-btn", coachText: "Here's the magic — a fully branded client website, live at joespizza.glassai.dev, built automatically from the audit data. One click to deploy and start outreach.", coachTip: "💡 No other platform does this. Audit → Report → Live Website → Outreach — all in one flow, one price.", actionLabel: "Click", confidence: 99 },
   ],
 };
 
