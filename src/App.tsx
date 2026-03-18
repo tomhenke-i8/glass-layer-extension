@@ -63,6 +63,7 @@ import SocialCopilotPage from "@/pages/SocialCopilotPage";
 import MetricsPage from "@/pages/MetricsPage";
 import ReviewSessionsPage from "@/pages/ReviewSessionsPage";
 import ProjectsPage from "@/pages/ProjectsPage";
+import TryOutreachPage from "@/pages/TryOutreachPage";
 
 const queryClient = new QueryClient();
 
