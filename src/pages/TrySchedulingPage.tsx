@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 
 /* ─── comparison table ─── */
 const comparisonRows = [
-  { feature: "Booking pages",            us: true,  calendly: "Free (1 type)",    calcom: true },
+  { feature: "Booking pages",            us: "Unlimited",  calendly: "1 (free) / more at $8+/mo",    calcom: true },
   { feature: "Google Calendar sync",     us: true,  calendly: true,                calcom: true },
   { feature: "Conflict detection",       us: true,  calendly: true,                calcom: true },
   { feature: ".ics downloads",           us: true,  calendly: true,                calcom: true },
