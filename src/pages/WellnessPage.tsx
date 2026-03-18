@@ -53,6 +53,7 @@ const TABS = [
   { id: "home", icon: Home, label: "Home" },
   { id: "journal", icon: BookOpen, label: "Log" },
   { id: "meds", icon: Pill, label: "Meds" },
+  { id: "doctor", icon: Stethoscope, label: "Doctor" },
   { id: "appointments", icon: CalendarIcon, label: "Appts" },
   { id: "updates", icon: Share2, label: "Updates" },
   { id: "calendar", icon: CalendarHeart, label: "Support" },
