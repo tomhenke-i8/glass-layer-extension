@@ -5,7 +5,7 @@ import { Progress } from "@/components/ui/progress";
 import { Link } from "react-router-dom";
 import {
   Mail, Calendar, Share2, FileBarChart, Building2, Briefcase,
-  Globe, ExternalLink, Rocket, Clock, CheckCircle2, Construction
+  Globe, ExternalLink, Rocket, Clock, CheckCircle2, Construction, Heart
 } from "lucide-react";
 
 type WedgeStatus = "live" | "building" | "planned";
