@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 
 /* ─── comparison table ─── */
 const comparisonRows = [
-  { feature: "Booking pages",            us: true,  calendly: "Free (1 type)",    calcom: true },
+  { feature: "Booking pages",            us: "Unlimited",  calendly: "1 (free) / more at $8+/mo",    calcom: true },
   { feature: "Google Calendar sync",     us: true,  calendly: true,                calcom: true },
   { feature: "Conflict detection",       us: true,  calendly: true,                calcom: true },
   { feature: ".ics downloads",           us: true,  calendly: true,                calcom: true },
@@ -28,8 +28,8 @@ const comparisonRows = [
 const features = [
   {
     icon: Calendar,
-    title: "One-click booking pages",
-    desc: "Shareable scheduling links with availability rules, buffer times, and custom durations. Live in under 60 seconds.",
+    title: "Unlimited booking pages",
+    desc: "Create as many event types as you need — different durations, names, availability rules. No limits, no tiers, no per-seat pricing.",
   },
   {
     icon: Shield,
@@ -223,7 +223,7 @@ const TrySchedulingPage = () => {
                       ) : row.us === false ? (
                         <span className="text-xs text-green-500 font-medium">No extra cost</span>
                       ) : (
-                        <span className="text-xs text-muted-foreground">{String(row.us)}</span>
+                        <span className="text-xs text-green-500 font-semibold">{String(row.us)}</span>
                       )}
                     </td>
                     <td className="py-3 px-4 text-center">
