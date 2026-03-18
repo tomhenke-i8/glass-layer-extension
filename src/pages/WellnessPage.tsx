@@ -848,7 +848,7 @@ function BottomNav({ active, onChange }: { active: TabId; onChange: (tab: TabId)
               );
             })}
           </div>
-        </ScrollArea>
+        </div>
       </div>
     </nav>
   );
