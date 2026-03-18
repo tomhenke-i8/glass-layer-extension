@@ -136,6 +136,10 @@ export default function PublicBookingPage() {
     }
   };
 
+  const allBusySlots = useMemo(() => {
+    return [...existingBookings, ...calendarBusy];
+  }, [existingBookings, calendarBusy]);
+
   const timeSlots = useMemo(() => {
     if (!selectedDate || !pageData) return [];
     const dayOfWeek = selectedDate.getDay();
@@ -153,7 +157,7 @@ export default function PublicBookingPage() {
       while (isBefore(current, end)) {
         if (isAfter(current, new Date())) {
           const slotEnd = new Date(current.getTime() + pageData.duration_minutes * 60000);
-          const isConflict = existingBookings.some(busy =>
+          const isConflict = allBusySlots.some(busy =>
             (isAfter(current, busy.start) && isBefore(current, busy.end)) ||
             (isAfter(slotEnd, busy.start) && isBefore(slotEnd, busy.end)) ||
             (isBefore(current, busy.start) && isAfter(slotEnd, busy.end)) ||
@@ -165,7 +169,7 @@ export default function PublicBookingPage() {
       }
     });
     return slots;
-  }, [selectedDate, pageData, availability, existingBookings]);
+  }, [selectedDate, pageData, availability, allBusySlots]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
