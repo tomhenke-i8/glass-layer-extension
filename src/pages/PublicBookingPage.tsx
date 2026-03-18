@@ -34,6 +34,7 @@ export default function PublicBookingPage() {
   const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
   const [selectedTime, setSelectedTime] = useState<Date | null>(null);
   const [existingBookings, setExistingBookings] = useState<{ start: Date; end: Date }[]>([]);
+  const [calendarBusy, setCalendarBusy] = useState<{ start: Date; end: Date }[]>([]);
   const [step, setStep] = useState<"date" | "time" | "details" | "confirmed">("date");
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
