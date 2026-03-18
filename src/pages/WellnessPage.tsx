@@ -29,6 +29,7 @@ import { JourneyFamilyUpdates } from "@/components/wellness/JourneyFamilyUpdates
 import { JourneySupportCalendar } from "@/components/wellness/JourneySupportCalendar";
 import { JourneyLabsRecords } from "@/components/wellness/JourneyLabsRecords";
 import { JourneyCompanionChat } from "@/components/wellness/JourneyCompanionChat";
+import { JourneyDoctorVisit } from "@/components/wellness/JourneyDoctorVisit";
 import { Link } from "react-router-dom";
 import ActivationPrompt from "@/components/ActivationPrompt";
 
