@@ -98,6 +98,42 @@ const DownloadExtension = () => {
             <p className="text-muted-foreground">Choose your platform below.</p>
           </motion.div>
 
+          {/* ─── Mobile Detection ─── */}
+          {/Mobi|Android|iPhone|iPad/i.test(navigator.userAgent) && (
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mb-8 p-5 rounded-xl border border-primary/30 bg-primary/5 text-center"
+            >
+              <Smartphone className="h-8 w-8 text-primary mx-auto mb-3" />
+              <h2 className="text-base font-semibold text-foreground mb-2">Use Glass AI on Mobile</h2>
+              <p className="text-sm text-muted-foreground mb-4">
+                Install Glass AI as an app directly from your browser — no app store needed.
+              </p>
+              <div className="space-y-2 text-sm text-muted-foreground text-left max-w-xs mx-auto">
+                {/iPhone|iPad/i.test(navigator.userAgent) ? (
+                  <>
+                    <p>1. Tap the <strong className="text-foreground">Share</strong> button (↑) in Safari</p>
+                    <p>2. Scroll down and tap <strong className="text-foreground">Add to Home Screen</strong></p>
+                    <p>3. Tap <strong className="text-foreground">Add</strong> — done! 🎉</p>
+                  </>
+                ) : (
+                  <>
+                    <p>1. Tap the <strong className="text-foreground">⋮ menu</strong> in your browser</p>
+                    <p>2. Tap <strong className="text-foreground">Install app</strong> or <strong className="text-foreground">Add to Home Screen</strong></p>
+                    <p>3. Confirm — done! 🎉</p>
+                  </>
+                )}
+              </div>
+              <a
+                href="/"
+                className="inline-block mt-4 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm"
+              >
+                Open Glass AI →
+              </a>
+            </motion.div>
+          )}
+
           {/* ─── Desktop Downloads ─── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
