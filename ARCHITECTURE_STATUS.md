@@ -183,7 +183,7 @@ See `supabase/functions/` directory. Key clusters:
 | **Glass AI Tools** (tools.glassai.dev) | Task DevShop | Stateless iframe tools, postMessage bridge |
 | **Virtual Team Builder** (VTB) | Execution Hands | Email/SMS/Voice via VTB_API_KEY |
 | **SiteElev8** | Website Audit Tool | Stateless task, results → task_outputs |
-| **Memory Weaver** (CelebrateYou) | Tribute/Memory Book | Complex task served by Glass AI |
+| **Greatest Gift** (greatestgift.glassai.dev) | Tribute/Memory Book | Complex task served by Glass AI |
 
 ---
 
