@@ -200,6 +200,13 @@ export default function PublicBookingPage() {
       const endTime = new Date(selectedTime.getTime() + pageData.duration_minutes * 60000);
       const projectId = import.meta.env.VITE_SUPABASE_PROJECT_ID;
       const anonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+      // Parse additional attendees
+      const extraAttendees = formData.additionalAttendees
+        .split(/[,;\n]/)
+        .map(e => e.trim())
+        .filter(e => e.includes("@"));
+      const allAttendees = [formData.email, ...extraAttendees];
+
       fetch(`https://${projectId}.supabase.co/functions/v1/google-calendar-sync`, {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: anonKey },
@@ -207,10 +214,10 @@ export default function PublicBookingPage() {
           action: "create-event",
           user_id: pageData.user_id,
           summary: `Meeting with ${formData.name}${formData.company ? ` (${formData.company})` : ""}`,
-          description: `Booked via Glass AI\nEmail: ${formData.email}${formData.notes ? `\nNotes: ${formData.notes}` : ""}`,
+          description: `Booked via Glass AI\nEmail: ${formData.email}${extraAttendees.length ? `\nAdditional attendees: ${extraAttendees.join(", ")}` : ""}${formData.notes ? `\nNotes: ${formData.notes}` : ""}`,
           start_time: selectedTime.toISOString(),
           end_time: endTime.toISOString(),
-          attendees: [formData.email],
+          attendees: allAttendees,
         }),
       }).catch(() => { /* silent — calendar event is best-effort */ });
 
