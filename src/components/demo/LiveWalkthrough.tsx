@@ -399,7 +399,15 @@ export default function LiveWalkthrough({ flow }: { flow?: string }) {
     return () => clearTimeout(clickTimer);
   }, [phase, currentStep, clicking, showCoach, scenario]);
 
+  // Auto-start if only one scenario (agency flow)
+  useEffect(() => {
+    if (!scenario && activeScenarios.length === 1) {
+      startScenario(activeScenarios[0]);
+    }
+  }, [scenario, activeScenarios, startScenario]);
+
   if (!scenario) {
+    if (activeScenarios.length === 1) return null; // will auto-start
     // Scenario picker
     return (
       <div className="w-full max-w-4xl mx-auto">
