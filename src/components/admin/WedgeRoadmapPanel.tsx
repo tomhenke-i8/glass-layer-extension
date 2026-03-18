@@ -105,9 +105,9 @@ const WEDGE_PRODUCTS: WedgeProduct[] = [
   },
   {
     id: "wellness",
-    title: "Health Tracker",
-    slug: "/try/wellness",
-    route: "/try/wellness",
+    title: "Journey Companion",
+    slug: "/journey-companion",
+    route: "/journey-companion",
     icon: Heart,
     status: "live",
     competitor: "Medisafe / CareZone",

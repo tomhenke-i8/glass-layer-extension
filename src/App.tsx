@@ -101,6 +101,7 @@ const App = () => (
               <Route path="/try/outreach" element={<TryOutreachPage />} />
               <Route path="/try/agency" element={<TryAgencyPage />} />
               <Route path="/try/wellness" element={<WellnessPage />} />
+              <Route path="/journey-companion" element={<WellnessPage />} />
               <Route path="/try/scheduling" element={<TrySchedulingPage />} />
               <Route path="/migrate/instantly" element={<MigrateFromInstantlyPage />} />
               <Route path="/migrate/ghl" element={<MigrateFromGHLPage />} />
