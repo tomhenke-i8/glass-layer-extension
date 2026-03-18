@@ -271,6 +271,21 @@ function PersonaSwitcher() {
 export default function SettingsPage() {
   const { preferences, savePreferences } = useUserPreferences();
   usePageTitle("Settings");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { handleCallback: handleCalendarCallback } = useGoogleCalendar();
+  const calendarCallbackProcessed = useRef(false);
+
+  // Handle Google Calendar OAuth callback
+  useEffect(() => {
+    const code = searchParams.get("code");
+    const isCalendarCallback = searchParams.get("calendar_callback");
+    if (code && isCalendarCallback && !calendarCallbackProcessed.current) {
+      calendarCallbackProcessed.current = true;
+      handleCalendarCallback(code).then(() => {
+        setSearchParams({}, { replace: true });
+      });
+    }
+  }, [searchParams, handleCalendarCallback, setSearchParams]);
   const [aiStyle, setAiStyle] = useState<AiStyle>("concise");
   const [privacyTier, setPrivacyTier] = useState<PrivacyTier>("encrypted");
   const [reportTime, setReportTime] = useState("18:00");
