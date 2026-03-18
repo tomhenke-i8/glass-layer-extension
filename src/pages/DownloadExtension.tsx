@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { motion } from "framer-motion";
-import { Download, Chrome, ArrowLeft, Monitor, Apple, CheckCircle, RefreshCw } from "lucide-react";
+import { Download, Chrome, ArrowLeft, Monitor, Apple, CheckCircle, RefreshCw, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import JSZip from "jszip";
