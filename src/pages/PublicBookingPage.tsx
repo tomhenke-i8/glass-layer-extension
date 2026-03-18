@@ -421,6 +421,17 @@ export default function PublicBookingPage() {
                     <Input id="company" value={formData.company} onChange={(e) => setFormData({ ...formData, company: e.target.value })} />
                   </div>
                   <div>
+                    <Label htmlFor="additionalAttendees"><Users className="h-3 w-3 inline mr-1" />Additional Attendees</Label>
+                    <Textarea
+                      id="additionalAttendees"
+                      value={formData.additionalAttendees}
+                      onChange={(e) => setFormData({ ...formData, additionalAttendees: e.target.value })}
+                      rows={2}
+                      placeholder="colleague@company.com, teammate@company.com"
+                    />
+                    <p className="text-xs text-muted-foreground mt-1">Separate emails with commas. They'll receive a calendar invite.</p>
+                  </div>
+                  <div>
                     <Label htmlFor="notes">Notes</Label>
                     <Textarea id="notes" value={formData.notes} onChange={(e) => setFormData({ ...formData, notes: e.target.value })} rows={2} />
                   </div>
