@@ -1,5 +1,61 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 
+// ─── Intent Extraction (shared with chat function) ──────────────────
+function looksAmbiguous(text: string): boolean {
+  if (text.length < 20) return false;
+  const AMBIGUITY_SIGNALS = [
+    /\b(um|uh|like|you know|i mean|basically|actually|so yeah)\b/i,
+    /\b(i think|maybe|i guess|i don't know|not sure|kind of|sort of)\b/i,
+    /\.{3,}/,
+    /\b(wrong word|i meant|no wait|let me rephrase)\b/i,
+    /[^.!?]\s*$/,
+  ];
+  let score = 0;
+  for (const p of AMBIGUITY_SIGNALS) { if (p.test(text)) score++; }
+  const words = text.split(/\s+/).length;
+  const sentences = text.split(/[.!?]+/).filter(s => s.trim()).length;
+  if (words > 30 && sentences <= 1) score += 2;
+  if (words > 50 && sentences <= 2) score += 1;
+  return score >= 2;
+}
+
+async function extractGoalIntent(goal: string, apiKey: string): Promise<string> {
+  if (!looksAmbiguous(goal)) return goal;
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 3000);
+    console.log("Plan-steps: intent extraction triggered for ambiguous goal");
+    const resp = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "google/gemini-2.5-flash-lite",
+        messages: [
+          { role: "system", content: "You are an intent clarifier. Given an ambiguous user goal (possibly voice-transcribed), return ONLY the single clearest, most actionable version of what they want to accomplish. One sentence. No JSON, no explanation." },
+          { role: "user", content: goal },
+        ],
+        temperature: 0.1,
+        max_tokens: 150,
+      }),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    if (!resp.ok) return goal;
+    const data = await resp.json();
+    const clarified = data.choices?.[0]?.message?.content?.trim();
+    if (clarified && clarified.length > 5) {
+      console.log("Goal clarified:", clarified);
+      return clarified;
+    }
+    return goal;
+  } catch {
+    console.log("Goal intent extraction skipped (timeout/error)");
+    return goal;
+  }
+}
+
+// ─── Original imports (serve already imported above) ─────────────────
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers":
@@ -332,8 +388,9 @@ ${customText}
 Parse into structured guidance steps as JSON.`;
 
     } else if (mode === "coach") {
-      // ── Coach mode — NOW ENRICHED with Perplexity ──────────────
-      const { goal } = body;
+      // ── Coach mode — NOW ENRICHED with Perplexity + Intent Extraction ──
+      const rawGoal = body.goal;
+      const goal = await extractGoalIntent(rawGoal, LOVABLE_API_KEY);
 
       // Fetch real-time context from Perplexity (non-blocking, 5s timeout)
       const webContext = await fetchWebContext(goal, "", "");
@@ -360,7 +417,8 @@ Return valid JSON only:
 
     } else {
       // ── Navigate mode — NOW ENRICHED with Perplexity + Firecrawl fallback ──
-      const goal = body.goal || body.domData?.goal;
+      const rawGoal = body.goal || body.domData?.goal;
+      const goal = await extractGoalIntent(rawGoal, LOVABLE_API_KEY);
       const url = body.url || body.domData?.url || "";
       const title = body.title || body.domData?.title || "";
       const elements = body.elements || body.domData?.elements || [];
