@@ -416,9 +416,6 @@ The undersigned inventor(s) declare that the above-described invention is origin
 2. File as CIP (if within 12-month window of Parent) or as new provisional
 3. Update patentable-items-list.md to mark all included items as 🟢 Filed
 4. Schedule June 2026 quarterly review for remaining ⚪ items
-
-| Item | Reason |
-|------|--------|
 | 1.3 Category-Gated Permissions | Already covered as dependent claims in Parent Provisional |
 | 4.3 Consumer Task Library | Needs more research (⚪) — Google/Apple prior art risk |
 | 5.2 AI-Driven Email Warming Promotion | Folded into Claim 54 as dependent of the warming pool claim |
