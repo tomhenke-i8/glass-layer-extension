@@ -358,7 +358,12 @@ const TryOutreachPage = () => {
             ))}
           </div>
 
-          <div className="text-center mt-10">
+          <div className="text-center mt-10 flex flex-wrap justify-center gap-4">
+            <Button variant="ghost" size="sm" className="text-primary" asChild>
+              <Link to="/migrate/instantly">
+                Switching from Instantly? Read the migration guide <ChevronRight className="w-4 h-4 ml-1" />
+              </Link>
+            </Button>
             <Button variant="ghost" size="sm" className="text-primary" asChild>
               <Link to="/">
                 See the full platform <ChevronRight className="w-4 h-4 ml-1" />
