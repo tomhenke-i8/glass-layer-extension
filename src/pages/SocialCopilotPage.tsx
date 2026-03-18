@@ -13,6 +13,7 @@ import { Copy, Send, Sparkles, Upload, FileText, Trash2, Loader2, ExternalLink, 
 import { cn } from "@/lib/utils";
 import ReactMarkdown from "react-markdown";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
