@@ -588,7 +588,7 @@ export default function DemoPage() {
 
           {/* Dot indicators */}
           <div className="flex gap-2">
-            {slides.map((_, i) => (
+            {activeSlides.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setCurrent(i)}
@@ -599,7 +599,7 @@ export default function DemoPage() {
             ))}
           </div>
 
-          {current < slides.length - 1 ? (
+          {current < activeSlides.length - 1 ? (
             <Button
               size="sm"
               onClick={() => setCurrent((c) => c + 1)}
