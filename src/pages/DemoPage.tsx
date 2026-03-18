@@ -339,10 +339,137 @@ const slides: DemoSlide[] = [
   },
 ];
 
+/* ── Agency-specific slides ── */
+const agencySlides: DemoSlide[] = [
+  {
+    tag: "Agency Platform",
+    tagColor: "bg-primary/20 text-primary",
+    title: "Your Turnkey Agency Engine",
+    subtitle: "Enter a client's website, get a full marketing + security audit, generate a branded report, and launch outreach — all from one platform. No GoHighLevel. No duct tape.",
+    icon: Building2,
+    bullets: [
+      "Instant website audits with revenue-impact estimates",
+      "Branded PDF reports with your agency logo & colors",
+      "One-click email outreach using audit findings as proof points",
+      "Built-in CRM, scheduling, and client white-labeling",
+    ],
+    visual: (
+      <div className="rounded-xl border border-border overflow-hidden bg-card shadow-lg w-full max-w-md">
+        <div className="p-4 space-y-3">
+          <div className="flex items-center gap-2 mb-2">
+            <Building2 className="w-5 h-5 text-primary" />
+            <span className="text-sm font-semibold text-foreground">Agency Command Center</span>
+          </div>
+          {[
+            { icon: FileSearch, label: "SiteElev8 Audit", status: "Marketing + Security", color: "text-primary" },
+            { icon: Mail, label: "Outreach Engine", status: "AI-drafted sequences", color: "text-accent" },
+            { icon: Calendar, label: "Booking Pages", status: "Unlimited, white-labeled", color: "text-success" },
+          ].map((item, i) => (
+            <div key={i} className="flex items-center gap-3 p-2.5 rounded-lg bg-secondary/30 border border-border">
+              <item.icon className={`w-4 h-4 ${item.color} shrink-0`} />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-medium text-foreground">{item.label}</p>
+                <p className="text-[10px] text-muted-foreground">{item.status}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    ),
+  },
+  {
+    tag: "Live Agency Workflow",
+    tagColor: "bg-accent/20 text-accent",
+    title: "Watch It Work",
+    subtitle: "See the full agency loop: enter a URL → get a comprehensive audit → generate a branded report → queue outreach. This is what replaces GoHighLevel + Instantly + Calendly.",
+    icon: Monitor,
+    fullWidth: <LiveWalkthrough flow="agency" />,
+  },
+  {
+    tag: "The Full Ecosystem",
+    tagColor: "bg-primary/20 text-primary",
+    title: "One Platform, Four Tools Replaced",
+    subtitle: "Stop paying for GoHighLevel ($97–$497/mo), Instantly ($30–$77/mo), Calendly ($12–$16/mo), and SEO audit tools ($49–$99/mo). Glass AI does it all.",
+    icon: TrendingUp,
+    bullets: [
+      "SiteElev8 → Website audit + lead magnet reports (replaces SEMrush/Ahrefs audit tools)",
+      "Outreach Engine → Multi-step email with warmup (replaces Instantly)",
+      "Booking & CRM → Unlimited pages + pipeline (replaces Calendly + HubSpot)",
+      "White-Label → Your brand, your domain, your client portal (replaces GHL white-label tier)",
+    ],
+    visual: (
+      <div className="rounded-xl border border-border overflow-hidden bg-card shadow-lg w-full max-w-md">
+        <div className="p-4 space-y-2">
+          <p className="text-xs font-semibold text-foreground mb-2">Monthly Cost Comparison</p>
+          {[
+            { tool: "GoHighLevel", price: "$297", yours: "Included" },
+            { tool: "Instantly", price: "$77", yours: "Included" },
+            { tool: "Calendly", price: "$16", yours: "Included" },
+            { tool: "SEO Audit Tool", price: "$99", yours: "Included" },
+          ].map((row) => (
+            <div key={row.tool} className="flex items-center justify-between p-2 rounded-lg bg-secondary/30 border border-border text-xs">
+              <span className="text-foreground font-medium">{row.tool}</span>
+              <span className="text-destructive line-through">{row.price}</span>
+              <span className="text-success font-semibold">{row.yours}</span>
+            </div>
+          ))}
+          <div className="flex items-center justify-between p-2.5 rounded-lg bg-primary/10 border border-primary/30 text-xs mt-1">
+            <span className="text-foreground font-bold">Glass AI Agency</span>
+            <span className="text-primary font-bold">$29/mo</span>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    tag: "Get Started",
+    tagColor: "bg-accent/20 text-accent",
+    title: "Launch Your Agency Today",
+    subtitle: "Start auditing prospects in minutes. Free trial — full features, no credit card required. Your first branded report is one URL away.",
+    icon: Download,
+    bullets: [
+      "14-day free trial with full agency features",
+      "Import your existing client list or start fresh",
+      "White-label reports ready in under 60 seconds",
+      "One-click outreach with AI-drafted pitch sequences",
+    ],
+    visual: (
+      <div className="rounded-xl border border-border overflow-hidden bg-card shadow-lg w-full max-w-md">
+        <div className="p-6 text-center space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center mx-auto glow-primary">
+            <Building2 className="w-8 h-8 text-primary" />
+          </div>
+          <div>
+            <p className="text-sm font-semibold text-foreground">Glass AI for Agencies</p>
+            <p className="text-xs text-muted-foreground mt-1">Audit → Report → Outreach → Close</p>
+          </div>
+          <div className="flex flex-col gap-2">
+            <Link to="/auth">
+              <Button size="sm" className="w-full gap-2">
+                Start Free Trial
+                <ArrowRight className="w-4 h-4" />
+              </Button>
+            </Link>
+            <Link to="/try/agency">
+              <Button variant="outline" size="sm" className="w-full gap-2">
+                Learn More
+                <ChevronRight className="w-4 h-4" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+    ),
+  },
+];
+
 export default function DemoPage() {
+  const [searchParams] = useSearchParams();
+  const flow = searchParams.get("flow");
+  const activeSlides = flow === "agency" ? agencySlides : slides;
   const [current, setCurrent] = useState(0);
-  usePageTitle("Demo");
-  const slide = slides[current];
+  usePageTitle(flow === "agency" ? "Agency Demo" : "Demo");
+  const slide = activeSlides[current];
   const Icon = slide.icon;
 
   return (
