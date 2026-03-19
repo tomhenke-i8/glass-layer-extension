@@ -205,9 +205,23 @@ export default function ProjectsPage() {
       details: lp,
     }));
 
+    // Add tribute slugs as virtual lifecycle projects (if not already in lifecycle projects)
+    const existingTitles = new Set(items.map(i => i.name.toLowerCase()));
+    tributeSlugs.forEach(({ slug, count }) => {
+      const displayName = slug === "team-nancy" ? "Team Nancy Tribute" : `Tribute: ${slug}`;
+      if (!existingTitles.has(displayName.toLowerCase())) {
+        items.push({
+          id: `tribute-${slug}`, name: displayName, type: "lifecycle" as ProjectType,
+          status: "active", created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          artifactCount: count,
+          details: { tribute_slug: slug, project_type: "tribute" },
+        });
+      }
+    });
+
     items.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
     return items;
-  }, [campaigns, creatorReports, agentRuns, creations, sharedPages, lifecycleProjects]);
+  }, [campaigns, creatorReports, agentRuns, creations, sharedPages, lifecycleProjects, tributeSlugs]);
 
   const filtered = allProjects.filter(p => {
     if (typeFilter !== "all" && p.type !== typeFilter) return false;
