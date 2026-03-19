@@ -111,7 +111,7 @@ function getAccentClasses(persona: Persona) {
 
 // Routes that guests can browse freely (no lock icon)
 const BROWSABLE_ROUTES = new Set([
-  "/dashboard", "/chat", "/templates", "/marketplace", "/roadmap", "/download", "/support"
+  "/dashboard", "/chat", "/templates", "/marketplace", "/roadmap", "/download", "/support", "/projects"
 ]);
 
 function NavItem({ to, icon: Icon, label, active, accent, isBrowsing, onGatedClick }: {
