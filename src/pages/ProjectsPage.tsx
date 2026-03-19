@@ -42,6 +42,7 @@ const TYPE_META: Record<string, { icon: React.ElementType; color: string; label:
   "agent-runs": { icon: Bot, color: "text-purple-400", label: "Agent Run" },
   creations: { icon: Globe, color: "text-amber-400", label: "Creation" },
   "micro-sites": { icon: Globe, color: "text-pink-400", label: "Micro-Site" },
+  lifecycle: { icon: Heart, color: "text-rose-400", label: "Project" },
 };
 
 const statusIcon = (s: string) => {
