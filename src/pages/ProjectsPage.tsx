@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   FolderKanban, Search, Plus, ChevronRight, Globe, FileText,
   Megaphone, Bot, BarChart3, Clock, ExternalLink, Eye, ArrowLeft,
-  CheckCircle2, XCircle, Loader2, Share2, Mail, Users, Activity
+  CheckCircle2, XCircle, Loader2, Share2, Mail, Users, Activity, Heart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,8 +19,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
+import CreateProjectDialog from "@/components/projects/CreateProjectDialog";
 
-type ProjectType = "all" | "campaigns" | "reports" | "agent-runs" | "creations" | "micro-sites";
+type ProjectType = "all" | "campaigns" | "reports" | "agent-runs" | "creations" | "micro-sites" | "lifecycle";
 
 interface ProjectItem {
   id: string;
@@ -41,6 +42,7 @@ const TYPE_META: Record<string, { icon: React.ElementType; color: string; label:
   "agent-runs": { icon: Bot, color: "text-purple-400", label: "Agent Run" },
   creations: { icon: Globe, color: "text-amber-400", label: "Creation" },
   "micro-sites": { icon: Globe, color: "text-pink-400", label: "Micro-Site" },
+  lifecycle: { icon: Heart, color: "text-rose-400", label: "Project" },
 };
 
 const statusIcon = (s: string) => {
@@ -125,6 +127,18 @@ export default function ProjectsPage() {
     enabled: !!user,
   });
 
+  const { data: lifecycleProjects = [] } = useQuery({
+    queryKey: ["projects-lifecycle", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("projects" as any)
+        .select("id, title, description, project_type, status, participant_count, response_count, created_at, updated_at, share_slug")
+        .order("updated_at", { ascending: false });
+      return (data || []) as any[];
+    },
+    enabled: !!user,
+  });
+
   // Normalize into ProjectItem[]
   const allProjects: ProjectItem[] = useMemo(() => {
     const items: ProjectItem[] = [];
@@ -165,9 +179,16 @@ export default function ProjectsPage() {
       previewUrl: `/s/${p.slug}`, details: p,
     }));
 
+    lifecycleProjects.forEach((lp: any) => items.push({
+      id: lp.id, name: lp.title, type: "lifecycle" as ProjectType,
+      status: lp.status, created_at: lp.created_at, updated_at: lp.updated_at,
+      artifactCount: lp.participant_count || 0,
+      details: lp,
+    }));
+
     items.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
     return items;
-  }, [campaigns, creatorReports, agentRuns, creations, sharedPages]);
+  }, [campaigns, creatorReports, agentRuns, creations, sharedPages, lifecycleProjects]);
 
   const filtered = allProjects.filter(p => {
     if (typeFilter !== "all" && p.type !== typeFilter) return false;
@@ -403,9 +424,7 @@ export default function ProjectsPage() {
             Your command center — campaigns, reports, agent runs, creations, and micro-sites.
           </p>
         </div>
-        <Button onClick={() => navigate("/task-workspace")} className="gap-2">
-          <Plus className="h-4 w-4" /> New Project
-        </Button>
+        <CreateProjectDialog />
       </motion.div>
 
       {/* Filters */}
@@ -417,6 +436,7 @@ export default function ProjectsPage() {
         <Tabs value={typeFilter} onValueChange={v => setTypeFilter(v as ProjectType)}>
           <TabsList className="h-10 flex-wrap">
             <TabsTrigger value="all" className="text-xs">All ({counts.all || 0})</TabsTrigger>
+            <TabsTrigger value="lifecycle" className="text-xs">My Projects ({counts.lifecycle || 0})</TabsTrigger>
             <TabsTrigger value="reports" className="text-xs">Reports ({counts.reports || 0})</TabsTrigger>
             <TabsTrigger value="campaigns" className="text-xs">Campaigns ({counts.campaigns || 0})</TabsTrigger>
             <TabsTrigger value="creations" className="text-xs">Creations ({counts.creations || 0})</TabsTrigger>
@@ -426,8 +446,8 @@ export default function ProjectsPage() {
       </motion.div>
 
       {/* Stats row */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {(["campaigns", "reports", "agent-runs", "creations", "micro-sites"] as const).map(type => {
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="grid grid-cols-2 sm:grid-cols-6 gap-3">
+        {(["lifecycle", "campaigns", "reports", "agent-runs", "creations", "micro-sites"] as const).map(type => {
           const m = TYPE_META[type];
           const TypeIcon = m.icon;
           return (
@@ -454,7 +474,7 @@ export default function ProjectsPage() {
               <motion.div key={`${project.type}-${project.id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.03 }}>
                 <Card
                   className="group hover:border-primary/30 transition-all cursor-pointer"
-                  onClick={() => setSelectedProject(project)}
+                  onClick={() => project.type === "lifecycle" ? navigate(`/projects/${project.id}`) : setSelectedProject(project)}
                 >
                   <CardContent className="p-4 flex items-center gap-4">
                     <div className="h-10 w-10 rounded-xl bg-card flex items-center justify-center border border-border/50 shrink-0">

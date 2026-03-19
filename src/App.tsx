@@ -65,6 +65,7 @@ import SocialCopilotPage from "@/pages/SocialCopilotPage";
 import MetricsPage from "@/pages/MetricsPage";
 import ReviewSessionsPage from "@/pages/ReviewSessionsPage";
 import ProjectsPage from "@/pages/ProjectsPage";
+import ProjectDetailPage from "@/pages/ProjectDetailPage";
 import TryOutreachPage from "@/pages/TryOutreachPage";
 import TryAgencyPage from "@/pages/TryAgencyPage";
 import TrySchedulingPage from "@/pages/TrySchedulingPage";
@@ -152,6 +153,7 @@ const App = () => (
               <Route path="/metrics" element={<ProtectedRoute><AppShell><ErrorBoundary><MetricsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/reviews" element={<ProtectedRoute><AppShell><ErrorBoundary><ReviewSessionsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
               <Route path="/projects" element={<ProtectedRoute><AppShell><ErrorBoundary><ProjectsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+              <Route path="/projects/:id" element={<ProtectedRoute><AppShell><ErrorBoundary><ProjectDetailPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
 
               <Route path="*" element={<NotFound />} />
             </Routes>
