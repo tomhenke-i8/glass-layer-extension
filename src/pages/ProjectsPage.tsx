@@ -436,6 +436,7 @@ export default function ProjectsPage() {
         <Tabs value={typeFilter} onValueChange={v => setTypeFilter(v as ProjectType)}>
           <TabsList className="h-10 flex-wrap">
             <TabsTrigger value="all" className="text-xs">All ({counts.all || 0})</TabsTrigger>
+            <TabsTrigger value="lifecycle" className="text-xs">My Projects ({counts.lifecycle || 0})</TabsTrigger>
             <TabsTrigger value="reports" className="text-xs">Reports ({counts.reports || 0})</TabsTrigger>
             <TabsTrigger value="campaigns" className="text-xs">Campaigns ({counts.campaigns || 0})</TabsTrigger>
             <TabsTrigger value="creations" className="text-xs">Creations ({counts.creations || 0})</TabsTrigger>
