@@ -66,6 +66,7 @@ import MetricsPage from "@/pages/MetricsPage";
 import ReviewSessionsPage from "@/pages/ReviewSessionsPage";
 import ProjectsPage from "@/pages/ProjectsPage";
 import ProjectDetailPage from "@/pages/ProjectDetailPage";
+import TributeOwnerDashboard from "@/pages/TributeOwnerDashboard";
 import TryOutreachPage from "@/pages/TryOutreachPage";
 import TryAgencyPage from "@/pages/TryAgencyPage";
 import TrySchedulingPage from "@/pages/TrySchedulingPage";
