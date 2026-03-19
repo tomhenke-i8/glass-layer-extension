@@ -136,7 +136,7 @@ function PersonPicker({ userId, onSelect }: { userId: string; onSelect: (id: str
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
             <Heart className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Journey Companion</h1>
+          <h1 className="text-2xl font-bold text-foreground">Cancer Journey Companion</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Who are you tracking today?
           </p>
