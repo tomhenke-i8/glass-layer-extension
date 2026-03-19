@@ -179,9 +179,16 @@ export default function ProjectsPage() {
       previewUrl: `/s/${p.slug}`, details: p,
     }));
 
+    lifecycleProjects.forEach((lp: any) => items.push({
+      id: lp.id, name: lp.title, type: "lifecycle" as ProjectType,
+      status: lp.status, created_at: lp.created_at, updated_at: lp.updated_at,
+      artifactCount: lp.participant_count || 0,
+      details: lp,
+    }));
+
     items.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
     return items;
-  }, [campaigns, creatorReports, agentRuns, creations, sharedPages]);
+  }, [campaigns, creatorReports, agentRuns, creations, sharedPages, lifecycleProjects]);
 
   const filtered = allProjects.filter(p => {
     if (typeFilter !== "all" && p.type !== typeFilter) return false;
