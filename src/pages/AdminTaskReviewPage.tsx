@@ -12,9 +12,10 @@ import { toast } from "sonner";
 import {
   CheckCircle, XCircle, Eye, TrendingUp, MessageSquare, AlertTriangle,
   ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3,
-  Lightbulb, Plug, Bot, Mail, Globe, Zap, Archive, FolderOpen, Rocket
+  Lightbulb, Plug, Bot, Mail, Globe, Zap, Archive, FolderOpen, Rocket, Heart
 } from "lucide-react";
 import WedgeRoadmapPanel from "@/components/admin/WedgeRoadmapPanel";
+import TributeParticipantsPanel from "@/components/admin/TributeParticipantsPanel";
 import SessionsPanel from "@/components/admin/SessionsPanel";
 import ArtifactsPanel from "@/components/admin/ArtifactsPanel";
 import AppShell from "@/components/AppShell";
@@ -275,7 +276,7 @@ export default function AdminTaskReviewPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-8 w-full max-w-4xl">
+          <TabsList className="grid grid-cols-9 w-full max-w-5xl">
             <TabsTrigger value="submissions">
               Submissions {pendingSubmissions.length > 0 && <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingSubmissions.length}</Badge>}
             </TabsTrigger>
@@ -293,6 +294,9 @@ export default function AdminTaskReviewPage() {
             </TabsTrigger>
             <TabsTrigger value="workflows">Workflows</TabsTrigger>
             <TabsTrigger value="signals">Signals</TabsTrigger>
+            <TabsTrigger value="tributes" className="gap-1">
+              <Heart className="h-3.5 w-3.5" /> Tributes
+            </TabsTrigger>
             <TabsTrigger value="wedges" className="gap-1">
               <Rocket className="h-3.5 w-3.5" /> Wedges
             </TabsTrigger>
@@ -660,6 +664,9 @@ export default function AdminTaskReviewPage() {
                 </Card>
               ))
             )}
+          </TabsContent>
+          <TabsContent value="tributes" className="mt-6">
+            <TributeParticipantsPanel />
           </TabsContent>
           <TabsContent value="wedges" className="mt-6">
             <WedgeRoadmapPanel />

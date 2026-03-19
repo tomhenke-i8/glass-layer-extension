@@ -264,4 +264,30 @@ A `<script>` tag that injects guided tours + AI assistance directly into third-p
 
 ---
 
+## 15. Federated Satellite Admin Pattern
+
+**Decision:** Satellite apps (Greatest Gift, SiteElev8, future tools) follow a **federated + funnel** admin architecture.
+
+### Principles
+
+1. **Data stays centralized** — Glass AI's backend is the single source of truth for all satellite data (tribute participants, audit results, etc.)
+2. **Each satellite owns its contextual admin** — The view that makes sense *in that product's context*. Greatest Gift shows "who signed up for Team Nancy." SiteElev8 shows "your audit history."
+3. **Glass AI owns the aggregated view** — Cross-cutting admin across all tributes, all audits, all clients. The power-user dashboard.
+4. **Satellites read via authenticated edge functions** — A thin API filtered by scope (e.g., `tribute_slug`, `user_id`). Satellites never get direct DB access.
+5. **Every satellite admin is a conversion surface** — Not a dead end. Each screen answers "what's next?" and at least one answer leads deeper into the Glass AI ecosystem.
+
+### Decision Rule for New Apps
+
+> **"Does this tool have its own end users who'll never log into Glass AI?"**
+> - **Yes** → It gets its own lightweight admin (designed as an on-ramp)
+> - **No** → Centralize the admin here
+
+### Implementation Pattern
+
+- **Satellite side:** Fetch own data via edge function API, display contextual admin, include subtle "powered by" and "explore more" CTAs
+- **Glass AI side:** Full admin panel in the Admin Command Center with cross-product filtering and aggregation
+- **Email follow-ups:** Contributors/participants receive well-crafted drip sequences (via VTB) that introduce the broader ecosystem through relevant next actions
+
+---
+
 *This ADR consolidates: contextual-memory-adr.md, plan.md, glass-ai-overview.md, and pivot-asset-inventory.md from the original project, plus all context from the current build.*
