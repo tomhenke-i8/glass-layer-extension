@@ -507,7 +507,15 @@ export default function ProjectsPage() {
               <motion.div key={`${project.type}-${project.id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.03 }}>
                 <Card
                   className="group hover:border-primary/30 transition-all cursor-pointer"
-                  onClick={() => project.type === "lifecycle" ? navigate(`/projects/${project.id}`) : setSelectedProject(project)}
+                  onClick={() => {
+                    if (project.type === "lifecycle" && project.details?.tribute_slug) {
+                      navigate(`/projects/tribute/${project.details.tribute_slug}`);
+                    } else if (project.type === "lifecycle") {
+                      navigate(`/projects/${project.id}`);
+                    } else {
+                      setSelectedProject(project);
+                    }
+                  }}
                 >
                   <CardContent className="p-4 flex items-center gap-4">
                     <div className="h-10 w-10 rounded-xl bg-card flex items-center justify-center border border-border/50 shrink-0">
