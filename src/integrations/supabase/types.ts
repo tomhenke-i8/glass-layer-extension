@@ -3566,6 +3566,39 @@ export type Database = {
         }
         Relationships: []
       }
+      tribute_participants: {
+        Row: {
+          created_at: string
+          email: string
+          id: string
+          invited_at: string | null
+          name: string
+          notes: string | null
+          phone: string | null
+          tribute_slug: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          id?: string
+          invited_at?: string | null
+          name: string
+          notes?: string | null
+          phone?: string | null
+          tribute_slug?: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          id?: string
+          invited_at?: string | null
+          name?: string
+          notes?: string | null
+          phone?: string | null
+          tribute_slug?: string
+        }
+        Relationships: []
+      }
       usage_events: {
         Row: {
           created_at: string
