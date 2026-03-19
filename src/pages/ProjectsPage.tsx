@@ -139,6 +139,25 @@ export default function ProjectsPage() {
     enabled: !!user,
   });
 
+  // Fetch tribute slugs to show as virtual lifecycle projects
+  const { data: tributeSlugs = [] } = useQuery({
+    queryKey: ["tribute-slugs", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("tribute_participants" as any)
+        .select("tribute_slug")
+        .order("created_at", { ascending: false });
+      if (!data) return [];
+      // Get unique slugs with counts
+      const slugMap = new Map<string, number>();
+      (data as any[]).forEach((r: any) => {
+        slugMap.set(r.tribute_slug, (slugMap.get(r.tribute_slug) || 0) + 1);
+      });
+      return Array.from(slugMap.entries()).map(([slug, count]) => ({ slug, count }));
+    },
+    enabled: !!user,
+  });
+
   // Normalize into ProjectItem[]
   const allProjects: ProjectItem[] = useMemo(() => {
     const items: ProjectItem[] = [];
@@ -186,9 +205,23 @@ export default function ProjectsPage() {
       details: lp,
     }));
 
+    // Add tribute slugs as virtual lifecycle projects (if not already in lifecycle projects)
+    const existingTitles = new Set(items.map(i => i.name.toLowerCase()));
+    tributeSlugs.forEach(({ slug, count }) => {
+      const displayName = slug === "team-nancy" ? "Team Nancy Tribute" : `Tribute: ${slug}`;
+      if (!existingTitles.has(displayName.toLowerCase())) {
+        items.push({
+          id: `tribute-${slug}`, name: displayName, type: "lifecycle" as ProjectType,
+          status: "active", created_at: new Date().toISOString(), updated_at: new Date().toISOString(),
+          artifactCount: count,
+          details: { tribute_slug: slug, project_type: "tribute" },
+        });
+      }
+    });
+
     items.sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
     return items;
-  }, [campaigns, creatorReports, agentRuns, creations, sharedPages, lifecycleProjects]);
+  }, [campaigns, creatorReports, agentRuns, creations, sharedPages, lifecycleProjects, tributeSlugs]);
 
   const filtered = allProjects.filter(p => {
     if (typeFilter !== "all" && p.type !== typeFilter) return false;
@@ -474,7 +507,15 @@ export default function ProjectsPage() {
               <motion.div key={`${project.type}-${project.id}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.03 }}>
                 <Card
                   className="group hover:border-primary/30 transition-all cursor-pointer"
-                  onClick={() => project.type === "lifecycle" ? navigate(`/projects/${project.id}`) : setSelectedProject(project)}
+                  onClick={() => {
+                    if (project.type === "lifecycle" && project.details?.tribute_slug) {
+                      navigate(`/projects/tribute/${project.details.tribute_slug}`);
+                    } else if (project.type === "lifecycle") {
+                      navigate(`/projects/${project.id}`);
+                    } else {
+                      setSelectedProject(project);
+                    }
+                  }}
                 >
                   <CardContent className="p-4 flex items-center gap-4">
                     <div className="h-10 w-10 rounded-xl bg-card flex items-center justify-center border border-border/50 shrink-0">
