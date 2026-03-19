@@ -2649,6 +2649,209 @@ export type Database = {
         }
         Relationships: []
       }
+      project_messages: {
+        Row: {
+          body: string
+          channel: string
+          created_at: string
+          id: string
+          message_type: string
+          metadata: Json | null
+          project_id: string
+          read_at: string | null
+          recipient_id: string | null
+          sender_id: string | null
+          sender_name: string | null
+          sent_at: string | null
+          subject: string | null
+        }
+        Insert: {
+          body: string
+          channel?: string
+          created_at?: string
+          id?: string
+          message_type?: string
+          metadata?: Json | null
+          project_id: string
+          read_at?: string | null
+          recipient_id?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          sent_at?: string | null
+          subject?: string | null
+        }
+        Update: {
+          body?: string
+          channel?: string
+          created_at?: string
+          id?: string
+          message_type?: string
+          metadata?: Json | null
+          project_id?: string
+          read_at?: string | null
+          recipient_id?: string | null
+          sender_id?: string | null
+          sender_name?: string | null
+          sent_at?: string | null
+          subject?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_messages_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_messages_recipient_id_fkey"
+            columns: ["recipient_id"]
+            isOneToOne: false
+            referencedRelation: "project_participants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      project_participants: {
+        Row: {
+          contribution_data: Json | null
+          created_at: string
+          email: string | null
+          id: string
+          invited_at: string | null
+          last_activity_at: string | null
+          last_reminded_at: string | null
+          metadata: Json | null
+          name: string
+          phone: string | null
+          project_id: string
+          reminder_count: number
+          responded_at: string | null
+          role: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          contribution_data?: Json | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          invited_at?: string | null
+          last_activity_at?: string | null
+          last_reminded_at?: string | null
+          metadata?: Json | null
+          name: string
+          phone?: string | null
+          project_id: string
+          reminder_count?: number
+          responded_at?: string | null
+          role?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          contribution_data?: Json | null
+          created_at?: string
+          email?: string | null
+          id?: string
+          invited_at?: string | null
+          last_activity_at?: string | null
+          last_reminded_at?: string | null
+          metadata?: Json | null
+          name?: string
+          phone?: string | null
+          project_id?: string
+          reminder_count?: number
+          responded_at?: string | null
+          role?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_participants_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      projects: {
+        Row: {
+          allow_peer_sharing: boolean
+          completed_at: string | null
+          cover_image_url: string | null
+          created_at: string
+          description: string | null
+          due_date: string | null
+          id: string
+          invite_message: string | null
+          invite_subject: string | null
+          launched_at: string | null
+          participant_count: number
+          project_type: string
+          questions: Json | null
+          response_count: number
+          settings: Json | null
+          share_slug: string | null
+          status: string
+          theme_config: Json | null
+          title: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          allow_peer_sharing?: boolean
+          completed_at?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          invite_message?: string | null
+          invite_subject?: string | null
+          launched_at?: string | null
+          participant_count?: number
+          project_type?: string
+          questions?: Json | null
+          response_count?: number
+          settings?: Json | null
+          share_slug?: string | null
+          status?: string
+          theme_config?: Json | null
+          title: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          allow_peer_sharing?: boolean
+          completed_at?: string | null
+          cover_image_url?: string | null
+          created_at?: string
+          description?: string | null
+          due_date?: string | null
+          id?: string
+          invite_message?: string | null
+          invite_subject?: string | null
+          launched_at?: string | null
+          participant_count?: number
+          project_type?: string
+          questions?: Json | null
+          response_count?: number
+          settings?: Json | null
+          share_slug?: string | null
+          status?: string
+          theme_config?: Json | null
+          title?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       referral_commissions: {
         Row: {
           buyer_user_id: string
