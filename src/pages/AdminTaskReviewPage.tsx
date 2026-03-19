@@ -15,6 +15,7 @@ import {
   Lightbulb, Plug, Bot, Mail, Globe, Zap, Archive, FolderOpen, Rocket
 } from "lucide-react";
 import WedgeRoadmapPanel from "@/components/admin/WedgeRoadmapPanel";
+import TributeParticipantsPanel from "@/components/admin/TributeParticipantsPanel";
 import SessionsPanel from "@/components/admin/SessionsPanel";
 import ArtifactsPanel from "@/components/admin/ArtifactsPanel";
 import AppShell from "@/components/AppShell";
