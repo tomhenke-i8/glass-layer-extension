@@ -136,7 +136,7 @@ function PersonPicker({ userId, onSelect }: { userId: string; onSelect: (id: str
           <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-primary/10">
             <Heart className="h-8 w-8 text-primary" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground">Journey Companion</h1>
+          <h1 className="text-2xl font-bold text-foreground">Cancer Journey Companion</h1>
           <p className="mt-2 text-sm text-muted-foreground">
             Who are you tracking today?
           </p>
@@ -859,7 +859,7 @@ function BottomNav({ active, onChange }: { active: TabId; onChange: (tab: TabId)
 
 /* ─── Main Page ─── */
 export default function WellnessPage() {
-  usePageTitle("Journey Companion");
+  usePageTitle("Cancer Journey Companion");
   const { user } = useAuth();
   const [personId, setPersonId] = useState<string | null>(() => localStorage.getItem("wellness-person-id"));
   const [personName, setPersonName] = useState(() => localStorage.getItem("wellness-person-name") || "");
@@ -895,7 +895,7 @@ export default function WellnessPage() {
             <div className="flex items-center gap-2.5">
               <Heart className="h-5 w-5 text-primary" />
               <div>
-                <h1 className="text-lg font-bold text-foreground">Journey Companion</h1>
+                <h1 className="text-lg font-bold text-foreground">Cancer Journey Companion</h1>
                 <p className="text-[10px] text-muted-foreground -mt-0.5">by Glass AI™</p>
               </div>
             </div>
@@ -959,7 +959,7 @@ export default function WellnessPage() {
             <Heart className="h-5 w-5 text-primary" />
             <div>
               <h1 className="text-lg font-bold text-foreground">{personName}'s Journey</h1>
-              <p className="text-[10px] text-muted-foreground -mt-0.5">Journey Companion · Glass AI™</p>
+              <p className="text-[10px] text-muted-foreground -mt-0.5">Cancer Journey Companion · Glass AI™</p>
             </div>
           </div>
           <Button variant="ghost" size="sm" onClick={handleSwitchPerson} className="text-muted-foreground hover:text-foreground">
