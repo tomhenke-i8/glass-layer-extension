@@ -895,7 +895,7 @@ export default function WellnessPage() {
             <div className="flex items-center gap-2.5">
               <Heart className="h-5 w-5 text-primary" />
               <div>
-                <h1 className="text-lg font-bold text-foreground">Journey Companion</h1>
+                <h1 className="text-lg font-bold text-foreground">Cancer Journey Companion</h1>
                 <p className="text-[10px] text-muted-foreground -mt-0.5">by Glass AI™</p>
               </div>
             </div>
