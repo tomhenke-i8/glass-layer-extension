@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   FolderKanban, Search, Plus, ChevronRight, Globe, FileText,
   Megaphone, Bot, BarChart3, Clock, ExternalLink, Eye, ArrowLeft,
-  CheckCircle2, XCircle, Loader2, Share2, Mail, Users, Activity
+  CheckCircle2, XCircle, Loader2, Share2, Mail, Users, Activity, Heart
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,8 +19,9 @@ import { supabase } from "@/integrations/supabase/client";
 import { useNavigate } from "react-router-dom";
 import ReactMarkdown from "react-markdown";
 import { toast } from "sonner";
+import CreateProjectDialog from "@/components/projects/CreateProjectDialog";
 
-type ProjectType = "all" | "campaigns" | "reports" | "agent-runs" | "creations" | "micro-sites";
+type ProjectType = "all" | "campaigns" | "reports" | "agent-runs" | "creations" | "micro-sites" | "lifecycle";
 
 interface ProjectItem {
   id: string;
