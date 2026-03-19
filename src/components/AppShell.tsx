@@ -230,6 +230,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const coreNav: NavItemData[] = useMemo(() => [
     { to: config.navRoutes.home, icon: Home, label: config.navLabels.home },
     { to: config.navRoutes.tasks, icon: taskIcon, label: config.navLabels.tasks },
+    { to: config.navRoutes.projects, icon: FolderKanban, label: config.navLabels.projects },
     { to: config.navRoutes.contacts, icon: Users, label: config.navLabels.contacts },
     { to: config.navRoutes.schedule, icon: CalendarDays, label: config.navLabels.schedule },
   ], [config.navLabels, config.navRoutes, taskIcon]);
