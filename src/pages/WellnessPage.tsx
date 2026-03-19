@@ -959,7 +959,7 @@ export default function WellnessPage() {
             <Heart className="h-5 w-5 text-primary" />
             <div>
               <h1 className="text-lg font-bold text-foreground">{personName}'s Journey</h1>
-              <p className="text-[10px] text-muted-foreground -mt-0.5">Journey Companion · Glass AI™</p>
+              <p className="text-[10px] text-muted-foreground -mt-0.5">Cancer Journey Companion · Glass AI™</p>
             </div>
           </div>
           <Button variant="ghost" size="sm" onClick={handleSwitchPerson} className="text-muted-foreground hover:text-foreground">
