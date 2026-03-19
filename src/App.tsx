@@ -65,6 +65,7 @@ import SocialCopilotPage from "@/pages/SocialCopilotPage";
 import MetricsPage from "@/pages/MetricsPage";
 import ReviewSessionsPage from "@/pages/ReviewSessionsPage";
 import ProjectsPage from "@/pages/ProjectsPage";
+import ProjectDetailPage from "@/pages/ProjectDetailPage";
 import TryOutreachPage from "@/pages/TryOutreachPage";
 import TryAgencyPage from "@/pages/TryAgencyPage";
 import TrySchedulingPage from "@/pages/TrySchedulingPage";
