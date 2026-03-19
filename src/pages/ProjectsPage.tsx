@@ -447,7 +447,7 @@ export default function ProjectsPage() {
 
       {/* Stats row */}
       <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.1 }} className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-        {(["campaigns", "reports", "agent-runs", "creations", "micro-sites"] as const).map(type => {
+        {(["lifecycle", "campaigns", "reports", "agent-runs", "creations", "micro-sites"] as const).map(type => {
           const m = TYPE_META[type];
           const TypeIcon = m.icon;
           return (
