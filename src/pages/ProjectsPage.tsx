@@ -127,6 +127,18 @@ export default function ProjectsPage() {
     enabled: !!user,
   });
 
+  const { data: lifecycleProjects = [] } = useQuery({
+    queryKey: ["projects-lifecycle", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("projects" as any)
+        .select("id, title, description, project_type, status, participant_count, response_count, created_at, updated_at, share_slug")
+        .order("updated_at", { ascending: false });
+      return (data || []) as any[];
+    },
+    enabled: !!user,
+  });
+
   // Normalize into ProjectItem[]
   const allProjects: ProjectItem[] = useMemo(() => {
     const items: ProjectItem[] = [];
