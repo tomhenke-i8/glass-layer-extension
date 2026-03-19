@@ -12,7 +12,7 @@ import { toast } from "sonner";
 import {
   CheckCircle, XCircle, Eye, TrendingUp, MessageSquare, AlertTriangle,
   ThumbsUp, ThumbsDown, Send, Play, Loader2, FlaskConical, BarChart3,
-  Lightbulb, Plug, Bot, Mail, Globe, Zap, Archive, FolderOpen, Rocket
+  Lightbulb, Plug, Bot, Mail, Globe, Zap, Archive, FolderOpen, Rocket, Heart
 } from "lucide-react";
 import WedgeRoadmapPanel from "@/components/admin/WedgeRoadmapPanel";
 import TributeParticipantsPanel from "@/components/admin/TributeParticipantsPanel";
