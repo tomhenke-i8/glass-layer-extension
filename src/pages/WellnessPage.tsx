@@ -178,7 +178,7 @@ function PersonPicker({ userId, onSelect }: { userId: string; onSelect: (id: str
           </Button>
         )}
 
-        <JourneyDisclaimer />
+        <JourneyDisclaimer compact />
       </div>
     </div>
   );
