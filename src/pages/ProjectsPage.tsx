@@ -424,9 +424,7 @@ export default function ProjectsPage() {
             Your command center — campaigns, reports, agent runs, creations, and micro-sites.
           </p>
         </div>
-        <Button onClick={() => navigate("/task-workspace")} className="gap-2">
-          <Plus className="h-4 w-4" /> New Project
-        </Button>
+        <CreateProjectDialog />
       </motion.div>
 
       {/* Filters */}
