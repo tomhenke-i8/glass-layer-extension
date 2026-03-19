@@ -139,6 +139,25 @@ export default function ProjectsPage() {
     enabled: !!user,
   });
 
+  // Fetch tribute slugs to show as virtual lifecycle projects
+  const { data: tributeSlugs = [] } = useQuery({
+    queryKey: ["tribute-slugs", user?.id],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("tribute_participants" as any)
+        .select("tribute_slug")
+        .order("created_at", { ascending: false });
+      if (!data) return [];
+      // Get unique slugs with counts
+      const slugMap = new Map<string, number>();
+      (data as any[]).forEach((r: any) => {
+        slugMap.set(r.tribute_slug, (slugMap.get(r.tribute_slug) || 0) + 1);
+      });
+      return Array.from(slugMap.entries()).map(([slug, count]) => ({ slug, count }));
+    },
+    enabled: !!user,
+  });
+
   // Normalize into ProjectItem[]
   const allProjects: ProjectItem[] = useMemo(() => {
     const items: ProjectItem[] = [];
