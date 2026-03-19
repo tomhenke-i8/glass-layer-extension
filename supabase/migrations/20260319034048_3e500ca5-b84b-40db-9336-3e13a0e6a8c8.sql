@@ -1,0 +1,1 @@
+ALTER TABLE public.tribute_participants ADD CONSTRAINT tribute_participants_email_slug_unique UNIQUE (email, tribute_slug);
