@@ -108,6 +108,7 @@ const App = () => (
               <Route path="/migrate/instantly" element={<MigrateFromInstantlyPage />} />
               <Route path="/migrate/ghl" element={<MigrateFromGHLPage />} />
               <Route path="/waitlist/business-in-a-box" element={<WaitlistPage />} />
+              <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
 
               {/* Anchor redirects — prevent 404s for marketing links */}
               <Route path="/features" element={<AnchorRedirect hash="#features" />} />
