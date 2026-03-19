@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 
-const ETSY_LINK = "https://www.etsy.com/listing/1689988257/endometrial-cancer-awareness-shirt";
+const ETSY_LINK = "https://www.etsy.com/listing/4468621949/endometrial-cancer-awareness-shirt";
 
 export default function TributeSignupPage() {
   usePageTitle("Team Nancy — Greatest Gift");
