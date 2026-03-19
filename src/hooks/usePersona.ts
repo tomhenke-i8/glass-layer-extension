@@ -13,6 +13,7 @@ export interface PersonaConfig {
     home: string;
     contacts: string;
     tasks: string;
+    projects: string;
     schedule: string;
     chat: string;
   };
@@ -20,6 +21,7 @@ export interface PersonaConfig {
     home: string;
     contacts: string;
     tasks: string;
+    projects: string;
     schedule: string;
   };
   aiTone: "warm" | "efficient" | "technical";
@@ -36,6 +38,7 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
       home: "Home",
       contacts: "Friends & Family",
       tasks: "My Creations",
+      projects: "My Projects",
       schedule: "Calendar",
       chat: "Ask Glass",
     },
@@ -43,6 +46,7 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
       home: "/dashboard",
       contacts: "/contacts",
       tasks: "/creations",
+      projects: "/projects",
       schedule: "/scheduling",
     },
     aiTone: "warm",
@@ -57,6 +61,7 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
       home: "Dashboard",
       contacts: "Contacts",
       tasks: "Tasks",
+      projects: "Projects",
       schedule: "Calendar",
       chat: "Chat",
     },
@@ -64,6 +69,7 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
       home: "/dashboard",
       contacts: "/contacts",
       tasks: "/agent",
+      projects: "/projects",
       schedule: "/scheduling",
     },
     aiTone: "efficient",
@@ -78,6 +84,7 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
       home: "Command Center",
       contacts: "Entities",
       tasks: "Agent Runs",
+      projects: "Projects",
       schedule: "Scheduler",
       chat: "Terminal",
     },
@@ -85,6 +92,7 @@ const PERSONA_CONFIGS: Record<Persona, PersonaConfig> = {
       home: "/dashboard",
       contacts: "/contacts",
       tasks: "/agent",
+      projects: "/projects",
       schedule: "/scheduling",
     },
     aiTone: "technical",

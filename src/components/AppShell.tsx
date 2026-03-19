@@ -46,7 +46,6 @@ interface NavItemData {
 
 // Pro tools
 const proNav: NavItemData[] = [
-  { to: "/projects", icon: FolderKanban, label: "Projects" },
   { to: "/plans", icon: ListChecks, label: "Plans" },
   { to: "/products", icon: Package, label: "Product Studio" },
   { to: "/campaigns", icon: Megaphone, label: "Outreach" },
@@ -62,7 +61,6 @@ const proNav: NavItemData[] = [
 
 const insightsNav: NavItemData[] = [
   { to: "/sessions", icon: Activity, label: "History" },
-  { to: "/projects", icon: FolderKanban, label: "Projects" },
   { to: "/reviews", icon: ClipboardCheck, label: "Feedback" },
   { to: "/agent/ops", icon: BarChart3, label: "Agent Ops" },
   { to: "/analytics", icon: BarChart3, label: "Analytics" },
@@ -113,7 +111,7 @@ function getAccentClasses(persona: Persona) {
 
 // Routes that guests can browse freely (no lock icon)
 const BROWSABLE_ROUTES = new Set([
-  "/dashboard", "/chat", "/templates", "/marketplace", "/roadmap", "/download", "/support"
+  "/dashboard", "/chat", "/templates", "/marketplace", "/roadmap", "/download", "/support", "/projects"
 ]);
 
 function NavItem({ to, icon: Icon, label, active, accent, isBrowsing, onGatedClick }: {
@@ -230,6 +228,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const coreNav: NavItemData[] = useMemo(() => [
     { to: config.navRoutes.home, icon: Home, label: config.navLabels.home },
     { to: config.navRoutes.tasks, icon: taskIcon, label: config.navLabels.tasks },
+    { to: config.navRoutes.projects, icon: FolderKanban, label: config.navLabels.projects },
     { to: config.navRoutes.contacts, icon: Users, label: config.navLabels.contacts },
     { to: config.navRoutes.schedule, icon: CalendarDays, label: config.navLabels.schedule },
   ], [config.navLabels, config.navRoutes, taskIcon]);
