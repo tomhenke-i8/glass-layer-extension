@@ -859,7 +859,7 @@ function BottomNav({ active, onChange }: { active: TabId; onChange: (tab: TabId)
 
 /* ─── Main Page ─── */
 export default function WellnessPage() {
-  usePageTitle("Journey Companion");
+  usePageTitle("Cancer Journey Companion");
   const { user } = useAuth();
   const [personId, setPersonId] = useState<string | null>(() => localStorage.getItem("wellness-person-id"));
   const [personName, setPersonName] = useState(() => localStorage.getItem("wellness-person-name") || "");
