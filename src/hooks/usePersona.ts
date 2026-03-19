@@ -13,6 +13,7 @@ export interface PersonaConfig {
     home: string;
     contacts: string;
     tasks: string;
+    projects: string;
     schedule: string;
     chat: string;
   };
@@ -20,6 +21,7 @@ export interface PersonaConfig {
     home: string;
     contacts: string;
     tasks: string;
+    projects: string;
     schedule: string;
   };
   aiTone: "warm" | "efficient" | "technical";
