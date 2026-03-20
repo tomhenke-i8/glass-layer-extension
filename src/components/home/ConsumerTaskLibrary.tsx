@@ -237,7 +237,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
 
           <div className="px-6 pb-6">
             {selectedTask.premium ? (
-              <Button size="lg" className="w-full gap-2 h-12 text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600" onClick={() => navigate("/plans")}>
+              <Button size="lg" className="w-full gap-2 h-12 text-sm font-semibold bg-gradient-to-r from-warning to-warning hover:opacity-90" onClick={() => navigate("/plans")}>
                 <Lock className="w-4 h-4" />
                 Upgrade to Unlock
               </Button>

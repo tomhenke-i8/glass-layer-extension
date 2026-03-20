@@ -238,7 +238,7 @@ export default function TributeOwnerDashboard() {
               <CardContent className="space-y-2">
                 {participants.slice(0, 8).map(p => (
                   <div key={p.id} className="flex items-center gap-3 text-sm">
-                    <div className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-500/20 flex items-center justify-center text-xs font-bold text-rose-600 dark:text-rose-400 shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-destructive/10 dark:bg-destructive/20 flex items-center justify-center text-xs font-bold text-destructive shrink-0">
                       {p.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">

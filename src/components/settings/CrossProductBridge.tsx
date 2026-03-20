@@ -109,7 +109,7 @@ export default function CrossProductBridge() {
       <div className="flex items-center gap-4 mb-3 text-[10px] text-muted-foreground">
         {sharedCount !== null && <span>{sharedCount} observations bridged</span>}
         {lastSyncTime && <span>Last sync: {formatSyncTime(lastSyncTime)}</span>}
-        {!isSynced && <span className="text-amber-400">Click "Sync to Bridge" to share observations</span>}
+        {!isSynced && <span className="text-warning">Click "Sync to Bridge" to share observations</span>}
       </div>
 
       {bridgedCount !== null && (

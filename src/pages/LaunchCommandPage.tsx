@@ -189,7 +189,7 @@ const devResources = [
 
 const statusIcon = (status: string) => {
   switch (status) {
-    case "complete": return <Badge variant="default" className="bg-emerald-600 text-white">Complete</Badge>;
+    case "complete": return <Badge variant="default" className="bg-success text-white">Complete</Badge>;
     case "draft": return <Badge variant="secondary">Draft</Badge>;
     default: return <Badge variant="outline">Planned</Badge>;
   }

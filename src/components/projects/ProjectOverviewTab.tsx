@@ -38,9 +38,9 @@ export default function ProjectOverviewTab({ project, participants, messages }: 
 
       {/* Participant breakdown */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-        <StatusCard icon={CheckCircle2} label="Completed" count={responded.length} color="text-emerald-400" />
-        <StatusCard icon={Clock} label="Waiting" count={invited.length} color="text-amber-400" />
-        <StatusCard icon={Users} label="Active" count={active.filter(p => p.status === "active").length} color="text-blue-400" />
+        <StatusCard icon={CheckCircle2} label="Completed" count={responded.length} color="text-success" />
+        <StatusCard icon={Clock} label="Waiting" count={invited.length} color="text-warning" />
+        <StatusCard icon={Users} label="Active" count={active.filter(p => p.status === "active").length} color="text-info" />
       </div>
 
       {/* Timeline / Key dates */}
