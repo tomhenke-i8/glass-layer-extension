@@ -199,6 +199,8 @@ export default function AdminAnalyticsPage() {
           </CardContent>
         </Card>
       )}
+      {/* Pipeline Diagnostics */}
+      <PipelineDiagnostics />
     </div>
   );
 }
