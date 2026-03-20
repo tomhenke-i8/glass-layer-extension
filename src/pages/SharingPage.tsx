@@ -51,8 +51,8 @@ export default function SharingPage() {
 
   const openQr = (sessionId?: string, title?: string) => {
     const baseUrl = sessionId
-      ? `${window.location.origin}/sessions/${sessionId}`
-      : window.location.origin;
+      ? `${getPublicOrigin()}/sessions/${sessionId}`
+      : getPublicOrigin();
     if (!sessionId && !latestSession) {
       toast.error("No completed sessions to share yet");
       return;
