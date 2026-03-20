@@ -46,7 +46,7 @@
 ### Email Campaigns & Outreach
 - ✅ `email_campaigns`, `campaign_contacts`, `email_tracking` tables
 - ✅ `email_domains`, `email_identities` — domain/identity management
-- ✅ Edge functions: `campaign-runner`, `outreach-draft`, `send-email-proxy`, `validate-emails`, `process-email-queue`, `warmup-mesh`
+- ✅ Edge functions: `campaign-runner`, `outreach-draft`, `send-email` (VTB bridge), `validate-emails`, `process-email-queue`, `warmup-mesh`, `sync-outreach-results`, `test-outreach-pipeline`
 - ✅ `/campaigns` page — campaign builder + analytics
 
 ### Booking / Scheduling
@@ -163,7 +163,7 @@
 See `supabase/functions/` directory. Key clusters:
 - **AI/Chat**: chat, plan-steps, predict-intents, validate-guidance, validate-output
 - **Career**: career-* (7 functions)
-- **Email**: campaign-runner, outreach-draft, send-email-proxy, validate-emails, process-email-queue, warmup-mesh, ingest-email, provision-email-domain, mailcow-admin
+- **Email**: campaign-runner, outreach-draft, send-email (VTB bridge), validate-emails, process-email-queue, warmup-mesh, ingest-email, provision-email-domain, mailcow-admin, sync-outreach-results, test-outreach-pipeline
 - **Memory**: sync-memory, summarize-memory, bridge-memory, extract-entities, daily-synthesis, daily-report, contextual-search, semantic-search, index-files
 - **Agent**: agent-run, batch-task-audit, planning-context
 - **Commerce**: create-checkout, create-product-checkout, fulfill-product-purchase, seller-onboarding, customer-portal, check-subscription
