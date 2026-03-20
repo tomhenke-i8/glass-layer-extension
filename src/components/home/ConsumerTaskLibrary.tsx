@@ -382,7 +382,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-2 text-xs border-amber-500/30 text-amber-600 hover:bg-amber-500/5"
+                  className="gap-2 text-xs border-warning/30 text-warning hover:bg-warning/5"
                   onClick={() => onSelectTask("I built a custom agent task and I want to sell it on the Glass marketplace. Help me publish and price it.")}
                 >
                   <DollarSign className="w-3.5 h-3.5" />
