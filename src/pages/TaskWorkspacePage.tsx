@@ -44,6 +44,7 @@ import { resolveIcon } from "@/lib/task-icons";
 import { getExternalTaskById, buildLaunchUrl, type ExternalTaskManifest } from "@/lib/external-task-manifest";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 import TaskWorkspaceWalkthrough, { useTaskWorkspaceWalkthrough } from "@/components/onboarding/TaskWorkspaceWalkthrough";
+const BusinessAssessmentPipeline = lazy(() => import("@/components/assessment/BusinessAssessmentPipeline"));
 
 interface TaskTemplate {
   label: string;
