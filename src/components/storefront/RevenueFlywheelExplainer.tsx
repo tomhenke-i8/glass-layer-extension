@@ -43,8 +43,8 @@ const steps = [
   },
   {
     icon: DollarSign,
-    accent: "from-emerald-500 to-green-500",
-    accentText: "text-emerald-400",
+    accent: "from-success to-success",
+    accentText: "text-success",
     badge: "STEP 4",
     title: "Get Paid Automatically",
     subtitle: "Revenue on autopilot.",
