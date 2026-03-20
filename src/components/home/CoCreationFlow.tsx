@@ -8,6 +8,7 @@
  * using the Canvas-based videoRenderer pipeline.
  */
 import { useState, useCallback, useMemo } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
