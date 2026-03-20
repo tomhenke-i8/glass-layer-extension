@@ -109,7 +109,7 @@ const CareerSkillsRoadmap = ({ analysis }: CareerSkillsRoadmapProps) => {
       {roadmap.quickWins?.length > 0 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <div className="flex items-center gap-2 mb-3">
-            <Zap className="w-4 h-4 text-yellow-500" />
+            <Zap className="w-4 h-4 text-warning" />
             <h2 className="text-lg font-semibold tracking-tight text-foreground">This Week</h2>
           </div>
           <div className="grid gap-2">
