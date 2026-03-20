@@ -57,7 +57,7 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
   },
   {
     id: "app", icon: Calculator,
-    accentColor: "from-orange-500/10 to-amber-500/10 border-orange-500/20",
+    accentColor: "from-warning/10 to-warning/10 border-warning/20",
     title: "Instant Custom Apps", subtitle: "Describe it. Glass builds it. You use it.",
     description: "Need a trip expense splitter? A chore chart? Just describe what you want and Glass creates a working mini-app in seconds.",
     cta: "Build Something",
