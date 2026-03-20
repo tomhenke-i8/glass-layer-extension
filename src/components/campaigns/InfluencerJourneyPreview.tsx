@@ -3,6 +3,7 @@
  * Shows: audit report, multi-touch sequence, timeline, and launch controls.
  */
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, ExternalLink, Copy, Check, Send, Play, Pause,
