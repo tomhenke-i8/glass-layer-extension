@@ -9,8 +9,8 @@ interface CareerAnalysisResultsProps {
 const transition = { type: "spring" as const, duration: 0.4, bounce: 0 };
 
 const signalColors = {
-  high: "text-green-500 border-green-500/30 bg-green-500/5",
-  medium: "text-yellow-500 border-yellow-500/30 bg-yellow-500/5",
+  high: "text-success border-success/30 bg-success/5",
+  medium: "text-warning border-warning/30 bg-warning/5",
   low: "text-destructive border-destructive/30 bg-destructive/5",
 };
 
