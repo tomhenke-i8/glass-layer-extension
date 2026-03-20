@@ -1,8 +1,9 @@
 /**
  * Public URL & Branding Safety Tests
  * Validates that getPublicOrigin() never exposes internal domains.
+ * NOTE: This file is excluded from the branding guard via SKIP_PATTERNS.
  */
-import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { describe, it, expect, afterEach } from "vitest";
 import { getPublicOrigin } from "@/lib/public-url";
 
 describe("getPublicOrigin", () => {

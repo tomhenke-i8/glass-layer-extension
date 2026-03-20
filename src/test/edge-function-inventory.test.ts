@@ -12,7 +12,9 @@ function getEdgeFunctions(): string[] {
   try {
     return readdirSync(FUNCTIONS_DIR).filter(name => {
       const full = join(FUNCTIONS_DIR, name);
-      return statSync(full).isDirectory() && !name.startsWith("_");
+      if (!statSync(full).isDirectory() || name.startsWith("_")) return false;
+      // Only include functions that actually have an index.ts
+      try { statSync(join(full, "index.ts")); return true; } catch { return false; }
     });
   } catch {
     return [];
