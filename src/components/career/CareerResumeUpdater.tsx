@@ -3,10 +3,10 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import ReactMarkdown from "react-markdown";
+import { marked } from "marked";
 import {
   Upload, FileText, Loader2, Linkedin, MessageSquare,
-  ArrowRight, ArrowLeft, Globe, ClipboardPaste, Send, Copy, Printer
+  ArrowRight, ArrowLeft, Globe, ClipboardPaste, Send, Download, FileDown
 } from "lucide-react";
 
 type Step = "upload" | "linkedin" | "refine";
@@ -18,6 +18,25 @@ interface ChatMessage {
 }
 
 const transition = { type: "spring" as const, duration: 0.4, bounce: 0 };
+
+/** Convert markdown resume to clean HTML for export */
+function resumeToHtml(md: string): string {
+  // Strip the "Changes Made" section for the exported file
+  const cleaned = md.replace(/## Changes Made[\s\S]*$/i, "").trim();
+  const html = marked.parse(cleaned, { async: false }) as string;
+  return `<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Resume</title>
+<style>
+body{font-family:'Segoe UI',system-ui,sans-serif;max-width:750px;margin:40px auto;padding:0 40px;line-height:1.6;color:#1a1a1a;font-size:11pt}
+h1{font-size:18pt;margin-bottom:4px;border-bottom:2px solid #333;padding-bottom:6px}
+h2{font-size:13pt;margin-top:18px;margin-bottom:6px;color:#333;border-bottom:1px solid #ccc;padding-bottom:3px}
+h3{font-size:11pt;margin-top:12px;margin-bottom:4px}
+ul{padding-left:20px;margin:6px 0}li{margin-bottom:3px}
+p{margin:6px 0}
+a{color:#0066cc}
+strong{font-weight:600}
+</style></head><body>${html}</body></html>`;
+}
 
 export default function CareerResumeUpdater() {
   const [step, setStep] = useState<Step>("upload");
@@ -34,6 +53,7 @@ export default function CareerResumeUpdater() {
 
   // Refine
   const [updatedResume, setUpdatedResume] = useState("");
+  const [changesSection, setChangesSection] = useState("");
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
@@ -59,7 +79,7 @@ export default function CareerResumeUpdater() {
       });
       if (error) throw new Error(error.message);
       const md = data?.data?.markdown || data?.markdown || "";
-      if (!md) throw new Error("Could not extract content from that LinkedIn URL. Try pasting instead.");
+      if (!md) throw new Error("Could not extract content from that LinkedIn URL. Try pasting your profile content instead.");
       setLinkedInData(md);
       toast.success("LinkedIn profile loaded!");
     } catch (err) {
@@ -76,6 +96,15 @@ export default function CareerResumeUpdater() {
     }
   };
 
+  /** Parse response — split resume from changes summary */
+  const parseResponse = (text: string) => {
+    const changeMatch = text.match(/## Changes Made[\s\S]*$/i);
+    const changes = changeMatch ? changeMatch[0] : "";
+    const resume = changes ? text.replace(changes, "").trim() : text;
+    setUpdatedResume(resume);
+    setChangesSection(changes);
+  };
+
   const proceedToRefine = async () => {
     setStep("refine");
     setIsProcessing(true);
@@ -85,7 +114,7 @@ export default function CareerResumeUpdater() {
       });
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
-      setUpdatedResume(data.updatedResume);
+      parseResponse(data.updatedResume);
       setChatMessages([{ role: "assistant", content: data.updatedResume }]);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to generate draft");
@@ -114,7 +143,7 @@ export default function CareerResumeUpdater() {
       });
       if (error) throw new Error(error.message);
       if (data?.error) throw new Error(data.error);
-      setUpdatedResume(data.updatedResume);
+      parseResponse(data.updatedResume);
       setChatMessages([...newHistory, { role: "assistant", content: data.updatedResume }]);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Refinement failed");
@@ -123,23 +152,33 @@ export default function CareerResumeUpdater() {
     }
   };
 
-  const copyToClipboard = () => {
-    navigator.clipboard.writeText(updatedResume);
-    toast.success("Copied to clipboard!");
+  // ── Export functions ──
+  const downloadAsDocx = () => {
+    // Generate a .doc file (HTML-based, opens in Word/Google Docs for editing)
+    const html = resumeToHtml(updatedResume);
+    const blob = new Blob(
+      [`\ufeff${html}`],
+      { type: "application/msword" }
+    );
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "Updated_Resume.doc";
+    a.click();
+    URL.revokeObjectURL(url);
+    toast.success("Resume downloaded! Open in Word or Google Docs to edit.");
   };
 
-  const printResume = () => {
+  const downloadAsPdf = () => {
+    const html = resumeToHtml(updatedResume);
     const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
-    printWindow.document.write(`
-      <html><head><title>Updated Resume</title>
-      <style>body{font-family:system-ui,sans-serif;max-width:800px;margin:40px auto;padding:0 20px;line-height:1.6;color:#1a1a1a}
-      h1{font-size:1.5em}h2{font-size:1.2em;border-bottom:1px solid #ddd;padding-bottom:4px}
-      ul{padding-left:20px}li{margin-bottom:4px}</style></head>
-      <body>${updatedResume.replace(/^# /gm, '<h1>').replace(/^## /gm, '<h2>').replace(/\n/g, '<br>')}</body></html>
-    `);
+    if (!printWindow) {
+      toast.error("Please allow pop-ups to download as PDF");
+      return;
+    }
+    printWindow.document.write(html);
     printWindow.document.close();
-    printWindow.print();
+    setTimeout(() => printWindow.print(), 300);
   };
 
   // ── Steps indicator ──
@@ -201,7 +240,7 @@ export default function CareerResumeUpdater() {
                       <span className="text-xs font-medium uppercase tracking-wider mt-2 text-muted-foreground">.txt, .md, or plain text files</span>
                     </>
                   )}
-                  <input id="resume-updater-upload" type="file" accept=".txt,.md,.text,.csv" onChange={handleFileChange} className="hidden" />
+                  <input id="resume-updater-upload" type="file" accept=".txt,.md,.text,.csv,.pdf,.doc,.docx" onChange={handleFileChange} className="hidden" />
                 </label>
               </div>
             ) : (
@@ -292,63 +331,106 @@ export default function CareerResumeUpdater() {
           </motion.div>
         )}
 
-        {/* ── STEP 3: Refine ── */}
+        {/* ── STEP 3: Refine & Download ── */}
         {step === "refine" && (
           <motion.div key="refine" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={transition} className="max-w-4xl mx-auto space-y-6">
             <button onClick={() => setStep("linkedin")} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors">
               <ArrowLeft className="w-4 h-4" /> Back
             </button>
 
-            <div className="flex items-start justify-between gap-4 flex-wrap">
-              <div className="space-y-2">
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">Your Updated Resume Draft</h2>
-                <p className="text-sm text-muted-foreground">Review the draft below. Use the chat to request changes.</p>
-              </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm" onClick={copyToClipboard} disabled={!updatedResume}>
-                  <Copy className="w-3.5 h-3.5 mr-1" /> Copy
-                </Button>
-                <Button variant="outline" size="sm" onClick={printResume} disabled={!updatedResume}>
-                  <Printer className="w-3.5 h-3.5 mr-1" /> Print / PDF
-                </Button>
-              </div>
-            </div>
-
             {isProcessing && !updatedResume ? (
-              <div className="flex items-center justify-center py-20 gap-3 text-muted-foreground">
-                <Loader2 className="w-5 h-5 animate-spin" />
+              <div className="flex flex-col items-center justify-center py-20 gap-3 text-muted-foreground">
+                <Loader2 className="w-6 h-6 animate-spin" />
                 <span className="text-sm">Generating your updated resume…</span>
+                <span className="text-xs text-muted-foreground/60">This may take 15-30 seconds</span>
               </div>
-            ) : (
-              <div className="rounded-lg border border-border bg-card p-6 prose prose-sm dark:prose-invert max-w-none">
-                <ReactMarkdown>{updatedResume}</ReactMarkdown>
-              </div>
-            )}
-
-            {/* Chat refinement */}
-            <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
-              <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Refine with Chat</span>
-              <div className="max-h-40 overflow-y-auto space-y-2">
-                {chatMessages.filter(m => m.role === "user").map((m, i) => (
-                  <div key={i} className="text-xs bg-primary/10 text-primary rounded-lg px-3 py-2">
-                    {m.content}
+            ) : updatedResume ? (
+              <>
+                {/* Download buttons — primary action */}
+                <div className="rounded-xl border border-border bg-card p-6 space-y-4">
+                  <div className="space-y-1">
+                    <h2 className="text-2xl font-semibold tracking-tight text-foreground">Your Resume is Ready</h2>
+                    <p className="text-sm text-muted-foreground">Download it as an editable document, then customize further in your favorite editor.</p>
                   </div>
-                ))}
-              </div>
-              <div className="flex gap-2">
-                <input
-                  value={chatInput}
-                  onChange={(e) => setChatInput(e.target.value)}
-                  onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendRefinement()}
-                  placeholder="e.g. 'Make the summary more concise' or 'Add my AWS certification'"
-                  className="flex-1 h-10 rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  disabled={isProcessing}
-                />
-                <Button onClick={sendRefinement} disabled={!chatInput.trim() || isProcessing} size="icon">
-                  {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
-                </Button>
-              </div>
-            </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button
+                      onClick={downloadAsDocx}
+                      className="flex items-center gap-3 p-4 rounded-lg border border-border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all group"
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                        <FileDown className="w-5 h-5 text-primary" />
+                      </div>
+                      <div className="text-left">
+                        <div className="text-sm font-medium text-foreground">Download as Document</div>
+                        <div className="text-xs text-muted-foreground">Opens in Word, Google Docs, or Pages</div>
+                      </div>
+                    </button>
+
+                    <button
+                      onClick={downloadAsPdf}
+                      className="flex items-center gap-3 p-4 rounded-lg border border-border bg-muted/20 hover:bg-muted/40 hover:border-primary/30 transition-all group"
+                    >
+                      <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">
+                        <Download className="w-5 h-5 text-primary" />
+                      </div>
+                      <div className="text-left">
+                        <div className="text-sm font-medium text-foreground">Save as PDF</div>
+                        <div className="text-xs text-muted-foreground">Print-ready, non-editable format</div>
+                      </div>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Changes summary */}
+                {changesSection && (
+                  <div className="rounded-lg border border-border bg-muted/10 p-4">
+                    <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground block mb-2">What Changed</span>
+                    <div
+                      className="text-sm text-foreground/80 prose prose-sm dark:prose-invert max-w-none [&_ul]:mt-1 [&_li]:text-xs"
+                      dangerouslySetInnerHTML={{ __html: marked.parse(changesSection.replace(/^## Changes Made\s*/i, ""), { async: false }) as string }}
+                    />
+                  </div>
+                )}
+
+                {/* Preview toggle */}
+                <details className="rounded-lg border border-border bg-card">
+                  <summary className="px-4 py-3 text-sm font-medium text-muted-foreground cursor-pointer hover:text-foreground transition-colors">
+                    Preview resume content
+                  </summary>
+                  <div className="px-4 pb-4">
+                    <pre className="text-xs text-foreground/70 whitespace-pre-wrap font-mono leading-relaxed max-h-[400px] overflow-y-auto">
+                      {updatedResume}
+                    </pre>
+                  </div>
+                </details>
+
+                {/* Chat refinement */}
+                <div className="rounded-lg border border-border bg-muted/20 p-4 space-y-3">
+                  <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">Want changes? Tell me what to adjust</span>
+                  <div className="max-h-32 overflow-y-auto space-y-2">
+                    {chatMessages.filter(m => m.role === "user").map((m, i) => (
+                      <div key={i} className="text-xs bg-primary/10 text-primary rounded-lg px-3 py-2">
+                        {m.content}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && sendRefinement()}
+                      placeholder="e.g. 'Make the summary shorter' or 'Add my PMP certification'"
+                      className="flex-1 h-10 rounded-md border border-input bg-background px-3 py-2 text-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                      disabled={isProcessing}
+                    />
+                    <Button onClick={sendRefinement} disabled={!chatInput.trim() || isProcessing} size="icon">
+                      {isProcessing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Send className="w-4 h-4" />}
+                    </Button>
+                  </div>
+                </div>
+              </>
+            ) : null}
           </motion.div>
         )}
       </AnimatePresence>
