@@ -30,12 +30,12 @@ import { useDroppable } from "@dnd-kit/core";
 
 const STAGES = [
   { key: "lead", label: "Lead", color: "bg-muted" },
-  { key: "outreach_sent", label: "Outreach Sent", color: "bg-sky-500/10 text-sky-400" },
-  { key: "audit_delivered", label: "Audit Delivered", color: "bg-cyan-500/10 text-cyan-400" },
-  { key: "meeting_set", label: "Meeting Set", color: "bg-blue-500/10 text-blue-400" },
-  { key: "proposal", label: "Proposal", color: "bg-amber-500/10 text-amber-400" },
-  { key: "negotiation", label: "Negotiation", color: "bg-purple-500/10 text-purple-400" },
-  { key: "won", label: "Won", color: "bg-green-500/10 text-green-400" },
+  { key: "outreach_sent", label: "Outreach Sent", color: "bg-info/10 text-info" },
+  { key: "audit_delivered", label: "Audit Delivered", color: "bg-info/10 text-info" },
+  { key: "meeting_set", label: "Meeting Set", color: "bg-info/10 text-info" },
+  { key: "proposal", label: "Proposal", color: "bg-warning/10 text-warning" },
+  { key: "negotiation", label: "Negotiation", color: "bg-primary/10 text-primary" },
+  { key: "won", label: "Won", color: "bg-success/10 text-success" },
   { key: "lost", label: "Lost", color: "bg-destructive/10 text-destructive" },
 ];
 

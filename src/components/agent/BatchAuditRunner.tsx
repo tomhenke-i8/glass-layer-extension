@@ -229,7 +229,7 @@ const BatchAuditRunner = () => {
                         <Loader2 className="w-4 h-4 text-primary animate-spin shrink-0" />
                       )}
                       {job.status === "done" && (
-                        <Check className="w-4 h-4 text-green-500 shrink-0" />
+                        <Check className="w-4 h-4 text-success shrink-0" />
                       )}
                       {job.status === "error" && (
                         <AlertCircle className="w-4 h-4 text-destructive shrink-0" />

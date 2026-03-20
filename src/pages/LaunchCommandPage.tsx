@@ -189,7 +189,7 @@ const devResources = [
 
 const statusIcon = (status: string) => {
   switch (status) {
-    case "complete": return <Badge variant="default" className="bg-emerald-600 text-white">Complete</Badge>;
+    case "complete": return <Badge variant="default" className="bg-success text-white">Complete</Badge>;
     case "draft": return <Badge variant="secondary">Draft</Badge>;
     default: return <Badge variant="outline">Planned</Badge>;
   }
@@ -358,7 +358,7 @@ export default function LaunchCommandPage() {
                           </a>
                         </Button>
                         <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleCopy(a.path, a.title)}>
-                          {copied === a.path ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copied === a.path ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
                         </Button>
                         <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadPdf(a.path, a.title)}>
                           <Download className="w-3.5 h-3.5" />
@@ -381,7 +381,7 @@ export default function LaunchCommandPage() {
                 {launchChecklist.map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     {item.done
-                      ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                      ? <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                       : <Circle className="w-5 h-5 text-muted-foreground/40 shrink-0" />
                     }
                     <span className={`text-sm ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}>
@@ -437,7 +437,7 @@ export default function LaunchCommandPage() {
                       setTimeout(() => setCopied(null), 2000);
                     }}
                   >
-                    {copied === r.title ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied === r.title ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
                     Copy
                   </Button>
                 </div>

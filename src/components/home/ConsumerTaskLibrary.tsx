@@ -30,7 +30,7 @@ interface SuperpowerCard {
 const SUPERPOWER_CARDS: SuperpowerCard[] = [
   {
     id: "email", icon: MailPlus,
-    accentColor: "from-blue-500/10 to-cyan-500/10 border-blue-500/20",
+    accentColor: "from-info/10 to-info/10 border-info/20",
     title: "Your Agent Can Email", subtitle: "Give your agents their own email address",
     description: "Agents can send emails on your behalf — follow-ups, thank-you notes, reminders.",
     cta: "Set Up Agent Email",
@@ -39,7 +39,7 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
   },
   {
     id: "sms", icon: Smartphone,
-    accentColor: "from-green-500/10 to-emerald-500/10 border-green-500/20",
+    accentColor: "from-success/10 to-success/10 border-success/20",
     title: "Text Your Agent", subtitle: "Talk to your agent via SMS",
     description: "Send a text message to tell your agent what to do. It just works.",
     cta: "Enable SMS",
@@ -48,7 +48,7 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
   },
   {
     id: "voice", icon: PhoneCall,
-    accentColor: "from-purple-500/10 to-violet-500/10 border-purple-500/20",
+    accentColor: "from-primary/10 to-primary/10 border-primary/20",
     title: "Call Your Agent", subtitle: "Voice-powered AI that listens and acts",
     description: "Call your agent like calling a friend. Describe what you need and it gets to work.",
     cta: "Enable Voice",
@@ -57,7 +57,7 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
   },
   {
     id: "app", icon: Calculator,
-    accentColor: "from-orange-500/10 to-amber-500/10 border-orange-500/20",
+    accentColor: "from-warning/10 to-warning/10 border-warning/20",
     title: "Instant Custom Apps", subtitle: "Describe it. Glass builds it. You use it.",
     description: "Need a trip expense splitter? A chore chart? Just describe what you want and Glass creates a working mini-app in seconds.",
     cta: "Build Something",
@@ -68,10 +68,10 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
 
 // ── Power-up badge renderer ──
 const POWER_UP_META: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-  email: { label: "Email", color: "bg-blue-500/10 text-blue-600 border-blue-500/20", icon: MailPlus },
-  sms: { label: "SMS", color: "bg-green-500/10 text-green-600 border-green-500/20", icon: Smartphone },
-  voice: { label: "Voice", color: "bg-purple-500/10 text-purple-600 border-purple-500/20", icon: PhoneCall },
-  app: { label: "App", color: "bg-orange-500/10 text-orange-600 border-orange-500/20", icon: Calculator },
+  email: { label: "Email", color: "bg-info/10 text-info border-info/20", icon: MailPlus },
+  sms: { label: "SMS", color: "bg-success/10 text-success border-success/20", icon: Smartphone },
+  voice: { label: "Voice", color: "bg-primary/10 text-primary border-primary/20", icon: PhoneCall },
+  app: { label: "App", color: "bg-warning/10 text-warning border-warning/20", icon: Calculator },
 };
 
 function PowerUpBadges({ powerUps }: { powerUps?: string[] }) {
@@ -160,7 +160,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                     </Badge>
                   )}
                   {selectedTask.premium && (
-                    <Badge className="text-[10px] bg-amber-500/15 text-amber-600 border-amber-500/30">
+                    <Badge className="text-[10px] bg-warning/15 text-warning border-warning/30">
                       <Lock className="w-2.5 h-2.5 mr-0.5" /> Premium
                     </Badge>
                   )}
@@ -196,26 +196,26 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
               <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Power-up channels</h3>
               <div className="space-y-2">
                 {selectedTask.powerUps.includes("email") && (
-                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-blue-500/5 border border-blue-500/10 p-2">
-                    <MailPlus className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-info/5 border border-info/10 p-2">
+                    <MailPlus className="w-3.5 h-3.5 text-info shrink-0" />
                     <span><strong className="text-foreground">Email</strong> — This agent can send emails on your behalf</span>
                   </div>
                 )}
                 {selectedTask.powerUps.includes("sms") && (
-                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-green-500/5 border border-green-500/10 p-2">
-                    <Smartphone className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-success/5 border border-success/10 p-2">
+                    <Smartphone className="w-3.5 h-3.5 text-success shrink-0" />
                     <span><strong className="text-foreground">SMS</strong> — Text your agent to give instructions</span>
                   </div>
                 )}
                 {selectedTask.powerUps.includes("voice") && (
-                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-purple-500/5 border border-purple-500/10 p-2">
-                    <PhoneCall className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-primary/5 border border-primary/10 p-2">
+                    <PhoneCall className="w-3.5 h-3.5 text-primary shrink-0" />
                     <span><strong className="text-foreground">Voice</strong> — Call your agent and speak your instructions</span>
                   </div>
                 )}
                 {selectedTask.powerUps.includes("app") && (
-                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-orange-500/5 border border-orange-500/10 p-2">
-                    <Calculator className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-warning/5 border border-warning/10 p-2">
+                    <Calculator className="w-3.5 h-3.5 text-warning shrink-0" />
                     <span><strong className="text-foreground">Instant App</strong> — Creates a working mini-app you can use and share</span>
                   </div>
                 )}
@@ -237,7 +237,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
 
           <div className="px-6 pb-6">
             {selectedTask.premium ? (
-              <Button size="lg" className="w-full gap-2 h-12 text-sm font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600" onClick={() => navigate("/plans")}>
+              <Button size="lg" className="w-full gap-2 h-12 text-sm font-semibold bg-gradient-to-r from-warning to-warning hover:opacity-90" onClick={() => navigate("/plans")}>
                 <Lock className="w-4 h-4" />
                 Upgrade to Unlock
               </Button>
@@ -382,7 +382,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                 <Button
                   variant="outline"
                   size="sm"
-                  className="gap-2 text-xs border-amber-500/30 text-amber-600 hover:bg-amber-500/5"
+                  className="gap-2 text-xs border-warning/30 text-warning hover:bg-warning/5"
                   onClick={() => onSelectTask("I built a custom agent task and I want to sell it on the Glass marketplace. Help me publish and price it.")}
                 >
                   <DollarSign className="w-3.5 h-3.5" />
@@ -443,7 +443,7 @@ function TaskCard({ task, onClick }: { task: UnifiedTask; onClick: () => void })
       )}
       {task.premium && (
         <div className="absolute top-1.5 left-1.5">
-          <Lock className="h-3 w-3 text-amber-500" />
+          <Lock className="h-3 w-3 text-warning" />
         </div>
       )}
       <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">

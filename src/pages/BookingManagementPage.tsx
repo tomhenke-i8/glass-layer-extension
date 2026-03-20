@@ -280,11 +280,11 @@ export default function BookingManagementPage() {
       </div>
 
       {/* Google Calendar Connection Card */}
-      <Card className={calStatus.connected ? "border-green-500/30 bg-green-500/5" : "border-dashed border-primary/30"}>
+      <Card className={calStatus.connected ? "border-success/30 bg-success/5" : "border-dashed border-primary/30"}>
         <CardContent className="p-4 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${calStatus.connected ? "bg-green-500/10" : "bg-primary/10"}`}>
-              <Calendar className={`h-5 w-5 ${calStatus.connected ? "text-green-500" : "text-primary"}`} />
+            <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${calStatus.connected ? "bg-success/10" : "bg-primary/10"}`}>
+              <Calendar className={`h-5 w-5 ${calStatus.connected ? "text-success" : "text-primary"}`} />
             </div>
             <div>
               <p className="font-medium text-sm">

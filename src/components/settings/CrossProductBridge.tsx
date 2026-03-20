@@ -84,11 +84,11 @@ export default function CrossProductBridge() {
           <Link2 className="w-4 h-4 text-primary" />
           <h3 className="text-sm font-semibold text-foreground">Cross-Product Intelligence</h3>
           {isSynced ? (
-            <span className="text-[10px] bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+            <span className="text-[10px] bg-success/10 text-success px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
               <Cloud className="w-3 h-3" /> Synced
             </span>
           ) : (
-            <span className="text-[10px] bg-amber-500/10 text-amber-400 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+            <span className="text-[10px] bg-warning/10 text-warning px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
               <CloudOff className="w-3 h-3" /> Not synced
             </span>
           )}
@@ -109,7 +109,7 @@ export default function CrossProductBridge() {
       <div className="flex items-center gap-4 mb-3 text-[10px] text-muted-foreground">
         {sharedCount !== null && <span>{sharedCount} observations bridged</span>}
         {lastSyncTime && <span>Last sync: {formatSyncTime(lastSyncTime)}</span>}
-        {!isSynced && <span className="text-amber-400">Click "Sync to Bridge" to share observations</span>}
+        {!isSynced && <span className="text-warning">Click "Sync to Bridge" to share observations</span>}
       </div>
 
       {bridgedCount !== null && (

@@ -257,12 +257,12 @@ export default function TryAgencyPage() {
               <div key={i} className="grid grid-cols-4 text-sm border-b border-border/50 last:border-0">
                 <div className="px-4 py-3 text-foreground">{row.feature}</div>
                 <div className="px-4 py-3 flex justify-center">
-                  {row.us === true ? <Check className="h-4 w-4 text-green-500" /> :
+                  {row.us === true ? <Check className="h-4 w-4 text-success" /> :
                    row.us === false ? <X className="h-4 w-4 text-destructive/60" /> :
                    typeof row.us === "string" ? <span className="text-xs text-muted-foreground">{row.us}</span> : null}
                 </div>
                 <div className="px-4 py-3 flex justify-center">
-                  {row.ghl === true ? <Check className="h-4 w-4 text-green-500" /> :
+                  {row.ghl === true ? <Check className="h-4 w-4 text-success" /> :
                    row.ghl === false ? <X className="h-4 w-4 text-destructive/60" /> :
                    typeof row.ghl === "string" ? <span className="text-xs text-muted-foreground">{row.ghl}</span> : null}
                 </div>

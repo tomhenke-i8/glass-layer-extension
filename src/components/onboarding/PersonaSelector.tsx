@@ -143,10 +143,10 @@ export default function PersonaSelector({ onSelect, isSaving }: PersonaSelectorP
                       animate={{ scale: 1 }}
                       className={`w-3 h-3 rounded-full ${
                         p.id === "personal"
-                          ? "bg-purple-500"
-                          : p.id === "professional"
                           ? "bg-primary"
-                          : "bg-red-500"
+                          : p.id === "professional"
+                          ? "bg-accent"
+                          : "bg-destructive"
                       }`}
                     />
                   )}

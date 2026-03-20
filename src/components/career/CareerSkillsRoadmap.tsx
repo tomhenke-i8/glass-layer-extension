@@ -33,8 +33,8 @@ const typeIcons: Record<string, React.ReactNode> = {
 
 const typeColors: Record<string, string> = {
   course: "text-primary border-primary/20 bg-primary/5",
-  project: "text-green-500 border-green-500/20 bg-green-500/5",
-  content: "text-yellow-500 border-yellow-500/20 bg-yellow-500/5",
+  project: "text-success border-success/20 bg-success/5",
+  content: "text-warning border-warning/20 bg-warning/5",
   networking: "text-foreground border-border bg-muted/30",
   research: "text-muted-foreground border-border bg-muted/20",
 };
@@ -109,13 +109,13 @@ const CareerSkillsRoadmap = ({ analysis }: CareerSkillsRoadmapProps) => {
       {roadmap.quickWins?.length > 0 && (
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
           <div className="flex items-center gap-2 mb-3">
-            <Zap className="w-4 h-4 text-yellow-500" />
+            <Zap className="w-4 h-4 text-warning" />
             <h2 className="text-lg font-semibold tracking-tight text-foreground">This Week</h2>
           </div>
           <div className="grid gap-2">
             {roadmap.quickWins.map((win, i) => (
               <div key={i} className="rounded-lg border border-border bg-card/50 p-3 flex items-start gap-3">
-                <Zap className="w-3.5 h-3.5 text-yellow-500 flex-shrink-0 mt-0.5" />
+                <Zap className="w-3.5 h-3.5 text-warning flex-shrink-0 mt-0.5" />
                 <span className="text-sm text-foreground">{win}</span>
               </div>
             ))}
@@ -141,7 +141,7 @@ const CareerSkillsRoadmap = ({ analysis }: CareerSkillsRoadmapProps) => {
               return (
                 <div key={ti} className={`rounded-lg border border-border bg-card/50 p-3 flex items-start gap-3 transition-opacity ${done ? "opacity-50" : ""}`}>
                   <button onClick={() => toggleTask(key)} className="mt-0.5 flex-shrink-0">
-                    <CheckCircle2 className={`w-4 h-4 transition-colors ${done ? "text-green-500" : "text-muted-foreground/30 hover:text-muted-foreground"}`} />
+                    <CheckCircle2 className={`w-4 h-4 transition-colors ${done ? "text-success" : "text-muted-foreground/30 hover:text-muted-foreground"}`} />
                   </button>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">

@@ -29,8 +29,8 @@ const PLATFORMS = [
 
 const STATUS_STYLES: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
-  scheduled: "bg-blue-500/10 text-blue-500",
-  published: "bg-green-500/10 text-green-500",
+  scheduled: "bg-info/10 text-info",
+  published: "bg-success/10 text-success",
   failed: "bg-destructive/10 text-destructive",
 };
 

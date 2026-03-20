@@ -41,15 +41,15 @@ const ACTION_ICONS: Record<string, typeof Globe> = {
 };
 
 const RISK_LEVELS: Record<string, { label: string; variant: "default" | "secondary" | "destructive"; color: string }> = {
-  web_navigate: { label: "Low Risk", variant: "secondary", color: "text-green-500" },
-  web_click: { label: "Medium Risk", variant: "default", color: "text-yellow-500" },
-  web_type: { label: "Medium Risk", variant: "default", color: "text-yellow-500" },
-  web_screenshot: { label: "Low Risk", variant: "secondary", color: "text-green-500" },
+  web_navigate: { label: "Low Risk", variant: "secondary", color: "text-success" },
+  web_click: { label: "Medium Risk", variant: "default", color: "text-warning" },
+  web_type: { label: "Medium Risk", variant: "default", color: "text-warning" },
+  web_screenshot: { label: "Low Risk", variant: "secondary", color: "text-success" },
   send_email: { label: "High Risk", variant: "destructive", color: "text-destructive" },
   send_sms: { label: "High Risk", variant: "destructive", color: "text-destructive" },
   post_social: { label: "High Risk", variant: "destructive", color: "text-destructive" },
-  api_call: { label: "Medium Risk", variant: "default", color: "text-yellow-500" },
-  file_operation: { label: "Medium Risk", variant: "default", color: "text-yellow-500" },
+  api_call: { label: "Medium Risk", variant: "default", color: "text-warning" },
+  file_operation: { label: "Medium Risk", variant: "default", color: "text-warning" },
   wait: { label: "No Risk", variant: "secondary", color: "text-muted-foreground" },
 };
 
@@ -206,7 +206,7 @@ export function ConsentModal({ action, onConsent, onCancel, isLoading }: Consent
                 {/* What happens if you approve vs skip */}
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
                   <div>
-                    <p className="text-[10px] font-semibold text-green-500 uppercase tracking-wide mb-0.5">If you approve</p>
+                    <p className="text-[10px] font-semibold text-success uppercase tracking-wide mb-0.5">If you approve</p>
                     <p className="text-[11px] text-muted-foreground">Glass AI will execute this action and move to the next step.</p>
                   </div>
                   <div>

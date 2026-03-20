@@ -229,7 +229,7 @@ export function AgentCredentialManager() {
           </div>
 
           {servicesUsed >= servicesMax && (
-            <div className="flex items-center gap-2 text-xs text-amber-500 bg-amber-500/10 p-2 rounded-md">
+            <div className="flex items-center gap-2 text-xs text-warning bg-warning/10 p-2 rounded-md">
               <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
               <span>Service limit reached on {tier} plan.</span>
               <Button variant="link" size="sm" className="text-xs h-auto p-0 text-primary" asChild>

@@ -258,9 +258,9 @@ function MedicationCard({ medication, lastDose, personName }: {
   const nowLocal = format(new Date(), "yyyy-MM-dd'T'HH:mm");
 
   return (
-    <Card className={cn("relative overflow-hidden", canTake && "border-green-500/30")}>
-      {canTake && <div className="absolute left-0 top-0 h-full w-1 bg-green-500" />}
-      {!canTake && <div className="absolute left-0 top-0 h-full w-1 bg-amber-500" />}
+    <Card className={cn("relative overflow-hidden", canTake && "border-success/30")}>
+      {canTake && <div className="absolute left-0 top-0 h-full w-1 bg-success" />}
+      {!canTake && <div className="absolute left-0 top-0 h-full w-1 bg-warning" />}
       <CardContent className="pt-5 pb-4 pl-5 space-y-3">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
@@ -285,14 +285,14 @@ function MedicationCard({ medication, lastDose, personName }: {
         )}
 
         {nextDoseTime && (
-          <div className={cn("rounded-lg p-2.5 text-center text-sm", canTake ? "bg-green-500/10" : "bg-amber-500/10")}>
+          <div className={cn("rounded-lg p-2.5 text-center text-sm", canTake ? "bg-success/10" : "bg-warning/10")}>
             {canTake ? (
-              <p className="font-medium text-green-600 dark:text-green-400">
+              <p className="font-medium text-success">
                 Next dose was due {format(nextDoseTime, "h:mm a")}
               </p>
             ) : (
               <>
-                <p className="font-medium text-amber-600 dark:text-amber-400">
+                <p className="font-medium text-warning">
                   Next dose at {format(nextDoseTime, "h:mm a")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">{timeRemaining} remaining</p>
@@ -304,8 +304,8 @@ function MedicationCard({ medication, lastDose, personName }: {
         <Button
           className={cn("w-full rounded-xl h-10 font-semibold",
             canTake
-              ? "bg-green-600 text-white hover:bg-green-700"
-              : "bg-amber-500/20 text-amber-600 dark:text-amber-400 hover:bg-amber-500/30 border border-amber-500/30"
+              ? "bg-success text-white hover:opacity-90"
+              : "bg-warning/20 text-warning hover:bg-warning/30 border border-warning/30"
           )}
           onClick={() => logDose.mutate(undefined)}
           disabled={logDose.isPending}

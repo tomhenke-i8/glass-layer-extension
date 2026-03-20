@@ -152,7 +152,7 @@ const CareerOutreachPlan = ({ analysis }: CareerOutreachPlanProps) => {
                   </div>
 
                   <div className="flex items-start gap-2">
-                    <Clock className="w-4 h-4 text-yellow-500 flex-shrink-0 mt-0.5" />
+                    <Clock className="w-4 h-4 text-warning flex-shrink-0 mt-0.5" />
                     <p className="text-xs text-muted-foreground">{result.outreachPlan.timingTip}</p>
                   </div>
                 </motion.div>

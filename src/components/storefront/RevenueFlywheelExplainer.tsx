@@ -13,8 +13,8 @@ const STORAGE_KEY = "glass-flywheel-seen";
 const steps = [
   {
     icon: Lightbulb,
-    accent: "from-amber-500 to-orange-500",
-    accentText: "text-amber-400",
+    accent: "from-warning to-warning",
+    accentText: "text-warning",
     badge: "STEP 1",
     title: "Start with What You Know",
     subtitle: "Your expertise is the product.",
@@ -23,8 +23,8 @@ const steps = [
   },
   {
     icon: EyeOff,
-    accent: "from-violet-500 to-purple-500",
-    accentText: "text-violet-400",
+    accent: "from-primary to-primary",
+    accentText: "text-primary",
     badge: "STEP 2",
     title: "Mask & Preview",
     subtitle: "Show the value, gate the details.",
@@ -33,8 +33,8 @@ const steps = [
   },
   {
     icon: Send,
-    accent: "from-blue-500 to-cyan-500",
-    accentText: "text-blue-400",
+    accent: "from-info to-info",
+    accentText: "text-info",
     badge: "STEP 3",
     title: "Send & Convert",
     subtitle: "\"I found some issues. Want the full report?\"",
@@ -43,8 +43,8 @@ const steps = [
   },
   {
     icon: DollarSign,
-    accent: "from-emerald-500 to-green-500",
-    accentText: "text-emerald-400",
+    accent: "from-success to-success",
+    accentText: "text-success",
     badge: "STEP 4",
     title: "Get Paid Automatically",
     subtitle: "Revenue on autopilot.",
@@ -53,8 +53,8 @@ const steps = [
   },
   {
     icon: Rocket,
-    accent: "from-pink-500 to-rose-500",
-    accentText: "text-pink-400",
+    accent: "from-destructive to-destructive",
+    accentText: "text-destructive",
     badge: "THE BIG PICTURE",
     title: "Your Revenue Partner in a Box",
     subtitle: "Idea → Bank deposit. That's it.",

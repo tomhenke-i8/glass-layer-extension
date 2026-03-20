@@ -197,16 +197,16 @@ export default function TaskTemplatesPage() {
       )}
 
       {/* Sell Your Own Task CTA */}
-      <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-r from-amber-500/5 to-orange-500/5 p-6 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 border border-amber-500/20 px-3 py-1 mb-3">
-          <DollarSign className="w-4 h-4 text-amber-500" />
-          <span className="text-sm font-semibold text-amber-600">Earn Money with Your Ideas</span>
+      <div className="rounded-2xl border border-warning/20 bg-gradient-to-r from-warning/5 to-warning/5 p-6 text-center">
+        <div className="inline-flex items-center gap-2 rounded-full bg-warning/10 border border-warning/20 px-3 py-1 mb-3">
+          <DollarSign className="w-4 h-4 text-warning" />
+          <span className="text-sm font-semibold text-warning">Earn Money with Your Ideas</span>
         </div>
         <p className="text-sm text-foreground/80 mb-4 max-w-md mx-auto">
           Built a great workflow? Package it as a task and sell it on the Glass marketplace. Other users pay to use your agent — you earn money.
         </p>
         <div className="flex items-center justify-center gap-3">
-          <Button variant="outline" size="sm" className="gap-2 border-amber-500/30 text-amber-600 hover:bg-amber-500/5">
+          <Button variant="outline" size="sm" className="gap-2 border-warning/30 text-warning hover:bg-warning/5">
             <DollarSign className="w-3.5 h-3.5" />
             Sell a Task
           </Button>
@@ -300,7 +300,7 @@ function TemplateCard({
             </div>
             <div className="flex flex-col items-end gap-1 shrink-0">
               {task.premium && (
-                <Badge className="text-[10px] gap-1 bg-amber-500/15 text-amber-600 border-amber-500/30">
+                <Badge className="text-[10px] gap-1 bg-warning/15 text-warning border-warning/30">
                   <Lock className="h-2.5 w-2.5" /> Premium
                 </Badge>
               )}
@@ -344,7 +344,7 @@ function TemplateCard({
             <Button
               size="sm"
               variant={task.premium ? "outline" : "default"}
-              className={`h-7 text-xs px-3 ${task.premium ? "border-amber-500/30 text-amber-600" : ""}`}
+              className={`h-7 text-xs px-3 ${task.premium ? "border-warning/30 text-warning" : ""}`}
               onClick={() => onStart(task)}
               disabled={disabled && !task.premium}
             >

@@ -237,9 +237,9 @@ export default function AdminTaskReviewPage() {
 
         {/* Stats Overview */}
         <div className="grid grid-cols-2 md:grid-cols-6 gap-3">
-          <Card className="border-orange-500/30 bg-orange-500/5">
+          <Card className="border-warning/30 bg-warning/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-orange-500">{pendingSubmissions.length}</div>
+              <div className="text-2xl font-bold text-warning">{pendingSubmissions.length}</div>
               <div className="text-xs text-muted-foreground">Pending Reviews</div>
             </CardContent>
           </Card>

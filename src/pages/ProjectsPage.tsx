@@ -37,17 +37,17 @@ interface ProjectItem {
 }
 
 const TYPE_META: Record<string, { icon: React.ElementType; color: string; label: string }> = {
-  campaigns: { icon: Megaphone, color: "text-blue-400", label: "Campaign" },
-  reports: { icon: FileText, color: "text-emerald-400", label: "Report" },
-  "agent-runs": { icon: Bot, color: "text-purple-400", label: "Agent Run" },
-  creations: { icon: Globe, color: "text-amber-400", label: "Creation" },
-  "micro-sites": { icon: Globe, color: "text-pink-400", label: "Micro-Site" },
-  lifecycle: { icon: Heart, color: "text-rose-400", label: "Project" },
+  campaigns: { icon: Megaphone, color: "text-info", label: "Campaign" },
+  reports: { icon: FileText, color: "text-success", label: "Report" },
+  "agent-runs": { icon: Bot, color: "text-primary", label: "Agent Run" },
+  creations: { icon: Globe, color: "text-warning", label: "Creation" },
+  "micro-sites": { icon: Globe, color: "text-accent", label: "Micro-Site" },
+  lifecycle: { icon: Heart, color: "text-destructive", label: "Project" },
 };
 
 const statusIcon = (s: string) => {
-  if (["completed", "published", "active"].includes(s)) return <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />;
-  if (["running", "in_progress", "warming"].includes(s)) return <Loader2 className="w-3.5 h-3.5 text-amber-400 animate-spin" />;
+  if (["completed", "published", "active"].includes(s)) return <CheckCircle2 className="w-3.5 h-3.5 text-success" />;
+  if (["running", "in_progress", "warming"].includes(s)) return <Loader2 className="w-3.5 h-3.5 text-warning animate-spin" />;
   if (["failed", "error"].includes(s)) return <XCircle className="w-3.5 h-3.5 text-destructive" />;
   return <Clock className="w-3.5 h-3.5 text-muted-foreground" />;
 };

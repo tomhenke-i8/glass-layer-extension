@@ -184,7 +184,7 @@ function TaskRow({ task, onToggle, onDelete }: { task: LaunchTask; onToggle: (id
     <div className="flex items-center gap-3 py-1.5 group">
       <button onClick={() => onToggle(task.id, task.is_done)} className="shrink-0">
         {task.is_done
-          ? <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+          ? <CheckCircle2 className="w-5 h-5 text-success" />
           : <Circle className={cn("w-5 h-5", task.priority === "critical" ? "text-destructive" : "text-muted-foreground/40")} />
         }
       </button>
@@ -207,7 +207,7 @@ function TaskRow({ task, onToggle, onDelete }: { task: LaunchTask; onToggle: (id
           <Badge variant="destructive" className="text-[10px] px-1.5 py-0">critical</Badge>
         )}
         {task.priority === "high" && !task.is_done && (
-          <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500 text-amber-500">high</Badge>
+          <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-warning text-warning">high</Badge>
         )}
         <button onClick={() => onDelete(task.id)} className="opacity-0 group-hover:opacity-100 transition-opacity">
           <Trash2 className="w-3.5 h-3.5 text-muted-foreground hover:text-destructive" />

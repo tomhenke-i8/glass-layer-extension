@@ -167,11 +167,11 @@ export default function TributeOwnerDashboard() {
         </Button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <Heart className="w-6 h-6 text-rose-400" />
+            <Heart className="w-6 h-6 text-destructive" />
             <h1 className="text-2xl font-bold text-foreground">
               {slug === "team-nancy" ? "Team Nancy" : slug}
             </h1>
-            <Badge className="bg-emerald-500/20 text-emerald-400">
+            <Badge className="bg-success/20 text-success">
               <CheckCircle2 className="w-3 h-3 mr-1" /> Live
             </Badge>
             <Badge variant="outline">Tribute</Badge>
@@ -238,7 +238,7 @@ export default function TributeOwnerDashboard() {
               <CardContent className="space-y-2">
                 {participants.slice(0, 8).map(p => (
                   <div key={p.id} className="flex items-center gap-3 text-sm">
-                    <div className="w-8 h-8 rounded-full bg-rose-100 dark:bg-rose-500/20 flex items-center justify-center text-xs font-bold text-rose-600 dark:text-rose-400 shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-destructive/10 dark:bg-destructive/20 flex items-center justify-center text-xs font-bold text-destructive shrink-0">
                       {p.name.charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">

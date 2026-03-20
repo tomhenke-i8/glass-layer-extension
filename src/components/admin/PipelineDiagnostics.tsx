@@ -60,8 +60,8 @@ export default function PipelineDiagnostics() {
   };
 
   const icon = (s: CheckResult["status"]) =>
-    s === "pass" ? <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0" /> :
-    s === "warn" ? <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" /> :
+    s === "pass" ? <CheckCircle2 className="h-4 w-4 text-success shrink-0" /> :
+    s === "warn" ? <AlertTriangle className="h-4 w-4 text-warning shrink-0" /> :
     <XCircle className="h-4 w-4 text-destructive shrink-0" />;
 
   const passCount = results?.filter(r => r.status === "pass").length ?? 0;

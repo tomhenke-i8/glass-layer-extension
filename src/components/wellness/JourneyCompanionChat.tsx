@@ -202,8 +202,8 @@ export function JourneyCompanionChat({ personId, userId }: { personId: string; u
         </Button>
       </form>
 
-      <div className="mt-2 rounded-lg border border-amber-500/20 bg-amber-500/5 px-2.5 py-1.5">
-        <p className="text-[10px] text-amber-700 dark:text-amber-400/80 flex items-center gap-1">
+      <div className="mt-2 rounded-lg border border-warning/20 bg-warning/5 px-2.5 py-1.5">
+        <p className="text-[10px] text-warning flex items-center gap-1">
           <AlertTriangle className="h-3 w-3 shrink-0" />
           Not medical advice. Always discuss with your care team.
         </p>
