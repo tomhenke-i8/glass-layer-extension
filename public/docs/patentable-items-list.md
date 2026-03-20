@@ -73,7 +73,17 @@
 
 ---
 
-## Cluster 7: Not Patentable (Prior Art Found)
+## Cluster 7: Platform Composition Engine (NEW — High Value Candidate)
+
+| # | Invention | Status | Notes |
+|---|-----------|--------|-------|
+| 7.1 | **Unified Task Interface Abstraction with Manifest-Contract Plugin System** — A platform architecture where atomic AI tasks, multi-step chained workflows, and full standalone applications (e.g., Greatest Gift, SiteElev8) share an identical user-facing entry point. External tools integrate via a standardized JSON manifest contract, appearing as native tasks while remaining stateless. The system automatically promotes artifacts through a lifecycle (Task → Creation → Project) based on participant involvement and deployment triggers. | 🟡 Candidate | Meets all three high-value criteria: (1) Novel combination — no known platform unifies consumer AI tasks, external app plugins, and automatic lifecycle promotion under a single interface abstraction. (2) Defensible — directly blocks competitors from replicating the "composition engine" model. (3) Revenue-core — this IS the platform's fundamental value proposition. Individual pieces exist (Zapier chaining, Notion workspaces, iOS app interop) but the full unified consumer-facing implementation is novel. **Patentability: 8/10.** File as system + method claims. |
+| 7.2 | **Automatic Lifecycle Promotion with Participant-Triggered State Transitions** — System that detects when a solo artifact (Creation) requires multi-person coordination and automatically provisions project infrastructure (participant tracking, messaging, reminder engines, automation attachments) without user configuration. The transition from "Workshop" to "Control Room" is triggered by deployment actions rather than manual project creation. | 🟡 Candidate | Novel UX pattern — no known system auto-promotes artifacts to managed projects based on participant detection. Strengthens 7.1 as a dependent claim. |
+| 7.3 | **Stateless Tool Orchestration via Manifest Contract with Unified Identity Persistence** — External tools receive context via URL parameters, execute statelessly, and return results via postMessage to a central orchestrator that handles identity, persistence, gating, and longitudinal data storage. Tools appear as native platform capabilities while maintaining independent deployment and development lifecycles. | 🟡 Candidate | The specific orchestration pattern (URL params in → postMessage out → central persistence) with unified consumer identity is distinct from enterprise service mesh patterns. Could file independently or as part of 7.1. |
+
+---
+
+## Cluster 8: Not Patentable (Prior Art Found)
 
 | # | Invention | Status | Notes |
 |---|-----------|--------|-------|
