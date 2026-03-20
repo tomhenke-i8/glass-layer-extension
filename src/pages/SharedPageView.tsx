@@ -105,7 +105,6 @@ export default function SharedPageView() {
   }
 
   const handleCtaClick = () => {
-    // Track referral
     try {
       supabase.from("widget_analytics").insert({
         event_type: "viral_cta_click",
@@ -114,6 +113,17 @@ export default function SharedPageView() {
       } as any).then(() => {});
     } catch {}
     navigate("/auth?ref=shared-page");
+  };
+
+  const handleRemix = () => {
+    try {
+      supabase.from("widget_analytics").insert({
+        event_type: "remix_click",
+        page_url: `/s/${slug}`,
+        metadata: { source_page_id: page.id, source_title: page.title },
+      } as any).then(() => {});
+    } catch {}
+    navigate(`/auth?ref=remix&source=${page.id}`);
   };
 
   return (
