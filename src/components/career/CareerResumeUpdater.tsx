@@ -321,8 +321,26 @@ export default function CareerResumeUpdater() {
               </button>
             </div>
 
-            {linkedInMode === "url" ? (
+            {linkedInMode === "paste" ? (
               <div className="space-y-3">
+                <textarea
+                  value={linkedInPaste}
+                  onChange={(e) => setLinkedInPaste(e.target.value)}
+                  placeholder="Copy your LinkedIn About, Experience, and Skills sections and paste here…"
+                  className="w-full min-h-[200px] bg-muted/30 border border-border rounded-lg p-4 text-sm text-foreground font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 resize-none transition-colors"
+                />
+                <Button onClick={handleLinkedInPasteConfirm} disabled={!linkedInPaste.trim()} variant="outline" className="w-full">
+                  Save LinkedIn Content
+                </Button>
+                {linkedInData && (
+                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs text-primary flex items-center gap-2">
+                    <Linkedin className="w-4 h-4 flex-shrink-0" /> LinkedIn content saved
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-xs text-muted-foreground">Note: LinkedIn often blocks automated access. If this doesn't work, switch to "Paste Content" instead.</p>
                 <div className="flex gap-2">
                   <input
                     type="url"
@@ -338,23 +356,6 @@ export default function CareerResumeUpdater() {
                 {linkedInData && (
                   <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs text-primary flex items-center gap-2">
                     <Linkedin className="w-4 h-4 flex-shrink-0" /> LinkedIn profile loaded successfully
-                  </div>
-                )}
-              </div>
-            ) : (
-              <div className="space-y-3">
-                <textarea
-                  value={linkedInPaste}
-                  onChange={(e) => setLinkedInPaste(e.target.value)}
-                  placeholder="Copy your LinkedIn About, Experience, and Skills sections and paste here…"
-                  className="w-full min-h-[200px] bg-muted/30 border border-border rounded-lg p-4 text-sm text-foreground font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 resize-none transition-colors"
-                />
-                <Button onClick={handleLinkedInPasteConfirm} disabled={!linkedInPaste.trim()} variant="outline" className="w-full">
-                  Save LinkedIn Content
-                </Button>
-                {linkedInData && (
-                  <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs text-primary flex items-center gap-2">
-                    <Linkedin className="w-4 h-4 flex-shrink-0" /> LinkedIn content saved
                   </div>
                 )}
               </div>
