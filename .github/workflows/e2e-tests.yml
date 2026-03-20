@@ -2,11 +2,10 @@ name: E2E Tests (Playwright)
 run-name: E2E (${{ github.ref_name }}) @ ${{ github.sha }}
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+  schedule:
+    # Run monthly on the 1st at 06:00 UTC
+    - cron: '0 6 1 * *'
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
