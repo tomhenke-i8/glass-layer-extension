@@ -676,7 +676,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
                 </div>
                 <div className="flex items-center gap-2 bg-muted/50 rounded-lg p-3 border border-border">
                   <code className="text-xs flex-1 truncate text-foreground">
-                    {window.location.origin}/s/{launchResult.slug}
+                    {getPublicOrigin()}/s/{launchResult.slug}
                   </code>
                   <Button
                     variant="ghost"
