@@ -284,7 +284,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
               <div key={i} className="p-3 flex items-start gap-3">
                 <div className={`w-2 h-2 rounded-full mt-1.5 shrink-0 ${
                   run.status.includes("✓") ? (modernTheme ? "bg-primary" : "bg-oc-teal") :
-                  run.status.includes("⟳") ? "bg-amber-400" :
+                  run.status.includes("⟳") ? "bg-warning" :
                   run.status.includes("✗") ? "bg-destructive" :
                   (modernTheme ? "bg-muted-foreground" : "bg-oc-coral-dim")
                 }`} />

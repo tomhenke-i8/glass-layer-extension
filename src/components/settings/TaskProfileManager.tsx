@@ -338,7 +338,7 @@ export default function TaskProfileManager() {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center gap-2">
                                 <span className="text-sm font-medium text-foreground">{p.name}</span>
-                                <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${p.trigger_type === "domain" ? "bg-blue-500/10 text-blue-400" : p.trigger_type === "content" ? "bg-amber-500/10 text-amber-400" : "bg-green-500/10 text-green-400"}`}>
+                                <span className={`text-[9px] px-1.5 py-0.5 rounded-full font-medium ${p.trigger_type === "domain" ? "bg-info/10 text-info" : p.trigger_type === "content" ? "bg-warning/10 text-warning" : "bg-success/10 text-success"}`}>
                                   {p.trigger_type}
                                 </span>
                                 {p.trigger_count > 0 && (

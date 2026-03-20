@@ -17,9 +17,9 @@ import ProjectSettingsTab from "@/components/projects/ProjectSettingsTab";
 
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ElementType }> = {
   draft: { label: "Draft", color: "bg-muted text-muted-foreground", icon: Clock },
-  active: { label: "Live", color: "bg-emerald-500/20 text-emerald-400", icon: Play },
-  paused: { label: "Paused", color: "bg-amber-500/20 text-amber-400", icon: Pause },
-  completed: { label: "Completed", color: "bg-blue-500/20 text-blue-400", icon: CheckCircle2 },
+  active: { label: "Live", color: "bg-success/20 text-success", icon: Play },
+  paused: { label: "Paused", color: "bg-warning/20 text-warning", icon: Pause },
+  completed: { label: "Completed", color: "bg-info/20 text-info", icon: CheckCircle2 },
 };
 
 const TYPE_LABELS: Record<string, string> = {

@@ -335,8 +335,8 @@ export function JourneyDoctorVisit({ personId, userId }: Props) {
 
         {/* Record Tab */}
         <TabsContent value="record" className="space-y-4 mt-4">
-          <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3">
-            <p className="text-xs text-amber-200/80 leading-relaxed">
+          <div className="rounded-xl border border-warning/30 bg-warning/5 p-3">
+            <p className="text-xs text-warning leading-relaxed">
               <strong>Important:</strong> Always ask your doctor for permission before recording.
               Many providers are happy to let you record for personal reference, but consent is required.
             </p>

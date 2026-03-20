@@ -53,8 +53,8 @@ const steps = [
   },
   {
     icon: Rocket,
-    accent: "from-pink-500 to-rose-500",
-    accentText: "text-pink-400",
+    accent: "from-destructive to-destructive",
+    accentText: "text-destructive",
     badge: "THE BIG PICTURE",
     title: "Your Revenue Partner in a Box",
     subtitle: "Idea → Bank deposit. That's it.",

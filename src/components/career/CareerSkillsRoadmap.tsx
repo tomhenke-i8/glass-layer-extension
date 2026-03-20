@@ -141,7 +141,7 @@ const CareerSkillsRoadmap = ({ analysis }: CareerSkillsRoadmapProps) => {
               return (
                 <div key={ti} className={`rounded-lg border border-border bg-card/50 p-3 flex items-start gap-3 transition-opacity ${done ? "opacity-50" : ""}`}>
                   <button onClick={() => toggleTask(key)} className="mt-0.5 flex-shrink-0">
-                    <CheckCircle2 className={`w-4 h-4 transition-colors ${done ? "text-green-500" : "text-muted-foreground/30 hover:text-muted-foreground"}`} />
+                    <CheckCircle2 className={`w-4 h-4 transition-colors ${done ? "text-success" : "text-muted-foreground/30 hover:text-muted-foreground"}`} />
                   </button>
                   <div className="flex-1 space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">

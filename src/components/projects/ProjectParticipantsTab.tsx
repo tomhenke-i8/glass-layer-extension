@@ -17,9 +17,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 const STATUS_STYLES: Record<string, { icon: React.ElementType; color: string }> = {
-  invited: { icon: Clock, color: "text-amber-400" },
-  active: { icon: CheckCircle2, color: "text-blue-400" },
-  completed: { icon: CheckCircle2, color: "text-emerald-400" },
+  invited: { icon: Clock, color: "text-warning" },
+  active: { icon: CheckCircle2, color: "text-info" },
+  completed: { icon: CheckCircle2, color: "text-success" },
   declined: { icon: XCircle, color: "text-destructive" },
   removed: { icon: UserMinus, color: "text-muted-foreground" },
 };
