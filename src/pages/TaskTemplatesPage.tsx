@@ -197,10 +197,10 @@ export default function TaskTemplatesPage() {
       )}
 
       {/* Sell Your Own Task CTA */}
-      <div className="rounded-2xl border border-amber-500/20 bg-gradient-to-r from-amber-500/5 to-orange-500/5 p-6 text-center">
-        <div className="inline-flex items-center gap-2 rounded-full bg-amber-500/10 border border-amber-500/20 px-3 py-1 mb-3">
-          <DollarSign className="w-4 h-4 text-amber-500" />
-          <span className="text-sm font-semibold text-amber-600">Earn Money with Your Ideas</span>
+      <div className="rounded-2xl border border-warning/20 bg-gradient-to-r from-warning/5 to-warning/5 p-6 text-center">
+        <div className="inline-flex items-center gap-2 rounded-full bg-warning/10 border border-warning/20 px-3 py-1 mb-3">
+          <DollarSign className="w-4 h-4 text-warning" />
+          <span className="text-sm font-semibold text-warning">Earn Money with Your Ideas</span>
         </div>
         <p className="text-sm text-foreground/80 mb-4 max-w-md mx-auto">
           Built a great workflow? Package it as a task and sell it on the Glass marketplace. Other users pay to use your agent — you earn money.
