@@ -1,6 +1,6 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
-<!-- Last updated: 2026-03-18 -->
+<!-- Last updated: 2026-03-20 -->
 
 ## Project Identity
 - **Domain**: glassai.dev
@@ -71,6 +71,7 @@
 ### Career Intelligence
 - ✅ 7 edge functions: `career-analyze-resume`, `career-chat`, `career-discovery-chat`, `career-find-recruiters`, `career-generate-roadmap`, `career-generate-why-me`, `career-interview-prep`
 - ✅ `/career` page — multi-step career flow
+- ✅ Resume upload resilience patch — same-file reselect now re-triggers processing, unsupported binary formats surface explicit guidance instead of silent no-op
 
 ### Wellness / Health Journey
 - ✅ 8 tables: `wellness_appointments`, `wellness_contacts`, `wellness_dose_logs`, `wellness_family_comments`, `wellness_family_updates`, `wellness_journal_entries`, `wellness_labs_uploads`, `wellness_medications`, `wellness_people`, `wellness_support_calendar`

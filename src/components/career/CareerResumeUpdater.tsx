@@ -32,11 +32,22 @@ async function extractTextFromDocx(file: File): Promise<string> {
 /** Read text from any supported resume file */
 async function readResumeFile(file: File): Promise<string> {
   const ext = file.name.split(".").pop()?.toLowerCase();
+  if (!ext) throw new Error("Unsupported file type. Please upload a .docx or paste text.");
+
   if (ext === "docx") {
     return extractTextFromDocx(file);
   }
-  // .txt, .md, .pdf (as text), etc.
-  return file.text();
+
+  if (ext === "doc" || ext === "pdf") {
+    throw new Error("This file type isn't directly readable here yet. Please upload a .docx or paste your resume text.");
+  }
+
+  const text = await file.text();
+  if (/\u0000/.test(text.slice(0, 2000))) {
+    throw new Error("This file appears to be binary. Please upload a .docx or paste your resume text.");
+  }
+
+  return text;
 }
 
 type Step = "upload" | "linkedin" | "refine";
@@ -86,26 +97,37 @@ export default function CareerResumeUpdater() {
   const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
   const [chatInput, setChatInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [isReading, setIsReading] = useState(false);
 
   // ── Step 1: Resume upload ──
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const input = e.currentTarget;
     const file = e.target.files?.[0];
     if (!file) return;
+
     setFileName(file.name);
+    setIsReading(true);
+
     try {
       const text = await readResumeFile(file);
       if (text.trim().length < 50) {
-        toast.error("Could not extract enough text from this file. Try pasting your resume instead.");
+        toast.error("Could not extract enough text from this file. Try a .docx file or paste your resume text.");
         return;
       }
       setResumeText(text);
     } catch (err) {
+      const errorMessage = err instanceof Error
+        ? err.message
+        : "Could not read this file format. Try pasting your resume text instead.";
       console.error("File read error:", err);
-      toast.error("Could not read this file format. Try pasting your resume text instead.");
+      toast.error(errorMessage);
+    } finally {
+      setIsReading(false);
+      input.value = "";
     }
   }, []);
 
-  const canProceedFromUpload = resumeText.trim().length > 0;
+   const canProceedFromUpload = resumeText.trim().length > 0 && !isReading;
 
   // ── Step 2: LinkedIn ──
   const handleScrapeLinkedIn = async () => {
@@ -291,7 +313,7 @@ export default function CareerResumeUpdater() {
                     <>
                       <FileText className="w-10 h-10 text-primary mb-3" />
                       <span className="text-sm text-foreground font-medium">{fileName}</span>
-                      <span className="text-xs font-medium uppercase tracking-wider mt-2 text-primary">File loaded</span>
+                      <span className="text-xs font-medium uppercase tracking-wider mt-2 text-primary">{isReading ? "Reading file..." : "File loaded"}</span>
                     </>
                   ) : (
                     <>
@@ -300,7 +322,17 @@ export default function CareerResumeUpdater() {
                       <span className="text-xs font-medium uppercase tracking-wider mt-2 text-muted-foreground">.txt, .md, or plain text files</span>
                     </>
                   )}
-                  <input id="resume-updater-upload" type="file" accept=".txt,.md,.text,.csv,.pdf,.doc,.docx" onChange={handleFileChange} className="hidden" />
+                  <input
+                    id="resume-updater-upload"
+                    type="file"
+                    accept=".txt,.md,.text,.csv,.pdf,.doc,.docx"
+                    onClick={(event) => {
+                      event.currentTarget.value = "";
+                    }}
+                    onChange={handleFileChange}
+                    className="hidden"
+                    disabled={isReading}
+                  />
                 </label>
               </div>
             ) : (
