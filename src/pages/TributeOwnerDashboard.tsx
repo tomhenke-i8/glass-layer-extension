@@ -167,11 +167,11 @@ export default function TributeOwnerDashboard() {
         </Button>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-3 flex-wrap">
-            <Heart className="w-6 h-6 text-rose-400" />
+            <Heart className="w-6 h-6 text-destructive" />
             <h1 className="text-2xl font-bold text-foreground">
               {slug === "team-nancy" ? "Team Nancy" : slug}
             </h1>
-            <Badge className="bg-emerald-500/20 text-emerald-400">
+            <Badge className="bg-success/20 text-success">
               <CheckCircle2 className="w-3 h-3 mr-1" /> Live
             </Badge>
             <Badge variant="outline">Tribute</Badge>
