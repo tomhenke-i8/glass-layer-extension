@@ -184,7 +184,7 @@ function TaskRow({ task, onToggle, onDelete }: { task: LaunchTask; onToggle: (id
     <div className="flex items-center gap-3 py-1.5 group">
       <button onClick={() => onToggle(task.id, task.is_done)} className="shrink-0">
         {task.is_done
-          ? <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+          ? <CheckCircle2 className="w-5 h-5 text-success" />
           : <Circle className={cn("w-5 h-5", task.priority === "critical" ? "text-destructive" : "text-muted-foreground/40")} />
         }
       </button>
