@@ -1056,7 +1056,7 @@ export default function ViralLaunchPlanner() {
                               className="gap-1.5"
                               onClick={(e) => { e.stopPropagation(); copyMessage(step.id, step.message); }}
                             >
-                              {copiedId === step.id ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                              {copiedId === step.id ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
                               Copy
                             </Button>
                           </div>
