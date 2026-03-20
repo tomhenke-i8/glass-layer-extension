@@ -532,6 +532,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Sales ──
   { id: "linkedin-outreach", icon: "Linkedin", label: "LinkedIn Outreach Campaign", prompt: "Send personalized connection requests and follow-up messages to prospects.", category: "Sales", personas: "professional", badge: "popular",
     description: "Send personalized connection requests and follow-up messages to prospects in your industry.",
+    capabilities: ["Personalized connection requests", "Follow-up message sequences", "Prospect search and filtering", "CRM activity logging", "Email intro templates"],
     agentSteps: { estimatedSteps: 6, riskLevel: "high", steps: [
       { action_type: "web_navigate", description: "Open LinkedIn and navigate to search", consent_required: true, params: {} },
       { action_type: "web_type", description: "Search for target prospects", consent_required: true, params: {} },
@@ -542,6 +543,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "cold-call", icon: "Phone", label: "Sales Cold Call Campaign", prompt: "Initiate voice calls to leads with a scripted intro.", category: "Sales", personas: "professional",
     description: "Initiate voice calls to leads with a scripted intro and log outcomes automatically.",
+    capabilities: ["Lead list loading", "Scripted call intros", "Outcome logging", "Follow-up email automation"],
     agentSteps: { estimatedSteps: 4, riskLevel: "high", steps: [
       { action_type: "api_call", description: "Load lead list and call script", consent_required: true, params: {} },
       { action_type: "api_call", description: "Initiate voice call to first lead", consent_required: true, params: {} },
@@ -550,6 +552,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "competitor-spy", icon: "TrendingUp", label: "Competitor Intelligence Report", prompt: "Monitor competitor websites and get a weekly summary.", category: "Sales", personas: "professional", badge: "staff-pick", premium: true,
     description: "Monitor competitor websites, pricing pages, and social accounts — get a weekly summary of changes.",
+    capabilities: ["Website change detection", "Pricing page monitoring", "Social media tracking", "Comparison report generation", "Weekly digest delivery"],
     agentSteps: { estimatedSteps: 5, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Visit competitor website", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture pricing page", consent_required: false, params: {} },
@@ -561,6 +564,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Email ──
   { id: "email-followup", icon: "Mail", label: "3-Email Follow-up Sequence", prompt: "Draft and send a 3-email nurture sequence.", category: "Email", personas: "professional", badge: "popular",
     description: "Draft and send a 3-email nurture sequence to your unanswered contacts from this week.",
+    capabilities: ["Inbox scanning for unanswered threads", "AI-drafted follow-up copy", "Timed send scheduling", "Contact prioritization", "Response tracking"],
     agentSteps: { estimatedSteps: 5, riskLevel: "high", steps: [
       { action_type: "api_call", description: "Scan inbox for unanswered emails", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Review contacts needing follow-up", consent_required: false, params: {} },
@@ -570,6 +574,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "inbox-zero", icon: "Mail", label: "Inbox Zero Blitz", prompt: "Triage your inbox: archive, flag, draft replies.", category: "Email", personas: "both", badge: "new",
     description: "Triage your inbox: archive newsletters, flag urgent items, draft quick replies.",
+    capabilities: ["Email categorization", "Newsletter auto-archive", "Priority flagging", "Quick reply drafting"],
     agentSteps: { estimatedSteps: 4, riskLevel: "medium", steps: [
       { action_type: "api_call", description: "Fetch and categorize unread emails", consent_required: true, params: {} },
       { action_type: "api_call", description: "Archive newsletters and promotional emails", consent_required: true, params: {} },
@@ -580,6 +585,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Productivity ──
   { id: "calendar-cleanup", icon: "Calendar", label: "Weekly Calendar Optimization", prompt: "Review upcoming events and block focus time.", category: "Productivity", personas: "both",
     description: "Review upcoming events, suggest cancellations, and block focus time.",
+    capabilities: ["Calendar event analysis", "Meeting consolidation suggestions", "Focus time blocking", "Cancellation recommendations"],
     agentSteps: { estimatedSteps: 4, riskLevel: "medium", steps: [
       { action_type: "api_call", description: "Fetch calendar events", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Display weekly overview", consent_required: false, params: {} },
@@ -588,6 +594,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "file-organization", icon: "HardDrive", label: "Desktop File Organization", prompt: "Scan downloads, categorize, organize.", category: "Productivity", personas: "both",
     description: "Scan your downloads folder, categorize files, and organize into directories.",
+    capabilities: ["File type detection", "Smart categorization", "Directory creation", "Duplicate detection"],
     agentSteps: { estimatedSteps: 4, riskLevel: "medium", steps: [
       { action_type: "file_operation", description: "Scan Downloads folder", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Show categorized file list", consent_required: false, params: {} },
@@ -596,6 +603,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "summarize-tabs", icon: "BookOpen", label: "Summarize My Open Tabs", prompt: "Summarize all open browser tabs.", category: "Productivity", personas: "both", badge: "fun",
     description: "Read through open tabs, summarize each, and suggest which to close.",
+    capabilities: ["Tab content extraction", "AI-powered summarization", "Priority ranking", "Close recommendations"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "web_screenshot", description: "Capture open tabs", consent_required: true, params: {} },
       { action_type: "api_call", description: "Generate summaries", consent_required: false, params: {} },
@@ -603,14 +611,16 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "negotiate-bill-pro", icon: "Shield", label: "Negotiate a Bill Down", prompt: "Research negotiation scripts and prepare talking points.", category: "Productivity", personas: "both", badge: "fun",
     description: "Research negotiation scripts, draft a cancellation threat email, prepare talking points.",
+    capabilities: ["Competitor pricing research", "Negotiation script generation", "Cancellation email drafting", "Talking points document"],
     agentSteps: { estimatedSteps: 4, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Research negotiation tips", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture competitor pricing", consent_required: false, params: {} },
       { action_type: "api_call", description: "Generate negotiation script", consent_required: true, params: {} },
       { action_type: "file_operation", description: "Save talking points", consent_required: true, params: {} },
     ] } },
-  { id: "feedback-capture-pro", icon: "FileText", label: "Visual Feedback & Annotation", prompt: "/task-workspace?task=feedback-capture", category: "Productivity", personas: "both", badge: "new",
+  { id: "feedback-capture-pro", icon: "FileText", label: "Quick Feedback Capture", prompt: "/task-workspace?task=feedback-capture", category: "Productivity", personas: "both", badge: "new",
     description: "Capture screenshots with inline notes for project feedback.",
+    capabilities: ["Screenshot capture", "Inline annotation", "Session-based grouping", "Shareable feedback reports"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Open Feedback capture panel", consent_required: false, params: {} },
       { action_type: "web_screenshot", description: "Capture and annotate", consent_required: false, params: {} },
