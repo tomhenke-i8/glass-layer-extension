@@ -187,7 +187,7 @@ export default function WedgeRoadmapPanel() {
 
                 <div className="flex items-center gap-4 text-xs">
                   <span className="text-muted-foreground">Saves users</span>
-                  <span className="font-medium text-green-500">{wp.savingsRange}</span>
+                  <span className="font-medium text-success">{wp.savingsRange}</span>
                 </div>
 
                 <Progress value={wp.progress} className="h-1.5" />

@@ -344,7 +344,7 @@ function TemplateCard({
             <Button
               size="sm"
               variant={task.premium ? "outline" : "default"}
-              className={`h-7 text-xs px-3 ${task.premium ? "border-amber-500/30 text-amber-600" : ""}`}
+              className={`h-7 text-xs px-3 ${task.premium ? "border-warning/30 text-warning" : ""}`}
               onClick={() => onStart(task)}
               disabled={disabled && !task.premium}
             >
