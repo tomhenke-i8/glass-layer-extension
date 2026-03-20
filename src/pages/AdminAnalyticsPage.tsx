@@ -200,8 +200,11 @@ export default function AdminAnalyticsPage() {
           </CardContent>
         </Card>
       )}
-      {/* Pipeline Diagnostics */}
-      <PipelineDiagnostics />
+      {/* Diagnostics */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <PipelineDiagnostics />
+        <FlowValidator />
+      </div>
     </div>
   );
 }
