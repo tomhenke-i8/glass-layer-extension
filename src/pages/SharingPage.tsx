@@ -58,7 +58,7 @@ export default function SharingPage() {
       return;
     }
     setQrTarget({
-      url: sessionId ? baseUrl : `${window.location.origin}/sessions/${latestSession.id}`,
+      url: sessionId ? baseUrl : `${getPublicOrigin()}/sessions/${latestSession.id}`,
       title: title || latestSession?.title || latestSession?.goal,
     });
   };
