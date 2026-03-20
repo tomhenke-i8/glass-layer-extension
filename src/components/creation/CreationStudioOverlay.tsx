@@ -319,7 +319,7 @@ export default function CreationStudioOverlay({
                         focusedSection === i
                           ? "border-primary bg-primary/5 ring-1 ring-primary/20"
                           : section.approved
-                          ? "border-emerald-500/30 bg-emerald-500/5"
+                          ? "border-success/30 bg-success/5"
                           : "border-border/50 hover:border-primary/20"
                       }`}
                       onClick={() => setFocusedSection(focusedSection === i ? null : i)}
