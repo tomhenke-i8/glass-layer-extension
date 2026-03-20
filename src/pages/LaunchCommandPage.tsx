@@ -358,7 +358,7 @@ export default function LaunchCommandPage() {
                           </a>
                         </Button>
                         <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleCopy(a.path, a.title)}>
-                          {copied === a.path ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                          {copied === a.path ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
                         </Button>
                         <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadPdf(a.path, a.title)}>
                           <Download className="w-3.5 h-3.5" />
