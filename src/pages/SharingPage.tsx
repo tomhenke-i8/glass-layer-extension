@@ -68,7 +68,7 @@ export default function SharingPage() {
       toast.error("No completed sessions to share yet");
       return;
     }
-    const url = `${window.location.origin}/sessions/${latestSession.id}`;
+    const url = `${getPublicOrigin()}/sessions/${latestSession.id}`;
     const text = `Check out my Glass AI guided session: ${latestSession.title || latestSession.goal}`;
     if (navigator.share) {
       navigator.share({ title: "Glass AI Session", text, url }).catch(() => {});
