@@ -30,7 +30,7 @@ interface SuperpowerCard {
 const SUPERPOWER_CARDS: SuperpowerCard[] = [
   {
     id: "email", icon: MailPlus,
-    accentColor: "from-blue-500/10 to-cyan-500/10 border-blue-500/20",
+    accentColor: "from-info/10 to-info/10 border-info/20",
     title: "Your Agent Can Email", subtitle: "Give your agents their own email address",
     description: "Agents can send emails on your behalf — follow-ups, thank-you notes, reminders.",
     cta: "Set Up Agent Email",
