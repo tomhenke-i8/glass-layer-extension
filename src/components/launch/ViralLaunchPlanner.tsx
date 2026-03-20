@@ -878,7 +878,7 @@ export default function ViralLaunchPlanner() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-foreground">{c.name}</span>
                   {c.status === "connected" ? (
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
+                    <CheckCircle className="w-3.5 h-3.5 text-success" />
                   ) : c.status === "optional" ? (
                     <Badge variant="outline" className="text-[9px]">Manual OK</Badge>
                   ) : (
