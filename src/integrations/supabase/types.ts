@@ -1834,6 +1834,66 @@ export type Database = {
           },
         ]
       }
+      error_reports: {
+        Row: {
+          coaching_action: string | null
+          coaching_shown: boolean | null
+          component: string | null
+          created_at: string
+          error_message: string | null
+          error_stack: string | null
+          error_type: string
+          http_status: number | null
+          id: string
+          metadata: Json | null
+          page_route: string | null
+          request_url: string | null
+          resolved: boolean | null
+          resolved_at: string | null
+          resolved_notes: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          coaching_action?: string | null
+          coaching_shown?: boolean | null
+          component?: string | null
+          created_at?: string
+          error_message?: string | null
+          error_stack?: string | null
+          error_type?: string
+          http_status?: number | null
+          id?: string
+          metadata?: Json | null
+          page_route?: string | null
+          request_url?: string | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_notes?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          coaching_action?: string | null
+          coaching_shown?: boolean | null
+          component?: string | null
+          created_at?: string
+          error_message?: string | null
+          error_stack?: string | null
+          error_type?: string
+          http_status?: number | null
+          id?: string
+          metadata?: Json | null
+          page_route?: string | null
+          request_url?: string | null
+          resolved?: boolean | null
+          resolved_at?: string | null
+          resolved_notes?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       feature_request_votes: {
         Row: {
           created_at: string
