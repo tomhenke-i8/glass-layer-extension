@@ -1,24 +1,67 @@
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Upload, FileText, Loader2 } from "lucide-react";
+import JSZip from "jszip";
+import { toast } from "sonner";
 
 interface CareerResumeUploadProps {
   onTextExtracted: (text: string) => void;
   isAnalyzing: boolean;
 }
 
+/** Extract plain text from a .docx file */
+async function extractTextFromDocx(file: File): Promise<string> {
+  const zip = await JSZip.loadAsync(file);
+  const docXml = zip.file("word/document.xml");
+  if (!docXml) throw new Error("Invalid .docx file");
+  const xml = await docXml.async("string");
+  return xml
+    .replace(/<\/w:p[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}
+
+/** Read text from supported resume file formats */
+async function readResumeFile(file: File): Promise<string> {
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  if (ext === "docx") {
+    return extractTextFromDocx(file);
+  }
+  return file.text();
+}
+
 const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUploadProps) => {
   const [fileName, setFileName] = useState<string | null>(null);
   const [pastedText, setPastedText] = useState("");
   const [mode, setMode] = useState<"upload" | "paste">("upload");
+  const [isReading, setIsReading] = useState(false);
 
   const handleFileChange = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
       const file = e.target.files?.[0];
       if (!file) return;
       setFileName(file.name);
-      const text = await file.text();
-      onTextExtracted(text);
+      setIsReading(true);
+      try {
+        const text = await readResumeFile(file);
+        if (text.trim().length < 50) {
+          toast.error("Could not extract enough text from this file. Try pasting your resume instead.");
+          setIsReading(false);
+          return;
+        }
+        onTextExtracted(text);
+      } catch (err) {
+        console.error("File read error:", err);
+        toast.error("Could not read this file format. Try pasting your resume text instead.");
+      } finally {
+        setIsReading(false);
+      }
     },
     [onTextExtracted]
   );
@@ -28,6 +71,8 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
       onTextExtracted(pastedText);
     }
   };
+
+  const busy = isAnalyzing || isReading;
 
   return (
     <div className="max-w-2xl mx-auto space-y-6">
@@ -64,7 +109,9 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
               <>
                 <FileText className="w-10 h-10 text-primary mb-3" />
                 <span className="text-sm text-foreground font-medium">{fileName}</span>
-                <span className="text-xs font-medium uppercase tracking-wider mt-2 text-primary">File loaded</span>
+                <span className="text-xs font-medium uppercase tracking-wider mt-2 text-primary">
+                  {isReading ? "Reading file…" : "File loaded"}
+                </span>
               </>
             ) : (
               <>
@@ -73,17 +120,17 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
                   Drop resume here or click to browse
                 </span>
                 <span className="text-xs font-medium uppercase tracking-wider mt-2 text-muted-foreground">
-                  .txt, .md, or plain text files
+                  .docx, .txt, .md, or .pdf (text-based)
                 </span>
               </>
             )}
             <input
               id="career-resume-upload"
               type="file"
-              accept=".txt,.md,.text,.csv"
+              accept=".txt,.md,.text,.csv,.pdf,.doc,.docx"
               onChange={handleFileChange}
               className="hidden"
-              disabled={isAnalyzing}
+              disabled={busy}
             />
           </label>
         </div>
@@ -94,7 +141,7 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
             onChange={(e) => setPastedText(e.target.value)}
             placeholder="Paste your resume content here — work experience, projects, education, skills, anything relevant..."
             className="w-full min-h-[300px] bg-muted/30 border border-border rounded-lg p-4 text-sm text-foreground font-mono placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 resize-none transition-colors duration-200"
-            disabled={isAnalyzing}
+            disabled={busy}
           />
           <div className="flex justify-between items-center">
             <span className="font-mono text-xs text-muted-foreground">
@@ -102,9 +149,9 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
             </span>
             <Button
               onClick={handlePasteSubmit}
-              disabled={pastedText.trim().length === 0 || isAnalyzing}
+              disabled={pastedText.trim().length === 0 || busy}
             >
-              {isAnalyzing ? (
+              {busy ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
                   Analyzing...
@@ -117,10 +164,10 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
         </div>
       )}
 
-      {mode === "upload" && fileName && (
+      {mode === "upload" && fileName && !isReading && (
         <div className="flex justify-end">
-          <Button disabled={isAnalyzing}>
-            {isAnalyzing ? (
+          <Button disabled={busy}>
+            {busy ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Analyzing...

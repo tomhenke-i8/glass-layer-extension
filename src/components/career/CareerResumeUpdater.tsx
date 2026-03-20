@@ -145,6 +145,24 @@ export default function CareerResumeUpdater() {
     setChangesSection(changes);
   };
 
+  /** Auto-save resume artifact to task_outputs for persistence */
+  const autoSaveResume = async (resumeContent: string) => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return;
+      await (supabase as any).from("task_outputs").insert({
+        user_id: user.id,
+        tool_id: "career-resume-updater",
+        title: `Updated Resume — ${new Date().toLocaleDateString()}`,
+        format: "markdown",
+        content: resumeContent.substring(0, 50000),
+        metadata: { source: "resume-updater", has_linkedin: !!linkedInData },
+      });
+    } catch {
+      // Silent fail — saving is a bonus, not critical
+    }
+  };
+
   const proceedToRefine = async () => {
     setStep("refine");
     setIsProcessing(true);
@@ -156,6 +174,8 @@ export default function CareerResumeUpdater() {
       if (data?.error) throw new Error(data.error);
       parseResponse(data.updatedResume);
       setChatMessages([{ role: "assistant", content: data.updatedResume }]);
+      // Auto-save to task_outputs for persistence
+      autoSaveResume(data.updatedResume);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Failed to generate draft");
       setStep("linkedin");
