@@ -146,7 +146,7 @@ export default function TributeOwnerDashboard() {
   };
 
   const copySignupLink = () => {
-    navigator.clipboard.writeText(`${window.location.origin}/tribute/${slug}`);
+    navigator.clipboard.writeText(`${getPublicOrigin()}/tribute/${slug}`);
     toast.success("Signup link copied!");
   };
 
