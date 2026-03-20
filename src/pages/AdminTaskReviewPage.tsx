@@ -15,6 +15,7 @@ import {
   Lightbulb, Plug, Bot, Mail, Globe, Zap, Archive, FolderOpen, Rocket, Heart
 } from "lucide-react";
 import WedgeRoadmapPanel from "@/components/admin/WedgeRoadmapPanel";
+import ErrorReportsPanel from "@/components/admin/ErrorReportsPanel";
 import TributeParticipantsPanel from "@/components/admin/TributeParticipantsPanel";
 import SessionsPanel from "@/components/admin/SessionsPanel";
 import ArtifactsPanel from "@/components/admin/ArtifactsPanel";
@@ -276,7 +277,7 @@ export default function AdminTaskReviewPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-9 w-full max-w-5xl">
+          <TabsList className="grid grid-cols-10 w-full max-w-5xl">
             <TabsTrigger value="submissions">
               Submissions {pendingSubmissions.length > 0 && <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingSubmissions.length}</Badge>}
             </TabsTrigger>
@@ -294,6 +295,9 @@ export default function AdminTaskReviewPage() {
             </TabsTrigger>
             <TabsTrigger value="workflows">Workflows</TabsTrigger>
             <TabsTrigger value="signals">Signals</TabsTrigger>
+            <TabsTrigger value="errors" className="gap-1">
+              <AlertTriangle className="h-3.5 w-3.5" /> Errors
+            </TabsTrigger>
             <TabsTrigger value="tributes" className="gap-1">
               <Heart className="h-3.5 w-3.5" /> Tributes
             </TabsTrigger>
@@ -667,6 +671,9 @@ export default function AdminTaskReviewPage() {
           </TabsContent>
           <TabsContent value="tributes" className="mt-6">
             <TributeParticipantsPanel />
+          </TabsContent>
+          <TabsContent value="errors" className="mt-6">
+            <ErrorReportsPanel />
           </TabsContent>
           <TabsContent value="wedges" className="mt-6">
             <WedgeRoadmapPanel />

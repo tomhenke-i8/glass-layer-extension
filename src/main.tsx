@@ -1,6 +1,10 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { installErrorTelemetry } from "./lib/error-telemetry";
+
+// Install global error telemetry (catches unhandled errors + promise rejections)
+installErrorTelemetry();
 
 // Apply saved font size preference on load
 const savedFontSize = localStorage.getItem("glass-font-size");
