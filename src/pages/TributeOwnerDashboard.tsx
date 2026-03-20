@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { useParams, useNavigate } from "react-router-dom";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
