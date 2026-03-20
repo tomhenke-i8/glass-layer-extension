@@ -472,11 +472,12 @@ export default function TaskWorkspacePage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const taskAction = searchParams.get("task") || "";
+  const normalizedTaskAction = normalizeTaskAction(taskAction);
   const creationId = searchParams.get("creation") || "";
   const initialMode = searchParams.get("mode") === "form" ? "form" : "chat";
 
   // Only resolve from task library if NOT loading a creation from DB
-  const resolved = creationId ? { taskData: null, consumerTask: null, externalTask: null } : resolveTask(taskAction);
+  const resolved = creationId ? { taskData: null, consumerTask: null, externalTask: null } : resolveTask(normalizedTaskAction);
   const [resolvedTaskData, setResolvedTaskData] = useState<TaskTemplate | null>(resolved.taskData);
   const consumerTask = creationId ? null : resolved.consumerTask;
   const externalTask = creationId ? null : resolved.externalTask;
@@ -525,12 +526,21 @@ export default function TaskWorkspacePage() {
 
   usePageTitle(workspaceLabel);
 
-  // Redirect to dedicated route if consumer task prompt is a route path (e.g. "/career")
+  // Route tasks with path-style actions (e.g. /career) to their dedicated page
   useEffect(() => {
-    if (consumerTask?.prompt?.startsWith("/")) {
-      navigate(consumerTask.prompt, { replace: true });
+    if (creationId) return;
+
+    const promptRoute = consumerTask?.prompt?.trim();
+    const routeTarget = promptRoute?.startsWith("/")
+      ? promptRoute
+      : normalizedTaskAction.startsWith("/")
+        ? normalizedTaskAction
+        : null;
+
+    if (routeTarget) {
+      navigate(routeTarget, { replace: true });
     }
-  }, [consumerTask, navigate]);
+  }, [creationId, consumerTask, navigate, normalizedTaskAction]);
 
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
