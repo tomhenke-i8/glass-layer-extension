@@ -118,7 +118,7 @@ export default function BookingManagementPage() {
           ...formData,
           slug,
           user_id: user.id,
-          embed_code: `<iframe src="${window.location.origin}/book/${slug}" width="100%" height="800" frameborder="0"></iframe>`,
+          embed_code: `<iframe src="${getPublicOrigin()}/book/${slug}" width="100%" height="800" frameborder="0"></iframe>`,
         })
         .select()
         .single();
