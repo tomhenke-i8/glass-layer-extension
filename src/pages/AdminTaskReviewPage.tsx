@@ -536,10 +536,10 @@ export default function AdminTaskReviewPage() {
                           key={result.id}
                           className={`p-3 rounded-lg border cursor-pointer transition-colors ${
                             (result.alignment_score || 0) >= 70
-                              ? "border-green-500/20 bg-green-500/5"
+                              ? "border-success/20 bg-success/5"
                               : (result.alignment_score || 0) >= 40
-                              ? "border-yellow-500/20 bg-yellow-500/5"
-                              : "border-red-500/20 bg-red-500/5"
+                              ? "border-warning/20 bg-warning/5"
+                              : "border-destructive/20 bg-destructive/5"
                           }`}
                           onClick={() => setExpandedAudit(expandedAudit === result.id ? null : result.id)}
                         >
@@ -555,9 +555,10 @@ export default function AdminTaskReviewPage() {
                                 <Badge
                                   variant="outline"
                                   className={`text-[10px] ${
-                                    (result.alignment_score || 0) >= 70 ? "text-green-500 border-green-500/30" :
-                                    (result.alignment_score || 0) >= 40 ? "text-yellow-500 border-yellow-500/30" :
-                                    "text-red-500 border-red-500/30"
+                                    (result.alignment_score || 0) >= 70 ? "text-success border-success/30" :
+                                    (result.alignment_score || 0) >= 40 ? "text-warning border-warning/30" :
+                                    "text-destructive border-destructive/30"
+                                  }`}
                                   }`}
                                 >
                                   {result.alignment_score}%
