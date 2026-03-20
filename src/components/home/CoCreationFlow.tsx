@@ -682,7 +682,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
+                      navigator.clipboard.writeText(`${getPublicOrigin()}/s/${launchResult.slug}`);
                       toast.success("Link copied!");
                     }}
                   >
