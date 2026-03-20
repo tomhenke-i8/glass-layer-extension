@@ -704,7 +704,7 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
                     if (navigator.share) {
                       navigator.share({
                         title: preview?.title,
-                        url: `${window.location.origin}/s/${launchResult.slug}`,
+                        url: `${getPublicOrigin()}/s/${launchResult.slug}`,
                       }).catch(() => {});
                     } else {
                       navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
