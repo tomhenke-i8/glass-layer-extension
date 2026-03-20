@@ -338,7 +338,7 @@ export default function AdminTaskReviewPage() {
                           className="text-sm" rows={2}
                         />
                         <div className="flex gap-2">
-                          <Button size="sm" onClick={() => reviewSubmission(sub.id, 'approved')} className="bg-green-600 hover:bg-green-700">
+                          <Button size="sm" onClick={() => reviewSubmission(sub.id, 'approved')} className="bg-success hover:bg-success/90">
                             <CheckCircle className="h-4 w-4 mr-1" /> Approve
                           </Button>
                           <Button size="sm" onClick={() => reviewSubmission(sub.id, 'published')} variant="default">
