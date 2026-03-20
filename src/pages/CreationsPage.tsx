@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { motion } from "framer-motion";
 import {
   FolderHeart, Plus, Share2, ExternalLink, Eye, MoreHorizontal,
