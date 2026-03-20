@@ -559,7 +559,6 @@ export default function AdminTaskReviewPage() {
                                     (result.alignment_score || 0) >= 40 ? "text-warning border-warning/30" :
                                     "text-destructive border-destructive/30"
                                   }`}
-                                  }`}
                                 >
                                   {result.alignment_score}%
                                 </Badge>
