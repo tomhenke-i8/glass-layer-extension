@@ -313,11 +313,11 @@ export default function CareerResumeUpdater() {
             </div>
 
             <div className="flex gap-2">
-              <button onClick={() => setLinkedInMode("url")} className={`text-xs font-medium uppercase tracking-wider px-4 py-2 rounded-lg border transition-colors ${linkedInMode === "url" ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-transparent text-muted-foreground hover:border-muted-foreground/30"}`}>
-                <Globe className="w-3 h-3 inline mr-1" /> Paste URL
-              </button>
               <button onClick={() => setLinkedInMode("paste")} className={`text-xs font-medium uppercase tracking-wider px-4 py-2 rounded-lg border transition-colors ${linkedInMode === "paste" ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-transparent text-muted-foreground hover:border-muted-foreground/30"}`}>
                 <ClipboardPaste className="w-3 h-3 inline mr-1" /> Paste Content
+              </button>
+              <button onClick={() => setLinkedInMode("url")} className={`text-xs font-medium uppercase tracking-wider px-4 py-2 rounded-lg border transition-colors ${linkedInMode === "url" ? "border-primary/50 bg-primary/10 text-primary" : "border-border bg-transparent text-muted-foreground hover:border-muted-foreground/30"}`}>
+                <Globe className="w-3 h-3 inline mr-1" /> Fetch from URL
               </button>
             </div>
 
