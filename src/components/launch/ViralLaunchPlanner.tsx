@@ -70,7 +70,7 @@ const RISK_CONFIG: Record<RiskLevel, { color: string; bgColor: string; label: st
 const PHASES: { label: string; color: string; icon: typeof Zap; steps: LaunchStep[] }[] = [
   {
     label: "Phase 1 — Build Hype (4–2 Weeks Before)",
-    color: "text-amber-500",
+    color: "text-warning",
     icon: Sparkles,
     steps: [
       {
