@@ -7,6 +7,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from "recharts";
 import { format, subDays, startOfDay } from "date-fns";
 import PipelineDiagnostics from "@/components/admin/PipelineDiagnostics";
+import FlowValidator from "@/components/admin/FlowValidator";
 
 interface DailyMetric {
   date: string;
@@ -199,8 +200,11 @@ export default function AdminAnalyticsPage() {
           </CardContent>
         </Card>
       )}
-      {/* Pipeline Diagnostics */}
-      <PipelineDiagnostics />
+      {/* Diagnostics */}
+      <div className="grid gap-4 md:grid-cols-2">
+        <PipelineDiagnostics />
+        <FlowValidator />
+      </div>
     </div>
   );
 }

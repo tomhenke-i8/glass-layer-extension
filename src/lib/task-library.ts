@@ -532,6 +532,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Sales ──
   { id: "linkedin-outreach", icon: "Linkedin", label: "LinkedIn Outreach Campaign", prompt: "Send personalized connection requests and follow-up messages to prospects.", category: "Sales", personas: "professional", badge: "popular",
     description: "Send personalized connection requests and follow-up messages to prospects in your industry.",
+    capabilities: ["Personalized connection requests", "Follow-up message sequences", "Prospect search and filtering", "CRM activity logging", "Email intro templates"],
     agentSteps: { estimatedSteps: 6, riskLevel: "high", steps: [
       { action_type: "web_navigate", description: "Open LinkedIn and navigate to search", consent_required: true, params: {} },
       { action_type: "web_type", description: "Search for target prospects", consent_required: true, params: {} },
@@ -542,6 +543,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "cold-call", icon: "Phone", label: "Sales Cold Call Campaign", prompt: "Initiate voice calls to leads with a scripted intro.", category: "Sales", personas: "professional",
     description: "Initiate voice calls to leads with a scripted intro and log outcomes automatically.",
+    capabilities: ["Lead list loading", "Scripted call intros", "Outcome logging", "Follow-up email automation"],
     agentSteps: { estimatedSteps: 4, riskLevel: "high", steps: [
       { action_type: "api_call", description: "Load lead list and call script", consent_required: true, params: {} },
       { action_type: "api_call", description: "Initiate voice call to first lead", consent_required: true, params: {} },
@@ -550,6 +552,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "competitor-spy", icon: "TrendingUp", label: "Competitor Intelligence Report", prompt: "Monitor competitor websites and get a weekly summary.", category: "Sales", personas: "professional", badge: "staff-pick", premium: true,
     description: "Monitor competitor websites, pricing pages, and social accounts — get a weekly summary of changes.",
+    capabilities: ["Website change detection", "Pricing page monitoring", "Social media tracking", "Comparison report generation", "Weekly digest delivery"],
     agentSteps: { estimatedSteps: 5, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Visit competitor website", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture pricing page", consent_required: false, params: {} },
@@ -561,6 +564,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Email ──
   { id: "email-followup", icon: "Mail", label: "3-Email Follow-up Sequence", prompt: "Draft and send a 3-email nurture sequence.", category: "Email", personas: "professional", badge: "popular",
     description: "Draft and send a 3-email nurture sequence to your unanswered contacts from this week.",
+    capabilities: ["Inbox scanning for unanswered threads", "AI-drafted follow-up copy", "Timed send scheduling", "Contact prioritization", "Response tracking"],
     agentSteps: { estimatedSteps: 5, riskLevel: "high", steps: [
       { action_type: "api_call", description: "Scan inbox for unanswered emails", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Review contacts needing follow-up", consent_required: false, params: {} },
@@ -570,6 +574,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "inbox-zero", icon: "Mail", label: "Inbox Zero Blitz", prompt: "Triage your inbox: archive, flag, draft replies.", category: "Email", personas: "both", badge: "new",
     description: "Triage your inbox: archive newsletters, flag urgent items, draft quick replies.",
+    capabilities: ["Email categorization", "Newsletter auto-archive", "Priority flagging", "Quick reply drafting"],
     agentSteps: { estimatedSteps: 4, riskLevel: "medium", steps: [
       { action_type: "api_call", description: "Fetch and categorize unread emails", consent_required: true, params: {} },
       { action_type: "api_call", description: "Archive newsletters and promotional emails", consent_required: true, params: {} },
@@ -580,6 +585,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Productivity ──
   { id: "calendar-cleanup", icon: "Calendar", label: "Weekly Calendar Optimization", prompt: "Review upcoming events and block focus time.", category: "Productivity", personas: "both",
     description: "Review upcoming events, suggest cancellations, and block focus time.",
+    capabilities: ["Calendar event analysis", "Meeting consolidation suggestions", "Focus time blocking", "Cancellation recommendations"],
     agentSteps: { estimatedSteps: 4, riskLevel: "medium", steps: [
       { action_type: "api_call", description: "Fetch calendar events", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Display weekly overview", consent_required: false, params: {} },
@@ -588,6 +594,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "file-organization", icon: "HardDrive", label: "Desktop File Organization", prompt: "Scan downloads, categorize, organize.", category: "Productivity", personas: "both",
     description: "Scan your downloads folder, categorize files, and organize into directories.",
+    capabilities: ["File type detection", "Smart categorization", "Directory creation", "Duplicate detection"],
     agentSteps: { estimatedSteps: 4, riskLevel: "medium", steps: [
       { action_type: "file_operation", description: "Scan Downloads folder", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Show categorized file list", consent_required: false, params: {} },
@@ -596,6 +603,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "summarize-tabs", icon: "BookOpen", label: "Summarize My Open Tabs", prompt: "Summarize all open browser tabs.", category: "Productivity", personas: "both", badge: "fun",
     description: "Read through open tabs, summarize each, and suggest which to close.",
+    capabilities: ["Tab content extraction", "AI-powered summarization", "Priority ranking", "Close recommendations"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "web_screenshot", description: "Capture open tabs", consent_required: true, params: {} },
       { action_type: "api_call", description: "Generate summaries", consent_required: false, params: {} },
@@ -603,14 +611,16 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "negotiate-bill-pro", icon: "Shield", label: "Negotiate a Bill Down", prompt: "Research negotiation scripts and prepare talking points.", category: "Productivity", personas: "both", badge: "fun",
     description: "Research negotiation scripts, draft a cancellation threat email, prepare talking points.",
+    capabilities: ["Competitor pricing research", "Negotiation script generation", "Cancellation email drafting", "Talking points document"],
     agentSteps: { estimatedSteps: 4, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Research negotiation tips", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture competitor pricing", consent_required: false, params: {} },
       { action_type: "api_call", description: "Generate negotiation script", consent_required: true, params: {} },
       { action_type: "file_operation", description: "Save talking points", consent_required: true, params: {} },
     ] } },
-  { id: "feedback-capture-pro", icon: "FileText", label: "Visual Feedback & Annotation", prompt: "/task-workspace?task=feedback-capture", category: "Productivity", personas: "both", badge: "new",
+  { id: "feedback-capture-pro", icon: "FileText", label: "Quick Feedback Capture", prompt: "/task-workspace?task=feedback-capture", category: "Productivity", personas: "both", badge: "new",
     description: "Capture screenshots with inline notes for project feedback.",
+    capabilities: ["Screenshot capture", "Inline annotation", "Session-based grouping", "Shareable feedback reports"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Open Feedback capture panel", consent_required: false, params: {} },
       { action_type: "web_screenshot", description: "Capture and annotate", consent_required: false, params: {} },
@@ -620,6 +630,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Finance ──
   { id: "bill-pay", icon: "ShoppingCart", label: "Bill Payment Assistant", prompt: "Navigate to provider websites and pay bills.", category: "Finance", personas: "professional",
     description: "Navigate to provider websites and process pending bill payments safely.",
+    capabilities: ["Billing portal navigation", "Balance capture", "Payment processing", "Confirmation screenshots"],
     agentSteps: { estimatedSteps: 5, riskLevel: "high", steps: [
       { action_type: "web_navigate", description: "Open billing portal", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture balance", consent_required: false, params: {} },
@@ -629,6 +640,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "invoice-generator", icon: "FileText", label: "Invoice Generator", prompt: "Generate and send professional invoices.", category: "Finance", personas: "professional",
     description: "Generate and send professional invoices based on your recent work.",
+    capabilities: ["Time entry import", "Invoice PDF generation", "Client email delivery", "Payment tracking"],
     agentSteps: { estimatedSteps: 4, riskLevel: "medium", steps: [
       { action_type: "api_call", description: "Fetch time entries or completed tasks", consent_required: true, params: {} },
       { action_type: "file_operation", description: "Generate invoice PDF", consent_required: true, params: {} },
@@ -639,6 +651,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Research ──
   { id: "web-research", icon: "Globe", label: "Web Research Report", prompt: "Research a topic and compile a summary with citations.", category: "Research", personas: "both", badge: "popular",
     description: "Research a topic across multiple sources and compile a summary report with citations.",
+    capabilities: ["Multi-source research", "Citation extraction", "Key findings synthesis", "Summary report generation"],
     agentSteps: { estimatedSteps: 5, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Search for topic", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture relevant sources", consent_required: false, params: {} },
@@ -648,6 +661,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "morning-briefing", icon: "Newspaper", label: "Morning News Briefing", prompt: "Industry news briefing delivered to your inbox.", category: "Research", personas: "professional", badge: "staff-pick",
     description: "Scan your industry news, trending topics, and social mentions — get a morning digest.",
+    capabilities: ["Industry news scanning", "Trend detection", "Social mention tracking", "Email digest delivery"],
     agentSteps: { estimatedSteps: 4, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Visit industry news sites", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture trending headlines", consent_required: false, params: {} },
@@ -658,6 +672,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Social ──
   { id: "social-post", icon: "MessageSquare", label: "Social Media Post", prompt: "Draft and publish a post to X (Twitter).", category: "Social", personas: "professional",
     description: "Draft and publish a post to X with AI-generated copy matched to your voice.",
+    capabilities: ["Voice-matched copy generation", "Post preview", "Direct publishing to X"],
     agentSteps: { estimatedSteps: 3, riskLevel: "high", steps: [
       { action_type: "api_call", description: "Generate post copy", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Preview draft", consent_required: false, params: {} },
@@ -665,6 +680,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "roast-linkedin", icon: "Laugh", label: "Roast My LinkedIn Profile", prompt: "Get a brutally honest LinkedIn profile review.", category: "Social", personas: "both", badge: "fun",
     description: "Brutally honest (but helpful) LinkedIn review with improvement suggestions.",
+    capabilities: ["Full profile analysis", "Headline optimization tips", "Photo and banner review", "Section-by-section improvement plan"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Open LinkedIn profile", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture full profile", consent_required: false, params: {} },
@@ -672,6 +688,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "social-augmentation-pro", icon: "Sparkles", label: "Social Media Augmentation — X, LinkedIn, YouTube", prompt: "/task-workspace?task=social-augmentation", category: "Social", personas: "professional", badge: "new",
     description: "AI-powered reply suggestions on X, LinkedIn, YouTube via right-click overlay.",
+    capabilities: ["Voice profile matching", "Right-click reply overlay", "Multi-platform support", "Contextual reply generation"],
     agentSteps: { estimatedSteps: 4, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Load voice profile and context", consent_required: true, params: {} },
       { action_type: "api_call", description: "Activate Social Copilot overlay", consent_required: true, params: {} },
@@ -682,6 +699,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Life ──
   { id: "plan-date-night", icon: "Heart", label: "Plan the Perfect Date Night", prompt: "Find restaurants, check movies, draft a reservation.", category: "Life", personas: "both", badge: "fun",
     description: "Find top-rated restaurants, suggest movies, and draft a reservation request.",
+    capabilities: ["Restaurant search and ranking", "Movie listings", "Itinerary generation", "Reservation submission"],
     agentSteps: { estimatedSteps: 5, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Search restaurants", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture top 5 options", consent_required: false, params: {} },
@@ -691,6 +709,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "trip-planner-pro", icon: "Plane", label: "Trip Itinerary Builder", prompt: "Research flights, hotels, and activities.", category: "Life", personas: "both", badge: "popular",
     description: "Research flights, hotels, and activities for your trip — get a day-by-day itinerary.",
+    capabilities: ["Flight search", "Hotel comparison", "Activity discovery", "Day-by-day itinerary builder"],
     agentSteps: { estimatedSteps: 5, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Search flights", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture flight options", consent_required: false, params: {} },
@@ -700,6 +719,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "gift-finder-pro", icon: "Gift", label: "Perfect Gift Finder", prompt: "Research unique gift ideas within your budget.", category: "Life", personas: "both", badge: "fun",
     description: "Tell me about the person and budget — I'll find unique gifts.",
+    capabilities: ["Person profile analysis", "Budget-aware search", "Top 10 curated options", "Gift report with links"],
     agentSteps: { estimatedSteps: 4, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Analyze person profile", consent_required: false, params: {} },
       { action_type: "web_navigate", description: "Search for gifts", consent_required: true, params: {} },
@@ -708,6 +728,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "best-local", icon: "MapPin", label: "Find the Best [X] Near Me", prompt: "Find the highest-rated local spot.", category: "Life", personas: "both", badge: "fun",
     description: "Search for the highest-rated local spot — pizza, coffee, barber, you name it.",
+    capabilities: ["Google Maps search", "Rating-based ranking", "Review summary", "Direction links"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "web_navigate", description: "Search Google Maps", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture top 5 results", consent_required: false, params: {} },
@@ -715,6 +736,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "meal-planner-pro", icon: "Utensils", label: "Weekly Meal Plan + Grocery List", prompt: "Generate a week of healthy meals with shopping list.", category: "Life", personas: "both", badge: "new",
     description: "Week of healthy meals + consolidated shopping list.",
+    capabilities: ["7-day meal plan generation", "Grocery list by aisle", "Dietary preference support", "Printable format"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Generate 7-day meal plan", consent_required: false, params: {} },
       { action_type: "api_call", description: "Create grocery list by aisle", consent_required: false, params: {} },
@@ -724,6 +746,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Creative ──
   { id: "generate-meme", icon: "Sparkles", label: "Generate a Meme", prompt: "Describe the vibe, get a meme.", category: "Creative", personas: "both", badge: "fun",
     description: "Describe the vibe, get a perfect meme with caption.",
+    capabilities: ["Mood-based meme matching", "Template search", "Custom caption generation"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Generate meme concept", consent_required: false, params: {} },
       { action_type: "web_navigate", description: "Find matching template", consent_required: true, params: {} },
@@ -731,6 +754,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "daily-haiku", icon: "PenTool", label: "Write a Haiku About My Day", prompt: "A haiku from your day's activity.", category: "Creative", personas: "both", badge: "fun",
     description: "Reviews your calendar and emails, then distills your day into a perfect haiku.",
+    capabilities: ["Calendar and email review", "Haiku composition", "Daily mood capture"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Fetch today's events", consent_required: true, params: {} },
       { action_type: "api_call", description: "Compose haiku", consent_required: false, params: {} },
@@ -738,6 +762,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "playlist-generator", icon: "Music", label: "Create a Playlist for My Mood", prompt: "Curated Spotify playlist for your mood.", category: "Creative", personas: "both", badge: "fun",
     description: "Describe your mood or activity and get a curated playlist.",
+    capabilities: ["Mood analysis", "Genre matching", "Spotify integration", "Shareable playlist"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Analyze mood and select genres", consent_required: false, params: {} },
       { action_type: "web_navigate", description: "Search Spotify", consent_required: true, params: {} },
@@ -745,6 +770,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "resignation-letter", icon: "PenTool", label: "Draft a Resignation Letter", prompt: "Professional, graceful, customized.", category: "Creative", personas: "both", badge: "fun",
     description: "Professional, graceful, and customized to your situation.",
+    capabilities: ["Situation-specific drafting", "Professional tone matching", "Polished document output"],
     agentSteps: { estimatedSteps: 2, riskLevel: "low", steps: [
       { action_type: "api_call", description: "Generate resignation letter", consent_required: false, params: {} },
       { action_type: "file_operation", description: "Save polished letter", consent_required: true, params: {} },
@@ -753,6 +779,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Developer ──
   { id: "document-repo", icon: "FileCode", label: "Document My Repo", prompt: "Generate a comprehensive README for your GitHub repo.", category: "Developer", personas: "professional", badge: "new",
     description: "Read your codebase and generate a comprehensive README with install instructions, API docs, and architecture overview.",
+    capabilities: ["Project structure analysis", "README generation", "API documentation", "Architecture overview", "PR creation"],
     agentSteps: { estimatedSteps: 6, riskLevel: "medium", steps: [
       { action_type: "web_navigate", description: "Navigate to your repo", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Read project structure", consent_required: false, params: {} },
@@ -763,6 +790,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "audit-dependencies", icon: "Package", label: "Audit & Fix My Dependencies", prompt: "Check for outdated packages and known CVEs.", category: "Developer", personas: "professional", badge: "new",
     description: "Read your package manifest, check for CVEs, and create a prioritized update PR.",
+    capabilities: ["Package manifest reading", "CVE database checks", "Prioritized update plan", "Automated PR creation"],
     agentSteps: { estimatedSteps: 6, riskLevel: "medium", steps: [
       { action_type: "web_navigate", description: "Navigate to repo", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Read package manifest", consent_required: false, params: {} },
@@ -775,6 +803,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Creator ──
   { id: "repurpose-everywhere", icon: "Globe", label: "Repurpose & Cross-Post Everywhere", prompt: "Adapt one piece of content for X, LinkedIn, Instagram.", category: "Creator", personas: "professional", badge: "new",
     description: "Adapt content for multiple platforms, then post via browser.",
+    capabilities: ["Content format adaptation", "Platform-specific optimization", "Multi-platform posting", "Engagement-optimized copy"],
     agentSteps: { estimatedSteps: 7, riskLevel: "high", steps: [
       { action_type: "web_navigate", description: "Open source content", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture content", consent_required: false, params: {} },
@@ -788,6 +817,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
   // ── Maintenance ──
   { id: "weekly-backup", icon: "Clock", label: "Weekly Data Backup", prompt: "Backup important documents to cloud storage.", category: "Maintenance", personas: "both",
     description: "Back up important documents and project files to cloud storage.",
+    capabilities: ["Modified file detection", "Archive compression", "Cloud upload", "Backup verification"],
     agentSteps: { estimatedSteps: 3, riskLevel: "low", steps: [
       { action_type: "file_operation", description: "Identify modified files", consent_required: true, params: {} },
       { action_type: "file_operation", description: "Compress into archive", consent_required: true, params: {} },
@@ -795,6 +825,7 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
     ] } },
   { id: "password-audit", icon: "Shield", label: "Password Security Audit", prompt: "Check for breached and weak passwords.", category: "Maintenance", personas: "both", badge: "new",
     description: "Check for reused, weak, or breached passwords and suggest replacements.",
+    capabilities: ["Breach database checking", "Weak password detection", "Security report generation", "Replacement suggestions"],
     agentSteps: { estimatedSteps: 3, riskLevel: "medium", steps: [
       { action_type: "web_navigate", description: "Check Have I Been Pwned", consent_required: true, params: {} },
       { action_type: "web_screenshot", description: "Capture breach results", consent_required: false, params: {} },
