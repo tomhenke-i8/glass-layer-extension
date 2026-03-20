@@ -361,7 +361,7 @@ export default function AdminTaskReviewPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-purple-500" />
+                  <Lightbulb className="h-4 w-4 text-primary" />
                   Product Development Pipeline
                 </CardTitle>
                 <CardDescription>
