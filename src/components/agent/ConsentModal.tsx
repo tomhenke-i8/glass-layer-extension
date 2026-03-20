@@ -206,7 +206,7 @@ export function ConsentModal({ action, onConsent, onCancel, isLoading }: Consent
                 {/* What happens if you approve vs skip */}
                 <div className="grid grid-cols-2 gap-2 pt-2 border-t border-border">
                   <div>
-                    <p className="text-[10px] font-semibold text-green-500 uppercase tracking-wide mb-0.5">If you approve</p>
+                    <p className="text-[10px] font-semibold text-success uppercase tracking-wide mb-0.5">If you approve</p>
                     <p className="text-[11px] text-muted-foreground">Glass AI will execute this action and move to the next step.</p>
                   </div>
                   <div>
