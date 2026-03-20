@@ -46,7 +46,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const userId = userData.user.id;
+    const userId = claimsData.claims.sub;
 
     // 1. Count contacts with insurance-related tags, titles, or notes
     const { data: contacts, error: contactsErr } = await supabase
