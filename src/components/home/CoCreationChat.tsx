@@ -8,6 +8,7 @@
  * Works for any creation type: video, presentation, campaign, page, music, etc.
  */
 import { useState, useRef, useEffect, useCallback } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Send, Sparkles, Loader2, ArrowLeft, Eye, Rocket,
