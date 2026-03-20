@@ -381,7 +381,7 @@ export default function LaunchCommandPage() {
                 {launchChecklist.map((item, i) => (
                   <div key={i} className="flex items-center gap-3">
                     {item.done
-                      ? <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
+                      ? <CheckCircle2 className="w-5 h-5 text-success shrink-0" />
                       : <Circle className="w-5 h-5 text-muted-foreground/40 shrink-0" />
                     }
                     <span className={`text-sm ${item.done ? "text-muted-foreground line-through" : "text-foreground"}`}>
