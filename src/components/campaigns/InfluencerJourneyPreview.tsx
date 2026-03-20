@@ -115,7 +115,7 @@ export default function InfluencerJourneyPreview({
 
   const copyReportLink = () => {
     if (!reportUrl) return;
-    navigator.clipboard.writeText(`${window.location.origin}${reportUrl}`);
+    navigator.clipboard.writeText(`${getPublicOrigin()}${reportUrl}`);
     setCopied(true);
     toast.success("Report link copied!");
     setTimeout(() => setCopied(false), 2000);
