@@ -160,7 +160,7 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                     </Badge>
                   )}
                   {selectedTask.premium && (
-                    <Badge className="text-[10px] bg-amber-500/15 text-amber-600 border-amber-500/30">
+                    <Badge className="text-[10px] bg-warning/15 text-warning border-warning/30">
                       <Lock className="w-2.5 h-2.5 mr-0.5" /> Premium
                     </Badge>
                   )}
