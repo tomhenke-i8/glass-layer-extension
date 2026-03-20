@@ -255,7 +255,7 @@ export function JourneyDoctorVisit({ personId, userId }: Props) {
                       className="mt-0.5 shrink-0"
                     >
                       {q.is_answered ? (
-                        <CheckCircle className="h-4.5 w-4.5 text-green-500" />
+                        <CheckCircle className="h-4.5 w-4.5 text-success" />
                       ) : (
                         <Circle className="h-4.5 w-4.5 text-muted-foreground" />
                       )}
