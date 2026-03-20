@@ -64,6 +64,7 @@ const AdminTaskReviewPage = lazy(() => import("@/pages/AdminTaskReviewPage"));
 const TaskWorkspacePage = lazy(() => import("@/pages/TaskWorkspacePage"));
 const PurchaseSuccessPage = lazy(() => import("@/pages/PurchaseSuccessPage"));
 const CareerIntelligencePage = lazy(() => import("@/pages/CareerIntelligencePage"));
+const CareerResumeUpdater = lazy(() => import("@/components/career/CareerResumeUpdater"));
 const SocialCopilotPage = lazy(() => import("@/pages/SocialCopilotPage"));
 const MetricsPage = lazy(() => import("@/pages/MetricsPage"));
 const ReviewSessionsPage = lazy(() => import("@/pages/ReviewSessionsPage"));
