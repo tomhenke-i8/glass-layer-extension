@@ -555,7 +555,7 @@ I'd love technical feedback, especially on the privacy model and agent architect
   },
   {
     label: "Phase 3 — Post-Launch Momentum (Days 2–14)",
-    color: "text-blue-500",
+    color: "text-info",
     icon: Target,
     steps: [
       {
