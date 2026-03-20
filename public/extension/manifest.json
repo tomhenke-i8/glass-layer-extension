@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "Glass AI",
-  "version": "9.15",
-  "description": "Your Window into OpenClaw Power. Simple, Safe. Actually works.",
+  "name": "Glass Layer by Glass AI",
+  "version": "9.16",
+  "description": "Browser-Native Agents with Earned-Trust Governance. Your intelligent Glass Layer for every web app.",
   "permissions": ["activeTab", "storage", "scripting", "contextMenus", "alarms"],
   "action": {
     "default_popup": "popup.html",
