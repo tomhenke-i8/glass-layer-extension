@@ -672,6 +672,9 @@ export default function AdminTaskReviewPage() {
           <TabsContent value="tributes" className="mt-6">
             <TributeParticipantsPanel />
           </TabsContent>
+          <TabsContent value="errors" className="mt-6">
+            <ErrorReportsPanel />
+          </TabsContent>
           <TabsContent value="wedges" className="mt-6">
             <WedgeRoadmapPanel />
           </TabsContent>
