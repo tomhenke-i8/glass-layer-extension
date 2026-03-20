@@ -48,7 +48,7 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
   },
   {
     id: "voice", icon: PhoneCall,
-    accentColor: "from-purple-500/10 to-violet-500/10 border-purple-500/20",
+    accentColor: "from-primary/10 to-primary/10 border-primary/20",
     title: "Call Your Agent", subtitle: "Voice-powered AI that listens and acts",
     description: "Call your agent like calling a friend. Describe what you need and it gets to work.",
     cta: "Enable Voice",
