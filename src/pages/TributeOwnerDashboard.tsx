@@ -267,7 +267,7 @@ export default function TributeOwnerDashboard() {
                 <div className="flex items-center gap-2">
                   <Input
                     readOnly
-                    value={`${window.location.origin}/tribute/${slug}`}
+                    value={`${getPublicOrigin()}/tribute/${slug}`}
                     className="font-mono text-xs"
                   />
                   <Button variant="outline" size="icon" onClick={copySignupLink}>
