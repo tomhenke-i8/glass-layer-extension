@@ -44,7 +44,7 @@ export default function SemanticSearchPanel() {
         <span className="text-[10px] bg-primary/10 text-primary px-2 py-0.5 rounded-full font-medium">AI-Powered</span>
       </div>
       <p className="text-[11px] text-muted-foreground mb-3">
-        Ask natural language questions about your digital memory — "What was that confirmation number from Delta?" or "What's John's email?"
+        Ask natural language questions about your digital memory — "What was that booking confirmation from last Tuesday?" or "What's John's email?"
       </p>
       <div className="flex gap-2 mb-4">
         <div className="relative flex-1">
