@@ -285,14 +285,14 @@ function MedicationCard({ medication, lastDose, personName }: {
         )}
 
         {nextDoseTime && (
-          <div className={cn("rounded-lg p-2.5 text-center text-sm", canTake ? "bg-green-500/10" : "bg-amber-500/10")}>
+          <div className={cn("rounded-lg p-2.5 text-center text-sm", canTake ? "bg-success/10" : "bg-warning/10")}>
             {canTake ? (
-              <p className="font-medium text-green-600 dark:text-green-400">
+              <p className="font-medium text-success">
                 Next dose was due {format(nextDoseTime, "h:mm a")}
               </p>
             ) : (
               <>
-                <p className="font-medium text-amber-600 dark:text-amber-400">
+                <p className="font-medium text-warning">
                   Next dose at {format(nextDoseTime, "h:mm a")}
                 </p>
                 <p className="text-xs text-muted-foreground mt-0.5">{timeRemaining} remaining</p>
