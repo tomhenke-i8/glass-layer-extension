@@ -33,6 +33,8 @@ const SKIP_PATTERNS = [
   /src\/docs\//,                          // founder history
   /public\/docs\//,                       // founder docs
   /public\/extension\/content\.js$/,      // extension infra (domain detection)
+  /src\/test\/public-url\.test\.ts$/,     // tests internal domain routing
+  /src\/test\/edge-function-inventory\.test\.ts$/, // references patterns for validation
   /lovable-url-guard\.test\.ts$/,         // this file
   /\.png$|\.jpg$|\.ico$|\.svg$|\.mp4$/,   // binary files
   /\.icns$|\.woff2?$|\.ttf$/,
