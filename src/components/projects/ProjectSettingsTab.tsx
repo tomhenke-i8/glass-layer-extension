@@ -20,7 +20,7 @@ export default function ProjectSettingsTab({ project }: Props) {
   const [saving, setSaving] = useState(false);
 
   const shareUrl = project.share_slug
-    ? `${window.location.origin}/p/${project.share_slug}`
+    ? `${getPublicOrigin()}/p/${project.share_slug}`
     : null;
 
   const handleTogglePeerSharing = async (checked: boolean) => {

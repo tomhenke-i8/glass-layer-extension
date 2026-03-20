@@ -327,7 +327,7 @@ export default function ProductStudioPage() {
                                 {listing.is_active ? "Pause" : "Activate"}
                               </DropdownMenuItem>
                               <DropdownMenuItem className="gap-2 text-xs" onClick={() => {
-                                const url = `${window.location.origin}/s/${listing.source_shared_page_id}`;
+                                const url = `${getPublicOrigin()}/s/${listing.source_shared_page_id}`;
                                 navigator.clipboard.writeText(url);
                                 toast.success("Link copied");
                               }}>

@@ -82,7 +82,7 @@ export default function SharingPage() {
       toast.error("Please enter a valid email address");
       return;
     }
-    const link = `${window.location.origin}/auth?ref=${user?.id?.slice(0, 8)}`;
+    const link = `${getPublicOrigin()}/auth?ref=${user?.id?.slice(0, 8)}`;
     navigator.clipboard.writeText(link).then(
       () => {
         toast.success(`Invite link copied! Share it with ${inviteEmail}`);

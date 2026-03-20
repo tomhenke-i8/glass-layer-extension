@@ -86,7 +86,7 @@ export function JourneyFamilyUpdates({ personId, userId }: { personId: string; u
   });
 
   const copyShareLink = (shareToken: string) => {
-    const url = `${window.location.origin}/journey-companion/share/${shareToken}`;
+    const url = `${getPublicOrigin()}/journey-companion/share/${shareToken}`;
     navigator.clipboard.writeText(url);
     toast.success("Share link copied!");
   };

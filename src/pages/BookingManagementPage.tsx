@@ -339,7 +339,7 @@ export default function BookingManagementPage() {
                     <Button size="sm" variant="outline" onClick={() => window.open(`/book/${page.slug}`, "_blank")}>
                       <ExternalLink className="h-3 w-3 mr-1" /> Open
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(`${window.location.origin}/book/${page.slug}`, "Link")}>
+                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(`${getPublicOrigin()}/book/${page.slug}`, "Link")}>
                       <Copy className="h-3 w-3 mr-1" /> Link
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => copyToClipboard(page.slug, "Embed code")}>

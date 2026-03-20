@@ -71,7 +71,7 @@ const CreatorAuditTrigger = () => {
 
   const copyLink = () => {
     if (!result) return;
-    const url = `${window.location.origin}/s/${result.slug}`;
+    const url = `${getPublicOrigin()}/s/${result.slug}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
     toast.success("Link copied!");

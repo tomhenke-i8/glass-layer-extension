@@ -135,8 +135,8 @@ export default function CreationsPage() {
   };
 
   const getShareUrl = (creation: any): string => {
-    if (creation.share_url) return `${window.location.origin}${creation.share_url}`;
-    if (creation.shared_page_id) return `${window.location.origin}/s/${creation.shared_page_id}`;
+    if (creation.share_url) return `${getPublicOrigin()}${creation.share_url}`;
+    if (creation.shared_page_id) return `${getPublicOrigin()}/s/${creation.shared_page_id}`;
     return "";
   };
 
