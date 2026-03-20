@@ -28,6 +28,7 @@ const SKIP_PATTERNS = [
   /src\/integrations\/lovable\//,        // SDK
   /src\/integrations\/supabase\/client\.ts/, // auto-generated
   /src\/integrations\/supabase\/types\.ts/,  // auto-generated
+  /src\/lib\/public-url\.ts$/,            // internal origin routing infra
   /\.env$/,                               // env file
   /src\/docs\//,                          // founder history
   /public\/docs\//,                       // founder docs
