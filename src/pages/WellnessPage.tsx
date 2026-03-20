@@ -258,9 +258,9 @@ function MedicationCard({ medication, lastDose, personName }: {
   const nowLocal = format(new Date(), "yyyy-MM-dd'T'HH:mm");
 
   return (
-    <Card className={cn("relative overflow-hidden", canTake && "border-green-500/30")}>
-      {canTake && <div className="absolute left-0 top-0 h-full w-1 bg-green-500" />}
-      {!canTake && <div className="absolute left-0 top-0 h-full w-1 bg-amber-500" />}
+    <Card className={cn("relative overflow-hidden", canTake && "border-success/30")}>
+      {canTake && <div className="absolute left-0 top-0 h-full w-1 bg-success" />}
+      {!canTake && <div className="absolute left-0 top-0 h-full w-1 bg-warning" />}
       <CardContent className="pt-5 pb-4 pl-5 space-y-3">
         <div className="flex items-start justify-between">
           <div className="space-y-1">
