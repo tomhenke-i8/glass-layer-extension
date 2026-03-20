@@ -9,7 +9,7 @@ import {
   Settings2, Globe, MessageCircle, Search, Star, Shirt, BookOpen,
   Linkedin, Calendar, HardDrive, Clock, MessageSquare, Zap, MapPin,
   TrendingUp, Newspaper, Laugh, Flame, Award, Code2, Download,
-  ExternalLink, Package, FileCode, PenTool, GitFork, Bot,
+  ExternalLink, Package, FileCode, PenTool, GitFork, Bot, ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 
