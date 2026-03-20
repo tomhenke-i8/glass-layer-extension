@@ -202,8 +202,8 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                   </div>
                 )}
                 {selectedTask.powerUps.includes("sms") && (
-                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-green-500/5 border border-green-500/10 p-2">
-                    <Smartphone className="w-3.5 h-3.5 text-green-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-success/5 border border-success/10 p-2">
+                    <Smartphone className="w-3.5 h-3.5 text-success shrink-0" />
                     <span><strong className="text-foreground">SMS</strong> — Text your agent to give instructions</span>
                   </div>
                 )}
