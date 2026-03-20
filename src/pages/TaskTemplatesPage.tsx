@@ -300,7 +300,7 @@ function TemplateCard({
             </div>
             <div className="flex flex-col items-end gap-1 shrink-0">
               {task.premium && (
-                <Badge className="text-[10px] gap-1 bg-amber-500/15 text-amber-600 border-amber-500/30">
+                <Badge className="text-[10px] gap-1 bg-warning/15 text-warning border-warning/30">
                   <Lock className="h-2.5 w-2.5" /> Premium
                 </Badge>
               )}
