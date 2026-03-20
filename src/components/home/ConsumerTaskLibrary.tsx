@@ -39,7 +39,7 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
   },
   {
     id: "sms", icon: Smartphone,
-    accentColor: "from-green-500/10 to-emerald-500/10 border-green-500/20",
+    accentColor: "from-success/10 to-success/10 border-success/20",
     title: "Text Your Agent", subtitle: "Talk to your agent via SMS",
     description: "Send a text message to tell your agent what to do. It just works.",
     cta: "Enable SMS",
