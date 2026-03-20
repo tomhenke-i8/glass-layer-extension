@@ -23,6 +23,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Linkedin, Calendar, HardDrive, Clock, MessageSquare, Zap, MapPin,
   TrendingUp, Newspaper, Laugh, Flame, Award, Code2, Download,
   ExternalLink, Package, FileCode, PenTool, GitFork, Bot, ClipboardCheck,
+  FileEdit,
 };
 
 export function resolveIcon(name: string): LucideIcon {

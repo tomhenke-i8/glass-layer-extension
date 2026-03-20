@@ -50,6 +50,10 @@ const PERSONAL_TASKS: UnifiedTask[] = [
     description: "AI-powered career strategy: discovery chat, resume analysis, career intelligence report, skills roadmap, interview prep, 'Why Me' generator, and outreach planning — all in one flow.",
     capabilities: ["Discovery conversation to understand your goals", "Resume analysis with AI-native translation", "30/60/90 day skills roadmap", "Mock interview practice", "Company-specific 'Why Me' pitch documents", "Networking and outreach plans"],
     powerUps: ["email"] },
+  { id: "resume-updater", icon: "FileEdit", label: "Resume Updater", prompt: "/career/resume-updater", category: "Career", popular: true, personas: "both", badge: "new",
+    description: "Upload your current resume and optionally pull in your LinkedIn profile. AI merges both sources and lets you refine the draft through chat until it's perfect.",
+    capabilities: ["Upload or paste your existing resume", "Auto-fetch LinkedIn profile for latest info", "AI merges and updates your resume", "Chat-based refinement loop", "Copy or print the final draft"],
+    powerUps: ["email"] },
 
   // ── Announcements ──
   { id: "baby-announcement", icon: "Baby", label: "Baby Announcement", prompt: "Create a beautiful baby announcement page I can share with family and friends", category: "Announcements", popular: true, personas: "personal",
