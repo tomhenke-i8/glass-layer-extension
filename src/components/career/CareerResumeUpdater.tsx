@@ -74,7 +74,7 @@ export default function CareerResumeUpdater() {
   const [uploadMode, setUploadMode] = useState<"upload" | "paste">("upload");
 
   // LinkedIn
-  const [linkedInMode, setLinkedInMode] = useState<LinkedInMode>("url");
+  const [linkedInMode, setLinkedInMode] = useState<LinkedInMode>("paste");
   const [linkedInUrl, setLinkedInUrl] = useState("");
   const [linkedInPaste, setLinkedInPaste] = useState("");
   const [linkedInData, setLinkedInData] = useState("");
