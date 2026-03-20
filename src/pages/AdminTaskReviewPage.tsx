@@ -381,7 +381,7 @@ export default function AdminTaskReviewPage() {
                 {/* Category breakdown */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {gapsByCategory.filter(c => c.count > 0).map(cat => (
-                    <Card key={cat.key} className="border-purple-500/20">
+                    <Card key={cat.key} className="border-primary/20">
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2 text-sm font-medium text-foreground">
