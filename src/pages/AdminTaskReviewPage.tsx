@@ -590,8 +590,8 @@ export default function AdminTaskReviewPage() {
                               </div>
                               {result.error_message && (
                                 <div>
-                                  <p className="text-xs font-medium text-red-500 mb-1">Error:</p>
-                                  <p className="text-xs text-red-400">{result.error_message}</p>
+                                  <p className="text-xs font-medium text-destructive mb-1">Error:</p>
+                                  <p className="text-xs text-destructive/80">{result.error_message}</p>
                                 </div>
                               )}
                             </div>
