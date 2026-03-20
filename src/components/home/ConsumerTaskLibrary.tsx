@@ -208,8 +208,8 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                   </div>
                 )}
                 {selectedTask.powerUps.includes("voice") && (
-                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-purple-500/5 border border-purple-500/10 p-2">
-                    <PhoneCall className="w-3.5 h-3.5 text-purple-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-primary/5 border border-primary/10 p-2">
+                    <PhoneCall className="w-3.5 h-3.5 text-primary shrink-0" />
                     <span><strong className="text-foreground">Voice</strong> — Call your agent and speak your instructions</span>
                   </div>
                 )}
