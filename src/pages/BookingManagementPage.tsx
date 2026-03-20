@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/usePageTitle";
