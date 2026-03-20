@@ -267,8 +267,8 @@ function WhatsAppWizard({ open, onClose }: { open: boolean; onClose: () => void 
           )}
           {step === 1 && (
             <div className="text-center space-y-3">
-              <div className="h-16 w-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto">
-                <Check className="h-8 w-8 text-green-500" />
+              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <Check className="h-8 w-8 text-primary" />
               </div>
               <p className="text-sm font-medium">WhatsApp linked!</p>
               <p className="text-xs text-muted-foreground">Your agent can now send WhatsApp messages.</p>
