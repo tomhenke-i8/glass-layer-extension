@@ -120,8 +120,8 @@ export default function CareerIntelligencePage() {
                 </p>
                 {discoveryContext && (
                   <div className="rounded-lg border border-border bg-card p-3 mt-4 flex items-start gap-2">
-                    <Compass className="w-4 h-4 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span className="text-xs text-green-500">Discovery context captured — your goals and background will shape the analysis.</span>
+                    <Compass className="w-4 h-4 text-success flex-shrink-0 mt-0.5" />
+                    <span className="text-xs text-success">Discovery context captured — your goals and background will shape the analysis.</span>
                   </div>
                 )}
               </div>

@@ -214,8 +214,8 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
                   </div>
                 )}
                 {selectedTask.powerUps.includes("app") && (
-                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-orange-500/5 border border-orange-500/10 p-2">
-                    <Calculator className="w-3.5 h-3.5 text-orange-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-warning/5 border border-warning/10 p-2">
+                    <Calculator className="w-3.5 h-3.5 text-warning shrink-0" />
                     <span><strong className="text-foreground">Instant App</strong> — Creates a working mini-app you can use and share</span>
                   </div>
                 )}

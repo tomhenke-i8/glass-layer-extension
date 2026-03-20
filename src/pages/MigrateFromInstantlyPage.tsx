@@ -152,7 +152,7 @@ export default function MigrateFromInstantlyPage() {
       {/* What's different */}
       <section className="mx-auto max-w-4xl px-6 py-16">
         <h2 className="text-2xl font-bold flex items-center gap-2 mb-2">
-          <AlertTriangle className="h-5 w-5 text-yellow-500" />
+          <AlertTriangle className="h-5 w-5 text-warning" />
           What's Different
         </h2>
         <p className="text-muted-foreground mb-8">Same outcome, different approach.</p>
