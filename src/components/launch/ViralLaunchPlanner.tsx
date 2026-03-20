@@ -852,8 +852,8 @@ export default function ViralLaunchPlanner() {
 
   const statusIcon = (status: StepStatus) => {
     switch (status) {
-      case "done": return <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />;
-      case "in_progress": return <div className="w-5 h-5 rounded-full border-2 border-amber-500 bg-amber-500/20 shrink-0" />;
+      case "done": return <CheckCircle2 className="w-5 h-5 text-success shrink-0" />;
+      case "in_progress": return <div className="w-5 h-5 rounded-full border-2 border-warning bg-warning/20 shrink-0" />;
       case "skipped": return <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 bg-muted shrink-0" />;
       default: return <Circle className="w-5 h-5 text-muted-foreground/40 shrink-0" />;
     }
