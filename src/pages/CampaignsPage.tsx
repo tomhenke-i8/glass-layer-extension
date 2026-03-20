@@ -24,9 +24,9 @@ import { PersonaGate } from "@/components/PersonaGate";
 const STATUS_COLORS: Record<string, string> = {
   draft: "bg-muted text-muted-foreground",
   active: "bg-primary/10 text-primary",
-  paused: "bg-yellow-500/10 text-yellow-600",
-  completed: "bg-green-500/10 text-green-600",
-  cooled: "bg-blue-500/10 text-blue-600",
+  paused: "bg-warning/10 text-warning",
+  completed: "bg-success/10 text-success",
+  cooled: "bg-info/10 text-info",
 };
 
 const AUTONOMY_LABELS: Record<string, { label: string; icon: React.ReactNode; description: string }> = {
