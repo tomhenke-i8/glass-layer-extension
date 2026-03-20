@@ -921,8 +921,8 @@ export default function ViralLaunchPlanner() {
         </div>
         <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1"><Circle className="w-3 h-3" /> To Do</span>
-          <span className="flex items-center gap-1"><div className="w-3 h-3 rounded-full border border-amber-500 bg-amber-500/20" /> Active</span>
-          <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-500" /> Done</span>
+          <span className="flex items-center gap-1"><div className="w-3 h-3 rounded-full border border-warning bg-warning/20" /> Active</span>
+          <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-success" /> Done</span>
         </div>
       </Card>
 
