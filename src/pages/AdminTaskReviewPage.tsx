@@ -277,7 +277,7 @@ export default function AdminTaskReviewPage() {
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid grid-cols-9 w-full max-w-5xl">
+          <TabsList className="grid grid-cols-10 w-full max-w-5xl">
             <TabsTrigger value="submissions">
               Submissions {pendingSubmissions.length > 0 && <Badge variant="destructive" className="ml-1 h-5 px-1.5">{pendingSubmissions.length}</Badge>}
             </TabsTrigger>
@@ -295,6 +295,9 @@ export default function AdminTaskReviewPage() {
             </TabsTrigger>
             <TabsTrigger value="workflows">Workflows</TabsTrigger>
             <TabsTrigger value="signals">Signals</TabsTrigger>
+            <TabsTrigger value="errors" className="gap-1">
+              <AlertTriangle className="h-3.5 w-3.5" /> Errors
+            </TabsTrigger>
             <TabsTrigger value="tributes" className="gap-1">
               <Heart className="h-3.5 w-3.5" /> Tributes
             </TabsTrigger>
