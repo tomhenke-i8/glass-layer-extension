@@ -525,6 +525,13 @@ export default function TaskWorkspacePage() {
 
   usePageTitle(workspaceLabel);
 
+  // Redirect to dedicated route if consumer task prompt is a route path (e.g. "/career")
+  useEffect(() => {
+    if (consumerTask?.prompt?.startsWith("/")) {
+      navigate(consumerTask.prompt, { replace: true });
+    }
+  }, [consumerTask, navigate]);
+
   useEffect(() => {
     chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
