@@ -5,7 +5,7 @@
  * and a chat panel on the right for the user to adjust the task before running it.
  * Each suggestion card opens its own isolated workspace session.
  */
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
