@@ -832,6 +832,22 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
       { action_type: "api_call", description: "Generate security report", consent_required: true, params: {} },
     ] } },
 
+  // ── Business Assessment Pipeline ──
+  { id: "business-idea-assessment", icon: "ClipboardCheck", label: "Business Idea Assessment", prompt: "Run a comprehensive 4-stage business idea assessment: idea reframing, viability scan, business plan, and build specification", category: "Strategy", popular: true, personas: "both", badge: "new", premium: true,
+    description: "Paste your idea, vision statement, product summary, or meeting notes. Glass runs a 4-stage analysis pipeline — from idea reframing through a full business plan — then generates a build specification you can act on immediately.",
+    capabilities: [
+      "Stage 1: Idea Reframing — parse any input into a structured business opportunity",
+      "Stage 2: Viability Scan — market analysis, competition, feasibility assessment with GO/NO-GO verdict",
+      "Stage 3: Business Plan — revenue model, P&L projections, GTM strategy, risk register",
+      "Stage 4: Build Spec — actionable build prompt or capability gap report for development",
+    ],
+    agentSteps: { estimatedSteps: 4, riskLevel: "medium", steps: [
+      { action_type: "api_call", description: "Stage 1: Parse and reframe your idea into a structured business opportunity", consent_required: false, params: { stage: 0 } },
+      { action_type: "api_call", description: "Stage 2: Viability scan — market, competition, timing, defensibility", consent_required: true, params: { stage: 1 } },
+      { action_type: "api_call", description: "Stage 3: Business plan — revenue model, financials, GTM, risks", consent_required: true, params: { stage: 2 } },
+      { action_type: "api_call", description: "Stage 4: Build specification or capability gap report", consent_required: true, params: { stage: 3 } },
+    ] } },
+
   // ── Flagship Agent Tasks (One-Click from Dashboard) ──
   { id: "launch-business-site", icon: "Globe", label: "Launch a Business Site", prompt: "Launch a professional website for my business with custom domain, lead capture forms, and business email setup", category: "Digital", popular: true, personas: "professional",
     description: "One-click professional website with your domain, lead capture, and email. Hosted and managed by Glass.",

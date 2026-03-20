@@ -9,7 +9,7 @@ import {
   Settings2, Globe, MessageCircle, Search, Star, Shirt, BookOpen,
   Linkedin, Calendar, HardDrive, Clock, MessageSquare, Zap, MapPin,
   TrendingUp, Newspaper, Laugh, Flame, Award, Code2, Download,
-  ExternalLink, Package, FileCode, PenTool, GitFork, Bot,
+  ExternalLink, Package, FileCode, PenTool, GitFork, Bot, ClipboardCheck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -21,7 +21,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
   Settings2, Globe, MessageCircle, Search, Star, Shirt, BookOpen,
   Linkedin, Calendar, HardDrive, Clock, MessageSquare, Zap, MapPin,
   TrendingUp, Newspaper, Laugh, Flame, Award, Code2, Download,
-  ExternalLink, Package, FileCode, PenTool, GitFork, Bot,
+  ExternalLink, Package, FileCode, PenTool, GitFork, Bot, ClipboardCheck,
 };
 
 export function resolveIcon(name: string): LucideIcon {

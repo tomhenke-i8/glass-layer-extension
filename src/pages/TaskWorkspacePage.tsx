@@ -5,7 +5,7 @@
  * and a chat panel on the right for the user to adjust the task before running it.
  * Each suggestion card opens its own isolated workspace session.
  */
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from "react";
 import { useSearchParams, useNavigate, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -44,6 +44,7 @@ import { resolveIcon } from "@/lib/task-icons";
 import { getExternalTaskById, buildLaunchUrl, type ExternalTaskManifest } from "@/lib/external-task-manifest";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 import TaskWorkspaceWalkthrough, { useTaskWorkspaceWalkthrough } from "@/components/onboarding/TaskWorkspaceWalkthrough";
+const BusinessAssessmentPipeline = lazy(() => import("@/components/assessment/BusinessAssessmentPipeline"));
 
 interface TaskTemplate {
   label: string;
@@ -1008,6 +1009,24 @@ Deliver the full results now.`;
         <Button variant="ghost" onClick={() => navigate("/dashboard")}>
           <ArrowLeft className="w-4 h-4 mr-2" /> Back to Home
         </Button>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // BUSINESS ASSESSMENT PIPELINE — special full-page mode
+  // ═══════════════════════════════════════════════════════════
+  if (taskAction === "business-idea-assessment" && !creationId) {
+    return (
+      <div className="flex flex-col h-[calc(100vh-4rem)]">
+        <div className="px-4 pt-2">
+          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5">
+            <ArrowLeft className="w-4 h-4" /> Back
+          </Button>
+        </div>
+        <Suspense fallback={<div className="flex items-center justify-center flex-1"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>}>
+          <BusinessAssessmentPipeline />
+        </Suspense>
       </div>
     );
   }
