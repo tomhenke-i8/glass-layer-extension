@@ -103,7 +103,51 @@ const handler = async (req: Request): Promise<Response> => {
       dry_run = false,
       batch_size = 50,
       user_id,
+      cron_mode = false,
     } = body;
+
+    // ─── Cron mode: iterate all users with active campaigns ───
+    if (cron_mode || !user_id) {
+      const { data: activeUserCampaigns, error: cronErr } = await supabase
+        .from("email_campaigns")
+        .select("user_id")
+        .eq("status", "active");
+
+      if (cronErr) throw new Error(`Cron mode failed: ${cronErr.message}`);
+
+      // Deduplicate user_ids
+      const uniqueUserIds = [...new Set((activeUserCampaigns || []).map(c => c.user_id))];
+
+      if (!uniqueUserIds.length) {
+        return jsonResponse({ success: true, cron_mode: true, message: "No active campaigns", users_processed: 0 });
+      }
+
+      const cronResults: Array<{ user_id: string; result: unknown }> = [];
+
+      for (const uid of uniqueUserIds) {
+        try {
+          const perUserResp = await fetch(`${supabaseUrl}/functions/v1/campaign-runner`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${supabaseServiceKey}`,
+            },
+            body: JSON.stringify({ user_id: uid, dry_run, batch_size }),
+          });
+          const perUserResult = await perUserResp.json();
+          cronResults.push({ user_id: uid, result: perUserResult });
+        } catch (e: any) {
+          cronResults.push({ user_id: uid, result: { success: false, error: e.message } });
+        }
+      }
+
+      return jsonResponse({
+        success: true,
+        cron_mode: true,
+        users_processed: uniqueUserIds.length,
+        results: cronResults,
+      });
+    }
 
     if (!user_id) throw new Error("user_id required");
 
