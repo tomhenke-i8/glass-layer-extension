@@ -23,8 +23,8 @@ const steps = [
   },
   {
     icon: EyeOff,
-    accent: "from-violet-500 to-purple-500",
-    accentText: "text-violet-400",
+    accent: "from-primary to-primary",
+    accentText: "text-primary",
     badge: "STEP 2",
     title: "Mask & Preview",
     subtitle: "Show the value, gate the details.",
