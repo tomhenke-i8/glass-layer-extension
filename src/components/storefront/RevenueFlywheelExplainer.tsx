@@ -13,8 +13,8 @@ const STORAGE_KEY = "glass-flywheel-seen";
 const steps = [
   {
     icon: Lightbulb,
-    accent: "from-amber-500 to-orange-500",
-    accentText: "text-amber-400",
+    accent: "from-warning to-warning",
+    accentText: "text-warning",
     badge: "STEP 1",
     title: "Start with What You Know",
     subtitle: "Your expertise is the product.",
