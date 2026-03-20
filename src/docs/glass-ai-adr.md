@@ -290,4 +290,62 @@ A `<script>` tag that injects guided tours + AI assistance directly into third-p
 
 ---
 
+## 16. Ecosystem Conversion Contract
+
+Every satellite app (Greatest Gift, SiteElev8, VTB dashboards) follows a **four-tier conversion pattern** designed to be invisible during task execution and persuasive only after value delivery.
+
+### Tier 1 — Ambient Badge (Always On)
+- Small "Powered by Glass AI" footer link
+- No interstitial, no modal, no disruption
+- Already implemented in Greatest Gift
+
+### Tier 2 — Floating Widget (Delayed)
+- Small corner button appears after 30s or meaningful scroll
+- Label: "✨ Need help with something else?"
+- Click opens a micro-menu of 3 relevant Glass AI tasks (contextual to the satellite app's domain)
+- Dismissible, remembers dismissal for 7 days via `localStorage`
+
+### Tier 3 — Post-Task CTA (Completion Moment)
+- **This is the highest-converting touchpoint.** Fires only after the user completes their primary task (tribute signup, site audit, outreach sent)
+- Emotional state is high, trust is earned, receptivity peaks
+- Shows: "Want Glass AI to help with something for *you*?" + 2-3 example tasks
+- Links to `https://glassai.dev/auth?ref={satellite}&task={completed_task}`
+- Never blocks, always skippable
+
+### Tier 4 — Conversion Email Sequence (Off-App)
+- 3-email drip via VTB (already documented in ADR Section 15)
+- Fires hours/days after task completion
+- Focuses on emotional resonance, not feature lists
+
+### Implementation: Shared Snippet (`glass-ecosystem.js`)
+
+Every satellite app includes a single `<script>` tag:
+```html
+<script src="https://glassai.dev/glass-ecosystem.js" data-app="greatest-gift"></script>
+```
+
+The snippet handles:
+- Footer badge injection (Tier 1)
+- Floating widget with delayed appearance (Tier 2)
+- `glass:task-complete` custom event listener for post-task CTA (Tier 3)
+- Attribution tracking (`ref` and `task` params)
+- Respects user dismissals via `localStorage`
+- Zero dependencies, <5KB, works on any site
+
+### Satellite Integration Contract
+1. Include the `<script>` tag with `data-app` attribute
+2. Fire `window.dispatchEvent(new CustomEvent('glass:task-complete', { detail: { task: 'tribute-signup' } }))` on task completion
+3. Optionally pass `data-tasks="career-coach,site-audit,outreach"` to customize widget suggestions
+4. Do NOT embed Glass AI iframes, sidebars, or navigation — the snippet handles all conversion surfaces
+
+### Anti-Patterns (Do NOT)
+- ❌ Iframe the Glass AI sidebar or nav into satellite apps
+- ❌ Show conversion CTAs before task completion
+- ❌ Gate satellite functionality behind Glass AI auth
+- ❌ Duplicate Glass AI components in satellite codebases
+
+> **Principle:** Satellites earn conversion through delivered value. The ecosystem snippet is the only integration point — one script tag, two events, zero friction.
+
+---
+
 *This ADR consolidates: contextual-memory-adr.md, plan.md, glass-ai-overview.md, and pivot-asset-inventory.md from the original project, plus all context from the current build.*
