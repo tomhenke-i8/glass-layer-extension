@@ -120,7 +120,35 @@ describe("Lovable URL/Branding Guard", () => {
     });
   }
 
-  it("should not have user-visible 'Lovable' branding text", () => {
+  it("should use getPublicOrigin() instead of window.location.origin for share links", () => {
+    const violations: string[] = [];
+
+    // Only check user-facing component/page files
+    const uiFiles = files.filter(f => /\.(tsx|ts)$/.test(f) && !f.includes("public-url.ts") && !f.includes("test/"));
+
+    // These patterns indicate window.location.origin used in share/display context
+    const SHARE_CONTEXT = /(?:value=|writeText|share\(|href=|embed_code|Link:).*window\.location\.origin/;
+
+    for (const file of uiFiles) {
+      try {
+        const content = readFileSync(file, "utf-8");
+        const lines = content.split("\n");
+        lines.forEach((line, i) => {
+          if (SHARE_CONTEXT.test(line)) {
+            violations.push(`${relative(ROOT, file)}:${i + 1} → ${line.trim().substring(0, 120)}`);
+          }
+        });
+      } catch { /* skip */ }
+    }
+
+    if (violations.length > 0) {
+      console.error(`\n🚨 Found ${violations.length} window.location.origin in share-link context (use getPublicOrigin()):\n`);
+      violations.forEach(v => console.error(`   ${v}`));
+    }
+    expect(violations).toHaveLength(0);
+  });
+
+
     const violations: string[] = [];
 
     // Only check user-facing files (tsx, html)
