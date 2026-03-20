@@ -224,8 +224,8 @@ async function getActiveTabId() {
 }
 function createContextMenus() {
   chrome.contextMenus.removeAll(() => {
-    chrome.contextMenus.create({ id: "glassai-open", title: "Glass AI", contexts: ["all"] });
-    chrome.contextMenus.create({ id: "glassai-open-selection", title: "Glass AI — \"%s\"", contexts: ["selection"] });
+    chrome.contextMenus.create({ id: "glassai-open", title: "Glass Layer", contexts: ["all"] });
+    chrome.contextMenus.create({ id: "glassai-open-selection", title: "Glass Layer — \"%s\"", contexts: ["selection"] });
   });
 }
 
