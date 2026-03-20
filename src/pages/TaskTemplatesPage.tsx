@@ -206,7 +206,7 @@ export default function TaskTemplatesPage() {
           Built a great workflow? Package it as a task and sell it on the Glass marketplace. Other users pay to use your agent — you earn money.
         </p>
         <div className="flex items-center justify-center gap-3">
-          <Button variant="outline" size="sm" className="gap-2 border-amber-500/30 text-amber-600 hover:bg-amber-500/5">
+          <Button variant="outline" size="sm" className="gap-2 border-warning/30 text-warning hover:bg-warning/5">
             <DollarSign className="w-3.5 h-3.5" />
             Sell a Task
           </Button>
