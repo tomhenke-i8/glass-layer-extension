@@ -174,6 +174,15 @@ export default function SharedPageView() {
                 <div className="flex items-center gap-2 shrink-0">
                   <Button
                     size="sm"
+                    variant="secondary"
+                    onClick={handleRemix}
+                    className="gap-1.5"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    Remix
+                  </Button>
+                  <Button
+                    size="sm"
                     onClick={handleCtaClick}
                     className="gap-1.5 shadow-lg shadow-primary/20"
                   >
