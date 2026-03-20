@@ -328,7 +328,7 @@ Thanks for considering,
   },
   {
     label: "Phase 2 — Launch Day",
-    color: "text-emerald-500",
+    color: "text-success",
     icon: Zap,
     steps: [
       {
