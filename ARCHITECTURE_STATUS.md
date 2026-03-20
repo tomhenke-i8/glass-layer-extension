@@ -46,7 +46,7 @@
 ### Email Campaigns & Outreach
 - ✅ `email_campaigns`, `campaign_contacts`, `email_tracking` tables
 - ✅ `email_domains`, `email_identities` — domain/identity management
-- ✅ Edge functions: `campaign-runner`, `outreach-draft`, `send-email-proxy`, `validate-emails`, `process-email-queue`, `warmup-mesh`
+- ✅ Edge functions: `campaign-runner`, `outreach-draft`, `send-email` (VTB bridge), `validate-emails`, `process-email-queue`, `warmup-mesh`, `sync-outreach-results`, `test-outreach-pipeline`
 - ✅ `/campaigns` page — campaign builder + analytics
 
 ### Booking / Scheduling
