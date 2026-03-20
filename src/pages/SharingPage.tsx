@@ -34,7 +34,7 @@ export default function SharingPage() {
   const latestSession = sessions[0];
 
   const copySessionLink = (sessionId: string) => {
-    const link = `${window.location.origin}/sessions/${sessionId}`;
+    const link = `${getPublicOrigin()}/sessions/${sessionId}`;
     navigator.clipboard.writeText(link).then(
       () => toast.success("Link copied to clipboard!"),
       () => toast.error("Failed to copy link")
