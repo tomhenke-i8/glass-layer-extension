@@ -4,67 +4,56 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { marked } from "marked";
+import JSZip from "jszip";
 import {
   Upload, FileText, Loader2, Linkedin, MessageSquare,
   ArrowRight, ArrowLeft, Globe, ClipboardPaste, Send, Download, FileDown
 } from "lucide-react";
 
-type Step = "upload" | "linkedin" | "refine";
-type LinkedInMode = "url" | "paste";
-
-interface ChatMessage {
-  role: "user" | "assistant";
-  content: string;
+/** Extract plain text from a .docx file (ZIP of XML) */
+async function extractTextFromDocx(file: File): Promise<string> {
+  const zip = await JSZip.loadAsync(file);
+  const docXml = zip.file("word/document.xml");
+  if (!docXml) throw new Error("Invalid .docx file");
+  const xml = await docXml.async("string");
+  // Strip XML tags to get plain text, preserve paragraph breaks
+  return xml
+    .replace(/<\/w:p[^>]*>/gi, "\n")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
 }
 
-const transition = { type: "spring" as const, duration: 0.4, bounce: 0 };
-
-/** Convert markdown resume to clean HTML for export */
-function resumeToHtml(md: string): string {
-  // Strip the "Changes Made" section for the exported file
-  const cleaned = md.replace(/## Changes Made[\s\S]*$/i, "").trim();
-  const html = marked.parse(cleaned, { async: false }) as string;
-  return `<!DOCTYPE html>
-<html><head><meta charset="utf-8"><title>Resume</title>
-<style>
-body{font-family:'Segoe UI',system-ui,sans-serif;max-width:750px;margin:40px auto;padding:0 40px;line-height:1.6;color:#1a1a1a;font-size:11pt}
-h1{font-size:18pt;margin-bottom:4px;border-bottom:2px solid #333;padding-bottom:6px}
-h2{font-size:13pt;margin-top:18px;margin-bottom:6px;color:#333;border-bottom:1px solid #ccc;padding-bottom:3px}
-h3{font-size:11pt;margin-top:12px;margin-bottom:4px}
-ul{padding-left:20px;margin:6px 0}li{margin-bottom:3px}
-p{margin:6px 0}
-a{color:#0066cc}
-strong{font-weight:600}
-</style></head><body>${html}</body></html>`;
+/** Read text from any supported resume file */
+async function readResumeFile(file: File): Promise<string> {
+  const ext = file.name.split(".").pop()?.toLowerCase();
+  if (ext === "docx") {
+    return extractTextFromDocx(file);
+  }
+  // .txt, .md, .pdf (as text), etc.
+  return file.text();
 }
-
-export default function CareerResumeUpdater() {
-  const [step, setStep] = useState<Step>("upload");
-  const [resumeText, setResumeText] = useState("");
-  const [fileName, setFileName] = useState<string | null>(null);
-  const [uploadMode, setUploadMode] = useState<"upload" | "paste">("upload");
-
-  // LinkedIn
-  const [linkedInMode, setLinkedInMode] = useState<LinkedInMode>("url");
-  const [linkedInUrl, setLinkedInUrl] = useState("");
-  const [linkedInPaste, setLinkedInPaste] = useState("");
-  const [linkedInData, setLinkedInData] = useState("");
-  const [isScraping, setIsScraping] = useState(false);
-
-  // Refine
-  const [updatedResume, setUpdatedResume] = useState("");
-  const [changesSection, setChangesSection] = useState("");
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [chatInput, setChatInput] = useState("");
-  const [isProcessing, setIsProcessing] = useState(false);
-
-  // ── Step 1: Resume upload ──
+// ... keep existing code
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
     setFileName(file.name);
-    const text = await file.text();
-    setResumeText(text);
+    try {
+      const text = await readResumeFile(file);
+      if (text.trim().length < 50) {
+        toast.error("Could not extract enough text from this file. Try pasting your resume instead.");
+        return;
+      }
+      setResumeText(text);
+    } catch (err) {
+      console.error("File read error:", err);
+      toast.error("Could not read this file format. Try pasting your resume text instead.");
+    }
   }, []);
 
   const canProceedFromUpload = resumeText.trim().length > 0;
