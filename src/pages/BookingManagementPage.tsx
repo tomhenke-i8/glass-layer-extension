@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -118,7 +119,7 @@ export default function BookingManagementPage() {
           ...formData,
           slug,
           user_id: user.id,
-          embed_code: `<iframe src="${window.location.origin}/book/${slug}" width="100%" height="800" frameborder="0"></iframe>`,
+          embed_code: `<iframe src="${getPublicOrigin()}/book/${slug}" width="100%" height="800" frameborder="0"></iframe>`,
         })
         .select()
         .single();
@@ -188,7 +189,7 @@ export default function BookingManagementPage() {
                 <Label>URL Slug</Label>
                 <Input value={formData.slug} onChange={(e) => setFormData({ ...formData, slug: e.target.value })} placeholder={generateSlug(formData.title)} />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Link: {window.location.origin}/book/{formData.slug || generateSlug(formData.title)}
+                  Link: {getPublicOrigin()}/book/{formData.slug || generateSlug(formData.title)}
                 </p>
               </div>
               <div>
@@ -339,7 +340,7 @@ export default function BookingManagementPage() {
                     <Button size="sm" variant="outline" onClick={() => window.open(`/book/${page.slug}`, "_blank")}>
                       <ExternalLink className="h-3 w-3 mr-1" /> Open
                     </Button>
-                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(`${window.location.origin}/book/${page.slug}`, "Link")}>
+                    <Button size="sm" variant="outline" onClick={() => copyToClipboard(`${getPublicOrigin()}/book/${page.slug}`, "Link")}>
                       <Copy className="h-3 w-3 mr-1" /> Link
                     </Button>
                     <Button size="sm" variant="outline" onClick={() => copyToClipboard(page.slug, "Embed code")}>

@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { useParams, useNavigate } from "react-router-dom";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuth } from "@/contexts/AuthContext";
@@ -145,7 +146,7 @@ export default function TributeOwnerDashboard() {
   };
 
   const copySignupLink = () => {
-    navigator.clipboard.writeText(`${window.location.origin}/tribute/${slug}`);
+    navigator.clipboard.writeText(`${getPublicOrigin()}/tribute/${slug}`);
     toast.success("Signup link copied!");
   };
 
@@ -266,7 +267,7 @@ export default function TributeOwnerDashboard() {
                 <div className="flex items-center gap-2">
                   <Input
                     readOnly
-                    value={`${window.location.origin}/tribute/${slug}`}
+                    value={`${getPublicOrigin()}/tribute/${slug}`}
                     className="font-mono text-xs"
                   />
                   <Button variant="outline" size="icon" onClick={copySignupLink}>

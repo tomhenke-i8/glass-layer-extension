@@ -8,6 +8,7 @@
  * Works for any creation type: video, presentation, campaign, page, music, etc.
  */
 import { useState, useRef, useEffect, useCallback } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Send, Sparkles, Loader2, ArrowLeft, Eye, Rocket,
@@ -469,7 +470,7 @@ export default function CoCreationChat({
               variant="ghost"
               className="h-8 w-8 p-0"
               onClick={() => {
-                navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
+                navigator.clipboard.writeText(`${getPublicOrigin()}/s/${launchResult.slug}`);
                 toast.success("Link copied!");
               }}
             >

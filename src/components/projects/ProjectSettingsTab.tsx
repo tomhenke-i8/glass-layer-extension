@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { Project } from "@/hooks/useProjects";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -19,7 +20,7 @@ export default function ProjectSettingsTab({ project }: Props) {
   const [saving, setSaving] = useState(false);
 
   const shareUrl = project.share_slug
-    ? `${window.location.origin}/p/${project.share_slug}`
+    ? `${getPublicOrigin()}/p/${project.share_slug}`
     : null;
 
   const handleTogglePeerSharing = async (checked: boolean) => {

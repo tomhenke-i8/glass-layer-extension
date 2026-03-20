@@ -8,6 +8,7 @@
  * using the Canvas-based videoRenderer pipeline.
  */
 import { useState, useCallback, useMemo } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ChevronRight, ChevronLeft, Sparkles, Eye, Rocket,
@@ -675,13 +676,13 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
                 </div>
                 <div className="flex items-center gap-2 bg-muted/50 rounded-lg p-3 border border-border">
                   <code className="text-xs flex-1 truncate text-foreground">
-                    {window.location.origin}/s/{launchResult.slug}
+                    {getPublicOrigin()}/s/{launchResult.slug}
                   </code>
                   <Button
                     variant="ghost"
                     size="sm"
                     onClick={() => {
-                      navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
+                      navigator.clipboard.writeText(`${getPublicOrigin()}/s/${launchResult.slug}`);
                       toast.success("Link copied!");
                     }}
                   >
@@ -703,10 +704,10 @@ export default function CoCreationFlow({ template, onComplete, onCancel }: CoCre
                     if (navigator.share) {
                       navigator.share({
                         title: preview?.title,
-                        url: `${window.location.origin}/s/${launchResult.slug}`,
+                        url: `${getPublicOrigin()}/s/${launchResult.slug}`,
                       }).catch(() => {});
                     } else {
-                      navigator.clipboard.writeText(`${window.location.origin}/s/${launchResult.slug}`);
+                      navigator.clipboard.writeText(`${getPublicOrigin()}/s/${launchResult.slug}`);
                       toast.success("Link copied!");
                     }
                   }}

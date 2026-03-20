@@ -3,6 +3,7 @@
  * Shows: audit report, multi-touch sequence, timeline, and launch controls.
  */
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, ExternalLink, Copy, Check, Send, Play, Pause,
@@ -114,7 +115,7 @@ export default function InfluencerJourneyPreview({
 
   const copyReportLink = () => {
     if (!reportUrl) return;
-    navigator.clipboard.writeText(`${window.location.origin}${reportUrl}`);
+    navigator.clipboard.writeText(`${getPublicOrigin()}${reportUrl}`);
     setCopied(true);
     toast.success("Report link copied!");
     setTimeout(() => setCopied(false), 2000);

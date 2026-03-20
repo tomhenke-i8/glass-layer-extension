@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { Card, CardContent } from "@/components/ui/card";
@@ -85,7 +86,7 @@ export function JourneyFamilyUpdates({ personId, userId }: { personId: string; u
   });
 
   const copyShareLink = (shareToken: string) => {
-    const url = `${window.location.origin}/journey-companion/share/${shareToken}`;
+    const url = `${getPublicOrigin()}/journey-companion/share/${shareToken}`;
     navigator.clipboard.writeText(url);
     toast.success("Share link copied!");
   };

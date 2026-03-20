@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Share2, Link2, QrCode, Copy, ExternalLink } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
@@ -33,7 +34,7 @@ export default function SharingPage() {
   const latestSession = sessions[0];
 
   const copySessionLink = (sessionId: string) => {
-    const link = `${window.location.origin}/sessions/${sessionId}`;
+    const link = `${getPublicOrigin()}/sessions/${sessionId}`;
     navigator.clipboard.writeText(link).then(
       () => toast.success("Link copied to clipboard!"),
       () => toast.error("Failed to copy link")
@@ -50,14 +51,14 @@ export default function SharingPage() {
 
   const openQr = (sessionId?: string, title?: string) => {
     const baseUrl = sessionId
-      ? `${window.location.origin}/sessions/${sessionId}`
-      : window.location.origin;
+      ? `${getPublicOrigin()}/sessions/${sessionId}`
+      : getPublicOrigin();
     if (!sessionId && !latestSession) {
       toast.error("No completed sessions to share yet");
       return;
     }
     setQrTarget({
-      url: sessionId ? baseUrl : `${window.location.origin}/sessions/${latestSession.id}`,
+      url: sessionId ? baseUrl : `${getPublicOrigin()}/sessions/${latestSession.id}`,
       title: title || latestSession?.title || latestSession?.goal,
     });
   };
@@ -67,7 +68,7 @@ export default function SharingPage() {
       toast.error("No completed sessions to share yet");
       return;
     }
-    const url = `${window.location.origin}/sessions/${latestSession.id}`;
+    const url = `${getPublicOrigin()}/sessions/${latestSession.id}`;
     const text = `Check out my Glass AI guided session: ${latestSession.title || latestSession.goal}`;
     if (navigator.share) {
       navigator.share({ title: "Glass AI Session", text, url }).catch(() => {});
@@ -81,7 +82,7 @@ export default function SharingPage() {
       toast.error("Please enter a valid email address");
       return;
     }
-    const link = `${window.location.origin}/auth?ref=${user?.id?.slice(0, 8)}`;
+    const link = `${getPublicOrigin()}/auth?ref=${user?.id?.slice(0, 8)}`;
     navigator.clipboard.writeText(link).then(
       () => {
         toast.success(`Invite link copied! Share it with ${inviteEmail}`);

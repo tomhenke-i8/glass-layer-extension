@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 import { supabase } from "@/integrations/supabase/client";
@@ -66,7 +67,7 @@ export default function SellReportButton({ reportId, reportTitle, sharedPageId, 
 
       if (error) throw error;
 
-      const link = `${window.location.origin}/s/${sharedPageId || data.id}`;
+      const link = `${getPublicOrigin()}/s/${sharedPageId || data.id}`;
       setCreatedLink(link);
       toast.success("Product listing created!");
     } catch (err: any) {

@@ -3,6 +3,7 @@
  * from a YouTube channel URL. Generates a full report as a shareable micro-site.
  */
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   BarChart3, Loader2, ExternalLink, Copy, Check, Sparkles, Youtube, ArrowRight,
@@ -70,7 +71,7 @@ const CreatorAuditTrigger = () => {
 
   const copyLink = () => {
     if (!result) return;
-    const url = `${window.location.origin}/s/${result.slug}`;
+    const url = `${getPublicOrigin()}/s/${result.slug}`;
     navigator.clipboard.writeText(url);
     setCopied(true);
     toast.success("Link copied!");
