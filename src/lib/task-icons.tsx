@@ -10,6 +10,7 @@ import {
   Linkedin, Calendar, HardDrive, Clock, MessageSquare, Zap, MapPin,
   TrendingUp, Newspaper, Laugh, Flame, Award, Code2, Download,
   ExternalLink, Package, FileCode, PenTool, GitFork, Bot, ClipboardCheck,
+  FileEdit,
   type LucideIcon,
 } from "lucide-react";
 
