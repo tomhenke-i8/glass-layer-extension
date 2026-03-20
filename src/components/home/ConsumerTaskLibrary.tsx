@@ -443,7 +443,7 @@ function TaskCard({ task, onClick }: { task: UnifiedTask; onClick: () => void })
       )}
       {task.premium && (
         <div className="absolute top-1.5 left-1.5">
-          <Lock className="h-3 w-3 text-amber-500" />
+          <Lock className="h-3 w-3 text-warning" />
         </div>
       )}
       <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center group-hover:bg-primary/20 transition-colors">

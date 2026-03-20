@@ -287,8 +287,8 @@ export default function PublicBookingPage() {
       <div className="min-h-screen flex items-center justify-center bg-background p-4">
         <Card className="max-w-md w-full">
           <CardContent className="p-8 text-center space-y-4">
-            <div className="h-16 w-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto">
-              <CheckCircle className="h-8 w-8 text-green-500" />
+            <div className="h-16 w-16 rounded-full bg-success/10 flex items-center justify-center mx-auto">
+              <CheckCircle className="h-8 w-8 text-success" />
             </div>
             <h1 className="text-2xl font-bold">Meeting Scheduled!</h1>
             <p className="text-muted-foreground">

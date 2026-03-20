@@ -410,9 +410,9 @@ https://innov8.healthcare`,
 ];
 
 const CATEGORY_LABELS = {
-  influencer: { label: "Influencer Outreach", color: "bg-purple-500/10 text-purple-600" },
+  influencer: { label: "Influencer Outreach", color: "bg-primary/10 text-primary" },
   early_adopter: { label: "Early Adopter / Thought Leadership", color: "bg-primary/10 text-primary" },
-  re_engagement: { label: "Re-engagement", color: "bg-orange-500/10 text-orange-600" },
+  re_engagement: { label: "Re-engagement", color: "bg-warning/10 text-warning" },
 };
 
 interface CampaignTemplateLibraryProps {

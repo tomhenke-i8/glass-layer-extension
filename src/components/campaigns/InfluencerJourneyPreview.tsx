@@ -265,7 +265,7 @@ export default function InfluencerJourneyPreview({
                               className={cn(
                                 "text-[10px]",
                                 status === "completed" && "bg-primary/10 text-primary",
-                                status === "active" && "bg-yellow-500/10 text-yellow-600",
+                                status === "active" && "bg-warning/10 text-warning",
                                 status === "pending" && "bg-muted text-muted-foreground"
                               )}
                             >

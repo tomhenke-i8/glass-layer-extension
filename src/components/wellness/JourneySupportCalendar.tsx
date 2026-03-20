@@ -106,7 +106,7 @@ export function JourneySupportCalendar({ personId, userId }: { personId: string;
                   </Badge>
                   {entry.status === "pending" && (
                     <>
-                      <Button variant="ghost" size="icon" className="h-7 w-7 text-green-500" onClick={() => updateStatus.mutate({ id: entry.id, status: "approved" })}>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-success" onClick={() => updateStatus.mutate({ id: entry.id, status: "approved" })}>
                         <Check className="h-4 w-4" />
                       </Button>
                       <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => updateStatus.mutate({ id: entry.id, status: "declined" })}>

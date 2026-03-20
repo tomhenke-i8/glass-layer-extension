@@ -437,7 +437,7 @@ export default function LaunchCommandPage() {
                       setTimeout(() => setCopied(null), 2000);
                     }}
                   >
-                    {copied === r.title ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied === r.title ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
                     Copy
                   </Button>
                 </div>

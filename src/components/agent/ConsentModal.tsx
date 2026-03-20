@@ -41,15 +41,15 @@ const ACTION_ICONS: Record<string, typeof Globe> = {
 };
 
 const RISK_LEVELS: Record<string, { label: string; variant: "default" | "secondary" | "destructive"; color: string }> = {
-  web_navigate: { label: "Low Risk", variant: "secondary", color: "text-green-500" },
-  web_click: { label: "Medium Risk", variant: "default", color: "text-yellow-500" },
-  web_type: { label: "Medium Risk", variant: "default", color: "text-yellow-500" },
-  web_screenshot: { label: "Low Risk", variant: "secondary", color: "text-green-500" },
+  web_navigate: { label: "Low Risk", variant: "secondary", color: "text-success" },
+  web_click: { label: "Medium Risk", variant: "default", color: "text-warning" },
+  web_type: { label: "Medium Risk", variant: "default", color: "text-warning" },
+  web_screenshot: { label: "Low Risk", variant: "secondary", color: "text-success" },
   send_email: { label: "High Risk", variant: "destructive", color: "text-destructive" },
   send_sms: { label: "High Risk", variant: "destructive", color: "text-destructive" },
   post_social: { label: "High Risk", variant: "destructive", color: "text-destructive" },
-  api_call: { label: "Medium Risk", variant: "default", color: "text-yellow-500" },
-  file_operation: { label: "Medium Risk", variant: "default", color: "text-yellow-500" },
+  api_call: { label: "Medium Risk", variant: "default", color: "text-warning" },
+  file_operation: { label: "Medium Risk", variant: "default", color: "text-warning" },
   wait: { label: "No Risk", variant: "secondary", color: "text-muted-foreground" },
 };
 
