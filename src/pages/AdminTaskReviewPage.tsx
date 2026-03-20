@@ -321,7 +321,7 @@ export default function AdminTaskReviewPage() {
                           sub.review_status === 'approved' ? 'default' :
                           sub.review_status === 'published' ? 'default' : 'destructive'
                         }>{sub.review_status}</Badge>
-                        {sub.pricing_type === 'paid' && <Badge className="bg-emerald-600">${(sub.price_cents / 100).toFixed(2)}</Badge>}
+                        {sub.pricing_type === 'paid' && <Badge className="bg-success">${(sub.price_cents / 100).toFixed(2)}</Badge>}
                       </div>
                     </div>
                     <CardDescription>{sub.category} · {new Date(sub.created_at).toLocaleDateString()}</CardDescription>
