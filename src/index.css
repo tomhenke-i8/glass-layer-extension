@@ -51,6 +51,8 @@
     --success-foreground: 220 20% 7%;
     --warning: 38 92% 55%;
     --warning-foreground: 220 20% 7%;
+    --info: 210 70% 55%;
+    --info-foreground: 220 20% 7%;
     --glow-primary: 270 60% 58%;
     --glow-accent: 38 92% 55%;
     --warm-glow: 25 80% 50%;
@@ -111,6 +113,8 @@
     --success-foreground: 0 0% 100%;
     --warning: 38 92% 50%;
     --warning-foreground: 0 0% 100%;
+    --info: 210 70% 50%;
+    --info-foreground: 0 0% 100%;
     --glow-primary: 270 50% 50%;
     --glow-accent: 38 92% 50%;
     --warm-glow: 25 80% 50%;

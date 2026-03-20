@@ -43,8 +43,8 @@ export default function FlowValidator() {
 
   const icon = (s: FlowIssue["severity"]) =>
     s === "critical" ? <AlertOctagon className="h-4 w-4 text-destructive shrink-0" /> :
-    s === "warning" ? <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0" /> :
-    <Info className="h-4 w-4 text-blue-500 shrink-0" />;
+    s === "warning" ? <AlertTriangle className="h-4 w-4 text-warning shrink-0" /> :
+    <Info className="h-4 w-4 text-info shrink-0" />;
 
   const severityBadge = (s: FlowIssue["severity"]) => {
     const variants: Record<string, "destructive" | "outline" | "secondary"> = {

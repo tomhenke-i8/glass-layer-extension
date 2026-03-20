@@ -9,8 +9,8 @@ interface CareerAnalysisResultsProps {
 const transition = { type: "spring" as const, duration: 0.4, bounce: 0 };
 
 const signalColors = {
-  high: "text-green-500 border-green-500/30 bg-green-500/5",
-  medium: "text-yellow-500 border-yellow-500/30 bg-yellow-500/5",
+  high: "text-success border-success/30 bg-success/5",
+  medium: "text-warning border-warning/30 bg-warning/5",
   low: "text-destructive border-destructive/30 bg-destructive/5",
 };
 
@@ -103,7 +103,7 @@ const CareerAnalysisResults = ({ analysis }: CareerAnalysisResultsProps) => {
             {analysis.gaps.map((g, i) => (
               <div key={i} className="rounded-lg border border-border bg-card/50 p-4 flex items-start gap-4">
                 <span className={`text-xs font-medium uppercase tracking-wider px-2 py-0.5 rounded-sm border flex-shrink-0 mt-0.5 ${
-                  g.importance === "high" ? signalColors.low : "text-yellow-500 border-yellow-500/30 bg-yellow-500/5"
+                  g.importance === "high" ? signalColors.low : "text-warning border-warning/30 bg-warning/5"
                 }`}>
                   {g.importance}
                 </span>

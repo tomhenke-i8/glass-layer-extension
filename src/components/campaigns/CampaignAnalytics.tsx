@@ -85,8 +85,8 @@ export default function CampaignAnalytics() {
 
   const kpis = [
     { label: "Emails Sent", value: totalSent, icon: Send, color: "text-primary" },
-    { label: "Open Rate", value: `${openRate}%`, icon: Eye, color: "text-blue-500" },
-    { label: "Click Rate", value: `${clickRate}%`, icon: MousePointerClick, color: "text-green-500" },
+    { label: "Open Rate", value: `${openRate}%`, icon: Eye, color: "text-info" },
+    { label: "Click Rate", value: `${clickRate}%`, icon: MousePointerClick, color: "text-success" },
     { label: "Bounce Rate", value: `${bounceRate}%`, icon: AlertTriangle, color: bounceRate > 5 ? "text-destructive" : "text-muted-foreground" },
   ];
 

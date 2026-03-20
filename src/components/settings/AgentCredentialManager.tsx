@@ -39,10 +39,10 @@ const SERVICE_OPTIONS = [
 ];
 
 const AUTONOMY_LABELS: Record<string, { label: string; color: string }> = {
-  read: { label: "Read Only", color: "text-blue-500" },
-  draft: { label: "Draft & Review", color: "text-amber-500" },
-  act: { label: "Act", color: "text-emerald-500" },
-  autopilot: { label: "Autopilot", color: "text-purple-500" },
+  read: { label: "Read Only", color: "text-info" },
+  draft: { label: "Draft & Review", color: "text-warning" },
+  act: { label: "Act", color: "text-success" },
+  autopilot: { label: "Autopilot", color: "text-primary" },
 };
 
 export function AgentCredentialManager() {

@@ -243,33 +243,33 @@ export default function AdminTaskReviewPage() {
               <div className="text-xs text-muted-foreground">Pending Reviews</div>
             </CardContent>
           </Card>
-          <Card className="border-green-500/30 bg-green-500/5">
+          <Card className="border-success/30 bg-success/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-green-500">{signalStats.positive}</div>
+              <div className="text-2xl font-bold text-success">{signalStats.positive}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><ThumbsUp className="h-3 w-3" /> Positive</div>
             </CardContent>
           </Card>
-          <Card className="border-red-500/30 bg-red-500/5">
+          <Card className="border-destructive/30 bg-destructive/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-red-500">{signalStats.negative}</div>
+              <div className="text-2xl font-bold text-destructive">{signalStats.negative}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><ThumbsDown className="h-3 w-3" /> Negative</div>
             </CardContent>
           </Card>
-          <Card className="border-blue-500/30 bg-blue-500/5">
+          <Card className="border-info/30 bg-info/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-blue-500">{signalStats.featureRequests}</div>
+              <div className="text-2xl font-bold text-info">{signalStats.featureRequests}</div>
               <div className="text-xs text-muted-foreground">Feature Requests</div>
             </CardContent>
           </Card>
-          <Card className="border-yellow-500/30 bg-yellow-500/5">
+          <Card className="border-warning/30 bg-warning/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-yellow-500">{signalStats.bugReports}</div>
+              <div className="text-2xl font-bold text-warning">{signalStats.bugReports}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><AlertTriangle className="h-3 w-3" /> Bugs</div>
             </CardContent>
           </Card>
-          <Card className="border-purple-500/30 bg-purple-500/5">
+          <Card className="border-primary/30 bg-primary/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-purple-500">{signalStats.capabilityGaps}</div>
+              <div className="text-2xl font-bold text-primary">{signalStats.capabilityGaps}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Lightbulb className="h-3 w-3" /> Capability Gaps</div>
             </CardContent>
           </Card>
@@ -321,7 +321,7 @@ export default function AdminTaskReviewPage() {
                           sub.review_status === 'approved' ? 'default' :
                           sub.review_status === 'published' ? 'default' : 'destructive'
                         }>{sub.review_status}</Badge>
-                        {sub.pricing_type === 'paid' && <Badge className="bg-emerald-600">${(sub.price_cents / 100).toFixed(2)}</Badge>}
+                        {sub.pricing_type === 'paid' && <Badge className="bg-success">${(sub.price_cents / 100).toFixed(2)}</Badge>}
                       </div>
                     </div>
                     <CardDescription>{sub.category} · {new Date(sub.created_at).toLocaleDateString()}</CardDescription>
@@ -338,7 +338,7 @@ export default function AdminTaskReviewPage() {
                           className="text-sm" rows={2}
                         />
                         <div className="flex gap-2">
-                          <Button size="sm" onClick={() => reviewSubmission(sub.id, 'approved')} className="bg-green-600 hover:bg-green-700">
+                          <Button size="sm" onClick={() => reviewSubmission(sub.id, 'approved')} className="bg-success hover:bg-success/90">
                             <CheckCircle className="h-4 w-4 mr-1" /> Approve
                           </Button>
                           <Button size="sm" onClick={() => reviewSubmission(sub.id, 'published')} variant="default">
@@ -361,7 +361,7 @@ export default function AdminTaskReviewPage() {
             <Card>
               <CardHeader>
                 <CardTitle className="text-base flex items-center gap-2">
-                  <Lightbulb className="h-4 w-4 text-purple-500" />
+                  <Lightbulb className="h-4 w-4 text-primary" />
                   Product Development Pipeline
                 </CardTitle>
                 <CardDescription>
@@ -381,7 +381,7 @@ export default function AdminTaskReviewPage() {
                 {/* Category breakdown */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
                   {gapsByCategory.filter(c => c.count > 0).map(cat => (
-                    <Card key={cat.key} className="border-purple-500/20">
+                    <Card key={cat.key} className="border-primary/20">
                       <CardContent className="p-4">
                         <div className="flex items-center justify-between mb-3">
                           <div className="flex items-center gap-2 text-sm font-medium text-foreground">
@@ -438,7 +438,7 @@ export default function AdminTaskReviewPage() {
                       <div className="space-y-2">
                         {capabilityGaps.map(sig => (
                           <div key={sig.id} className="flex items-start gap-3 p-2.5 rounded-lg border border-border/50">
-                            <Lightbulb className="h-3.5 w-3.5 text-purple-500 mt-0.5 shrink-0" />
+                            <Lightbulb className="h-3.5 w-3.5 text-primary mt-0.5 shrink-0" />
                             <div className="flex-1 min-w-0">
                               <p className="text-sm text-foreground">{sig.source_message}</p>
                               <div className="flex items-center gap-2 mt-1">
@@ -536,10 +536,10 @@ export default function AdminTaskReviewPage() {
                           key={result.id}
                           className={`p-3 rounded-lg border cursor-pointer transition-colors ${
                             (result.alignment_score || 0) >= 70
-                              ? "border-green-500/20 bg-green-500/5"
+                              ? "border-success/20 bg-success/5"
                               : (result.alignment_score || 0) >= 40
-                              ? "border-yellow-500/20 bg-yellow-500/5"
-                              : "border-red-500/20 bg-red-500/5"
+                              ? "border-warning/20 bg-warning/5"
+                              : "border-destructive/20 bg-destructive/5"
                           }`}
                           onClick={() => setExpandedAudit(expandedAudit === result.id ? null : result.id)}
                         >
@@ -555,9 +555,9 @@ export default function AdminTaskReviewPage() {
                                 <Badge
                                   variant="outline"
                                   className={`text-[10px] ${
-                                    (result.alignment_score || 0) >= 70 ? "text-green-500 border-green-500/30" :
-                                    (result.alignment_score || 0) >= 40 ? "text-yellow-500 border-yellow-500/30" :
-                                    "text-red-500 border-red-500/30"
+                                    (result.alignment_score || 0) >= 70 ? "text-success border-success/30" :
+                                    (result.alignment_score || 0) >= 40 ? "text-warning border-warning/30" :
+                                    "text-destructive border-destructive/30"
                                   }`}
                                 >
                                   {result.alignment_score}%
@@ -589,8 +589,8 @@ export default function AdminTaskReviewPage() {
                               </div>
                               {result.error_message && (
                                 <div>
-                                  <p className="text-xs font-medium text-red-500 mb-1">Error:</p>
-                                  <p className="text-xs text-red-400">{result.error_message}</p>
+                                  <p className="text-xs font-medium text-destructive mb-1">Error:</p>
+                                  <p className="text-xs text-destructive/80">{result.error_message}</p>
                                 </div>
                               )}
                             </div>
@@ -646,12 +646,12 @@ export default function AdminTaskReviewPage() {
                 <Card key={sig.id} className="p-3">
                   <div className="flex items-start gap-3">
                      <div className="mt-0.5">
-                      {sig.signal_type === 'sentiment' && sig.signal_value === 'positive' && <ThumbsUp className="h-4 w-4 text-green-500" />}
-                      {sig.signal_type === 'sentiment' && sig.signal_value === 'negative' && <ThumbsDown className="h-4 w-4 text-red-500" />}
-                      {sig.signal_type === 'feature_request' && <TrendingUp className="h-4 w-4 text-blue-500" />}
-                      {sig.signal_type === 'support_request' && <MessageSquare className="h-4 w-4 text-purple-500" />}
-                      {sig.signal_type === 'bug_report' && <AlertTriangle className="h-4 w-4 text-yellow-500" />}
-                      {sig.signal_type === 'capability_gap' && <Lightbulb className="h-4 w-4 text-purple-400" />}
+                      {sig.signal_type === 'sentiment' && sig.signal_value === 'positive' && <ThumbsUp className="h-4 w-4 text-success" />}
+                      {sig.signal_type === 'sentiment' && sig.signal_value === 'negative' && <ThumbsDown className="h-4 w-4 text-destructive" />}
+                      {sig.signal_type === 'feature_request' && <TrendingUp className="h-4 w-4 text-info" />}
+                      {sig.signal_type === 'support_request' && <MessageSquare className="h-4 w-4 text-primary" />}
+                      {sig.signal_type === 'bug_report' && <AlertTriangle className="h-4 w-4 text-warning" />}
+                      {sig.signal_type === 'capability_gap' && <Lightbulb className="h-4 w-4 text-primary/80" />}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">

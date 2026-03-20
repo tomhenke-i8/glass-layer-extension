@@ -10,15 +10,15 @@ interface ReportFeedbackWidgetProps {
 }
 
 const RATINGS = [
-  { value: "useful", label: "Very useful", icon: ThumbsUp, color: "text-emerald-500" },
-  { value: "somewhat", label: "Somewhat", icon: Meh, color: "text-amber-500" },
-  { value: "not_useful", label: "Not really", icon: ThumbsDown, color: "text-red-400" },
+  { value: "useful", label: "Very useful", icon: ThumbsUp, color: "text-success" },
+  { value: "somewhat", label: "Somewhat", icon: Meh, color: "text-warning" },
+  { value: "not_useful", label: "Not really", icon: ThumbsDown, color: "text-destructive" },
 ] as const;
 
 const ACCURACY = [
-  { value: "spot_on", label: "Spot on", icon: Target, color: "text-emerald-500" },
-  { value: "mostly", label: "Mostly accurate", icon: CircleCheck, color: "text-amber-500" },
-  { value: "missed_mark", label: "Missed the mark", icon: CircleX, color: "text-red-400" },
+  { value: "spot_on", label: "Spot on", icon: Target, color: "text-success" },
+  { value: "mostly", label: "Mostly accurate", icon: CircleCheck, color: "text-warning" },
+  { value: "missed_mark", label: "Missed the mark", icon: CircleX, color: "text-destructive" },
 ] as const;
 
 export default function ReportFeedbackWidget({ pageId, slug }: ReportFeedbackWidgetProps) {

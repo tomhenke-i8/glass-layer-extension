@@ -61,16 +61,16 @@ const CONNECTORS: ConnectorRequirement[] = [
 ];
 
 const RISK_CONFIG: Record<RiskLevel, { color: string; bgColor: string; label: string; icon: typeof ShieldCheck }> = {
-  low: { color: "text-emerald-600", bgColor: "bg-emerald-50 dark:bg-emerald-950/30", label: "Low Risk", icon: ShieldCheck },
-  medium: { color: "text-amber-600", bgColor: "bg-amber-50 dark:bg-amber-950/30", label: "Medium Risk", icon: AlertTriangle },
-  high: { color: "text-red-600", bgColor: "bg-red-50 dark:bg-red-950/30", label: "High Risk", icon: AlertTriangle },
+  low: { color: "text-success", bgColor: "bg-success/5", label: "Low Risk", icon: ShieldCheck },
+  medium: { color: "text-warning", bgColor: "bg-warning/5", label: "Medium Risk", icon: AlertTriangle },
+  high: { color: "text-destructive", bgColor: "bg-destructive/5", label: "High Risk", icon: AlertTriangle },
 };
 
 // --- PHASES DATA ---
 const PHASES: { label: string; color: string; icon: typeof Zap; steps: LaunchStep[] }[] = [
   {
     label: "Phase 1 — Build Hype (4–2 Weeks Before)",
-    color: "text-amber-500",
+    color: "text-warning",
     icon: Sparkles,
     steps: [
       {
@@ -328,7 +328,7 @@ Thanks for considering,
   },
   {
     label: "Phase 2 — Launch Day",
-    color: "text-emerald-500",
+    color: "text-success",
     icon: Zap,
     steps: [
       {
@@ -555,7 +555,7 @@ I'd love technical feedback, especially on the privacy model and agent architect
   },
   {
     label: "Phase 3 — Post-Launch Momentum (Days 2–14)",
-    color: "text-blue-500",
+    color: "text-info",
     icon: Target,
     steps: [
       {
@@ -843,8 +843,8 @@ export default function ViralLaunchPlanner() {
 
   const statusBadge = (status: StepStatus) => {
     switch (status) {
-      case "done": return <Badge className="bg-emerald-600 text-white text-[10px]">Done</Badge>;
-      case "in_progress": return <Badge className="bg-amber-500 text-white text-[10px]">In Progress</Badge>;
+      case "done": return <Badge className="bg-success text-success-foreground text-[10px]">Done</Badge>;
+      case "in_progress": return <Badge className="bg-warning text-warning-foreground text-[10px]">In Progress</Badge>;
       case "skipped": return <Badge variant="outline" className="text-[10px] text-muted-foreground">Skipped</Badge>;
       default: return <Badge variant="secondary" className="text-[10px]">To Do</Badge>;
     }
@@ -852,8 +852,8 @@ export default function ViralLaunchPlanner() {
 
   const statusIcon = (status: StepStatus) => {
     switch (status) {
-      case "done": return <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />;
-      case "in_progress": return <div className="w-5 h-5 rounded-full border-2 border-amber-500 bg-amber-500/20 shrink-0" />;
+      case "done": return <CheckCircle2 className="w-5 h-5 text-success shrink-0" />;
+      case "in_progress": return <div className="w-5 h-5 rounded-full border-2 border-warning bg-warning/20 shrink-0" />;
       case "skipped": return <div className="w-5 h-5 rounded-full border-2 border-muted-foreground/30 bg-muted shrink-0" />;
       default: return <Circle className="w-5 h-5 text-muted-foreground/40 shrink-0" />;
     }
@@ -878,7 +878,7 @@ export default function ViralLaunchPlanner() {
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium text-foreground">{c.name}</span>
                   {c.status === "connected" ? (
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
+                    <CheckCircle className="w-3.5 h-3.5 text-success" />
                   ) : c.status === "optional" ? (
                     <Badge variant="outline" className="text-[9px]">Manual OK</Badge>
                   ) : (
@@ -921,8 +921,8 @@ export default function ViralLaunchPlanner() {
         </div>
         <div className="flex gap-4 mt-3 text-xs text-muted-foreground">
           <span className="flex items-center gap-1"><Circle className="w-3 h-3" /> To Do</span>
-          <span className="flex items-center gap-1"><div className="w-3 h-3 rounded-full border border-amber-500 bg-amber-500/20" /> Active</span>
-          <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-emerald-500" /> Done</span>
+          <span className="flex items-center gap-1"><div className="w-3 h-3 rounded-full border border-warning bg-warning/20" /> Active</span>
+          <span className="flex items-center gap-1"><CheckCircle2 className="w-3 h-3 text-success" /> Done</span>
         </div>
       </Card>
 
@@ -1056,7 +1056,7 @@ export default function ViralLaunchPlanner() {
                               className="gap-1.5"
                               onClick={(e) => { e.stopPropagation(); copyMessage(step.id, step.message); }}
                             >
-                              {copiedId === step.id ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                              {copiedId === step.id ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
                               Copy
                             </Button>
                           </div>

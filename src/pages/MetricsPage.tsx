@@ -118,7 +118,7 @@ export default function MetricsPage() {
         </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="gap-1 text-xs">
-            <Activity className="h-3 w-3 text-green-500 animate-pulse" /> Live
+            <Activity className="h-3 w-3 text-success animate-pulse" /> Live
           </Badge>
           <Select value={range} onValueChange={(v) => setRange(v as TimeRange)}>
             <SelectTrigger className="w-28 h-8 text-xs">
