@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2, Sparkles, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
@@ -105,7 +105,6 @@ export default function SharedPageView() {
   }
 
   const handleCtaClick = () => {
-    // Track referral
     try {
       supabase.from("widget_analytics").insert({
         event_type: "viral_cta_click",
@@ -114,6 +113,17 @@ export default function SharedPageView() {
       } as any).then(() => {});
     } catch {}
     navigate("/auth?ref=shared-page");
+  };
+
+  const handleRemix = () => {
+    try {
+      supabase.from("widget_analytics").insert({
+        event_type: "remix_click",
+        page_url: `/s/${slug}`,
+        metadata: { source_page_id: page.id, source_title: page.title },
+      } as any).then(() => {});
+    } catch {}
+    navigate(`/auth?ref=remix&source=${page.id}`);
   };
 
   return (
@@ -162,6 +172,15 @@ export default function SharedPageView() {
                   </div>
                 </div>
                 <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    size="sm"
+                    variant="secondary"
+                    onClick={handleRemix}
+                    className="gap-1.5"
+                  >
+                    <Shuffle className="w-3.5 h-3.5" />
+                    Remix
+                  </Button>
                   <Button
                     size="sm"
                     onClick={handleCtaClick}
