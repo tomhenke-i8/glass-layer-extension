@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, LineChart, Line, PieChart, Pie, Cell } from "recharts";
 import { format, subDays, startOfDay } from "date-fns";
+import PipelineDiagnostics from "@/components/admin/PipelineDiagnostics";
 
 interface DailyMetric {
   date: string;
