@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Upload, FileText, Loader2 } from "lucide-react";
 import JSZip from "jszip";
 import { toast } from "sonner";
+import { reportError } from "@/lib/error-telemetry";
 
 interface CareerResumeUploadProps {
   onTextExtracted: (text: string) => void;
