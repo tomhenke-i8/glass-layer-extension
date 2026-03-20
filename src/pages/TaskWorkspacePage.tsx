@@ -1014,6 +1014,24 @@ Deliver the full results now.`;
   }
 
   // ═══════════════════════════════════════════════════════════
+  // BUSINESS ASSESSMENT PIPELINE — special full-page mode
+  // ═══════════════════════════════════════════════════════════
+  if (taskAction === "business-idea-assessment" && !creationId) {
+    return (
+      <div className="flex flex-col h-[calc(100vh-4rem)]">
+        <div className="px-4 pt-2">
+          <Button variant="ghost" size="sm" onClick={() => navigate(-1)} className="gap-1.5">
+            <ArrowLeft className="w-4 h-4" /> Back
+          </Button>
+        </div>
+        <Suspense fallback={<div className="flex items-center justify-center flex-1"><Loader2 className="w-6 h-6 animate-spin text-primary" /></div>}>
+          <BusinessAssessmentPipeline />
+        </Suspense>
+      </div>
+    );
+  }
+
+  // ═══════════════════════════════════════════════════════════
   // EXTERNAL TASK GATE — collect inputs then launch external tool
   // ═══════════════════════════════════════════════════════════
   if (externalTask && !prelaunchDone && !creationId) {
