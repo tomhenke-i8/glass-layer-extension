@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubscriptionGating } from "@/hooks/useSubscriptionGating";
 import { supabase } from "@/integrations/supabase/client";
