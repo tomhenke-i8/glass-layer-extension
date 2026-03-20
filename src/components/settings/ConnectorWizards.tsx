@@ -29,7 +29,7 @@ const CONNECTORS: ConnectorConfig[] = [
     icon: Mail,
     description: "Read, send, and draft emails via Google OAuth",
     tier: "simple",
-    status: "available",
+    status: "coming_soon",
     setupType: "auto",
   },
   {
@@ -93,7 +93,7 @@ function ConnectorCard({
           <p className="text-xs text-muted-foreground">{connector.description}</p>
           <div className="mt-2">
             {isConnected ? (
-              <Badge className="bg-green-500/10 text-green-600 border-green-500/20">
+              <Badge className="bg-primary/10 text-primary border-primary/20">
                 <Check className="h-3 w-3 mr-1" /> Connected
               </Badge>
             ) : isComingSoon ? (
@@ -215,8 +215,8 @@ function TwilioWizard({ open, onClose }: { open: boolean; onClose: () => void })
           )}
           {step === 1 && (
             <div className="text-center space-y-3">
-              <div className="h-16 w-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto">
-                <Check className="h-8 w-8 text-green-500" />
+              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <Check className="h-8 w-8 text-primary" />
               </div>
               <p className="text-sm font-medium">Twilio connected!</p>
               <p className="text-xs text-muted-foreground">SMS & voice are now available for your agents.</p>
@@ -267,8 +267,8 @@ function WhatsAppWizard({ open, onClose }: { open: boolean; onClose: () => void 
           )}
           {step === 1 && (
             <div className="text-center space-y-3">
-              <div className="h-16 w-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto">
-                <Check className="h-8 w-8 text-green-500" />
+              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <Check className="h-8 w-8 text-primary" />
               </div>
               <p className="text-sm font-medium">WhatsApp linked!</p>
               <p className="text-xs text-muted-foreground">Your agent can now send WhatsApp messages.</p>
@@ -331,8 +331,8 @@ function TelegramWizard({ open, onClose }: { open: boolean; onClose: () => void 
           )}
           {step === 1 && (
             <div className="text-center space-y-3">
-              <div className="h-16 w-16 rounded-full bg-green-500/10 flex items-center justify-center mx-auto">
-                <Bot className="h-8 w-8 text-green-500" />
+              <div className="h-16 w-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+                <Bot className="h-8 w-8 text-primary" />
               </div>
               <p className="text-sm font-medium">Telegram bot connected!</p>
               <p className="text-xs text-muted-foreground">Your agent can now send Telegram messages.</p>
