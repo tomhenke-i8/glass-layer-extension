@@ -34,9 +34,9 @@ const CHANNEL_LABELS: Record<string, string> = {
 
 const CHANNEL_COLORS: Record<string, string> = {
   x_dm: "bg-foreground/10 text-foreground",
-  linkedin_message: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  youtube_email: "bg-red-500/10 text-red-600 dark:text-red-400",
-  contact_form: "bg-green-500/10 text-green-600 dark:text-green-400",
+  linkedin_message: "bg-info/10 text-info",
+  youtube_email: "bg-destructive/10 text-destructive",
+  contact_form: "bg-success/10 text-success",
   direct_email: "bg-primary/10 text-primary",
 };
 

@@ -61,9 +61,9 @@ const CONNECTORS: ConnectorRequirement[] = [
 ];
 
 const RISK_CONFIG: Record<RiskLevel, { color: string; bgColor: string; label: string; icon: typeof ShieldCheck }> = {
-  low: { color: "text-emerald-600", bgColor: "bg-emerald-50 dark:bg-emerald-950/30", label: "Low Risk", icon: ShieldCheck },
-  medium: { color: "text-amber-600", bgColor: "bg-amber-50 dark:bg-amber-950/30", label: "Medium Risk", icon: AlertTriangle },
-  high: { color: "text-red-600", bgColor: "bg-red-50 dark:bg-red-950/30", label: "High Risk", icon: AlertTriangle },
+  low: { color: "text-success", bgColor: "bg-success/5", label: "Low Risk", icon: ShieldCheck },
+  medium: { color: "text-warning", bgColor: "bg-warning/5", label: "Medium Risk", icon: AlertTriangle },
+  high: { color: "text-destructive", bgColor: "bg-destructive/5", label: "High Risk", icon: AlertTriangle },
 };
 
 // --- PHASES DATA ---

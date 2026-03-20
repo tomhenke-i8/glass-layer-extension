@@ -18,7 +18,7 @@ import {
 const STATUS_ICONS: Record<string, React.ReactNode> = {
   pending: <Clock className="h-3.5 w-3.5 text-muted-foreground" />,
   processing: <Loader2 className="h-3.5 w-3.5 text-primary animate-spin" />,
-  completed: <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />,
+  completed: <CheckCircle2 className="h-3.5 w-3.5 text-success" />,
   failed: <XCircle className="h-3.5 w-3.5 text-destructive" />,
 };
 

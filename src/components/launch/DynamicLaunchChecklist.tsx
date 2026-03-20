@@ -11,12 +11,12 @@ import { cn } from "@/lib/utils";
 
 const CATEGORY_COLORS: Record<string, string> = {
   critical: "bg-destructive/10 text-destructive",
-  website: "bg-blue-500/10 text-blue-600 dark:text-blue-400",
-  email: "bg-amber-500/10 text-amber-600 dark:text-amber-400",
-  marketing: "bg-purple-500/10 text-purple-600 dark:text-purple-400",
-  product: "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400",
-  legal: "bg-red-500/10 text-red-600 dark:text-red-400",
-  billing: "bg-cyan-500/10 text-cyan-600 dark:text-cyan-400",
+  website: "bg-info/10 text-info",
+  email: "bg-warning/10 text-warning",
+  marketing: "bg-primary/10 text-primary",
+  product: "bg-success/10 text-success",
+  legal: "bg-destructive/10 text-destructive",
+  billing: "bg-info/10 text-info",
   docs: "bg-muted text-muted-foreground",
   general: "bg-muted text-muted-foreground",
 };

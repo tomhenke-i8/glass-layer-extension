@@ -17,11 +17,11 @@ import InfluencerJourneyPreview from "./InfluencerJourneyPreview";
 
 const LEAD_STATUS_COLORS: Record<string, string> = {
   preview: "bg-muted text-muted-foreground",
-  unlocked: "bg-blue-500/10 text-blue-600",
+  unlocked: "bg-info/10 text-info",
   active: "bg-primary/10 text-primary",
-  responding: "bg-yellow-500/10 text-yellow-600",
-  booked: "bg-green-500/10 text-green-600",
-  cooled: "bg-slate-500/10 text-slate-500",
+  responding: "bg-warning/10 text-warning",
+  booked: "bg-success/10 text-success",
+  cooled: "bg-muted text-muted-foreground",
   dead: "bg-destructive/10 text-destructive",
 };
 
