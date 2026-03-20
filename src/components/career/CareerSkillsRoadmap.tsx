@@ -33,8 +33,8 @@ const typeIcons: Record<string, React.ReactNode> = {
 
 const typeColors: Record<string, string> = {
   course: "text-primary border-primary/20 bg-primary/5",
-  project: "text-green-500 border-green-500/20 bg-green-500/5",
-  content: "text-yellow-500 border-yellow-500/20 bg-yellow-500/5",
+  project: "text-success border-success/20 bg-success/5",
+  content: "text-warning border-warning/20 bg-warning/5",
   networking: "text-foreground border-border bg-muted/30",
   research: "text-muted-foreground border-border bg-muted/20",
 };
