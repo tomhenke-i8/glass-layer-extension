@@ -29,7 +29,7 @@ const CONNECTORS: ConnectorConfig[] = [
     icon: Mail,
     description: "Read, send, and draft emails via Google OAuth",
     tier: "simple",
-    status: "available",
+    status: "coming_soon",
     setupType: "auto",
   },
   {
