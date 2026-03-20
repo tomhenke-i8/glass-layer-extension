@@ -64,6 +64,7 @@ const AdminTaskReviewPage = lazy(() => import("@/pages/AdminTaskReviewPage"));
 const TaskWorkspacePage = lazy(() => import("@/pages/TaskWorkspacePage"));
 const PurchaseSuccessPage = lazy(() => import("@/pages/PurchaseSuccessPage"));
 const CareerIntelligencePage = lazy(() => import("@/pages/CareerIntelligencePage"));
+const CareerResumeUpdater = lazy(() => import("@/components/career/CareerResumeUpdater"));
 const SocialCopilotPage = lazy(() => import("@/pages/SocialCopilotPage"));
 const MetricsPage = lazy(() => import("@/pages/MetricsPage"));
 const ReviewSessionsPage = lazy(() => import("@/pages/ReviewSessionsPage"));
@@ -161,6 +162,7 @@ const App = () => (
                 <Route path="/admin/task-review" element={<ProtectedRoute><ErrorBoundary><AdminTaskReviewPage /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/task-workspace" element={<ProtectedRoute><AppShell><ErrorBoundary><TaskWorkspacePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/career" element={<BrowsableRoute><AppShell><ErrorBoundary><CareerIntelligencePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
+                <Route path="/career/resume-updater" element={<BrowsableRoute><AppShell><ErrorBoundary><CareerResumeUpdater /></ErrorBoundary></AppShell></BrowsableRoute>} />
                 <Route path="/social-copilot" element={<ProtectedRoute><AppShell><ErrorBoundary><SocialCopilotPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/metrics" element={<ProtectedRoute><AppShell><ErrorBoundary><MetricsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/reviews" element={<ProtectedRoute><AppShell><ErrorBoundary><ReviewSessionsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
