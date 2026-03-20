@@ -2,11 +2,10 @@ name: Lighthouse CI
 run-name: Lighthouse (${{ github.ref_name }})
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+  schedule:
+    # Run monthly on the 1st at 06:00 UTC
+    - cron: '0 6 1 * *'
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
