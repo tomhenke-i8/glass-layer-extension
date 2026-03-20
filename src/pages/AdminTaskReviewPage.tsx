@@ -243,33 +243,33 @@ export default function AdminTaskReviewPage() {
               <div className="text-xs text-muted-foreground">Pending Reviews</div>
             </CardContent>
           </Card>
-          <Card className="border-green-500/30 bg-green-500/5">
+          <Card className="border-success/30 bg-success/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-green-500">{signalStats.positive}</div>
+              <div className="text-2xl font-bold text-success">{signalStats.positive}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><ThumbsUp className="h-3 w-3" /> Positive</div>
             </CardContent>
           </Card>
-          <Card className="border-red-500/30 bg-red-500/5">
+          <Card className="border-destructive/30 bg-destructive/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-red-500">{signalStats.negative}</div>
+              <div className="text-2xl font-bold text-destructive">{signalStats.negative}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><ThumbsDown className="h-3 w-3" /> Negative</div>
             </CardContent>
           </Card>
-          <Card className="border-blue-500/30 bg-blue-500/5">
+          <Card className="border-info/30 bg-info/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-blue-500">{signalStats.featureRequests}</div>
+              <div className="text-2xl font-bold text-info">{signalStats.featureRequests}</div>
               <div className="text-xs text-muted-foreground">Feature Requests</div>
             </CardContent>
           </Card>
-          <Card className="border-yellow-500/30 bg-yellow-500/5">
+          <Card className="border-warning/30 bg-warning/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-yellow-500">{signalStats.bugReports}</div>
+              <div className="text-2xl font-bold text-warning">{signalStats.bugReports}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><AlertTriangle className="h-3 w-3" /> Bugs</div>
             </CardContent>
           </Card>
-          <Card className="border-purple-500/30 bg-purple-500/5">
+          <Card className="border-primary/30 bg-primary/5">
             <CardContent className="p-4 text-center">
-              <div className="text-2xl font-bold text-purple-500">{signalStats.capabilityGaps}</div>
+              <div className="text-2xl font-bold text-primary">{signalStats.capabilityGaps}</div>
               <div className="text-xs text-muted-foreground flex items-center justify-center gap-1"><Lightbulb className="h-3 w-3" /> Capability Gaps</div>
             </CardContent>
           </Card>
