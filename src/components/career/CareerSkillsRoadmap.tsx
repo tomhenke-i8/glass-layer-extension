@@ -115,7 +115,7 @@ const CareerSkillsRoadmap = ({ analysis }: CareerSkillsRoadmapProps) => {
           <div className="grid gap-2">
             {roadmap.quickWins.map((win, i) => (
               <div key={i} className="rounded-lg border border-border bg-card/50 p-3 flex items-start gap-3">
-                <Zap className="w-3.5 h-3.5 text-yellow-500 flex-shrink-0 mt-0.5" />
+                <Zap className="w-3.5 h-3.5 text-warning flex-shrink-0 mt-0.5" />
                 <span className="text-sm text-foreground">{win}</span>
               </div>
             ))}
