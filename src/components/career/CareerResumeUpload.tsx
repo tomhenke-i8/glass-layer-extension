@@ -31,10 +31,22 @@ async function extractTextFromDocx(file: File): Promise<string> {
 /** Read text from supported resume file formats */
 async function readResumeFile(file: File): Promise<string> {
   const ext = file.name.split(".").pop()?.toLowerCase();
+  if (!ext) throw new Error("Unsupported file type. Please upload a .docx or paste text.");
+
   if (ext === "docx") {
     return extractTextFromDocx(file);
   }
-  return file.text();
+
+  if (ext === "doc" || ext === "pdf") {
+    throw new Error("This file type isn't directly readable here yet. Please upload a .docx or paste your resume text.");
+  }
+
+  const text = await file.text();
+  if (/\u0000/.test(text.slice(0, 2000))) {
+    throw new Error("This file appears to be binary. Please upload a .docx or paste your resume text.");
+  }
+
+  return text;
 }
 
 const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUploadProps) => {
@@ -42,17 +54,24 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
   const [pastedText, setPastedText] = useState("");
   const [mode, setMode] = useState<"upload" | "paste">("upload");
   const [isReading, setIsReading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const handleFileChange = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
+      const input = e.currentTarget;
       const file = e.target.files?.[0];
       if (!file) return;
+
+      setUploadError(null);
       setFileName(file.name);
       setIsReading(true);
+
       try {
         const text = await readResumeFile(file);
         if (text.trim().length < 50) {
-          toast.error("Could not extract enough text from this file. Try pasting your resume instead.");
+          const errorMessage = "Could not extract enough text from this file. Try a .docx file or paste your resume text.";
+          setUploadError(errorMessage);
+          toast.error(errorMessage);
           reportError({
             error_type: "file_upload",
             error_message: `File too short after extraction: ${file.name} (${text.length} chars)`,
@@ -63,8 +82,13 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
         }
         onTextExtracted(text);
       } catch (err) {
-        console.error("File read error:", err);
-        toast.error("Could not read this file format. Try pasting your resume text instead.");
+        const errorMessage = err instanceof Error
+          ? err.message
+          : "Could not read this file format. Try pasting your resume text instead.";
+
+        setUploadError(errorMessage);
+        toast.error(errorMessage);
+
         reportError({
           error_type: "file_upload",
           error_message: `Failed to read ${file.name}: ${err instanceof Error ? err.message : "unknown"}`,
@@ -72,6 +96,7 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
         });
       } finally {
         setIsReading(false);
+        input.value = "";
       }
     },
     [onTextExtracted]
@@ -111,7 +136,8 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
       </div>
 
       {mode === "upload" ? (
-        <div className="rounded-lg border border-border bg-card">
+        <div className="space-y-3">
+          <div className="rounded-lg border border-border bg-card">
           <label
             htmlFor="career-resume-upload"
             className="flex flex-col items-center justify-center py-12 cursor-pointer group"
@@ -139,11 +165,19 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
               id="career-resume-upload"
               type="file"
               accept=".txt,.md,.text,.csv,.pdf,.doc,.docx"
+              onClick={(event) => {
+                event.currentTarget.value = "";
+              }}
               onChange={handleFileChange}
               className="hidden"
               disabled={busy}
             />
           </label>
+          </div>
+
+          {uploadError && (
+            <p className="text-sm text-destructive">{uploadError}</p>
+          )}
         </div>
       ) : (
         <div className="space-y-4">
@@ -175,16 +209,16 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
         </div>
       )}
 
-      {mode === "upload" && fileName && !isReading && (
+      {mode === "upload" && fileName && (
         <div className="flex justify-end">
           <Button disabled={busy}>
-            {busy ? (
+            {isReading || isAnalyzing ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                Analyzing...
+                {isReading ? "Reading file..." : "Analyzing..."}
               </>
             ) : (
-              "Resume uploaded — analyzing..."
+              "Resume loaded"
             )}
           </Button>
         </div>
