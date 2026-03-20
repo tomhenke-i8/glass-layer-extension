@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { getPublicOrigin } from "@/lib/public-url";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Share2, Link2, QrCode, Copy, ExternalLink } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
