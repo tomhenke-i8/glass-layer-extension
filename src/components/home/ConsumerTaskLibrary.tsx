@@ -196,8 +196,8 @@ export default function ConsumerTaskLibrary({ onSelectTask }: ConsumerTaskLibrar
               <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Power-up channels</h3>
               <div className="space-y-2">
                 {selectedTask.powerUps.includes("email") && (
-                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-blue-500/5 border border-blue-500/10 p-2">
-                    <MailPlus className="w-3.5 h-3.5 text-blue-500 shrink-0" />
+                  <div className="flex items-center gap-2 text-xs text-foreground/70 rounded-lg bg-info/5 border border-info/10 p-2">
+                    <MailPlus className="w-3.5 h-3.5 text-info shrink-0" />
                     <span><strong className="text-foreground">Email</strong> — This agent can send emails on your behalf</span>
                   </div>
                 )}
