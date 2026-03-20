@@ -188,7 +188,7 @@ export default function BookingManagementPage() {
                 <Label>URL Slug</Label>
                 <Input value={formData.slug} onChange={(e) => setFormData({ ...formData, slug: e.target.value })} placeholder={generateSlug(formData.title)} />
                 <p className="text-xs text-muted-foreground mt-1">
-                  Link: {window.location.origin}/book/{formData.slug || generateSlug(formData.title)}
+                  Link: {getPublicOrigin()}/book/{formData.slug || generateSlug(formData.title)}
                 </p>
               </div>
               <div>
