@@ -117,11 +117,13 @@ export default function CareerResumeUpdater() {
       });
       if (error) throw new Error(error.message);
       const md = data?.data?.markdown || data?.markdown || "";
-      if (!md) throw new Error("Could not extract content from that LinkedIn URL. Try pasting your profile content instead.");
+      if (!md) throw new Error("Could not extract content. LinkedIn often blocks automated access — try pasting your profile content instead.");
       setLinkedInData(md);
       toast.success("LinkedIn profile loaded!");
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Failed to scrape LinkedIn");
+      const msg = err instanceof Error ? err.message : "Failed to fetch LinkedIn";
+      toast.error(msg.includes("paste") ? msg : `${msg}. Try pasting your LinkedIn content instead.`);
+      setLinkedInMode("paste");
     } finally {
       setIsScraping(false);
     }
