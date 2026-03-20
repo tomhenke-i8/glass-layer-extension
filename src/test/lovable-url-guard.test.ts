@@ -149,7 +149,7 @@ describe("Lovable URL/Branding Guard", () => {
     expect(violations).toHaveLength(0);
   });
 
-
+  it("should not have user-visible 'Lovable' branding text", () => {
     const violations: string[] = [];
 
     // Only check user-facing files (tsx, html)
