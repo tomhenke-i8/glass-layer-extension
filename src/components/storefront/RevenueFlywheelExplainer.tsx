@@ -33,8 +33,8 @@ const steps = [
   },
   {
     icon: Send,
-    accent: "from-blue-500 to-cyan-500",
-    accentText: "text-blue-400",
+    accent: "from-info to-info",
+    accentText: "text-info",
     badge: "STEP 3",
     title: "Send & Convert",
     subtitle: "\"I found some issues. Want the full report?\"",
