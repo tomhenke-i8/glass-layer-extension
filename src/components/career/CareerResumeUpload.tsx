@@ -53,6 +53,11 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
         const text = await readResumeFile(file);
         if (text.trim().length < 50) {
           toast.error("Could not extract enough text from this file. Try pasting your resume instead.");
+          reportError({
+            error_type: "file_upload",
+            error_message: `File too short after extraction: ${file.name} (${text.length} chars)`,
+            component: "CareerResumeUpload",
+          });
           setIsReading(false);
           return;
         }
@@ -60,6 +65,11 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
       } catch (err) {
         console.error("File read error:", err);
         toast.error("Could not read this file format. Try pasting your resume text instead.");
+        reportError({
+          error_type: "file_upload",
+          error_message: `Failed to read ${file.name}: ${err instanceof Error ? err.message : "unknown"}`,
+          component: "CareerResumeUpload",
+        });
       } finally {
         setIsReading(false);
       }
