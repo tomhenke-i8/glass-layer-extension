@@ -843,8 +843,8 @@ export default function ViralLaunchPlanner() {
 
   const statusBadge = (status: StepStatus) => {
     switch (status) {
-      case "done": return <Badge className="bg-emerald-600 text-white text-[10px]">Done</Badge>;
-      case "in_progress": return <Badge className="bg-amber-500 text-white text-[10px]">In Progress</Badge>;
+      case "done": return <Badge className="bg-success text-success-foreground text-[10px]">Done</Badge>;
+      case "in_progress": return <Badge className="bg-warning text-warning-foreground text-[10px]">In Progress</Badge>;
       case "skipped": return <Badge variant="outline" className="text-[10px] text-muted-foreground">Skipped</Badge>;
       default: return <Badge variant="secondary" className="text-[10px]">To Do</Badge>;
     }
