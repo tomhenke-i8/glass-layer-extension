@@ -327,7 +327,7 @@ export default function CreationStudioOverlay({
                       <div className="flex items-start gap-3">
                         <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold shrink-0 mt-0.5 ${
                           section.approved
-                            ? "bg-emerald-500 text-white"
+                            ? "bg-success text-white"
                             : focusedSection === i
                             ? "bg-primary text-primary-foreground"
                             : "bg-primary/10 text-primary"

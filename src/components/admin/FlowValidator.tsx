@@ -93,7 +93,7 @@ export default function FlowValidator() {
               </Badge>
               {criticals > 0 && <Badge variant="destructive" className="text-[10px]">{criticals} critical</Badge>}
               {warnings > 0 && <Badge variant="outline" className="text-[10px]">{warnings} warnings</Badge>}
-              {report.issues.length === 0 && <Badge className="text-[10px] bg-emerald-600">All clear</Badge>}
+              {report.issues.length === 0 && <Badge className="text-[10px] bg-success">All clear</Badge>}
             </div>
 
             {report.issues.length > 0 && (

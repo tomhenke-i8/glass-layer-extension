@@ -262,7 +262,7 @@ export default function TryAgencyPage() {
                    typeof row.us === "string" ? <span className="text-xs text-muted-foreground">{row.us}</span> : null}
                 </div>
                 <div className="px-4 py-3 flex justify-center">
-                  {row.ghl === true ? <Check className="h-4 w-4 text-green-500" /> :
+                  {row.ghl === true ? <Check className="h-4 w-4 text-success" /> :
                    row.ghl === false ? <X className="h-4 w-4 text-destructive/60" /> :
                    typeof row.ghl === "string" ? <span className="text-xs text-muted-foreground">{row.ghl}</span> : null}
                 </div>

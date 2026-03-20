@@ -57,7 +57,7 @@ export default function ReportFeedbackWidget({ pageId, slug }: ReportFeedbackWid
         animate={{ opacity: 1, y: 0 }}
         className="bg-card border border-border/50 rounded-2xl p-6 text-center max-w-lg mx-auto"
       >
-        <CheckCircle2 className="w-10 h-10 text-emerald-500 mx-auto mb-3" />
+        <CheckCircle2 className="w-10 h-10 text-success mx-auto mb-3" />
         <h3 className="text-lg font-semibold text-foreground mb-1">Thanks for your feedback!</h3>
         <p className="text-sm text-muted-foreground">
           Your input helps us create better, more accurate reports.

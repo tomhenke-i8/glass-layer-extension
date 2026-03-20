@@ -207,7 +207,7 @@ function TaskRow({ task, onToggle, onDelete }: { task: LaunchTask; onToggle: (id
           <Badge variant="destructive" className="text-[10px] px-1.5 py-0">critical</Badge>
         )}
         {task.priority === "high" && !task.is_done && (
-          <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-amber-500 text-amber-500">high</Badge>
+          <Badge variant="outline" className="text-[10px] px-1.5 py-0 border-warning text-warning">high</Badge>
         )}
         <button onClick={() => onDelete(task.id)} className="opacity-0 group-hover:opacity-100 transition-opacity">
           <Trash2 className="w-3.5 h-3.5 text-muted-foreground hover:text-destructive" />
