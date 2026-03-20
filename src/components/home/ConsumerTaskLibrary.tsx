@@ -68,10 +68,10 @@ const SUPERPOWER_CARDS: SuperpowerCard[] = [
 
 // ── Power-up badge renderer ──
 const POWER_UP_META: Record<string, { label: string; color: string; icon: React.ElementType }> = {
-  email: { label: "Email", color: "bg-blue-500/10 text-blue-600 border-blue-500/20", icon: MailPlus },
-  sms: { label: "SMS", color: "bg-green-500/10 text-green-600 border-green-500/20", icon: Smartphone },
-  voice: { label: "Voice", color: "bg-purple-500/10 text-purple-600 border-purple-500/20", icon: PhoneCall },
-  app: { label: "App", color: "bg-orange-500/10 text-orange-600 border-orange-500/20", icon: Calculator },
+  email: { label: "Email", color: "bg-info/10 text-info border-info/20", icon: MailPlus },
+  sms: { label: "SMS", color: "bg-success/10 text-success border-success/20", icon: Smartphone },
+  voice: { label: "Voice", color: "bg-primary/10 text-primary border-primary/20", icon: PhoneCall },
+  app: { label: "App", color: "bg-warning/10 text-warning border-warning/20", icon: Calculator },
 };
 
 function PowerUpBadges({ powerUps }: { powerUps?: string[] }) {
