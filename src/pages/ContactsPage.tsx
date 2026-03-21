@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Trash2, UserPlus, FileSpreadsheet, Layers } from "lucide-react";
+import ContextualNudge from "@/components/ContextualNudge";
 import { format } from "date-fns";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { PersonaGate } from "@/components/PersonaGate";
@@ -164,6 +165,9 @@ export default function ContactsPage() {
           <p className="text-muted-foreground">Your global CRM — every lead, client, and partner in one place</p>
         </div>
       </div>
+
+      <ContextualNudge surface="contacts" trigger="empty_state" condition={contacts.length === 0 && !loadingContacts} />
+      <ContextualNudge surface="contacts" trigger="milestone" condition={contacts.length >= 10} />
 
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>

@@ -14,6 +14,7 @@ import {
   Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap, Maximize2,
   ExternalLink, Share2, ArrowRight, Plus, ArrowDown, ArrowUp, Link2
 } from "lucide-react";
+import ContextualNudge from "@/components/ContextualNudge";
 import {
   DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
   type DragEndEvent
@@ -1741,6 +1742,7 @@ Deliver the full results now.`;
             <div className="prose prose-sm dark:prose-invert max-w-none rounded-xl border border-border bg-background/50 p-5 max-h-[500px] overflow-y-auto">
               <ReactMarkdown>{taskArtifact}</ReactMarkdown>
             </div>
+            <ContextualNudge surface="task-workspace-complete" trigger="post_action" className="mt-4" />
           </div>
 
           {/* ═══ FOLLOW-UP SUGGESTIONS ═══ */}
