@@ -1,6 +1,6 @@
 # Glass AI — Patentable Items List
 **Living document — Updated: March 21, 2026**
-**Owner:** Innov8 Health LLC
+**Owner:** Tom Henke | Glass AI
 **Review cadence:** Quarterly (next review: June 2026)
 
 ---

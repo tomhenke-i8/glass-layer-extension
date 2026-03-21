@@ -3,7 +3,7 @@
 ## One-Click Intelligent Service Builder Platform with Autonomous Agent Execution, Progressive Trust Escalation, Cross-Surface Behavioral Memory, Closed-Loop Micro-Business Monetization, Multi-Source Career Intelligence, and Platform Composition Engine
 
 **Filing Date:** March 21, 2026  
-**Applicant:** Innov8 Health LLC  
+**Applicant:** Tom Henke | Glass AI  
 **Related Application:** This application is a Continuation-In-Part of Provisional Application No. [INSERT SERIAL NUMBER], filed [INSERT DATE], entitled "Progressive Autonomous Trust Escalation System with Three-Tier Glass Layer Architecture and Consent-Gated Action Execution" (the "Parent Provisional"), the entirety of which is incorporated herein by reference.
 
 ---
