@@ -86,12 +86,14 @@ export default function CampaignsPage() {
 
   if (selectedCampaignId) {
     return (
+      <VerifyEmailGate featureLabel="Campaigns & Outreach" softGate={false}>
       <PersonaGate requiredPersona="professional" featureLabel="Campaigns & Outreach">
         <CampaignDetail 
           campaignId={selectedCampaignId} 
           onBack={() => setSelectedCampaignId(null)} 
         />
       </PersonaGate>
+      </VerifyEmailGate>
     );
   }
 
