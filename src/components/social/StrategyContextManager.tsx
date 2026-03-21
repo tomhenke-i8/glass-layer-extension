@@ -332,9 +332,12 @@ export default function StrategyContextManager({ selectedId, onSelect, compact }
                 type="file"
                 multiple
                 className="hidden"
-                accept=".pdf,.doc,.docx,.txt,.md,.csv,.json,.png,.jpg,.jpeg,.webp"
                 onChange={e => {
-                  if (e.target.files) setPendingFiles(prev => [...prev, ...Array.from(e.target.files!)]);
+                  if (e.target.files && e.target.files.length > 0) {
+                    const newFiles = Array.from(e.target.files);
+                    setPendingFiles(prev => [...prev, ...newFiles]);
+                    toast({ title: `${newFiles.length} file(s) added`, description: newFiles.map(f => f.name).join(", ") });
+                  }
                   e.target.value = "";
                 }}
               />
