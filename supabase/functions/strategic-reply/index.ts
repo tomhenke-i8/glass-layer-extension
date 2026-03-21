@@ -67,7 +67,7 @@ serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id || null;
 
-    const { post_text, platform = "x", tone = "founder-with-receipts" } = await req.json();
+    const { post_text, platform = "x", tone = "founder-with-receipts", custom_context, context_name } = await req.json();
 
     if (!post_text?.trim()) {
       return new Response(JSON.stringify({ error: "post_text is required" }), {
@@ -102,9 +102,15 @@ serve(async (req) => {
       other: "Professional, approachable, concise.",
     };
 
+    // Build the context block — use custom context if provided, otherwise built-in
+    let contextBlock = STRATEGY_CONTEXT;
+    if (custom_context?.trim()) {
+      contextBlock = `=== USER-PROVIDED STRATEGY CONTEXT${context_name ? ` (${context_name})` : ""} ===\n${custom_context}\n=== END USER CONTEXT ===\n\nAlso consider the built-in context:\n${STRATEGY_CONTEXT}`;
+    }
+
     const systemPrompt = `You are a strategic reply assistant for Glass AI's founder. Your job is to analyze a social media post, determine how relevant it is to Glass AI's mission and capabilities, and generate contextualized replies that naturally weave in what Glass AI is building.
 
-${STRATEGY_CONTEXT}
+${contextBlock}
 ${userKb}
 
 INSTRUCTIONS:

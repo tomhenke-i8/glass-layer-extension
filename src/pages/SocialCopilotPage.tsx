@@ -9,10 +9,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap } from "lucide-react";
+import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
+import StrategyContextManager, { type StrategyContext } from "@/components/social/StrategyContextManager";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
@@ -55,6 +56,7 @@ export default function SocialCopilotPage() {
   const [strategicPlatform, setStrategicPlatform] = useState("x");
   const [strategicResult, setStrategicResult] = useState<StrategicResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [selectedContext, setSelectedContext] = useState<StrategyContext | null>(null);
 
   // Knowledge base state
   const [kbTitle, setKbTitle] = useState("");
@@ -154,7 +156,12 @@ export default function SocialCopilotPage() {
     setStrategicResult(null);
     try {
       const { data, error } = await supabase.functions.invoke("strategic-reply", {
-        body: { post_text: strategicPostText, platform: strategicPlatform },
+        body: {
+          post_text: strategicPostText,
+          platform: strategicPlatform,
+          custom_context: selectedContext?.context_text || undefined,
+          context_name: selectedContext?.name || undefined,
+        },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
@@ -215,12 +222,16 @@ export default function SocialCopilotPage() {
       )}
 
       <Tabs defaultValue="strategic" className="space-y-4">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="strategic" className="gap-1.5">
             <Target className="h-3.5 w-3.5" />
             Strategic Reply
           </TabsTrigger>
           <TabsTrigger value="draft">Draft a Response</TabsTrigger>
+          <TabsTrigger value="contexts" className="gap-1.5">
+            <FolderOpen className="h-3.5 w-3.5" />
+            Contexts
+          </TabsTrigger>
           <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge Base ({knowledgeBase.length})</TabsTrigger>
           <TabsTrigger value="history">History ({draftHistory.length})</TabsTrigger>
@@ -256,6 +267,13 @@ export default function SocialCopilotPage() {
                   </button>
                 ))}
               </div>
+
+              {/* Context selector */}
+              <StrategyContextManager
+                compact
+                selectedId={selectedContext?.id}
+                onSelect={setSelectedContext}
+              />
 
               <Textarea
                 placeholder="Paste the post text here... e.g. a tweet about agentic AI, a LinkedIn post about browser agents, anything you want to respond to strategically."
@@ -315,6 +333,27 @@ export default function SocialCopilotPage() {
               ))}
             </div>
           )}
+        </TabsContent>
+
+        {/* ===== CONTEXTS TAB ===== */}
+        <TabsContent value="contexts" className="space-y-4">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <FolderOpen className="h-4 w-4 text-primary" />
+                Strategy Contexts
+              </CardTitle>
+              <CardDescription>
+                Create reusable contexts for different projects, personas, or topics. Each context shapes how the AI generates replies — upload strategy docs, paste talking points, or combine both.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <StrategyContextManager
+                selectedId={selectedContext?.id}
+                onSelect={setSelectedContext}
+              />
+            </CardContent>
+          </Card>
         </TabsContent>
 
         <TabsContent value="schedule">
