@@ -226,6 +226,9 @@ function createContextMenus() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: "glassai-open", title: "Glass Layer", contexts: ["all"] });
     chrome.contextMenus.create({ id: "glassai-open-selection", title: "Glass Layer — \"%s\"", contexts: ["selection"] });
+    chrome.contextMenus.create({ id: "glassai-reply-social", title: "📝 Reply with Glass AI", contexts: ["all"],
+      documentUrlPatterns: ["*://x.com/*", "*://twitter.com/*", "*://www.linkedin.com/*", "*://linkedin.com/*", "*://www.reddit.com/*", "*://www.facebook.com/*", "*://www.youtube.com/*", "*://threads.net/*", "*://www.threads.net/*"]
+    });
   });
 }
 
