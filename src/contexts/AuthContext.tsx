@@ -99,6 +99,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       if (session?.user) {
         refreshSubscription();
+        mintSsoCookie();
       } else {
         setSubscription({ ...defaultSub, loading: false });
       }
