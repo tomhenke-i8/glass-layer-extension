@@ -1741,6 +1741,7 @@ Deliver the full results now.`;
             <div className="prose prose-sm dark:prose-invert max-w-none rounded-xl border border-border bg-background/50 p-5 max-h-[500px] overflow-y-auto">
               <ReactMarkdown>{taskArtifact}</ReactMarkdown>
             </div>
+            <ContextualNudge surface="task-workspace-complete" trigger="post_action" className="mt-4" />
           </div>
 
           {/* ═══ FOLLOW-UP SUGGESTIONS ═══ */}
