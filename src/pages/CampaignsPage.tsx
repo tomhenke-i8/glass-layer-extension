@@ -269,5 +269,6 @@ export default function CampaignsPage() {
       )}
     </div>
     </PersonaGate>
+    </VerifyEmailGate>
   );
 }

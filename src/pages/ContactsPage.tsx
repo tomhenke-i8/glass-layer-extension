@@ -149,6 +149,7 @@ export default function ContactsPage() {
   const selected = contacts.find((c: any) => c.id === selectedContact);
 
   return (
+    <VerifyEmailGate featureLabel="Contacts & CRM" softGate={false}>
     <PersonaGate requiredPersona="professional" featureLabel="Contacts & CRM">
     <div className="space-y-6">
       <div className="flex items-center justify-between">

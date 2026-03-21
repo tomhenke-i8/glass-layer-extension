@@ -308,5 +308,6 @@ export default function AgentDashboardPage() {
       {/* Batch Audit Runner */}
       <BatchAuditRunner />
     </div>
+    </VerifyEmailGate>
   );
 }
