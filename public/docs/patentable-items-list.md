@@ -171,7 +171,47 @@
 | CIP (Claims 96–110) | 96–110 (15 claims) | 🟢 In Expanded CIP |
 | **TOTAL FILED** | **110 claims** | |
 | Agent Marketplace cluster | 111–118 (8 claims) | 🟡 Candidate — June 2026 filing |
-| Other pending candidates | ~5 items | 🟡 June 2026 review |
+| VTB / CreatorCoPilot cluster | 119–148 (30 claims) | 🟡 Candidate — June 2026 filing |
+| ChessIQ / PlanPulse / Broker Ignite cluster | 149–178 (30 claims) | 🟡 Candidate — June 2026 filing |
+| Other pending candidates | ~6 items | 🟡 June 2026 review |
+
+---
+
+## Pending Addition: Contextualized Strategic Reply Generation
+
+**Status:** 🟡 Candidate — Next CIP batch  
+**Novelty Score:** 8/10  
+**Cluster:** Ego-Safe AI / Social Orchestration (dependent on Claim 137)
+
+### Innovation
+A system that pre-loads a user's complete strategic context (patent portfolio, product capabilities, revenue model, competitive positioning) into an AI model, then scores arbitrary third-party social media posts for strategic relevance (1-10) and generates multiple tone-calibrated reply options (e.g., "Insightful Contributor," "Founder with Receipts," "Casual Engagement"), each grounded in the user's actual IP and business context rather than generic marketing language.
+
+### What makes it novel
+- **Not a tweet writer** — it's a *strategic context engine* that scores relevance before generating
+- **Pre-loaded IP awareness** — replies reference actual filed patent claims and product capabilities, not generic talking points
+- **Multi-tone generation** — produces parallel responses calibrated to different engagement strategies from a single input
+- **Distinguishable from:** Generic AI writing tools (Jasper, Copy.ai) which lack strategic context injection; social listening tools (Brandwatch, Sprout) which detect sentiment but don't generate IP-aware responses
+
+### Draft Claim Language
+**Independent Claim (179):**  
+A computer-implemented method for generating strategically contextualized social media responses, comprising:
+- (a) maintaining a persistent strategic context store comprising at least: intellectual property portfolio data, product capability descriptions, competitive positioning statements, and revenue model parameters;
+- (b) receiving as input a third-party social media post;
+- (c) computing a strategic relevance score by comparing semantic content of the post against the strategic context store;
+- (d) generating a plurality of response options, each calibrated to a distinct engagement tone, wherein each response incorporates specific elements from the strategic context store; and
+- (e) presenting the relevance score and response options to a user for selection and deployment.
+
+**Dependent Claim (180):**  
+The method of claim 179, wherein the strategic context store includes patent claim language from one or more filed patent applications, and at least one generated response references specific patent-pending capabilities.
+
+**Dependent Claim (181):**  
+The method of claim 179, wherein the plurality of engagement tones includes at least: (i) a thought-leadership tone incorporating industry analysis, (ii) a founder-authority tone incorporating specific product metrics, and (iii) a casual-engagement tone for community building.
+
+### Prior Art Considerations
+- **Jasper AI / Copy.ai** — generate marketing copy but without strategic context injection or relevance scoring
+- **Hootsuite / Sprout Social** — schedule and monitor posts but don't generate IP-aware responses
+- **Crystal Knows** — personality-based communication but not strategic-context-based
+- **Key differentiator:** The closed-loop integration of a patent portfolio + business strategy as generative context is novel
 
 ---
 
