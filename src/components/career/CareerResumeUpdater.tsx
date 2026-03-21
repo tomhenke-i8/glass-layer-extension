@@ -4,51 +4,11 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { marked } from "marked";
-import JSZip from "jszip";
+import { parseResumeFile } from "@/lib/resume-parser";
 import {
   Upload, FileText, Loader2, Linkedin, MessageSquare,
   ArrowRight, ArrowLeft, Globe, ClipboardPaste, Send, Download, FileDown
 } from "lucide-react";
-
-/** Extract plain text from a .docx file (ZIP of XML) */
-async function extractTextFromDocx(file: File): Promise<string> {
-  const zip = await JSZip.loadAsync(file);
-  const docXml = zip.file("word/document.xml");
-  if (!docXml) throw new Error("Invalid .docx file");
-  const xml = await docXml.async("string");
-  // Strip XML tags to get plain text, preserve paragraph breaks
-  return xml
-    .replace(/<\/w:p[^>]*>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-/** Read text from any supported resume file */
-async function readResumeFile(file: File): Promise<string> {
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  if (!ext) throw new Error("Unsupported file type. Please upload a .docx or paste text.");
-
-  if (ext === "docx") {
-    return extractTextFromDocx(file);
-  }
-
-  if (ext === "doc" || ext === "pdf") {
-    throw new Error("This file type isn't directly readable here yet. Please upload a .docx or paste your resume text.");
-  }
-
-  const text = await file.text();
-  if (/\u0000/.test(text.slice(0, 2000))) {
-    throw new Error("This file appears to be binary. Please upload a .docx or paste your resume text.");
-  }
-
-  return text;
-}
 
 type Step = "upload" | "linkedin" | "refine";
 type LinkedInMode = "url" | "paste";
@@ -98,6 +58,7 @@ export default function CareerResumeUpdater() {
   const [chatInput, setChatInput] = useState("");
   const [isProcessing, setIsProcessing] = useState(false);
   const [isReading, setIsReading] = useState(false);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   // ── Step 1: Resume upload ──
   const handleFileChange = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -107,11 +68,14 @@ export default function CareerResumeUpdater() {
 
     setFileName(file.name);
     setIsReading(true);
+    setUploadError(null);
 
     try {
-      const text = await readResumeFile(file);
+      const text = await parseResumeFile(file);
       if (text.trim().length < 50) {
-        toast.error("Could not extract enough text from this file. Try a .docx file or paste your resume text.");
+        const errorMessage = "Could not extract enough text from this file. Try a .docx/.pdf file or paste your resume text.";
+        setUploadError(errorMessage);
+        toast.error(errorMessage);
         return;
       }
       setResumeText(text);
@@ -120,6 +84,7 @@ export default function CareerResumeUpdater() {
         ? err.message
         : "Could not read this file format. Try pasting your resume text instead.";
       console.error("File read error:", err);
+      setUploadError(errorMessage);
       toast.error(errorMessage);
     } finally {
       setIsReading(false);
@@ -319,13 +284,13 @@ export default function CareerResumeUpdater() {
                     <>
                       <Upload className="w-10 h-10 text-muted-foreground mb-3 group-hover:text-primary transition-colors" />
                       <span className="text-sm text-muted-foreground group-hover:text-foreground transition-colors">Drop resume here or click to browse</span>
-                      <span className="text-xs font-medium uppercase tracking-wider mt-2 text-muted-foreground">.txt, .md, or plain text files</span>
+                      <span className="text-xs font-medium uppercase tracking-wider mt-2 text-muted-foreground">.docx, .pdf, .txt, or .md</span>
                     </>
                   )}
                   <input
                     id="resume-updater-upload"
                     type="file"
-                    accept=".txt,.md,.text,.csv,.pdf,.doc,.docx"
+                    accept=".txt,.md,.text,.csv,.pdf,.docx"
                     onClick={(event) => {
                       event.currentTarget.value = "";
                     }}
@@ -334,6 +299,10 @@ export default function CareerResumeUpdater() {
                     disabled={isReading}
                   />
                 </label>
+
+                {uploadError && (
+                  <p className="px-4 pb-4 text-sm text-destructive">{uploadError}</p>
+                )}
               </div>
             ) : (
               <textarea

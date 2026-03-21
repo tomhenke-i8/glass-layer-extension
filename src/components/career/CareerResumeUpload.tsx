@@ -1,52 +1,13 @@
 import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Upload, FileText, Loader2 } from "lucide-react";
-import JSZip from "jszip";
 import { toast } from "sonner";
 import { reportError } from "@/lib/error-telemetry";
+import { parseResumeFile } from "@/lib/resume-parser";
 
 interface CareerResumeUploadProps {
   onTextExtracted: (text: string) => void;
   isAnalyzing: boolean;
-}
-
-/** Extract plain text from a .docx file */
-async function extractTextFromDocx(file: File): Promise<string> {
-  const zip = await JSZip.loadAsync(file);
-  const docXml = zip.file("word/document.xml");
-  if (!docXml) throw new Error("Invalid .docx file");
-  const xml = await docXml.async("string");
-  return xml
-    .replace(/<\/w:p[^>]*>/gi, "\n")
-    .replace(/<[^>]+>/g, "")
-    .replace(/&amp;/g, "&")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&quot;/g, '"')
-    .replace(/&apos;/g, "'")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
-}
-
-/** Read text from supported resume file formats */
-async function readResumeFile(file: File): Promise<string> {
-  const ext = file.name.split(".").pop()?.toLowerCase();
-  if (!ext) throw new Error("Unsupported file type. Please upload a .docx or paste text.");
-
-  if (ext === "docx") {
-    return extractTextFromDocx(file);
-  }
-
-  if (ext === "doc" || ext === "pdf") {
-    throw new Error("This file type isn't directly readable here yet. Please upload a .docx or paste your resume text.");
-  }
-
-  const text = await file.text();
-  if (/\u0000/.test(text.slice(0, 2000))) {
-    throw new Error("This file appears to be binary. Please upload a .docx or paste your resume text.");
-  }
-
-  return text;
 }
 
 const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUploadProps) => {
@@ -67,9 +28,9 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
       setIsReading(true);
 
       try {
-        const text = await readResumeFile(file);
+        const text = await parseResumeFile(file);
         if (text.trim().length < 50) {
-          const errorMessage = "Could not extract enough text from this file. Try a .docx file or paste your resume text.";
+          const errorMessage = "Could not extract enough text from this file. Try a .docx/.pdf file or paste your resume text.";
           setUploadError(errorMessage);
           toast.error(errorMessage);
           reportError({
@@ -164,7 +125,7 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
             <input
               id="career-resume-upload"
               type="file"
-              accept=".txt,.md,.text,.csv,.pdf,.doc,.docx"
+              accept=".txt,.md,.text,.csv,.pdf,.docx"
               onClick={(event) => {
                 event.currentTarget.value = "";
               }}
