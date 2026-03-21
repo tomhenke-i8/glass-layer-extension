@@ -49,6 +49,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [subscription, setSubscription] = useState<SubscriptionState>(defaultSub);
 
+  const mintSsoCookie = useCallback(async () => {
+    try {
+      await supabase.functions.invoke("sso-mint");
+    } catch (e) {
+      console.warn("SSO cookie mint failed:", e);
+    }
+  }, []);
+
   const refreshSubscription = useCallback(async () => {
     try {
       const { data, error } = await supabase.functions.invoke("check-subscription");
