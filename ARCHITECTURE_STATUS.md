@@ -72,6 +72,7 @@
 - ✅ 7 edge functions: `career-analyze-resume`, `career-chat`, `career-discovery-chat`, `career-find-recruiters`, `career-generate-roadmap`, `career-generate-why-me`, `career-interview-prep`
 - ✅ `/career` page — multi-step career flow
 - ✅ Resume upload resilience patch — same-file reselect now re-triggers processing, unsupported binary formats surface explicit guidance instead of silent no-op
+- ✅ Resume parser module — supports `.docx`, `.pdf`, and text files, and detects Google Drive shortcut files (`.gdoc`) with explicit “download as .docx/.pdf” guidance
 
 ### Wellness / Health Journey
 - ✅ 8 tables: `wellness_appointments`, `wellness_contacts`, `wellness_dose_logs`, `wellness_family_comments`, `wellness_family_updates`, `wellness_journal_entries`, `wellness_labs_uploads`, `wellness_medications`, `wellness_people`, `wellness_support_calendar`
