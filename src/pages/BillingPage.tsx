@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { VerifyEmailGate } from "@/components/VerifyEmailGate";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Check, Sparkles, Loader2, ExternalLink, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -71,6 +72,7 @@ export default function BillingPage() {
   }
 
   return (
+    <VerifyEmailGate featureLabel="Billing & Subscriptions" softGate={false}>
     <div className="space-y-8 p-6 max-w-5xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
@@ -224,5 +226,6 @@ export default function BillingPage() {
         </CardContent>
       </Card>
     </div>
+    </VerifyEmailGate>
   );
 }

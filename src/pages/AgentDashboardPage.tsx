@@ -1,4 +1,5 @@
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { VerifyEmailGate } from "@/components/VerifyEmailGate";
 import CreatorAuditTrigger from "@/components/agent/CreatorAuditTrigger";
 import BatchAuditRunner from "@/components/agent/BatchAuditRunner";
 import { useQuery } from "@tanstack/react-query";
@@ -101,6 +102,7 @@ export default function AgentDashboardPage() {
   }
 
   return (
+    <VerifyEmailGate featureLabel="Agent Operations" softGate={false}>
     <div className="container mx-auto p-4 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
@@ -306,5 +308,6 @@ export default function AgentDashboardPage() {
       {/* Batch Audit Runner */}
       <BatchAuditRunner />
     </div>
+    </VerifyEmailGate>
   );
 }

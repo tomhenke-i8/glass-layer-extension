@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { VerifyEmailGate } from "@/components/VerifyEmailGate";
 import CampaignTemplateLibrary from "@/components/campaigns/CampaignTemplateLibrary";
 import BatchReportGenerator from "@/components/campaigns/BatchReportGenerator";
 import CampaignAnalytics from "@/components/campaigns/CampaignAnalytics";
@@ -85,16 +86,19 @@ export default function CampaignsPage() {
 
   if (selectedCampaignId) {
     return (
+      <VerifyEmailGate featureLabel="Campaigns & Outreach" softGate={false}>
       <PersonaGate requiredPersona="professional" featureLabel="Campaigns & Outreach">
         <CampaignDetail 
           campaignId={selectedCampaignId} 
           onBack={() => setSelectedCampaignId(null)} 
         />
       </PersonaGate>
+      </VerifyEmailGate>
     );
   }
 
   return (
+    <VerifyEmailGate featureLabel="Campaigns & Outreach" softGate={false}>
     <PersonaGate requiredPersona="professional" featureLabel="Campaigns & Outreach">
     <div className="space-y-6">
       {/* Analytics Dashboard */}
@@ -267,5 +271,6 @@ export default function CampaignsPage() {
       )}
     </div>
     </PersonaGate>
+    </VerifyEmailGate>
   );
 }

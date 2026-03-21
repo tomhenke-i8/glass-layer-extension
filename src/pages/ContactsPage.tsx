@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { VerifyEmailGate } from "@/components/VerifyEmailGate";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
@@ -148,6 +149,7 @@ export default function ContactsPage() {
   const selected = contacts.find((c: any) => c.id === selectedContact);
 
   return (
+    <VerifyEmailGate featureLabel="Contacts & CRM" softGate={false}>
     <PersonaGate requiredPersona="professional" featureLabel="Contacts & CRM">
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -364,6 +366,7 @@ export default function ContactsPage() {
       </Tabs>
     </div>
     </PersonaGate>
+    </VerifyEmailGate>
   );
 }
 
