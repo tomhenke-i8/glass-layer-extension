@@ -5283,6 +5283,220 @@
     }
   });
 
+  // ===== Social Click-to-Capture System =====
+  // On social platforms, hovering over posts shows a subtle "📝" capture button.
+  // Clicking it captures the post text and opens the Glass AI Reply Mode panel.
+  // Also handles right-click → "Reply with Glass AI" context menu.
+
+  const POST_SELECTORS = {
+    "x.com":        'article[data-testid="tweet"], div[data-testid="cellInnerDiv"] article',
+    "twitter.com":  'article[data-testid="tweet"], div[data-testid="cellInnerDiv"] article',
+    "linkedin.com": '.feed-shared-update-v2, .feed-shared-update-v2__description-wrapper, .occludable-update',
+    "reddit.com":   '.Post, [data-testid="post-container"], .thing.link, shreddit-post',
+    "facebook.com": '[role="article"], .x1yztbdb',
+    "youtube.com":  'ytd-comment-renderer, ytd-compact-video-renderer',
+    "threads.net":  '[data-pressable-container="true"]',
+  };
+
+  let captureBtn = null;
+  let captureTarget = null;
+  let captureDebounce = null;
+
+  function extractPostContent(postEl, social) {
+    let postText = "";
+    let authorName = "";
+
+    if (social.domain === "x.com" || social.domain === "twitter.com") {
+      const tweetText = postEl.querySelector('[data-testid="tweetText"]');
+      if (tweetText) postText = tweetText.textContent?.trim().slice(0, 500) || "";
+      const nameEl = postEl.querySelector('[data-testid="User-Name"]');
+      if (nameEl) authorName = nameEl.textContent?.trim().split("\n")[0] || "";
+    }
+
+    if (social.domain === "linkedin.com") {
+      const pText = postEl.querySelector('.feed-shared-text, .break-words, .feed-shared-inline-show-more-text');
+      if (pText) postText = pText.textContent?.trim().slice(0, 500) || "";
+      const nameEl = postEl.querySelector('.feed-shared-actor__name, .update-components-actor__name');
+      if (nameEl) authorName = nameEl.textContent?.trim() || "";
+    }
+
+    if (social.domain === "reddit.com") {
+      const body = postEl.querySelector('[data-testid="comment-body"], .md, .RichTextJSON-root, [slot="text-body"]');
+      if (body) postText = body.textContent?.trim().slice(0, 500) || "";
+      const title = postEl.querySelector('[data-testid="post-title"], h3, [slot="title"]');
+      if (title && !postText) postText = title.textContent?.trim().slice(0, 500) || "";
+    }
+
+    if (social.domain === "youtube.com") {
+      const contentEl = postEl.querySelector('#content-text');
+      if (contentEl) postText = contentEl.textContent?.trim().slice(0, 500) || "";
+    }
+
+    if (social.domain === "facebook.com") {
+      const textEl = postEl.querySelector('[data-ad-comet-preview="message"], [dir="auto"]');
+      if (textEl) postText = textEl.textContent?.trim().slice(0, 500) || "";
+    }
+
+    if (social.domain === "threads.net") {
+      const textEl = postEl.querySelector('[data-text="true"], span[dir="auto"]');
+      if (textEl) postText = textEl.textContent?.trim().slice(0, 500) || "";
+    }
+
+    return { postText, authorName };
+  }
+
+  function openReplyModeWithPost(postText, authorName, social) {
+    activeSocialContext = {
+      postText: postText || "(Post content not detected — describe what you're replying to)",
+      authorName: authorName,
+      platform: social.domain,
+      composeType: "reply",
+    };
+
+    // Close existing panel to reset to Reply Mode
+    if (chatPanel) {
+      closePanel(chatPanel);
+      chatPanel = null;
+    }
+
+    createChatPanel({ selectedText: postText });
+  }
+
+  function showCaptureButton(postEl, social) {
+    removeCaptureButton();
+    const rect = postEl.getBoundingClientRect();
+    if (rect.width === 0 || rect.height === 0) return;
+
+    const root = ensureShadowHost();
+    captureBtn = document.createElement("button");
+    captureBtn.style.cssText = `
+      position: fixed;
+      top: ${rect.top + 8}px;
+      right: ${window.innerWidth - rect.right + 8}px;
+      z-index: 2147483646;
+      width: 32px; height: 32px; border-radius: 8px;
+      background: linear-gradient(135deg, ${ACCENT}, #6366f1);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff; font-size: 16px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      pointer-events: auto; opacity: 0.85;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+      transition: opacity 0.15s, transform 0.15s;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      animation: uc-msg-in 0.15s ease-out;
+    `;
+    captureBtn.innerHTML = "📝";
+    captureBtn.title = "Reply with Glass AI";
+    captureBtn.addEventListener("mouseenter", () => {
+      captureBtn.style.opacity = "1";
+      captureBtn.style.transform = "scale(1.1)";
+    });
+    captureBtn.addEventListener("mouseleave", () => {
+      captureBtn.style.opacity = "0.85";
+      captureBtn.style.transform = "scale(1)";
+    });
+    captureBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      const { postText, authorName } = extractPostContent(postEl, social);
+      openReplyModeWithPost(postText, authorName, social);
+      removeCaptureButton();
+    });
+
+    captureTarget = postEl;
+    root.appendChild(captureBtn);
+  }
+
+  function removeCaptureButton() {
+    if (captureBtn) { captureBtn.remove(); captureBtn = null; }
+    captureTarget = null;
+  }
+
+  function setupSocialClickCapture() {
+    const social = detectSocialPlatform();
+    if (!social) return;
+
+    const postSelector = POST_SELECTORS[social.domain];
+    if (!postSelector) return;
+
+    // Show capture button on hover over posts
+    document.addEventListener("mouseover", (e) => {
+      if (e.target.closest?.("#glassai-shadow-host")) return;
+      if (shadowHost?.contains(e.target)) return;
+
+      const post = e.target.closest?.(postSelector);
+      if (!post) {
+        // Only remove if mouse isn't over the capture button itself
+        if (captureBtn && !captureBtn.contains(e.target)) {
+          clearTimeout(captureDebounce);
+          captureDebounce = setTimeout(removeCaptureButton, 300);
+        }
+        return;
+      }
+
+      if (post === captureTarget) return; // already showing for this post
+      clearTimeout(captureDebounce);
+      captureDebounce = setTimeout(() => showCaptureButton(post, social), 200);
+    }, { passive: true });
+
+    // Keep capture button visible when hovering over it
+    document.addEventListener("mouseout", (e) => {
+      if (!captureBtn) return;
+      const relatedTarget = e.relatedTarget;
+      if (relatedTarget && (captureBtn.contains(relatedTarget) || (captureTarget && captureTarget.contains(relatedTarget)))) return;
+      clearTimeout(captureDebounce);
+      captureDebounce = setTimeout(removeCaptureButton, 400);
+    }, { passive: true });
+  }
+
+  // Handle context menu "Reply with Glass AI"
+  chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
+    if (msg.type === "SOCIAL_CAPTURE_CONTEXT_MENU") {
+      const social = detectSocialPlatform();
+      if (!social) { sendResponse({ ok: false }); return; }
+
+      // Try to find the post nearest to the right-click location
+      // Use selection text if available, otherwise try to detect from DOM
+      let postText = msg.selectedText || "";
+      let authorName = "";
+
+      if (!postText) {
+        // Try to find the most recently hovered post
+        const postSelector = POST_SELECTORS[social.domain];
+        if (postSelector) {
+          // Use document.elementsFromPoint or find focused/active post
+          const hoveredPosts = document.querySelectorAll(postSelector + ":hover");
+          if (hoveredPosts.length > 0) {
+            const result = extractPostContent(hoveredPosts[hoveredPosts.length - 1], social);
+            postText = result.postText;
+            authorName = result.authorName;
+          } else {
+            // Fallback: find post in active viewport center
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2;
+            const els = document.elementsFromPoint(centerX, centerY);
+            for (const el of els) {
+              const post = el.closest?.(postSelector);
+              if (post) {
+                const result = extractPostContent(post, social);
+                postText = result.postText;
+                authorName = result.authorName;
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      openReplyModeWithPost(postText, authorName, social);
+      sendResponse({ ok: true });
+      return true;
+    }
+  });
+
+  // Start click-to-capture after delay
+  setTimeout(setupSocialClickCapture, 3000);
+
   // ===== Social Compose Auto-Detection =====
   // When user clicks a reply/compose box on social media, Glass AI opens in Reply Mode
   // with the original post pulled in as context + intent chips. Complete isolation:
