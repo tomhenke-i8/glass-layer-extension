@@ -356,6 +356,7 @@ export default function SocialCopilotPage() {
           </Card>
         </TabsContent>
 
+        <TabsContent value="schedule">
           <SocialScheduleQueue />
         </TabsContent>
 
