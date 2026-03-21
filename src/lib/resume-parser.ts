@@ -1,5 +1,5 @@
 import JSZip from "jszip";
-import { getDocument } from "pdfjs-dist";
+import { getDocument, GlobalWorkerOptions } from "pdfjs-dist";
 
 const TEXT_EXTENSIONS = new Set(["txt", "text", "md", "csv", "rtf"]);
 const GOOGLE_SHORTCUT_EXTENSIONS = new Set(["gdoc", "gsheet", "gslides", "gdraw", "gsite"]);
@@ -28,12 +28,13 @@ async function extractTextFromDocx(file: File): Promise<string> {
 }
 
 async function extractTextFromPdf(file: File): Promise<string> {
+  GlobalWorkerOptions.workerSrc = new URL(
+    "pdfjs-dist/build/pdf.worker.min.mjs",
+    import.meta.url,
+  ).toString();
+
   const fileBytes = new Uint8Array(await file.arrayBuffer());
-  const pdf = await getDocument({
-    data: fileBytes,
-    disableWorker: true,
-    useSystemFonts: true,
-  }).promise;
+  const pdf = await getDocument({ data: fileBytes, useSystemFonts: true }).promise;
 
   const pages: string[] = [];
 
