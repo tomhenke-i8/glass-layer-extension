@@ -3449,6 +3449,66 @@ export type Database = {
         }
         Relationships: []
       }
+      social_reply_analytics: {
+        Row: {
+          clicked_profile: boolean | null
+          comments: number | null
+          context_name: string | null
+          created_at: string
+          id: string
+          impressions: number | null
+          likes: number | null
+          notes: string | null
+          original_post_text: string | null
+          platform: string
+          post_url: string | null
+          posted_at: string | null
+          reply_text: string
+          reposts: number | null
+          tone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          clicked_profile?: boolean | null
+          comments?: number | null
+          context_name?: string | null
+          created_at?: string
+          id?: string
+          impressions?: number | null
+          likes?: number | null
+          notes?: string | null
+          original_post_text?: string | null
+          platform?: string
+          post_url?: string | null
+          posted_at?: string | null
+          reply_text: string
+          reposts?: number | null
+          tone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clicked_profile?: boolean | null
+          comments?: number | null
+          context_name?: string | null
+          created_at?: string
+          id?: string
+          impressions?: number | null
+          likes?: number | null
+          notes?: string | null
+          original_post_text?: string | null
+          platform?: string
+          post_url?: string | null
+          posted_at?: string | null
+          reply_text?: string
+          reposts?: number | null
+          tone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       strategy_contexts: {
         Row: {
           context_text: string
