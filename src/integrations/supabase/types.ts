@@ -3245,6 +3245,83 @@ export type Database = {
         }
         Relationships: []
       }
+      shadow_contacts: {
+        Row: {
+          company: string | null
+          confidence_score: number | null
+          created_at: string
+          display_name: string | null
+          email: string
+          first_name: string | null
+          id: string
+          interaction_count: number
+          last_name: string | null
+          last_seen_at: string | null
+          merge_group_id: string | null
+          metadata: Json | null
+          phone: string | null
+          promoted_at: string | null
+          promoted_contact_id: string | null
+          source_account: string
+          source_type: string
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          company?: string | null
+          confidence_score?: number | null
+          created_at?: string
+          display_name?: string | null
+          email: string
+          first_name?: string | null
+          id?: string
+          interaction_count?: number
+          last_name?: string | null
+          last_seen_at?: string | null
+          merge_group_id?: string | null
+          metadata?: Json | null
+          phone?: string | null
+          promoted_at?: string | null
+          promoted_contact_id?: string | null
+          source_account?: string
+          source_type?: string
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          company?: string | null
+          confidence_score?: number | null
+          created_at?: string
+          display_name?: string | null
+          email?: string
+          first_name?: string | null
+          id?: string
+          interaction_count?: number
+          last_name?: string | null
+          last_seen_at?: string | null
+          merge_group_id?: string | null
+          metadata?: Json | null
+          phone?: string | null
+          promoted_at?: string | null
+          promoted_contact_id?: string | null
+          source_account?: string
+          source_type?: string
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "shadow_contacts_promoted_contact_id_fkey"
+            columns: ["promoted_contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       shared_memory: {
         Row: {
           created_at: string

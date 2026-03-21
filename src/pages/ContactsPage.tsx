@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
-import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Trash2, UserPlus, FileSpreadsheet } from "lucide-react";
+import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Trash2, UserPlus, FileSpreadsheet, Layers } from "lucide-react";
 import { format } from "date-fns";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { PersonaGate } from "@/components/PersonaGate";
@@ -21,6 +21,7 @@ import NextBestActionWidget from "@/components/crm/NextBestActionWidget";
 import SmartTagsWidget from "@/components/crm/SmartTagsWidget";
 import CsvImportDialog from "@/components/crm/CsvImportDialog";
 import CampaignStagingView from "@/components/crm/CampaignStagingView";
+import ShadowPoolView from "@/components/crm/ShadowPoolView";
 
 const SOURCE_LABELS: Record<string, string> = {
   manual: "Manual",
@@ -30,6 +31,11 @@ const SOURCE_LABELS: Record<string, string> = {
   linkedin: "LinkedIn",
   agent_run: "Agent",
   outreach_agent: "Outreach Agent",
+};
+
+const getSourceLabel = (source: string) => {
+  if (source?.startsWith("shadow:")) return `Shadow: ${source.replace("shadow:", "")}`;
+  return SOURCE_LABELS[source] || source;
 };
 
 export default function ContactsPage() {
@@ -167,8 +173,11 @@ export default function ContactsPage() {
           <TabsTrigger value="companies">
             <Building2 className="h-4 w-4 mr-1" /> Companies ({companies.length})
           </TabsTrigger>
+          <TabsTrigger value="shadow">
+            <Layers className="h-4 w-4 mr-1" /> Shadow Pool
+          </TabsTrigger>
           <TabsTrigger value="staging">
-            <UserPlus className="h-4 w-4 mr-1" /> Staging
+            <UserPlus className="h-4 w-4 mr-1" /> Campaign Staging
           </TabsTrigger>
         </TabsList>
 
@@ -220,7 +229,7 @@ export default function ContactsPage() {
                         {c.tags?.slice(0, 2).map((t: string) => (
                           <Badge key={t} variant="secondary" className="text-xs">{t}</Badge>
                         ))}
-                        <Badge variant="outline" className="text-xs">{SOURCE_LABELS[c.source] || c.source}</Badge>
+                        <Badge variant="outline" className="text-xs">{getSourceLabel(c.source)}</Badge>
                       </div>
                     </CardContent>
                   </Card>
@@ -359,7 +368,12 @@ export default function ContactsPage() {
           )}
         </TabsContent>
 
-        {/* STAGING TAB */}
+        {/* SHADOW POOL TAB */}
+        <TabsContent value="shadow" className="space-y-4">
+          <ShadowPoolView />
+        </TabsContent>
+
+        {/* CAMPAIGN STAGING TAB */}
         <TabsContent value="staging" className="space-y-4">
           <CampaignStagingView />
         </TabsContent>
