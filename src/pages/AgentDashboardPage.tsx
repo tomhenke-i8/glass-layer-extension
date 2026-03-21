@@ -102,6 +102,7 @@ export default function AgentDashboardPage() {
   }
 
   return (
+    <VerifyEmailGate featureLabel="Agent Operations" softGate={false}>
     <div className="container mx-auto p-4 space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
