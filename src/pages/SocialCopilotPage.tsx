@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,11 +9,16 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen } from "lucide-react";
+import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
 import StrategyContextManager, { type StrategyContext } from "@/components/social/StrategyContextManager";
+import PersonaQuickSwitch from "@/components/social/PersonaQuickSwitch";
+import EngagementAnalytics from "@/components/social/EngagementAnalytics";
+import ScribeToSocialBridge from "@/components/social/ScribeToSocialBridge";
+import AutoContextDetector from "@/components/social/AutoContextDetector";
+import MultiPlatformSelect from "@/components/social/MultiPlatformSelect";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
@@ -53,8 +58,8 @@ export default function SocialCopilotPage() {
 
   // Strategic reply state
   const [strategicPostText, setStrategicPostText] = useState("");
-  const [strategicPlatform, setStrategicPlatform] = useState("x");
-  const [strategicResult, setStrategicResult] = useState<StrategicResult | null>(null);
+  const [strategicPlatforms, setStrategicPlatforms] = useState<string[]>(["x"]);
+  const [strategicResults, setStrategicResults] = useState<Record<string, StrategicResult>>({});
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedContext, setSelectedContext] = useState<StrategyContext | null>(null);
 
@@ -62,6 +67,23 @@ export default function SocialCopilotPage() {
   const [kbTitle, setKbTitle] = useState("");
   const [kbContent, setKbContent] = useState("");
   const [kbType, setKbType] = useState("document");
+
+  // Load strategy contexts for persona quick-switch & auto-context
+  const { data: strategyContexts = [] } = useQuery({
+    queryKey: ["strategy_contexts", user?.id],
+    queryFn: async () => {
+      if (!user) return [];
+      const { data, error } = await supabase
+        .from("strategy_contexts")
+        .select("*")
+        .eq("user_id", user.id)
+        .order("is_default", { ascending: false })
+        .order("updated_at", { ascending: false });
+      if (error) throw error;
+      return data as StrategyContext[];
+    },
+    enabled: !!user,
+  });
 
   const { data: knowledgeBase = [] } = useQuery({
     queryKey: ["social_knowledge_base", user?.id],
@@ -153,19 +175,24 @@ export default function SocialCopilotPage() {
       return;
     }
     setIsAnalyzing(true);
-    setStrategicResult(null);
+    setStrategicResults({});
     try {
-      const { data, error } = await supabase.functions.invoke("strategic-reply", {
-        body: {
-          post_text: strategicPostText,
-          platform: strategicPlatform,
-          custom_context: selectedContext?.context_text || undefined,
-          context_name: selectedContext?.name || undefined,
-        },
-      });
-      if (error) throw error;
-      if (data?.error) throw new Error(data.error);
-      setStrategicResult(data as StrategicResult);
+      // Generate replies for each selected platform
+      const results: Record<string, StrategicResult> = {};
+      for (const plat of strategicPlatforms) {
+        const { data, error } = await supabase.functions.invoke("strategic-reply", {
+          body: {
+            post_text: strategicPostText,
+            platform: plat,
+            custom_context: selectedContext?.context_text || undefined,
+            context_name: selectedContext?.name || undefined,
+          },
+        });
+        if (error) throw error;
+        if (data?.error) throw new Error(data.error);
+        results[plat] = data as StrategicResult;
+      }
+      setStrategicResults(results);
     } catch (err: any) {
       toast({ title: "Analysis failed", description: err.message, variant: "destructive" });
     } finally {
@@ -176,6 +203,18 @@ export default function SocialCopilotPage() {
   const handleCopyReply = (text: string) => {
     navigator.clipboard.writeText(text);
     toast({ title: "Copied!", description: "Reply copied to clipboard." });
+  };
+
+  const handleScribeCapture = (text: string, url?: string) => {
+    setStrategicPostText(text);
+    if (url) {
+      // Auto-detect platform from URL
+      if (url.includes("x.com") || url.includes("twitter.com")) setStrategicPlatforms(["x"]);
+      else if (url.includes("linkedin.com")) setStrategicPlatforms(["linkedin"]);
+      else if (url.includes("reddit.com")) setStrategicPlatforms(["reddit"]);
+      else if (url.includes("youtube.com")) setStrategicPlatforms(["youtube"]);
+    }
+    toast({ title: "Capture loaded", description: "Post text loaded into Strategic Reply." });
   };
 
   const getRelevanceColor = (score: number) => {
@@ -194,6 +233,7 @@ export default function SocialCopilotPage() {
   };
 
   const selectedPlatform = PLATFORMS.find(p => p.id === platform);
+  const resultPlatforms = Object.keys(strategicResults);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 p-4 md:p-6">
@@ -207,7 +247,7 @@ export default function SocialCopilotPage() {
         </p>
       </div>
 
-      {knowledgeBase.length === 0 && (
+      {knowledgeBase.length === 0 && strategyContexts.length === 0 && (
         <Card className="border-primary/30 bg-primary/5">
           <CardContent className="p-4 flex items-start gap-3">
             <BookOpen className="h-5 w-5 text-primary mt-0.5 shrink-0" />
@@ -232,13 +272,28 @@ export default function SocialCopilotPage() {
             <FolderOpen className="h-3.5 w-3.5" />
             Contexts
           </TabsTrigger>
+          <TabsTrigger value="scribe" className="gap-1.5">
+            <Brain className="h-3.5 w-3.5" />
+            Scribe Feed
+          </TabsTrigger>
+          <TabsTrigger value="analytics" className="gap-1.5">
+            <BarChart3 className="h-3.5 w-3.5" />
+            Analytics
+          </TabsTrigger>
           <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
-          <TabsTrigger value="knowledge">Knowledge Base ({knowledgeBase.length})</TabsTrigger>
+          <TabsTrigger value="knowledge">Knowledge ({knowledgeBase.length})</TabsTrigger>
           <TabsTrigger value="history">History ({draftHistory.length})</TabsTrigger>
         </TabsList>
 
         {/* ===== STRATEGIC REPLY TAB ===== */}
         <TabsContent value="strategic" className="space-y-4">
+          {/* Persona Quick Switch */}
+          <PersonaQuickSwitch
+            contexts={strategyContexts}
+            selectedContextId={selectedContext?.id}
+            onSelectContext={setSelectedContext}
+          />
+
           <Card className="border-primary/20">
             <CardHeader className="pb-3">
               <CardTitle className="text-base flex items-center gap-2">
@@ -246,27 +301,15 @@ export default function SocialCopilotPage() {
                 Paste a Post — Get Strategic Replies
               </CardTitle>
               <CardDescription>
-                Paste any social post. The system scores its relevance to your strategy, then generates 3 reply options in different tones — grounded in your product, patents, and positioning.
+                Paste any social post. The system scores its relevance to your strategy, then generates reply options in different tones — grounded in your product, patents, and positioning.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex flex-wrap gap-2">
-                {PLATFORMS.slice(0, 4).map(p => (
-                  <button
-                    key={p.id}
-                    onClick={() => setStrategicPlatform(p.id)}
-                    className={cn(
-                      "px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
-                      strategicPlatform === p.id
-                        ? "bg-primary/15 border-primary/40 text-primary"
-                        : "bg-secondary/40 border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                    )}
-                  >
-                    <span className="mr-1.5">{p.icon}</span>
-                    {p.label}
-                  </button>
-                ))}
-              </div>
+              {/* Multi-platform selector */}
+              <MultiPlatformSelect
+                selected={strategicPlatforms}
+                onChange={setStrategicPlatforms}
+              />
 
               {/* Context selector */}
               <StrategyContextManager
@@ -283,6 +326,14 @@ export default function SocialCopilotPage() {
                 className="text-sm resize-none"
               />
 
+              {/* Auto-context detection */}
+              <AutoContextDetector
+                postText={strategicPostText}
+                contexts={strategyContexts}
+                currentContextId={selectedContext?.id}
+                onSuggestContext={setSelectedContext}
+              />
+
               <Button
                 onClick={handleStrategicReply}
                 disabled={isAnalyzing || !strategicPostText.trim()}
@@ -290,49 +341,105 @@ export default function SocialCopilotPage() {
                 size="lg"
               >
                 {isAnalyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
-                {isAnalyzing ? "Analyzing & Generating Replies..." : "Analyze & Generate Strategic Replies"}
+                {isAnalyzing
+                  ? `Analyzing${strategicPlatforms.length > 1 ? ` for ${strategicPlatforms.length} platforms` : ""}...`
+                  : `Analyze & Generate${strategicPlatforms.length > 1 ? ` (${strategicPlatforms.length} platforms)` : ""}`
+                }
               </Button>
             </CardContent>
           </Card>
 
-          {strategicResult && (
-            <div className="space-y-4">
-              <Card className={cn("border", getRelevanceColor(strategicResult.relevance_score))}>
-                <CardContent className="p-4 flex items-start gap-4">
-                  <div className={cn(
-                    "text-2xl font-bold w-12 h-12 rounded-xl flex items-center justify-center border shrink-0",
-                    getRelevanceColor(strategicResult.relevance_score)
-                  )}>
-                    {strategicResult.relevance_score}
+          {/* Results — grouped by platform when multi-platform */}
+          {resultPlatforms.length > 0 && resultPlatforms.map(platId => {
+            const result = strategicResults[platId];
+            const platInfo = PLATFORMS.find(p => p.id === platId);
+            return (
+              <div key={platId} className="space-y-4">
+                {resultPlatforms.length > 1 && (
+                  <div className="flex items-center gap-2 pt-2">
+                    <span className="text-lg font-bold">{platInfo?.icon}</span>
+                    <span className="text-sm font-semibold text-foreground">{platInfo?.label}</span>
                   </div>
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Relevance Score</p>
-                    <p className="text-sm text-muted-foreground mt-0.5">{strategicResult.relevance_reason}</p>
-                  </div>
-                </CardContent>
-              </Card>
+                )}
 
-              {strategicResult.replies?.map((reply, i) => (
-                <Card key={i} className="border-border/60 hover:border-primary/30 transition-colors">
-                  <CardContent className="p-4 space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Badge variant="outline" className="text-xs">{getToneLabel(reply.tone)}</Badge>
-                      <Button variant="outline" size="sm" onClick={() => handleCopyReply(reply.text)} className="gap-1.5 h-7">
-                        <Copy className="h-3 w-3" />
-                        Copy
-                      </Button>
+                <Card className={cn("border", getRelevanceColor(result.relevance_score))}>
+                  <CardContent className="p-4 flex items-start gap-4">
+                    <div className={cn(
+                      "text-2xl font-bold w-12 h-12 rounded-xl flex items-center justify-center border shrink-0",
+                      getRelevanceColor(result.relevance_score)
+                    )}>
+                      {result.relevance_score}
                     </div>
-                    <div className="bg-secondary/40 rounded-lg p-3 text-sm leading-relaxed whitespace-pre-wrap">
-                      {reply.text}
+                    <div>
+                      <p className="text-sm font-medium text-foreground">Relevance Score</p>
+                      <p className="text-sm text-muted-foreground mt-0.5">{result.relevance_reason}</p>
                     </div>
-                    {reply.strategy_note && (
-                      <p className="text-[11px] text-muted-foreground italic">💡 {reply.strategy_note}</p>
-                    )}
                   </CardContent>
                 </Card>
-              ))}
-            </div>
-          )}
+
+                {result.replies?.map((reply, i) => (
+                  <Card key={i} className="border-border/60 hover:border-primary/30 transition-colors">
+                    <CardContent className="p-4 space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="text-xs">{getToneLabel(reply.tone)}</Badge>
+                          {resultPlatforms.length > 1 && (
+                            <Badge variant="secondary" className="text-[10px]">{platInfo?.icon} {platInfo?.label}</Badge>
+                          )}
+                        </div>
+                        <Button variant="outline" size="sm" onClick={() => handleCopyReply(reply.text)} className="gap-1.5 h-7">
+                          <Copy className="h-3 w-3" />
+                          Copy
+                        </Button>
+                      </div>
+                      <div className="bg-secondary/40 rounded-lg p-3 text-sm leading-relaxed whitespace-pre-wrap">
+                        {reply.text}
+                      </div>
+                      {reply.strategy_note && (
+                        <p className="text-[11px] text-muted-foreground italic">💡 {reply.strategy_note}</p>
+                      )}
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            );
+          })}
+        </TabsContent>
+
+        {/* ===== SCRIBE FEED TAB ===== */}
+        <TabsContent value="scribe" className="space-y-4">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Brain className="h-4 w-4 text-primary" />
+                Scribe-to-Social Bridge
+              </CardTitle>
+              <CardDescription>
+                Posts and content captured by the Glass Layer during browsing, surfaced as reply opportunities. Click "Reply" to load any capture into the Strategic Reply composer.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <ScribeToSocialBridge onUseCapture={handleScribeCapture} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* ===== ANALYTICS TAB ===== */}
+        <TabsContent value="analytics" className="space-y-4">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <BarChart3 className="h-4 w-4 text-primary" />
+                Engagement Analytics
+              </CardTitle>
+              <CardDescription>
+                Track which replies drove engagement. Log your posted replies with their metrics to discover which tones and contexts perform best.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <EngagementAnalytics />
+            </CardContent>
+          </Card>
         </TabsContent>
 
         {/* ===== CONTEXTS TAB ===== */}
