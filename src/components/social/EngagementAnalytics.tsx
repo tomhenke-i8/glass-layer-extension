@@ -70,8 +70,8 @@ export default function EngagementAnalytics() {
           const t = a.tone || "unknown";
           acc[t] = (acc[t] || 0) + (a.likes || 0) + (a.comments || 0) + (a.reposts || 0);
           return acc;
-        }, {})
-      ).sort((a, b) => b[1] - a[1])[0]?.[0] || "—"
+        }, {} as Record<string, number>)
+      ).sort((a, b) => (b[1] as number) - (a[1] as number))[0]?.[0] || "—"
     : "—";
 
   return (
