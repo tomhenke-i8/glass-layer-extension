@@ -245,6 +245,8 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         </div>
       </motion.div>
 
+      <ContextualNudge surface="dashboard" trigger="milestone" condition={hasData} />
+
       {/* KPI Strip */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
