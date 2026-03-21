@@ -168,8 +168,10 @@
 | Parent Provisional | 1–52 (52 claims) | 🟢 Filed |
 | CIP (prior) | 53–76 (24 claims) | 🟢 In CIP |
 | CIP (new March 21) | 77–95 (19 claims) | 🟢 In Expanded CIP |
-| **TOTAL FILED** | **95 claims** | |
-| Pending candidates | ~4 items | 🟡 June 2026 review |
+| CIP (Claims 96–110) | 96–110 (15 claims) | 🟢 In Expanded CIP |
+| **TOTAL FILED** | **110 claims** | |
+| Agent Marketplace cluster | 111–118 (8 claims) | 🟡 Candidate — June 2026 filing |
+| Other pending candidates | ~5 items | 🟡 June 2026 review |
 
 ---
 
