@@ -366,6 +366,7 @@ export default function ContactsPage() {
       </Tabs>
     </div>
     </PersonaGate>
+    </VerifyEmailGate>
   );
 }
 
