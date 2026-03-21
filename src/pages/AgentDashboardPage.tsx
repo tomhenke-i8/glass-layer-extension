@@ -1,4 +1,5 @@
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { VerifyEmailGate } from "@/components/VerifyEmailGate";
 import CreatorAuditTrigger from "@/components/agent/CreatorAuditTrigger";
 import BatchAuditRunner from "@/components/agent/BatchAuditRunner";
 import { useQuery } from "@tanstack/react-query";
