@@ -130,21 +130,34 @@
 | 13.2 | **Agent-Driven Artifact Distribution under Trust Framework** | 🟢 Filed | CIP Claim 94. |
 | 13.3 | **Longitudinal Intelligence from Artifact History** | 🟢 Filed | CIP Claim 95. |
 
-## Cluster 14: Not Yet Filed (Pending Research)
+## Cluster 14: Agent Marketplace & Trust-Scored Discovery (Candidate — Claims 111–118) [NEW]
 
 | # | Invention | Status | Notes |
 |---|-----------|--------|-------|
-| 14.1 | **Voice-AI Conversational Coaching** | 🟡 Candidate | ElevenLabs integration. Potential Claims 96–98. Needs development maturity. |
-| 14.2 | **Engagement Streak Gamification** | 🔴 Prior Art | Patentability: 5/10. Gamification widely prior-arted (Duolingo, etc.). |
-| 14.3 | **QA Capture & Screenshot Annotation Pipeline** | ⚪ Needs Research | May file as dependent of Cluster 12. |
-| 14.4 | **Proactive Intent Prediction** | 🟡 Candidate | predict-intents edge function. Needs implementation maturity. |
-| 14.5 | **Consumer Task Library with Proactive Suggestions** | ⚪ Needs Research | Google/Apple prior art risk. |
+| 14.1 | **Consent-Gated Agent Workflow Publishing Pipeline** | 🟡 Candidate | User packages multi-step agent workflow with per-step consent flags, sets pricing/category, and lists for discovery. Distinct from app-store model: each published agent carries its trust-framework lineage. Patentability: 8/10. No direct prior art found. |
+| 14.2 | **Trust-Scored Agent Discovery & Ranking** | 🟡 Candidate | Marketplace ranking based on verified autonomous execution history (success rate, error rate, consent compliance) under progressive trust framework — not reviews/downloads. ScoutScore/ADRS cover agent-to-agent trust (x402 protocol) but NOT human-curated marketplace ranking tied to consent-gated execution data. US12235933B2 covers trust formation for oversight cost reduction, not marketplace ranking. Patentability: 8.5/10. Strongest novel claim in this cluster. |
+| 14.3 | **Demand-Signal-Driven Creator Guidance** | 🟡 Candidate | Aggregating user search queries ("trending questions") to surface unmet demand, with automatic promotion pathway from popular query → task template → publishable agent. Closes the supply-demand loop. Prior art exists for query suggestion (US10635717B2, US10795885B2) but NOT for marketplace creator guidance tied to agent task ontology. Patentability: 7/10. |
+| 14.4 | **Agent Workflow Remixing with Attribution Chain** | 🟡 Candidate | Forking a published agent workflow, modifying steps, and republishing with immutable attribution chain tracking original creator lineage. Extends Claim 84f (micro-site remix chain) to agent workflows. No prior art found for agent-specific remix with attribution. Patentability: 7.5/10. |
+| 14.5 | **Persona-Gated Marketplace Visibility** | 🟡 Candidate | Different user personas (personal/professional/agency) see different marketplace categories and agent listings — dynamic catalog filtering based on user context, not just search. Extends Claim 87 (persona-gated task visibility) to marketplace. Patentability: 6.5/10 (weaker — builds on existing claim). |
+| 14.6 | **Subscription-Gated Agent Publishing** | 🟡 Candidate | Publishing rights tiered by subscription level — free users can install/use, paid users can publish, agency users can white-label. Creates economic moat around marketplace supply side. Patentability: 6/10 (business method, weaker). |
+| 14.7 | **Cross-Trust-Level Agent Installation** | 🟡 Candidate | When a user installs a marketplace agent, the agent inherits the installer's trust level (not the creator's), requiring re-earning trust for autonomous actions. Prevents trust escalation via marketplace. Patentability: 8/10. Novel security model. |
+| 14.8 | **Popular Query to Agent Promotion Pipeline** | 🟡 Candidate | Automated pipeline: trending user query → promoted to task template → creator builds agent → listed in marketplace. Closes the full demand-to-supply loop with tracking at each stage. Patentability: 7.5/10. |
 
-## Cluster 15: Not Patentable (Prior Art Found)
+## Cluster 15: Not Yet Filed (Pending Research)
 
 | # | Invention | Status | Notes |
 |---|-----------|--------|-------|
-| 15.1 | In-app feedback deduplication | 🔴 Prior Art | Significant prior art found. |
+| 15.1 | **Voice-AI Conversational Coaching** | 🟡 Candidate | ElevenLabs integration. Potential Claims 119–121. Needs development maturity. |
+| 15.2 | **Engagement Streak Gamification** | 🔴 Prior Art | Patentability: 5/10. Gamification widely prior-arted (Duolingo, etc.). |
+| 15.3 | **QA Capture & Screenshot Annotation Pipeline** | ⚪ Needs Research | May file as dependent of Cluster 12. |
+| 15.4 | **Proactive Intent Prediction** | 🟡 Candidate | predict-intents edge function. Needs implementation maturity. |
+| 15.5 | **Consumer Task Library with Proactive Suggestions** | ⚪ Needs Research | Google/Apple prior art risk. |
+
+## Cluster 16: Not Patentable (Prior Art Found)
+
+| # | Invention | Status | Notes |
+|---|-----------|--------|-------|
+| 16.1 | In-app feedback deduplication | 🔴 Prior Art | Significant prior art found. |
 
 ---
 
@@ -155,8 +168,10 @@
 | Parent Provisional | 1–52 (52 claims) | 🟢 Filed |
 | CIP (prior) | 53–76 (24 claims) | 🟢 In CIP |
 | CIP (new March 21) | 77–95 (19 claims) | 🟢 In Expanded CIP |
-| **TOTAL FILED** | **95 claims** | |
-| Pending candidates | ~4 items | 🟡 June 2026 review |
+| CIP (Claims 96–110) | 96–110 (15 claims) | 🟢 In Expanded CIP |
+| **TOTAL FILED** | **110 claims** | |
+| Agent Marketplace cluster | 111–118 (8 claims) | 🟡 Candidate — June 2026 filing |
+| Other pending candidates | ~5 items | 🟡 June 2026 review |
 
 ---
 
