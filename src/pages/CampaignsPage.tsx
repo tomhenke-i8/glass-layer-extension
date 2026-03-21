@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { VerifyEmailGate } from "@/components/VerifyEmailGate";
 import CampaignTemplateLibrary from "@/components/campaigns/CampaignTemplateLibrary";
 import BatchReportGenerator from "@/components/campaigns/BatchReportGenerator";
 import CampaignAnalytics from "@/components/campaigns/CampaignAnalytics";
