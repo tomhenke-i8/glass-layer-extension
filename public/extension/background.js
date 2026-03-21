@@ -245,6 +245,26 @@ createContextMenus();
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
 
+  // Social reply context menu
+  if (info.menuItemId === "glassai-reply-social") {
+    const payload = {
+      type: "SOCIAL_CAPTURE_CONTEXT_MENU",
+      selectedText: info.selectionText || "",
+      pageUrl: info.pageUrl || "",
+    };
+    try {
+      await chrome.tabs.sendMessage(tab.id, payload);
+    } catch (e) {
+      try {
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+        await chrome.tabs.sendMessage(tab.id, payload);
+      } catch (injectErr) {
+        console.warn("Cannot inject content script on this page:", injectErr.message);
+      }
+    }
+    return;
+  }
+
   // Build a single, clean open-panel payload
   const payload = {
     type: "OPEN_CHAT_PANEL",
