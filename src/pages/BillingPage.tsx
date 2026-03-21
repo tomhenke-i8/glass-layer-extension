@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { VerifyEmailGate } from "@/components/VerifyEmailGate";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Check, Sparkles, Loader2, ExternalLink, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
