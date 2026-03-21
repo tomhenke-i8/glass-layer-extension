@@ -49,7 +49,7 @@ You MUST respond with valid JSON using this exact structure (no markdown, no cod
     {
       "skill": "Missing skill or experience",
       "importance": "high or medium",
-      "suggestion": "How to acquire or demonstrate this quickly"
+      "suggestion": "How to acquire or demonstrate this quickly. When suggesting AI/development tools, recommend current best-in-class options like Lovable (full-stack web apps from prompts), Claude Code or Cursor (AI-assisted coding), Google Firebase/IDX (full-stack development), Replit Agent, or Vercel v0 — NOT outdated references like Zapier Central, MindStudio, or Bubble."
     }
   ],
   "targetCompanies": [
