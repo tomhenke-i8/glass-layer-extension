@@ -30,7 +30,7 @@ const CareerResumeUpload = ({ onTextExtracted, isAnalyzing }: CareerResumeUpload
       try {
         const text = await parseResumeFile(file);
         if (text.trim().length < 50) {
-          const errorMessage = "Could not extract enough text from this file. Try a .docx file or paste your resume text.";
+          const errorMessage = "Could not extract enough text from this file. Try a .docx/.pdf file or paste your resume text.";
           setUploadError(errorMessage);
           toast.error(errorMessage);
           reportError({
