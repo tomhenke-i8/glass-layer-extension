@@ -1,8 +1,8 @@
-# PROVISIONAL PATENT APPLICATION — CONTINUATION-IN-PART
+# PROVISIONAL PATENT APPLICATION — CONTINUATION-IN-PART (EXPANDED)
 
-## One-Click Intelligent Service Builder Platform with Autonomous Agent Execution, Progressive Trust Escalation, Cross-Surface Behavioral Memory, and Closed-Loop Micro-Business Monetization
+## One-Click Intelligent Service Builder Platform with Autonomous Agent Execution, Progressive Trust Escalation, Cross-Surface Behavioral Memory, Closed-Loop Micro-Business Monetization, Multi-Source Career Intelligence, and Platform Composition Engine
 
-**Filing Date:** March 16, 2026  
+**Filing Date:** March 21, 2026  
 **Applicant:** Innov8 Health LLC  
 **Related Application:** This application is a Continuation-In-Part of Provisional Application No. [INSERT SERIAL NUMBER], filed [INSERT DATE], entitled "Progressive Autonomous Trust Escalation System with Three-Tier Glass Layer Architecture and Consent-Gated Action Execution" (the "Parent Provisional"), the entirety of which is incorporated herein by reference.
 
@@ -10,23 +10,25 @@
 
 ## CROSS-REFERENCE TO RELATED APPLICATIONS
 
-This application claims the benefit of, and incorporates by reference, the Parent Provisional covering Claims 1–52 directed to progressive autonomous trust escalation, consent-gated action execution, and three-tier glass layer architecture. The present CIP adds new matter in Claims 53–76 directed to: (1) Closed-Loop Micro-Business Monetization, (2) Intelligence-to-Service Conversion, (3) Vertical Expert-in-a-Box Kits, (4) Cross-Platform Dual-AI Orchestration, (5) Browser-Level Behavioral Context Graphs, (6) Cross-Product Shared Memory Bridges, (7) Domain-Aware Task Profiles, (8) Memory Expiration with Rollup Summaries, (9) Chat-to-Task-to-Artifact Pipelines, (10) Viral Shared Pages with Embedded AI Context, (11) Per-Contact Autonomy-Mode Email Campaigns, and (12) Cross-Agent Context Orchestration with AI-to-AI Discovery Protocol.
+This application claims the benefit of, and incorporates by reference, the Parent Provisional covering Claims 1–52 directed to progressive autonomous trust escalation, consent-gated action execution, and three-tier glass layer architecture. The present CIP adds new matter in Claims 53–95 directed to: (1) Closed-Loop Micro-Business Monetization, (2) Intelligence-to-Service Conversion, (3) Vertical Expert-in-a-Box Kits, (4) Cross-Platform Dual-AI Orchestration, (5) Browser-Level Behavioral Context Graphs, (6) Cross-Product Shared Memory Bridges, (7) Domain-Aware Task Profiles, (8) Memory Expiration with Rollup Summaries, (9) Chat-to-Task-to-Artifact Pipelines, (10) Viral Shared Pages with Embedded AI Context, (11) Per-Contact Autonomy-Mode Email Campaigns, (12) Cross-Agent Context Orchestration with AI-to-AI Discovery Protocol, (13) Platform Composition Engine with Manifest-Contract Plugin Architecture, (14) Multi-Source Career Intelligence Pipeline, (15) Conversational Micro-Site Generation with Viral Remix Mechanics, (16) Consumer Task Ontology with Persona-Gated Visibility, (17) Proactive Error Coaching and Auto-Debug System, (18) Unified Artifact Repository with Second Brain Architecture, and (19) Voice-AI Conversational Coaching with Trust-Gated Escalation.
 
 ---
 
 ## FIELD OF THE INVENTION
 
-The present invention relates generally to autonomous artificial intelligence agent platforms, and more particularly to systems and methods for enabling users to generate intelligence products, convert those products into complete monetizable service businesses, execute automated fulfillment, and distribute outputs through self-sustaining email infrastructure—all orchestrated by AI agents operating under progressive earned-trust autonomy across multiple deployment surfaces (browser extension, web application, and desktop application) sharing unified behavioral memory.
+The present invention relates generally to autonomous artificial intelligence agent platforms, and more particularly to systems and methods for enabling users to generate intelligence products, convert those products into complete monetizable service businesses, execute automated fulfillment, orchestrate career intelligence across multiple data sources, compose platform capabilities through a manifest-contract plugin architecture, and distribute outputs through self-sustaining email infrastructure—all orchestrated by AI agents operating under progressive earned-trust autonomy across multiple deployment surfaces (browser extension, web application, and desktop application) sharing unified behavioral memory with a persistent second-brain artifact repository.
 
 ---
 
 ## BACKGROUND OF THE INVENTION
 
-The proliferation of AI-powered tools has created a fragmented landscape where users must manually coordinate between intelligence-generation tools (e.g., ChatGPT, Jasper), marketplace platforms (e.g., Gumroad, Shopify), payment processors (e.g., Stripe), email delivery systems (e.g., Mailchimp, Instantly), and CRM/booking tools (e.g., GoHighLevel, HubSpot). No single platform enables a domain expert to generate a personalized intelligence product, price it, fulfill real services based on its insights, deliver it through warmed email infrastructure, collect payment, and convert the buyer into a new seller—all from a single conversational interface with autonomous agent execution.
+[Incorporates existing background from prior CIP — unchanged]
 
-Furthermore, existing AI agent systems operate with static permission models (either fully autonomous or fully manual), lack behavioral memory that persists across deployment surfaces, and do not provide mechanisms for agents to earn progressive trust based on demonstrated competence within specific task categories.
+The proliferation of AI-powered tools has created a fragmented landscape where users must manually coordinate between intelligence-generation tools, marketplace platforms, payment processors, email delivery systems, and CRM/booking tools. No single platform enables a domain expert to generate a personalized intelligence product, price it, fulfill real services based on its insights, deliver it through warmed email infrastructure, collect payment, and convert the buyer into a new seller—all from a single conversational interface with autonomous agent execution.
 
-The Parent Provisional addressed the trust and architecture layers. The present CIP extends the invention to cover the complete closed-loop business creation, monetization, fulfillment, and viral distribution system built atop those foundations.
+Furthermore, existing AI agent systems operate with static permission models, lack behavioral memory that persists across deployment surfaces, and do not provide mechanisms for agents to earn progressive trust based on demonstrated competence within specific task categories.
+
+Additionally, no existing platform provides: (a) a unified composition engine where atomic tasks, multi-step workflows, and full standalone applications share an identical entry point via a standardized manifest contract; (b) multi-source career intelligence that fuses resume data, professional network profiles, and conversational input into a unified strategic roadmap with market-validated salary intelligence; (c) conversational micro-site generation with built-in viral remix mechanics enabling one-click derivative creation; or (d) proactive error coaching that converts technical failures into contextual AI-guided user assistance in real-time.
 
 ---
 
@@ -34,220 +36,174 @@ The Parent Provisional addressed the trust and architecture layers. The present 
 
 The present invention discloses an integrated platform ("Glass AI") that combines:
 
-1. **Progressive Autonomous Trust Escalation** (Parent Provisional, Claims 1–52): An AI agent earns autonomy through tracked success rates across task categories, graduating from suggest → confirm → auto modes based on cumulative performance, with granular per-action-type consent tracking.
-
-2. **Three-Tier Glass Layer Architecture** (Parent Provisional): A browser extension, web dashboard, and desktop application sharing a single AI engine with unified behavioral memory, where sensitive data is processed locally and non-sensitive data is routed to cloud processing under user control.
-
-3. **Closed-Loop Micro-Business Monetization System** (New Matter): A complete generate → price → sell → deliver → convert → refer pipeline where AI-generated intelligence products are transformed into monetizable service businesses with integrated billing, platform commission, affiliate tracking, and buyer-to-seller conversion.
-
-4. **Intelligence-to-Service Conversion Engine** (New Matter): One-click transformation of any agent-generated report into a full-service offering with automated fulfillment (website creation, campaign execution, security remediation, ongoing monitoring) via the agent's co-creation engine.
-
-5. **Vertical "Expert in a Box" Kit System** (New Matter): Pre-packaged domain-specific agent workflows that domain experts can instantly activate and white-label as their own service businesses.
-
-6. **Cross-Platform Dual-AI Orchestration Layer** (New Matter): A browser-extension overlay that enables a strategist AI to observe and coordinate with a separate builder AI on third-party platforms, sharing real-time context while preserving earned-trust consent gates and audit logs.
-
-7. **Self-Sustaining Email Warming Pool** (New Matter): A user-opt-in, agent-opt-in shared reputation infrastructure where email identities drawn from the pool achieve and maintain deliverability through automated inter-identity warming exchanges with AI-scored promotion thresholds.
+1. **Progressive Autonomous Trust Escalation** (Parent Provisional, Claims 1–52)
+2. **Three-Tier Glass Layer Architecture** (Parent Provisional)
+3. **Closed-Loop Micro-Business Monetization System** (Claims 53–58)
+4. **Intelligence-to-Service Conversion Engine** (Claims 59–62)
+5. **Vertical "Expert in a Box" Kit System** (Claims 63–65)
+6. **Cross-Platform Dual-AI Orchestration Layer** (Claim 66)
+7. **Behavioral Memory and Context System** (Claims 67–69)
+8. **Per-Contact Autonomy-Mode Email Campaigns** (Claim 70)
+9. **Cross-Agent Context Orchestration with AI-to-AI Discovery** (Claims 71–76)
+10. **Platform Composition Engine with Manifest-Contract Architecture** (Claims 77–79) [NEW]
+11. **Multi-Source Career Intelligence Pipeline** (Claims 80–83) [NEW]
+12. **Conversational Micro-Site Generation with Viral Remix** (Claims 84–86) [NEW]
+13. **Consumer Task Ontology with Persona-Gated Visibility** (Claims 87–89) [NEW]
+14. **Proactive Error Coaching and Auto-Debug System** (Claims 90–92) [NEW]
+15. **Unified Artifact Repository ("Second Brain")** (Claims 93–95) [NEW]
 
 ---
 
 ## DETAILED DESCRIPTION OF THE INVENTION
 
-### I. System Architecture Overview
+[Sections I–XIV incorporated from prior CIP — unchanged]
 
-The Glass AI platform operates across three coordinated deployment surfaces:
+### XV. Platform Composition Engine with Manifest-Contract Plugin Architecture (New Matter)
 
-**Surface 1 — Browser Extension ("Glass Layer"):** A Chrome/Edge extension injecting a Shadow DOM overlay onto any webpage. The extension captures behavioral context (form fills, navigation patterns, dwell time, page content) and provides real-time AI coaching, page analysis, and agent execution capabilities directly within the user's browsing context.
+The platform implements a unified composition engine where atomic AI tasks, multi-step chained workflows, and full standalone applications share an identical user-facing entry point:
 
-**Surface 2 — Web Dashboard:** A full-featured web application providing dashboard analytics, CRM/contact management, campaign orchestration, report generation, marketplace access, booking management, and the service-business conversion interface.
+**Manifest-Contract Plugin System:** External tools integrate via a standardized JSON manifest contract specifying:
+- (a) Input parameters accepted via URL query strings;
+- (b) Output format delivered via a standardized postMessage contract (type: 'glass-tool-result');
+- (c) Required authentication scopes and user identity requirements;
+- (d) Capability declarations (what the tool can produce);
+- (e) Pricing tier requirements and gating rules.
 
-**Surface 3 — Desktop Application:** A native application (built with Tauri) providing system-tray access, always-on coaching, local data processing for privacy-sensitive operations, and offline capability.
+**Automatic Lifecycle Promotion:** The system detects when a solo artifact (termed a "Creation") requires multi-person coordination and automatically provisions project infrastructure:
+- (a) A "Creation" starts as a solo workspace (workshop mode);
+- (b) When the system detects participant involvement (sharing, collaboration invites, or multi-user activity), it automatically promotes the Creation to a "Project" with full control-room capabilities;
+- (c) Project infrastructure includes participant tracking, messaging, reminder engines, automation attachments, and shared artifact management;
+- (d) The transition is triggered by deployment actions rather than manual project creation, reducing friction.
 
-All three surfaces share a unified behavioral memory store, a common AI engine, and synchronized trust/autonomy state. User preferences, captured values, entity relationships, and task history persist across surfaces via authenticated event synchronization.
+**Stateless Tool Orchestration:** External satellite tools operate statelessly:
+- (a) Receive context via URL parameters (?url=, ?vertical=, ?user_id=);
+- (b) Execute independently without maintaining local state;
+- (c) Return results via postMessage to the central orchestrator;
+- (d) The orchestrator handles identity, persistence, subscription gating, and longitudinal data storage;
+- (e) Any satellite tool may be replaced, upgraded, or forked without disrupting the orchestrator's data continuity.
 
-### II. Progressive Autonomous Trust Escalation (Incorporated from Parent Provisional)
+### XVI. Multi-Source Career Intelligence Pipeline (New Matter)
 
-The system implements a three-tier autonomy model:
+The platform implements a comprehensive career intelligence system that fuses multiple data sources into a unified strategic career assessment:
 
-- **Guardian Mode (Suggest):** The agent suggests actions but takes no autonomous steps. All proposed actions are presented to the user for explicit approval before execution.
-- **Copilot Mode (Confirm):** The agent prepares and stages actions, presenting them to the user with a one-click confirmation interface. The agent may perform read-only research autonomously but requires confirmation for any write/send/modify action.
-- **Autopilot Mode (Auto):** The agent executes actions autonomously within earned trust boundaries, logging all actions for audit review. The user may revoke autonomy at any time.
+**Multi-Source Data Fusion:**
+- (a) Resume parsing via AI-powered document analysis extracting skills, experience timeline, education, and certifications;
+- (b) Professional network profile integration (LinkedIn or equivalent) providing current role, endorsements, connection strength, and activity signals;
+- (c) User-provided conversational input via a discovery chat capturing career goals, preferences, constraints, and aspirations not present in formal documents;
+- (d) Market intelligence data providing salary benchmarking, demand signals, and industry trends.
 
-Trust is earned independently per task category (e.g., research, email drafting, email sending, website analysis, campaign management, financial transactions). An agent may achieve Autopilot for research tasks while remaining in Guardian mode for financial transactions. Trust scores are computed from cumulative success rates, user satisfaction signals, error frequency, and time-weighted recency.
+**Career Intelligence Output Pipeline:**
+- (a) Technical thesis generation identifying the candidate's unique positioning and competitive advantages;
+- (b) Target company identification with fit scoring based on culture alignment, skill match, growth potential, and salary range estimation;
+- (c) Skills gap analysis with prioritized learning roadmap;
+- (d) Interview preparation with company-specific question generation and answer coaching;
+- (e) Personalized "Why Me" narrative generation for each target opportunity;
+- (f) Outreach plan with recruiter identification and contact sequence generation.
 
-### III. Closed-Loop Micro-Business Monetization System (New Matter)
+**Salary Intelligence Integration:**
+- (a) AI-estimated salary ranges based on role, experience level, location, industry, and current market data;
+- (b) Per-company salary estimates reflecting company size, funding stage, and compensation philosophy;
+- (c) Market value range summary providing the candidate with a data-informed negotiation baseline;
+- (d) Salary data presented alongside target company recommendations to enable value-optimized career decisions.
 
-The platform implements a complete, closed-loop monetization pipeline:
+**Shareable Career Artifacts:**
+- (a) Career intelligence reports are persistable as documents in the user's artifact repository;
+- (b) Reports can be shared via public URLs for external review (e.g., sharing with family members or mentors);
+- (c) Reports can be exported as PDF or emailed directly from the platform;
+- (d) The agent can automate outreach based on the career intelligence findings, sending personalized applications under earned-trust consent gates.
 
-**Step 1 — Intelligence Product Generation:** The autonomous AI agent generates a personalized intelligence product based on user-specified parameters. Products include but are not limited to: competitor analysis reports, website health audits, market opportunity snapshots, channel performance analyses, security vulnerability assessments, pricing intelligence benchmarks, content gap analyses, and audience demographic profiles.
+### XVII. Conversational Micro-Site Generation with Viral Remix Mechanics (New Matter)
 
-**Step 2 — One-Click Service Business Conversion:** Upon generation, the user is presented with a "Turn This Into My Service Business" interface that automatically:
-- (a) Allows the user to set pricing (one-time or recurring) with AI-suggested pricing based on report depth, vertical, and market benchmarks;
-- (b) Applies optional white-label masking that removes platform branding and presents the output under the user's own brand identity;
-- (c) Generates a payment link via integrated billing (Stripe Connect) with automated platform commission override (25% of transaction value);
-- (d) Creates a shareable delivery page (micro-site) with gated content, preview sections, and purchase flow;
-- (e) Configures automatic affiliate tracking (10% recurring commission on any downstream platform subscriptions generated by the buyer).
+The platform enables rapid creation of shareable micro-sites through a conversational AI interface with built-in viral distribution:
 
-**Step 3 — Warmed Email Delivery:** The completed product is delivered via a dynamically selected email identity drawn from a self-sustaining warming pool (described in Section VII). The system selects the identity with the highest deliverability score appropriate for the recipient's domain and geography.
+**60-Second Generation Pipeline:**
+- (a) User describes the desired micro-site in natural language via chat;
+- (b) AI generates a structured storyboard with sections, content, and layout suggestions;
+- (c) User refines via continued conversation (adjusting content, adding sections, modifying tone);
+- (d) Platform deploys the micro-site to a unique URL within 60 seconds of approval;
+- (e) The micro-site is immediately shareable and indexable.
 
-**Step 4 — Buyer Conversion Funnel:** Every delivered product carries:
-- (a) A branded watermark linking to the platform;
-- (b) An embedded "Get Ongoing Version" upgrade button;
-- (c) A "Remix This — Make Your Own" call-to-action that directs the buyer to create their own service business on the platform;
-- (d) Automatic tracking of buyer engagement (opens, clicks, time spent, sections viewed).
+**Viral Remix Mechanics:**
+- (a) Every published micro-site includes a "Remix This" call-to-action;
+- (b) When a viewer clicks "Remix," the platform creates a derivative workspace pre-populated with the original site's structure and AI context;
+- (c) The remixer can modify any element while the original creator's affiliate attribution is preserved;
+- (d) Remix chains are tracked, enabling multi-generational attribution (Creator → Remixer 1 → Remixer 2);
+- (e) Each remix generates a new unique URL with independent analytics.
 
-**Step 5 — Buyer-to-Seller Conversion:** When a buyer signs up for the platform through any embedded link, the original seller automatically receives:
-- (a) A 10% recurring affiliate commission on the buyer's platform subscription;
-- (b) Notification of the conversion with recommended next actions;
-- (c) The buyer is presented with the same "Turn This Into My Service Business" flow, creating a self-reinforcing viral distribution loop.
+**Embedded AI Context:**
+- (a) Micro-sites carry embedded metadata representing the AI conversation context that generated them;
+- (b) Viewers interacting with the micro-site can trigger AI-powered responses informed by this embedded context;
+- (c) The creator controls which context elements are publicly accessible vs. private.
 
-**Step 6 — Ongoing Automated Fulfillment:** For recurring service offerings, the agent automatically:
-- (a) Re-runs the intelligence analysis on the configured schedule (weekly, monthly, quarterly);
-- (b) Generates updated reports reflecting changes since the previous delivery;
-- (c) Delivers updates via the warmed email system;
-- (d) Processes recurring billing automatically;
-- (e) Alerts the seller to significant changes that may warrant personal outreach.
+### XVIII. Consumer Task Ontology with Persona-Gated Visibility (New Matter)
 
-### IV. Intelligence-to-Service Conversion Engine (New Matter)
+The platform implements a unified task ontology that governs AI task discovery, presentation, and execution across different user personas:
 
-Beyond report sales, the platform enables one-click conversion of intelligence insights into executable services:
+**Persona-Gated Task Visibility:**
+- (a) Every task in the platform's task library is tagged with persona visibility metadata (e.g., "personal," "professional," "both");
+- (b) The user's active persona context determines which tasks are displayed in browsing views;
+- (c) Search functionality operates across the full task catalog regardless of persona, ensuring discoverability while maintaining contextual relevance in browsing;
+- (d) Tasks can be "unlocked" for visibility in additional persona contexts based on user engagement patterns.
 
-**Fulfillment Actions:** When a report identifies actionable problems (e.g., website performance issues, security vulnerabilities, missing marketing infrastructure), the agent's co-creation engine can automatically:
-- (a) Generate replacement micro-sites or full website builds based on the audit findings;
-- (b) Build and deploy marketing campaigns (email sequences, social media content calendars, ad copy) addressing identified gaps;
-- (c) Create security remediation sequences with step-by-step fixes;
-- (d) Establish ongoing monitoring dashboards that alert the client to new issues;
-- (e) Configure automated booking pages for consultation upsells.
+**Channel Capability Badges:**
+- (a) Each task declares its delivery channel capabilities ("power-ups") including email, SMS, voice, and in-app;
+- (b) Capability badges are displayed alongside task listings, enabling users to understand execution modalities before selection;
+- (c) The system enforces capability requirements, preventing task execution when required channels are not configured.
 
-All fulfillment actions operate under the same earned-trust consent gates as other agent actions. At lower trust tiers, the agent presents proposed fulfillment plans for user approval. At higher trust tiers, the agent executes fulfillment autonomously within established boundaries.
+**Structured Agent Steps with Risk Assessment:**
+- (a) Tasks that involve autonomous agent execution include pre-defined step sequences with individual risk assessments (low, medium, high);
+- (b) Steps requiring consent are explicitly flagged in the task definition;
+- (c) The earned-trust framework uses task-level risk assessments to determine appropriate consent gates;
+- (d) Task definitions include estimated step counts, enabling progress tracking during execution.
 
-### V. Vertical "Expert in a Box" Kit System (New Matter)
+### XIX. Proactive Error Coaching and Auto-Debug System (New Matter)
 
-The platform provides pre-packaged, domain-specific agent workflow templates that transform domain experts into instant micro-business operators:
+The platform implements a system that converts technical errors and failures into contextual AI-guided user assistance:
 
-**Insurance Agent Kit:** Claims analysis workflows, policy comparison report templates, client onboarding sequences, renewal reminder automation, and compliance-aware communication templates.
+**Error Detection and Classification:**
+- (a) The system monitors all user-facing operations for errors including HTTP failures (4xx, 5xx), JavaScript exceptions, file upload failures, and API timeouts;
+- (b) Each error is classified by type, severity, and user impact;
+- (c) Errors are automatically logged with contextual metadata including page route, component, user agent, and request URL.
 
-**Real Estate Professional Kit:** Property comparable analysis, market intelligence reports, listing audit templates, virtual tour micro-site generation, buyer/seller matching algorithms, and automated showing scheduling.
+**Contextual Coaching Response:**
+- (a) Upon detecting an error that affects the user's workflow, the system generates a contextual coaching message explaining what happened in non-technical language;
+- (b) The coaching message includes suggested recovery actions (e.g., "Try pasting the content instead" when a file upload fails, or "Refresh and try again" for transient errors);
+- (c) The user can accept the coaching suggestion with one click, triggering the recommended recovery action;
+- (d) Users can optionally report the error for developer review, sending the full error context, metadata, and user description.
 
-**Benefits Broker Kit:** Plan comparison report generators, employee enrollment automation, annual renewal analysis, cost-optimization recommendations, and compliance documentation.
+**Auto-Debug Pipeline:**
+- (a) Reported errors are stored with full diagnostic context in a structured error repository;
+- (b) The platform aggregates error patterns across users to identify systemic issues;
+- (c) Admin dashboards provide error frequency analysis, resolution tracking, and coaching effectiveness metrics;
+- (d) The system learns from resolved errors to improve future coaching suggestions.
 
-**Marketing Consultant Kit:** Full-funnel audit templates, campaign build-and-deploy workflows, content calendar generation, competitor ad monitoring, and ROI tracking dashboards.
+### XX. Unified Artifact Repository with Second Brain Architecture (New Matter)
 
-**Security / IT Consultant Kit:** Website vulnerability scanning, infrastructure audit reports, remediation action plans, ongoing monitoring configurations, and incident response templates.
+The platform maintains a persistent, searchable repository of all AI-generated artifacts, user documents, and intelligence products:
 
-Each kit includes:
-- Pre-configured agent workflows with domain-specific prompts and data sources;
-- White-label-ready report templates;
-- Pricing recommendations based on vertical benchmarks;
-- Automated fulfillment sequences specific to the domain;
-- CRM integration with domain-appropriate pipeline stages.
+**Artifact Persistence:**
+- (a) Every AI-generated output (reports, micro-sites, career analyses, campaign results) is automatically saved to a unified artifact repository linked to the user's identity;
+- (b) Artifacts are tagged with source task, creation date, persona context, and content type;
+- (c) Users can organize artifacts into collections, pin frequently accessed items, and archive older content.
 
-Users activate kits with a single click and can customize any element. The platform tracks kit performance (conversion rates, revenue generated, client satisfaction) across all users to continuously improve templates.
+**Second Brain Functionality:**
+- (a) The AI agent can reference the user's full artifact history when generating new outputs, enabling longitudinal intelligence that builds on prior work;
+- (b) Semantic search across all artifacts enables natural-language retrieval ("find my competitor analysis from last month");
+- (c) The system identifies connections between artifacts (e.g., a career report's target companies appearing in a later outreach campaign);
+- (d) Artifacts are version-tracked, enabling comparison of evolving analyses over time.
 
-### VI. Cross-Platform Dual-AI Orchestration Layer (New Matter)
-
-The browser extension enables a novel multi-AI coordination pattern:
-
-**Strategist Mode:** When the user is working within a third-party AI builder platform (e.g., a code generation tool, design tool, or content creation tool), the Glass AI extension overlay activates a dedicated "Strategist" agent that:
-- (a) Reads the entire visible page context (code output, conversation history, plan artifacts) via the extension's content script and DOM analysis;
-- (b) Maintains a parallel strategic conversation with the user in the overlay panel;
-- (c) Provides real-time strategic recommendations informed by both the builder AI's output and the Glass AI behavioral memory;
-- (d) Can inject suggestions, annotations, or formatted inputs into the builder platform's interface via the extension's message passing API;
-- (e) Preserves full audit logs of cross-AI interactions under the same earned-trust framework.
-
-This creates a persistent "second brain" that watches everything the builder AI produces, maintains strategic context across sessions, and enables the user to have a strategy conversation that is continuously informed by the tactical execution happening in the builder tool.
-
-### VII. Self-Sustaining Email Warming Pool (New Matter)
-
-The platform implements a user-opt-in, agent-opt-in shared email reputation infrastructure:
-
-**Pool Mechanics:**
-- Users and agents with email identities may opt into the warming pool;
-- The system creates warming pairs between pool participants, scheduling automated inter-identity email exchanges (contextually relevant, non-spam content);
-- Each identity's warming score is tracked continuously based on delivery rates, open rates, reply rates, and absence of spam complaints;
-- When an identity's warming score exceeds a configurable promotion threshold, it is automatically promoted to "active sending" status and may be used for outbound campaign delivery;
-- Identities that fall below maintenance thresholds are automatically returned to warming-only status.
-
-**AI-Scored Promotion:** The promotion decision is made by an AI model that considers:
-- Warming score trajectory (not just absolute value);
-- Domain reputation signals;
-- Historical performance of similar identities;
-- Current pool capacity and demand;
-- Time-of-day and day-of-week sending patterns.
-
-### VIII. Browser-Level Behavioral Context Graph (New Matter)
-
-The browser extension continuously captures user behavioral signals into a queryable entity-relationship graph:
-
-- **Captured Signals:** Form fills, navigation patterns, dwell time per page, scroll depth, click patterns, search queries, content consumption patterns, and inter-site navigation flows.
-- **Entity Extraction:** Named entities (people, companies, products, topics) are extracted from consumed content and linked to behavioral signals.
-- **Relationship Mapping:** Entities are connected via observed co-occurrence, temporal proximity, and contextual similarity, forming a knowledge graph that evolves with the user's browsing behavior.
-- **Privacy Controls:** All captured data is processed locally in the extension by default. Users control which data categories sync to the cloud behavioral memory store. Data auto-expires based on configurable retention periods.
-
-### IX. Cross-Product Shared Memory Bridge (New Matter)
-
-Multiple AI products within the same ecosystem share a behavioral memory layer via authenticated event synchronization:
-
-- Product A (reasoning/strategy product) and Product B (execution/action product) share a common memory namespace;
-- Events captured in either product are synchronized in real-time via authenticated webhooks;
-- Each product can read the other's behavioral context to inform its responses;
-- The user controls which memory categories are shared between products;
-- The architecture enables a "Brain + Hands" pattern where one product reasons and strategizes while another executes, with shared memory ensuring coherent behavior.
-
-### X. Domain-Aware Task Profiles with Dwell-Time Triggers (New Matter)
-
-The system automatically activates different AI task profiles based on the user's browsing context:
-
-- Task profiles are associated with domain patterns (e.g., "*.linkedin.com" → Professional Networking profile, "*.github.com" → Developer profile);
-- Profiles activate when the user navigates to a matching domain AND maintains dwell time exceeding a configurable threshold (e.g., 30 seconds);
-- Each profile configures the agent's behavior, available tools, tone, and proactive suggestion types;
-- Users can create custom profiles with content-pattern matching (e.g., activate "Competitor Research" profile when viewing pages containing competitor brand names);
-- Profile activation is logged and used to refine future trigger accuracy.
-
-### XI. Memory Expiration Lifecycle with Monthly Rollup Summaries (New Matter)
-
-Behavioral data follows a privacy-preserving lifecycle:
-
-- Raw behavioral observations auto-expire after a configurable retention period (default: 90 days);
-- Before expiration, the system generates compressed monthly rollup summaries that preserve behavioral patterns without retaining raw data;
-- Rollup summaries include: visit frequency by domain, dominant entity interactions, behavioral trend indicators, and anonymized pattern signatures;
-- The agent can reference rollup summaries for long-term personalization while the raw data has been permanently deleted;
-- Users can trigger immediate expiration of any data category at any time.
-
-### XII. Chat-to-Task-to-Artifact Pipeline (New Matter)
-
-A structured pipeline converts natural-language goals into executable task frameworks and shareable artifacts:
-
-- **Chat Phase:** User describes a goal in natural language (e.g., "I want to analyze my competitors");
-- **Task Structuring Phase:** The AI generates a structured task framework with editable steps, estimated completion time, required inputs, and expected outputs;
-- **Refinement Phase:** User refines the task framework via continued chat, adjusting steps, adding constraints, or modifying scope;
-- **Execution Phase:** The agent executes the task framework, producing intermediate results visible to the user in real-time;
-- **Artifact Phase:** The completed output is packaged as a shareable artifact (report, micro-site, campaign, dashboard) with the full provenance chain preserved.
-
-### XIII. Viral Shared Pages with Embedded AI Context (New Matter)
-
-User-generated shareable micro-sites carry embedded AI context:
-
-- The platform generates shareable pages (unique URLs) containing AI-generated content (reports, analyses, recommendations);
-- Each shared page carries embedded context metadata that enables the recipient to interact with the creator's AI-generated content;
-- Recipients can "remix" the content—triggering their own AI agent to use the shared context as a starting point for a new analysis;
-- View counts, engagement metrics, and conversion events (sign-ups, purchases) are tracked per shared page;
-- Creators earn affiliate commissions when shared page recipients convert to platform users.
-
-### XIV. Per-Contact Autonomy-Mode Email Campaigns (New Matter)
-
-Individual contacts within an email campaign can have different autonomy levels:
-
-- Each contact is assigned an autonomy mode (guardian/copilot/autopilot) independent of the campaign's default mode;
-- High-value contacts may be set to "guardian" (requiring explicit approval for each send) while routine contacts operate in "autopilot";
-- The agent may recommend autonomy upgrades or downgrades per contact based on engagement signals (opens, replies, bounces, complaints);
-- Autonomy modes persist across campaign re-engagement cycles;
-- This granular control enables graduated trust at the individual contact level, a capability not present in existing email campaign platforms.
+**Agent-Driven Distribution:**
+- (a) Users can instruct the agent to distribute stored artifacts via email, social media, or direct sharing;
+- (b) Distribution operates under the same earned-trust consent framework as other agent actions;
+- (c) The agent can schedule recurring distribution of updated artifacts (e.g., weekly report refreshes sent to a client list).
 
 ---
 
 ## CLAIMS
 
-### Cluster A: Closed-Loop Micro-Business Monetization (New Matter)
+### Cluster A: Closed-Loop Micro-Business Monetization (Claims 53–58)
+
+[Unchanged from prior CIP — Claims 53–58 as previously filed]
 
 **Independent Claim 53.** A computer-implemented method comprising:
 (a) generating, via an autonomous AI agent operating under progressive earned-trust autonomy, a personalized intelligence product based on user-specified parameters;
@@ -270,7 +226,9 @@ Individual contacts within an email campaign can have different autonomy levels:
 
 **Dependent Claim 58.** The method of Claim 53, further comprising automated ongoing fulfillment for recurring service offerings, wherein the autonomous agent re-executes the intelligence analysis on a configured schedule, generates updated reports reflecting changes since the previous delivery, and processes recurring billing automatically.
 
-### Cluster B: Intelligence-to-Service Conversion (New Matter)
+### Cluster B: Intelligence-to-Service Conversion (Claims 59–62)
+
+[Unchanged from prior CIP]
 
 **Independent Claim 59.** A system for converting AI-generated intelligence outputs into executable service deliverables, comprising:
 (a) an autonomous AI agent configured to generate intelligence products identifying actionable findings;
@@ -284,7 +242,9 @@ Individual contacts within an email campaign can have different autonomy levels:
 
 **Dependent Claim 62.** The system of Claim 59, further comprising an automated booking page generator that creates consultation scheduling interfaces linked to the service offering, enabling the seller to offer human-touch upsells alongside automated fulfillment.
 
-### Cluster C: Vertical Expert-in-a-Box Kits (New Matter)
+### Cluster C: Vertical Expert-in-a-Box Kits (Claims 63–65)
+
+[Unchanged from prior CIP]
 
 **Independent Claim 63.** A platform for provisioning domain-specific micro-business infrastructure, comprising:
 (a) a library of pre-packaged vertical agent workflow templates, each template comprising domain-specific intelligence generation prompts, white-label-ready report formats, pricing recommendations, automated fulfillment sequences, and CRM pipeline configurations;
@@ -296,7 +256,9 @@ Individual contacts within an email campaign can have different autonomy levels:
 
 **Dependent Claim 65.** The platform of Claim 63, wherein users may create custom vertical templates from their own agent workflows and publish them to a marketplace for other users to activate, with the template creator receiving a commission on each activation or subscription.
 
-### Cluster D: Cross-Platform Dual-AI Orchestration (New Matter)
+### Cluster D: Cross-Platform Dual-AI Orchestration (Claim 66)
+
+[Unchanged from prior CIP]
 
 **Dependent Claim 66.** A method of cross-platform AI orchestration comprising:
 (a) deploying a browser-extension overlay onto a third-party AI builder platform;
@@ -305,7 +267,9 @@ Individual contacts within an email campaign can have different autonomy levels:
 (d) enabling the strategic AI to inject suggestions, annotations, or formatted inputs into the builder platform's interface via message passing; and
 (e) preserving audit logs of all cross-AI interactions under the same progressive earned-trust framework applied to single-agent actions.
 
-### Cluster E: Behavioral Memory and Context (New Matter)
+### Cluster E: Behavioral Memory and Context (Claims 67–69)
+
+[Unchanged from prior CIP]
 
 **Dependent Claim 67.** A method for browser-level behavioral context capture comprising:
 (a) continuously capturing user behavioral signals including form fills, navigation patterns, dwell time, scroll depth, and content consumption via a browser extension;
@@ -317,7 +281,9 @@ Individual contacts within an email campaign can have different autonomy levels:
 
 **Dependent Claim 69.** The method of Claim 67, further comprising domain-aware task profile activation wherein different AI behavioral profiles are automatically activated based on the user's current browsing domain and dwell time exceeding a configurable threshold.
 
-### Cluster F: Per-Contact Campaign Autonomy (New Matter)
+### Cluster F: Per-Contact Campaign Autonomy (Claim 70)
+
+[Unchanged from prior CIP]
 
 **Dependent Claim 70.** A method for granular autonomy control in automated outreach campaigns comprising:
 (a) assigning individual contacts within a campaign an autonomy mode selected from guardian, copilot, or autopilot, independent of the campaign's default autonomy mode;
@@ -325,7 +291,9 @@ Individual contacts within an email campaign can have different autonomy levels:
 (c) persisting per-contact autonomy modes across campaign re-engagement cycles; and
 (d) enabling graduated trust escalation at the individual contact level based on accumulated interaction history.
 
-### Cluster G: Cross-Agent Context Orchestration and AI-to-AI Discovery Protocol (New Matter)
+### Cluster G: Cross-Agent Context Orchestration and AI-to-AI Discovery Protocol (Claims 71–76)
+
+[Unchanged from prior CIP]
 
 **Independent Claim 71.** A computer-implemented method for centralized context orchestration across a plurality of autonomous AI agents operating in separate development environments, comprising:
 (a) maintaining a centralized context repository accessible by a plurality of independently operating AI agents, each agent associated with a distinct software project;
@@ -357,21 +325,123 @@ Individual contacts within an email campaign can have different autonomy levels:
 (c) the orchestrator persists tool outputs in a centralized artifact store linked to user identity; and
 (d) any satellite project may be replaced, upgraded, or forked without disrupting the orchestrator's data continuity or other satellite projects' operation.
 
+### Cluster H: Platform Composition Engine (Claims 77–79) [NEW MATTER]
+
+**Independent Claim 77.** A computer-implemented platform composition system comprising:
+(a) a unified task interface abstraction wherein atomic AI tasks, multi-step chained agent workflows, and full standalone web applications share an identical user-facing entry point;
+(b) a manifest-contract plugin architecture wherein external tools integrate via a standardized JSON manifest specifying input parameters, output format, required authentication scopes, capability declarations, and pricing tier requirements;
+(c) external tools receiving context via URL parameters and returning results via a standardized postMessage contract to a central orchestrator that handles identity, persistence, subscription gating, and longitudinal data storage;
+(d) an automatic lifecycle promotion engine that detects when a solo artifact requires multi-person coordination and automatically provisions project infrastructure including participant tracking, messaging, reminder engines, and automation attachments without requiring manual project creation; and
+(e) a stateless tool orchestration layer wherein any satellite tool may be independently deployed, upgraded, replaced, or forked without disrupting the orchestrator's data continuity, other satellite tools' operation, or the user's longitudinal artifact history.
+
+**Dependent Claim 78.** The system of Claim 77, wherein the automatic lifecycle promotion engine detects participant involvement through at least one of: sharing actions, collaboration invitations, multi-user editing activity, or external deployment triggers, and wherein the transition from solo workspace ("Creation") to managed project ("Control Room") is triggered by deployment actions rather than explicit user project creation commands.
+
+**Dependent Claim 79.** The system of Claim 77, wherein the manifest-contract plugin architecture enables third-party developers to publish tools to a marketplace, each tool appearing as a native platform capability while maintaining an independent development lifecycle, and wherein the platform tracks usage metrics, user ratings, and revenue attribution per tool installation.
+
+### Cluster I: Multi-Source Career Intelligence Pipeline (Claims 80–83) [NEW MATTER]
+
+**Independent Claim 80.** A computer-implemented method for generating comprehensive career intelligence, comprising:
+(a) receiving and parsing, via AI-powered document analysis, a user's resume to extract skills, experience timeline, education, certifications, and career trajectory;
+(b) integrating professional network profile data, obtained via user-pasted content or API access, providing current role, endorsements, professional connections, and activity signals;
+(c) conducting a conversational discovery session via AI chat to capture career goals, preferences, constraints, salary expectations, and aspirations not present in formal documents;
+(d) fusing said resume data, professional network data, and conversational input into a unified candidate profile;
+(e) generating, from said unified profile, a multi-dimensional career intelligence output comprising: a technical thesis identifying the candidate's unique competitive positioning, target company recommendations with per-company fit scores, a skills gap analysis with prioritized learning roadmap, interview preparation materials, personalized "Why Me" narratives for each target opportunity, and an outreach plan with recruiter identification;
+(f) estimating salary ranges for each target opportunity based on role, experience, location, industry, company attributes, and current market data; and
+(g) persisting the career intelligence output as a shareable, exportable artifact in the user's unified repository.
+
+**Dependent Claim 81.** The method of Claim 80, wherein the professional network integration operates in a graceful degradation mode: attempting automated profile retrieval first, and upon failure, prompting the user to paste profile content directly, with the system extracting equivalent intelligence from the pasted content via AI parsing.
+
+**Dependent Claim 82.** The method of Claim 80, wherein the career intelligence output is shareable via a public URL that enables read-only access by third parties (e.g., family members, mentors, career advisors), with the sharing user controlling which sections are visible in the shared view.
+
+**Dependent Claim 83.** The method of Claim 80, further comprising agent-driven outreach automation wherein:
+(a) the autonomous agent generates personalized application messages for each target opportunity identified in the career intelligence output;
+(b) outreach execution operates under the progressive earned-trust framework, requiring explicit approval at lower trust tiers;
+(c) the agent tracks outreach results (responses, interviews scheduled, offers received) and updates the career intelligence output accordingly; and
+(d) the system provides a unified view of all career-related activities across applications, interviews, and offers.
+
+### Cluster J: Conversational Micro-Site Generation with Viral Remix (Claims 84–86) [NEW MATTER]
+
+**Independent Claim 84.** A computer-implemented method for rapid micro-site generation comprising:
+(a) receiving a natural-language description of a desired web page or micro-site from a user via a conversational AI interface;
+(b) generating, via an AI model, a structured storyboard comprising sections, content blocks, layout suggestions, and design parameters;
+(c) enabling the user to refine the storyboard via continued natural-language conversation;
+(d) deploying the finalized micro-site to a unique URL within a predetermined time threshold (60 seconds or less);
+(e) embedding within each deployed micro-site a "Remix This" call-to-action that, when activated by a viewer, creates a derivative workspace pre-populated with the original site's structure and AI context; and
+(f) tracking multi-generational remix chains with attribution, enabling the original creator to receive affiliate attribution through an unlimited chain of derivative creations.
+
+**Dependent Claim 85.** The method of Claim 84, wherein each micro-site carries embedded AI context metadata representing the conversational context that generated it, enabling viewers to interact with AI-powered elements informed by the creator's original intent and data.
+
+**Dependent Claim 86.** The method of Claim 84, further comprising engagement analytics per micro-site including view counts, scroll depth, interaction events, remix count, and conversion events, with analytics accessible to the creator via a unified dashboard that aggregates performance across all created and remixed micro-sites.
+
+### Cluster K: Consumer Task Ontology with Persona-Gated Visibility (Claims 87–89) [NEW MATTER]
+
+**Independent Claim 87.** A system for managing AI task discovery and execution across heterogeneous user personas, comprising:
+(a) a unified task library wherein each task definition includes persona visibility tags, category classification, channel capability declarations, risk-level assessments, and structured agent execution steps;
+(b) a persona-gating engine that filters task presentation based on the user's active persona context while maintaining full-catalog search accessibility regardless of active persona;
+(c) channel capability badges displayed alongside task listings indicating available delivery modalities (email, SMS, voice, in-app), with the system enforcing capability requirements prior to task execution;
+(d) structured agent step definitions with individual risk assessments (low, medium, high) and explicit consent requirement flags for each step, integrating with the progressive earned-trust framework to determine appropriate consent gates; and
+(e) a task badge system (popular, staff-pick, new, fun) that surfaces high-value tasks and enables editorial curation of the task discovery experience.
+
+**Dependent Claim 88.** The system of Claim 87, wherein tasks tagged with "both" persona visibility are displayed across all persona contexts, and wherein user engagement patterns across persona boundaries inform recommendations for unlocking additional tasks in non-primary persona contexts.
+
+**Dependent Claim 89.** The system of Claim 87, further comprising premium gating wherein certain tasks are restricted to paid subscription tiers, with the system displaying gated tasks with upgrade prompts, enabling discovery before purchase while enforcing execution restrictions.
+
+### Cluster L: Proactive Error Coaching and Auto-Debug (Claims 90–92) [NEW MATTER]
+
+**Independent Claim 90.** A computer-implemented method for converting technical errors into contextual user assistance, comprising:
+(a) monitoring all user-facing operations for errors including HTTP failures (4xx, 5xx status codes), JavaScript runtime exceptions, file operation failures, API timeouts, and rendering errors;
+(b) classifying each detected error by type, severity, user impact, and recoverability;
+(c) automatically logging each error with contextual metadata including page route, UI component, browser information, request URL, and timestamp;
+(d) generating, via an AI model, a contextual coaching message explaining the error in non-technical language with suggested recovery actions specific to the user's current workflow context;
+(e) presenting the coaching message to the user with one-click acceptance of the recommended recovery action; and
+(f) enabling the user to optionally report the error for developer review, transmitting the full diagnostic context, coaching interaction, and user description to a structured error repository.
+
+**Dependent Claim 91.** The method of Claim 90, further comprising error pattern aggregation across users wherein:
+(a) the system identifies recurring error patterns based on error type, component, and user action sequence;
+(b) systemic issues are automatically escalated to administrator dashboards with frequency analysis and user-impact assessments;
+(c) resolved errors inform future coaching suggestions, enabling the system to improve recovery recommendations over time; and
+(d) coaching effectiveness metrics (acceptance rate, successful recovery rate) are tracked per error type.
+
+**Dependent Claim 92.** The method of Claim 90, wherein the error coaching operates through two response modes:
+(a) a "toast" mode for minor, recoverable errors providing brief inline guidance without interrupting the user's workflow; and
+(b) a "modal" mode for critical errors requiring user attention, providing detailed explanation, multiple recovery options, and optional error reporting — with intelligent routing between modes based on error severity and user engagement context.
+
+### Cluster M: Unified Artifact Repository ("Second Brain") (Claims 93–95) [NEW MATTER]
+
+**Independent Claim 93.** A computer-implemented system for maintaining a persistent, searchable repository of AI-generated artifacts, comprising:
+(a) automatically persisting every AI-generated output including reports, micro-sites, career analyses, campaign results, and agent run artifacts to a unified repository linked to the user's authenticated identity;
+(b) tagging each artifact with metadata including source task identifier, creation timestamp, persona context, content type, and generating agent information;
+(c) enabling semantic search across all stored artifacts via natural-language queries, wherein the search system understands content meaning rather than requiring exact keyword matches;
+(d) identifying and surfacing connections between artifacts based on shared entities, temporal proximity, and thematic similarity; and
+(e) maintaining version history for artifacts that are updated over time, enabling comparison of evolving analyses.
+
+**Dependent Claim 94.** The system of Claim 93, further comprising agent-driven artifact distribution wherein:
+(a) the user instructs the autonomous agent to distribute stored artifacts via email, social sharing, or direct URL sharing;
+(b) distribution actions operate under the progressive earned-trust consent framework;
+(c) the agent can schedule recurring distribution of updated artifacts to designated recipient lists; and
+(d) distribution analytics (opens, downloads, shares) are tracked per artifact and accessible via the unified repository dashboard.
+
+**Dependent Claim 95.** The system of Claim 93, wherein the AI agent references the user's full artifact history when generating new outputs, enabling:
+(a) longitudinal intelligence that builds upon prior analyses without requiring the user to re-provide previously captured information;
+(b) proactive suggestions to update or refresh outdated artifacts based on new information or changed circumstances;
+(c) cross-artifact synthesis where insights from multiple prior outputs are combined into new intelligence products; and
+(d) artifact-aware conversational context wherein the agent's chat responses are informed by the user's complete artifact history.
+
 ---
 
 ## ABSTRACT
 
-A computer-implemented platform and method for enabling domain experts to create complete, one-click intelligent service businesses using autonomous AI agents. The platform combines progressive earned-trust autonomy escalation, three-tier deployment architecture (browser extension, web application, desktop application), unified behavioral memory, and a closed-loop micro-business monetization system. An autonomous AI agent generates personalized intelligence products (reports, audits, analyses), which users convert into priced service offerings with one click. The platform handles automated fulfillment (website generation, campaign deployment, security remediation, ongoing monitoring), payment processing with platform commission, warmed email delivery via a self-sustaining user-opt-in warming pool, and viral buyer-to-seller conversion with tracked affiliate commissions. Pre-packaged vertical "Expert in a Box" kits enable instant white-labeled micro-agency deployment across insurance, real estate, marketing, security, and other domains. A cross-platform dual-AI orchestration layer enables a strategist AI to coordinate with builder AIs on third-party platforms via browser-extension overlay with shared behavioral context and earned-trust consent gates.
+A computer-implemented platform and method for enabling domain experts to create complete, one-click intelligent service businesses using autonomous AI agents. The platform combines progressive earned-trust autonomy escalation, three-tier deployment architecture (browser extension, web application, desktop application), unified behavioral memory, a closed-loop micro-business monetization system, a platform composition engine with manifest-contract plugin architecture, multi-source career intelligence pipeline with salary benchmarking, conversational micro-site generation with viral remix mechanics, consumer task ontology with persona-gated visibility, proactive error coaching converting technical failures into contextual user assistance, and a unified artifact repository functioning as a persistent "second brain." An autonomous AI agent generates personalized intelligence products which users convert into priced service offerings with one click. Pre-packaged vertical "Expert in a Box" kits enable instant white-labeled micro-agency deployment. A cross-platform dual-AI orchestration layer enables a strategist AI to coordinate with builder AIs on third-party platforms. Cross-agent context orchestration with an AI-to-AI discovery protocol enables multiple AI agents across separate projects to share context, discover reuse opportunities, and propagate changes through a centralized repository.
 
 ---
 
 ## INVENTOR DECLARATION
 
-The undersigned inventor(s) declare that the above-described invention is original and not previously disclosed in any prior art known to the inventor(s). The combination of autonomous agent-driven intelligence generation, one-click service business provisioning, automated fulfillment execution, self-sustaining email warming infrastructure, buyer-to-seller viral conversion, cross-platform dual-AI orchestration, and progressive earned-trust autonomy within a unified multi-surface platform constitutes a novel and non-obvious invention.
+The undersigned inventor(s) declare that the above-described invention is original and not previously disclosed in any prior art known to the inventor(s).
 
 **Inventor(s):** ________________________________
 
-**Date:** March 16, 2026
+**Date:** March 21, 2026
 
 ---
 
@@ -382,58 +452,50 @@ The undersigned inventor(s) declare that the above-described invention is origin
 | Claim Range | Cluster | Status | Source |
 |-------------|---------|--------|--------|
 | 1–52 | Trust, Architecture, Consent | 🟢 Filed (Parent Provisional) | Original 52-claim filing |
-| 53–58 | Closed-Loop Micro-Business Monetization | 🟡 NEW — This CIP | Grok analysis + patentable-items-list Cluster 6 |
-| 59–62 | Intelligence-to-Service Conversion | 🟡 NEW — This CIP | Grok analysis (new independent claim) |
-| 63–65 | Vertical Expert-in-a-Box Kits | 🟡 NEW — This CIP | Grok analysis (new independent claim) |
-| 66 | Cross-Platform Dual-AI Orchestration | 🟡 NEW — This CIP | Grok analysis (two-AI idea, 6.5–7/10 patentability) |
-| 67–69 | Behavioral Memory & Context | 🟡 NEW — This CIP | patentable-items-list Clusters 3 (items 3.1–3.4) |
-| 70 | Per-Contact Campaign Autonomy | 🟡 NEW — This CIP | patentable-items-list Cluster 5 (item 5.1) |
-| 71–76 | Cross-Agent Context Orchestration & AI-to-AI Discovery | 🟡 NEW — This CIP | March 2026 session — multi-project context sync |
+| 53–58 | Closed-Loop Micro-Business Monetization | 🟢 In CIP | Prior CIP |
+| 59–62 | Intelligence-to-Service Conversion | 🟢 In CIP | Prior CIP |
+| 63–65 | Vertical Expert-in-a-Box Kits | 🟢 In CIP | Prior CIP |
+| 66 | Cross-Platform Dual-AI Orchestration | 🟢 In CIP | Prior CIP |
+| 67–69 | Behavioral Memory & Context | 🟢 In CIP | Prior CIP |
+| 70 | Per-Contact Campaign Autonomy | 🟢 In CIP | Prior CIP |
+| 71–76 | Cross-Agent Context Orchestration & AI-to-AI Discovery | 🟢 In CIP | Prior CIP |
+| **77–79** | **Platform Composition Engine** | **🆕 NEW** | Cluster 7 from patentable-items-list + codebase audit |
+| **80–83** | **Multi-Source Career Intelligence Pipeline** | **🆕 NEW** | Career Intelligence feature (built March 2026) |
+| **84–86** | **Conversational Micro-Site Generation + Viral Remix** | **🆕 NEW** | Shared pages + micro-site generation features |
+| **87–89** | **Consumer Task Ontology + Persona Gating** | **🆕 NEW** | task-library.ts + PersonaSelector + channel badges |
+| **90–92** | **Proactive Error Coaching + Auto-Debug** | **🆕 NEW** | Error coaching system (built March 2026) |
+| **93–95** | **Unified Artifact Repository ("Second Brain")** | **🆕 NEW** | Document persistence + semantic search features |
 
-### Items from Patentable List NOT Included (Reason)
+### Total Claim Count
+
+| Category | Claims |
+|----------|--------|
+| Parent Provisional | 1–52 (52 claims) |
+| Prior CIP New Matter | 53–76 (24 claims) |
+| **New Claims Added** | **77–95 (19 claims)** |
+| **TOTAL** | **95 claims** |
+
+### Estimated Patentability Scores (New Claims)
+
+- Platform Composition Engine (77–79): **8/10** — No known platform unifies consumer AI tasks + external app plugins + automatic lifecycle promotion under a single interface
+- Multi-Source Career Intelligence (80–83): **7.5/10** — Novel fusion of resume + LinkedIn + conversational input + salary estimation into unified career strategy
+- Conversational Micro-Site Generation (84–86): **8/10** — 60-second conversational deploy + multi-generational remix chain attribution is unique
+- Consumer Task Ontology (87–89): **7/10** — Persona-gated task visibility with channel capability badges + risk-assessed agent steps
+- Proactive Error Coaching (90–92): **7.5/10** — Converting technical errors into AI-guided user coaching with effectiveness tracking
+- Unified Artifact Repository (93–95): **7/10** — Second brain with agent-driven distribution under earned-trust framework
+
+### Items Still Pending (Not Yet Filed)
 
 | Item | Reason |
 |------|--------|
-| 1.3 Category-Gated Permissions | Already covered as dependent claims in Parent Provisional |
-| 4.3 Consumer Task Library | Needs more research (⚪) — Google/Apple prior art risk |
-| 5.2 AI-Driven Email Warming Promotion | Folded into Claim 54 as dependent of the warming pool claim |
-| 3.3 Domain-Aware Task Profiles | Included as Claim 69 |
-| 3.4 Memory Expiration Lifecycle | Included as part of Claim 67 |
-
-### Estimated Patentability Scores (from Grok prior-art analysis)
-
-- Closed-Loop Micro-Business Monetization: **7.5–8/10** (no single system combines all elements)
-- Intelligence-to-Service Conversion: **7–8/10** (novel agent-driven fulfillment pipeline)
-- Vertical Expert-in-a-Box Kits: **6.5–7/10** (domain-specific instantiation is non-obvious)
-- Cross-Platform Dual-AI Orchestration: **6.5–7/10** (novel overlay + cross-AI context sharing)
-- Behavioral Context Graph: **6–7/10** (consumer-facing implementation may be novel)
-- Per-Contact Autonomy: **7/10** (no known email platform does per-contact autonomy modes)
-- Cross-Agent Context Orchestration: **7.5–8/10** (no known system combines passive build-session capture, AI-to-AI discovery, and cross-project change propagation across heterogeneous AI agents)
+| Voice-AI Conversational Coaching (ElevenLabs) | Needs further development — may add as Claims 96–98 in next CIP revision |
+| Engagement Streak Gamification | Lower patentability (5/10) — gamification widely prior-arted |
+| QA Capture & Screenshot Annotation Pipeline | Evaluate for Cluster 7 dependent claim |
+| Proactive Intent Prediction (predict-intents) | Needs more implementation maturity before filing |
 
 ### Next Steps
 
 1. Review with IP attorney for claim refinement
-2. File as CIP (if within 12-month window of Parent) or as new provisional
-3. Update patentable-items-list.md to mark all included items as 🟢 Filed
-4. Schedule June 2026 quarterly review for remaining ⚪ items
-| 1.3 Category-Gated Permissions | Already covered as dependent claims in Parent Provisional |
-| 4.3 Consumer Task Library | Needs more research (⚪) — Google/Apple prior art risk |
-| 5.2 AI-Driven Email Warming Promotion | Folded into Claim 54 as dependent of the warming pool claim |
-| 3.3 Domain-Aware Task Profiles | Included as Claim 69 |
-| 3.4 Memory Expiration Lifecycle | Included as part of Claim 67 |
-
-### Estimated Patentability Scores (from Grok prior-art analysis)
-
-- Closed-Loop Micro-Business Monetization: **7.5–8/10** (no single system combines all elements)
-- Intelligence-to-Service Conversion: **7–8/10** (novel agent-driven fulfillment pipeline)
-- Vertical Expert-in-a-Box Kits: **6.5–7/10** (domain-specific instantiation is non-obvious)
-- Cross-Platform Dual-AI Orchestration: **6.5–7/10** (novel overlay + cross-AI context sharing)
-- Behavioral Context Graph: **6–7/10** (consumer-facing implementation may be novel)
-- Per-Contact Autonomy: **7/10** (no known email platform does per-contact autonomy modes)
-
-### Next Steps
-
-1. Review with IP attorney for claim refinement
-2. File as CIP (if within 12-month window of Parent) or as new provisional
-3. Update patentable-items-list.md to mark all included items as 🟢 Filed
-4. Schedule June 2026 quarterly review for remaining ⚪ items
+2. File expanded CIP (Claims 53–95) or separate provisional for Claims 77–95
+3. Update patentable-items-list.md to reflect new filings
+4. Schedule June 2026 review for remaining items
