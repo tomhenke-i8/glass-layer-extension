@@ -96,6 +96,7 @@ export default function CampaignsPage() {
   }
 
   return (
+    <VerifyEmailGate featureLabel="Campaigns & Outreach" softGate={false}>
     <PersonaGate requiredPersona="professional" featureLabel="Campaigns & Outreach">
     <div className="space-y-6">
       {/* Analytics Dashboard */}
