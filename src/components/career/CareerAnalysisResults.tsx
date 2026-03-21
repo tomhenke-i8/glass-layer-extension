@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import type { ResumeAnalysis } from "@/types/career";
 import CareerArtifactActions from "./CareerArtifactActions";
+import { DollarSign } from "lucide-react";
 
 interface CareerAnalysisResultsProps {
   analysis: ResumeAnalysis;
@@ -13,6 +14,9 @@ const signalColors = {
   medium: "text-warning border-warning/30 bg-warning/5",
   low: "text-destructive border-destructive/30 bg-destructive/5",
 };
+
+const formatSalary = (amount: number, currency = "USD") =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 
 const CareerAnalysisResults = ({ analysis }: CareerAnalysisResultsProps) => {
   return (
@@ -33,6 +37,32 @@ const CareerAnalysisResults = ({ analysis }: CareerAnalysisResultsProps) => {
           "{analysis.thesis}"
         </p>
       </motion.div>
+
+      {/* Market Value Range */}
+      {analysis.marketValueRange && (
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ ...transition, delay: 0.05 }}
+          className="rounded-lg border border-primary/20 bg-gradient-to-r from-primary/5 to-accent/5 p-6"
+        >
+          <div className="flex items-center gap-2 mb-3">
+            <DollarSign className="w-4 h-4 text-primary" />
+            <span className="text-xs font-medium uppercase tracking-wider text-primary">Your Market Value</span>
+          </div>
+          <div className="flex items-baseline gap-2">
+            <span className="text-3xl font-bold tracking-tight text-foreground">
+              {formatSalary(analysis.marketValueRange.low, analysis.marketValueRange.currency)}
+            </span>
+            <span className="text-lg text-muted-foreground">–</span>
+            <span className="text-3xl font-bold tracking-tight text-foreground">
+              {formatSalary(analysis.marketValueRange.high, analysis.marketValueRange.currency)}
+            </span>
+            <span className="text-xs text-muted-foreground ml-1">/ year</span>
+          </div>
+          <p className="text-xs text-muted-foreground mt-2">{analysis.marketValueRange.basis}</p>
+        </motion.div>
+      )}
 
       {/* Strengths */}
       <motion.div
@@ -155,6 +185,15 @@ const CareerAnalysisResults = ({ analysis }: CareerAnalysisResultsProps) => {
                         </span>
                       ))}
                     </div>
+                    {c.salaryRange && (
+                      <div className="flex items-center gap-2 pt-2">
+                        <DollarSign className="w-3.5 h-3.5 text-muted-foreground" />
+                        <span className="text-sm font-medium text-foreground">
+                          {formatSalary(c.salaryRange.low, c.salaryRange.currency)} – {formatSalary(c.salaryRange.high, c.salaryRange.currency)}
+                        </span>
+                        <span className="text-xs text-muted-foreground">estimated base</span>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>

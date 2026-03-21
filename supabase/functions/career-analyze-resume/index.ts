@@ -30,6 +30,12 @@ serve(async (req) => {
 You MUST respond with valid JSON using this exact structure (no markdown, no code fences):
 {
   "thesis": "A single compelling sentence about what this candidate brings to AI — their unique technical thesis.",
+  "marketValueRange": {
+    "low": 85000,
+    "high": 145000,
+    "currency": "USD",
+    "basis": "Brief explanation of how you estimated this range based on their skills, experience level, and target roles"
+  },
   "strengths": [
     {
       "title": "Short strength title",
@@ -58,11 +64,23 @@ You MUST respond with valid JSON using this exact structure (no markdown, no cod
       "why": "Why this candidate is a fit",
       "roles": ["Specific role titles"],
       "matchScore": 85,
-      "keySignal": "The strongest thing from the resume that maps to this company's needs"
+      "keySignal": "The strongest thing from the resume that maps to this company's needs",
+      "salaryRange": {
+        "low": 90000,
+        "high": 150000,
+        "currency": "USD"
+      }
     }
   ],
   "outreachTip": "A specific, actionable tip for cold outreach."
 }
+
+IMPORTANT for salary estimation:
+- Estimate realistic salary ranges based on the candidate's experience level, the specific roles suggested, company size/tier, and location (default to US national averages if location unknown).
+- Use current 2025-2026 market data from your training. Include base salary only (not total comp).
+- The marketValueRange should reflect the candidate's OVERALL market value across all suggested roles.
+- Each targetCompany.salaryRange should be specific to the roles at THAT company.
+- Use USD unless the candidate's resume clearly indicates a different country.
 
 Analyze the resume deeply. Include 8-12 diverse target companies mixing pure-play AI and traditional companies with AI initiatives. Match scores should be realistic (50-95).`;
 
