@@ -168,8 +168,11 @@ export default function ContactsPage() {
           <TabsTrigger value="companies">
             <Building2 className="h-4 w-4 mr-1" /> Companies ({companies.length})
           </TabsTrigger>
+          <TabsTrigger value="shadow">
+            <Layers className="h-4 w-4 mr-1" /> Shadow Pool
+          </TabsTrigger>
           <TabsTrigger value="staging">
-            <UserPlus className="h-4 w-4 mr-1" /> Staging
+            <UserPlus className="h-4 w-4 mr-1" /> Campaign Staging
           </TabsTrigger>
         </TabsList>
 
