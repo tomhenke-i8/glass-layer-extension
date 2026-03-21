@@ -268,6 +268,13 @@ export default function SocialCopilotPage() {
                 ))}
               </div>
 
+              {/* Context selector */}
+              <StrategyContextManager
+                compact
+                selectedId={selectedContext?.id}
+                onSelect={setSelectedContext}
+              />
+
               <Textarea
                 placeholder="Paste the post text here... e.g. a tweet about agentic AI, a LinkedIn post about browser agents, anything you want to respond to strategically."
                 value={strategicPostText}
