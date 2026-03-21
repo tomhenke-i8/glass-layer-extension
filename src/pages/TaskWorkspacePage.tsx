@@ -14,6 +14,7 @@ import {
   Image as ImageIcon, MessageCircle, XCircle, SlidersHorizontal, Zap, Maximize2,
   ExternalLink, Share2, ArrowRight, Plus, ArrowDown, ArrowUp, Link2
 } from "lucide-react";
+import ContextualNudge from "@/components/ContextualNudge";
 import {
   DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors,
   type DragEndEvent

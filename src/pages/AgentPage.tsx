@@ -7,6 +7,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Bot, History, Workflow, Plus } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import ContextualNudge from "@/components/ContextualNudge";
 
 export default function AgentPage() {
   usePageTitle("Agent");
@@ -29,6 +30,8 @@ export default function AgentPage() {
             Results & History
           </TabsTrigger>
         </TabsList>
+
+        <ContextualNudge surface="agent-workflows" trigger="milestone" className="mt-3" />
 
         <TabsContent value="agent" className="flex-1 mt-4">
           <AgentChatInterface />

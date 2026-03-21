@@ -13,6 +13,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Trash2, UserPlus, FileSpreadsheet, Layers } from "lucide-react";
+import ContextualNudge from "@/components/ContextualNudge";
 import { format } from "date-fns";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { PersonaGate } from "@/components/PersonaGate";

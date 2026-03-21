@@ -13,6 +13,7 @@ import CareerWhyMeGenerator from "@/components/career/CareerWhyMeGenerator";
 import CareerSkillsRoadmap from "@/components/career/CareerSkillsRoadmap";
 import CareerRecruiterFinder from "@/components/career/CareerRecruiterFinder";
 import type { ResumeAnalysis } from "@/types/career";
+import ContextualNudge from "@/components/ContextualNudge";
 import {
   ArrowLeft, FileText, MessageSquare, Users,
   Compass, GraduationCap, FileSignature, Map, Briefcase

@@ -8,6 +8,7 @@ import {
   Paperclip
 } from "lucide-react";
 import ActiveProjectsPanel from "@/components/home/ActiveProjectsPanel";
+import ContextualNudge from "@/components/ContextualNudge";
 import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
