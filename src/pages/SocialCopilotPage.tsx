@@ -222,12 +222,16 @@ export default function SocialCopilotPage() {
       )}
 
       <Tabs defaultValue="strategic" className="space-y-4">
-        <TabsList>
+        <TabsList className="flex-wrap">
           <TabsTrigger value="strategic" className="gap-1.5">
             <Target className="h-3.5 w-3.5" />
             Strategic Reply
           </TabsTrigger>
           <TabsTrigger value="draft">Draft a Response</TabsTrigger>
+          <TabsTrigger value="contexts" className="gap-1.5">
+            <FolderOpen className="h-3.5 w-3.5" />
+            Contexts
+          </TabsTrigger>
           <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge Base ({knowledgeBase.length})</TabsTrigger>
           <TabsTrigger value="history">History ({draftHistory.length})</TabsTrigger>
