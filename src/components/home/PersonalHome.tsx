@@ -285,6 +285,9 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         />
       </motion.form>
 
+      <ContextualNudge surface="dashboard-personal" trigger="idle_feature" className="max-w-xl mx-auto" />
+      <ContextualNudge surface="contacts-personal" trigger="empty_state" className="max-w-xl mx-auto" />
+
 
       {/* Quick Actions — pinned or defaults */}
       <motion.section
