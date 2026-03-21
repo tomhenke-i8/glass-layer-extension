@@ -140,6 +140,7 @@ export default function CareerIntelligencePage() {
             className="px-2 py-6"
           >
             <div className="max-w-4xl mx-auto">
+              <ContextualNudge surface="career-results" trigger="post_creation" className="mb-4" />
               <button
                 onClick={() => setAppState("upload")}
                 className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors mb-8"
