@@ -3443,6 +3443,45 @@ export type Database = {
         }
         Relationships: []
       }
+      strategy_contexts: {
+        Row: {
+          context_text: string
+          created_at: string
+          description: string | null
+          file_paths: string[] | null
+          id: string
+          is_default: boolean
+          name: string
+          tags: string[] | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          context_text?: string
+          created_at?: string
+          description?: string | null
+          file_paths?: string[] | null
+          id?: string
+          is_default?: boolean
+          name: string
+          tags?: string[] | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          context_text?: string
+          created_at?: string
+          description?: string | null
+          file_paths?: string[] | null
+          id?: string
+          is_default?: boolean
+          name?: string
+          tags?: string[] | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       subscriptions: {
         Row: {
           created_at: string
