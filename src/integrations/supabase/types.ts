@@ -2683,9 +2683,11 @@ export type Database = {
           display_name: string | null
           experience_tier: string
           id: string
+          identity_verified: boolean
           stripe_connect_id: string | null
           updated_at: string
           user_id: string
+          verified_at: string | null
         }
         Insert: {
           avatar_url?: string | null
@@ -2693,9 +2695,11 @@ export type Database = {
           display_name?: string | null
           experience_tier?: string
           id?: string
+          identity_verified?: boolean
           stripe_connect_id?: string | null
           updated_at?: string
           user_id: string
+          verified_at?: string | null
         }
         Update: {
           avatar_url?: string | null
@@ -2703,9 +2707,11 @@ export type Database = {
           display_name?: string | null
           experience_tier?: string
           id?: string
+          identity_verified?: boolean
           stripe_connect_id?: string | null
           updated_at?: string
           user_id?: string
+          verified_at?: string | null
         }
         Relationships: []
       }
@@ -4139,6 +4145,36 @@ export type Database = {
           report_time?: string
           retention_days?: number
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      verification_codes: {
+        Row: {
+          code: string
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          used: boolean
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          used?: boolean
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          used?: boolean
           user_id?: string
         }
         Relationships: []
