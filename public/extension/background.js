@@ -226,6 +226,9 @@ function createContextMenus() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: "glassai-open", title: "Glass Layer", contexts: ["all"] });
     chrome.contextMenus.create({ id: "glassai-open-selection", title: "Glass Layer — \"%s\"", contexts: ["selection"] });
+    chrome.contextMenus.create({ id: "glassai-reply-social", title: "📝 Reply with Glass AI", contexts: ["all"],
+      documentUrlPatterns: ["*://x.com/*", "*://twitter.com/*", "*://www.linkedin.com/*", "*://linkedin.com/*", "*://www.reddit.com/*", "*://www.facebook.com/*", "*://www.youtube.com/*", "*://threads.net/*", "*://www.threads.net/*"]
+    });
   });
 }
 
@@ -241,6 +244,26 @@ createContextMenus();
 // ===== Context Menu Click Handler =====
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
+
+  // Social reply context menu
+  if (info.menuItemId === "glassai-reply-social") {
+    const payload = {
+      type: "SOCIAL_CAPTURE_CONTEXT_MENU",
+      selectedText: info.selectionText || "",
+      pageUrl: info.pageUrl || "",
+    };
+    try {
+      await chrome.tabs.sendMessage(tab.id, payload);
+    } catch (e) {
+      try {
+        await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: ["content.js"] });
+        await chrome.tabs.sendMessage(tab.id, payload);
+      } catch (injectErr) {
+        console.warn("Cannot inject content script on this page:", injectErr.message);
+      }
+    }
+    return;
+  }
 
   // Build a single, clean open-panel payload
   const payload = {
