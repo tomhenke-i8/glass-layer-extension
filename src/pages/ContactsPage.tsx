@@ -33,6 +33,11 @@ const SOURCE_LABELS: Record<string, string> = {
   outreach_agent: "Outreach Agent",
 };
 
+const getSourceLabel = (source: string) => {
+  if (source?.startsWith("shadow:")) return `Shadow: ${source.replace("shadow:", "")}`;
+  return SOURCE_LABELS[source] || source;
+};
+
 export default function ContactsPage() {
   usePageTitle("Contacts");
   const { user } = useAuth();
