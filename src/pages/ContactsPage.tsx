@@ -363,7 +363,12 @@ export default function ContactsPage() {
           )}
         </TabsContent>
 
-        {/* STAGING TAB */}
+        {/* SHADOW POOL TAB */}
+        <TabsContent value="shadow" className="space-y-4">
+          <ShadowPoolView />
+        </TabsContent>
+
+        {/* CAMPAIGN STAGING TAB */}
         <TabsContent value="staging" className="space-y-4">
           <CampaignStagingView />
         </TabsContent>
