@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -9,9 +9,8 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Copy, Send, Sparkles, Upload, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen } from "lucide-react";
+import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap } from "lucide-react";
 import { cn } from "@/lib/utils";
-import ReactMarkdown from "react-markdown";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
 
@@ -26,6 +25,18 @@ const PLATFORMS = [
   { id: "other", label: "Other", icon: "…" },
 ];
 
+interface StrategicReply {
+  tone: string;
+  text: string;
+  strategy_note: string;
+}
+
+interface StrategicResult {
+  relevance_score: number;
+  relevance_reason: string;
+  replies: StrategicReply[];
+}
+
 export default function SocialCopilotPage() {
   usePageTitle("Social Copilot");
   const { user } = useAuth();
@@ -39,12 +50,17 @@ export default function SocialCopilotPage() {
   const [draftResult, setDraftResult] = useState("");
   const [isDrafting, setIsDrafting] = useState(false);
 
+  // Strategic reply state
+  const [strategicPostText, setStrategicPostText] = useState("");
+  const [strategicPlatform, setStrategicPlatform] = useState("x");
+  const [strategicResult, setStrategicResult] = useState<StrategicResult | null>(null);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+
   // Knowledge base state
   const [kbTitle, setKbTitle] = useState("");
   const [kbContent, setKbContent] = useState("");
   const [kbType, setKbType] = useState("document");
 
-  // Fetch knowledge base
   const { data: knowledgeBase = [] } = useQuery({
     queryKey: ["social_knowledge_base", user?.id],
     queryFn: async () => {
@@ -60,7 +76,6 @@ export default function SocialCopilotPage() {
     enabled: !!user,
   });
 
-  // Fetch draft history
   const { data: draftHistory = [] } = useQuery({
     queryKey: ["social_drafts", user?.id],
     queryFn: async () => {
@@ -77,18 +92,12 @@ export default function SocialCopilotPage() {
     enabled: !!user,
   });
 
-  // Add knowledge base entry
   const addKbEntry = useMutation({
     mutationFn: async () => {
       if (!user) throw new Error("Not authenticated");
       const { error } = await supabase
         .from("social_knowledge_base" as any)
-        .insert({
-          user_id: user.id,
-          entry_type: kbType,
-          title: kbTitle,
-          content: kbContent,
-        } as any);
+        .insert({ user_id: user.id, entry_type: kbType, title: kbTitle, content: kbContent } as any);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -99,13 +108,9 @@ export default function SocialCopilotPage() {
     },
   });
 
-  // Delete knowledge base entry
   const deleteKbEntry = useMutation({
     mutationFn: async (id: string) => {
-      const { error } = await supabase
-        .from("social_knowledge_base" as any)
-        .delete()
-        .eq("id", id);
+      const { error } = await supabase.from("social_knowledge_base" as any).delete().eq("id", id);
       if (error) throw error;
     },
     onSuccess: () => {
@@ -113,7 +118,6 @@ export default function SocialCopilotPage() {
     },
   });
 
-  // Generate draft
   const handleGenerateDraft = async () => {
     if (!sourceText.trim() && !sourceUrl.trim()) {
       toast({ title: "Need context", description: "Paste a post URL or text to respond to.", variant: "destructive" });
@@ -123,25 +127,14 @@ export default function SocialCopilotPage() {
     setDraftResult("");
     try {
       const { data, error } = await supabase.functions.invoke("social-draft", {
-        body: {
-          platform,
-          source_url: sourceUrl,
-          source_text: sourceText,
-          user_angle: userAngle,
-        },
+        body: { platform, source_url: sourceUrl, source_text: sourceText, user_angle: userAngle },
       });
       if (error) throw error;
       setDraftResult(data.draft || "");
-
-      // Save draft to history
       if (user && data.draft) {
         await supabase.from("social_drafts" as any).insert({
-          user_id: user.id,
-          platform,
-          source_url: sourceUrl || null,
-          source_text: sourceText || null,
-          user_angle: userAngle || null,
-          draft_text: data.draft,
+          user_id: user.id, platform, source_url: sourceUrl || null,
+          source_text: sourceText || null, user_angle: userAngle || null, draft_text: data.draft,
         } as any);
         queryClient.invalidateQueries({ queryKey: ["social_drafts"] });
       }
@@ -152,28 +145,61 @@ export default function SocialCopilotPage() {
     }
   };
 
-  // Copy to clipboard
-  const handleCopy = () => {
-    navigator.clipboard.writeText(draftResult);
-    toast({ title: "Copied!", description: "Draft copied to clipboard. Paste it in your post." });
+  const handleStrategicReply = async () => {
+    if (!strategicPostText.trim()) {
+      toast({ title: "Paste a post", description: "Paste the post text you want to analyze and reply to.", variant: "destructive" });
+      return;
+    }
+    setIsAnalyzing(true);
+    setStrategicResult(null);
+    try {
+      const { data, error } = await supabase.functions.invoke("strategic-reply", {
+        body: { post_text: strategicPostText, platform: strategicPlatform },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      setStrategicResult(data as StrategicResult);
+    } catch (err: any) {
+      toast({ title: "Analysis failed", description: err.message, variant: "destructive" });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+  const handleCopyReply = (text: string) => {
+    navigator.clipboard.writeText(text);
+    toast({ title: "Copied!", description: "Reply copied to clipboard." });
+  };
+
+  const getRelevanceColor = (score: number) => {
+    if (score >= 8) return "text-green-500 bg-green-500/10 border-green-500/30";
+    if (score >= 5) return "text-yellow-500 bg-yellow-500/10 border-yellow-500/30";
+    return "text-muted-foreground bg-secondary/40 border-border/50";
+  };
+
+  const getToneLabel = (tone: string) => {
+    const labels: Record<string, string> = {
+      "insightful-contributor": "🎓 Insightful Contributor",
+      "founder-with-receipts": "🚀 Founder with Receipts",
+      "casual-engagement": "💬 Casual Engagement",
+    };
+    return labels[tone] || tone;
   };
 
   const selectedPlatform = PLATFORMS.find(p => p.id === platform);
 
   return (
     <div className="max-w-5xl mx-auto space-y-6 p-4 md:p-6">
-      {/* Header */}
       <div>
         <h1 className="text-2xl font-bold text-foreground flex items-center gap-3">
           <Sparkles className="h-6 w-6 text-primary" />
           Social Copilot
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Draft context-aware responses for any social post. Grounded in whatever context matters to you.
+          Draft context-aware responses for any social post. Strategic Reply mode auto-maps posts to your strategy.
         </p>
       </div>
 
-      {/* Knowledge base nudge */}
       {knowledgeBase.length === 0 && (
         <Card className="border-primary/30 bg-primary/5">
           <CardContent className="p-4 flex items-start gap-3">
@@ -181,30 +207,122 @@ export default function SocialCopilotPage() {
             <div className="space-y-1">
               <p className="text-sm font-medium text-foreground">Add context for better drafts</p>
               <p className="text-xs text-muted-foreground">
-                Upload anything that gives your responses depth — book notes, product descriptions, your bio, a manifesto, tone guidelines, whatever represents you.
-                You can skip this and add context later — we'll prompt you when it helps.
+                Upload anything that gives your responses depth — book notes, product descriptions, your bio, a manifesto, tone guidelines.
               </p>
             </div>
           </CardContent>
         </Card>
       )}
 
-      <Tabs defaultValue="draft" className="space-y-4">
+      <Tabs defaultValue="strategic" className="space-y-4">
         <TabsList>
+          <TabsTrigger value="strategic" className="gap-1.5">
+            <Target className="h-3.5 w-3.5" />
+            Strategic Reply
+          </TabsTrigger>
           <TabsTrigger value="draft">Draft a Response</TabsTrigger>
           <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge Base ({knowledgeBase.length})</TabsTrigger>
           <TabsTrigger value="history">History ({draftHistory.length})</TabsTrigger>
         </TabsList>
 
-        {/* ===== SCHEDULE TAB ===== */}
+        {/* ===== STRATEGIC REPLY TAB ===== */}
+        <TabsContent value="strategic" className="space-y-4">
+          <Card className="border-primary/20">
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Zap className="h-4 w-4 text-primary" />
+                Paste a Post — Get Strategic Replies
+              </CardTitle>
+              <CardDescription>
+                Paste any social post. The system scores its relevance to your strategy, then generates 3 reply options in different tones — grounded in your product, patents, and positioning.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="flex flex-wrap gap-2">
+                {PLATFORMS.slice(0, 4).map(p => (
+                  <button
+                    key={p.id}
+                    onClick={() => setStrategicPlatform(p.id)}
+                    className={cn(
+                      "px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
+                      strategicPlatform === p.id
+                        ? "bg-primary/15 border-primary/40 text-primary"
+                        : "bg-secondary/40 border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
+                    )}
+                  >
+                    <span className="mr-1.5">{p.icon}</span>
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+
+              <Textarea
+                placeholder="Paste the post text here... e.g. a tweet about agentic AI, a LinkedIn post about browser agents, anything you want to respond to strategically."
+                value={strategicPostText}
+                onChange={e => setStrategicPostText(e.target.value)}
+                rows={5}
+                className="text-sm resize-none"
+              />
+
+              <Button
+                onClick={handleStrategicReply}
+                disabled={isAnalyzing || !strategicPostText.trim()}
+                className="w-full gap-2"
+                size="lg"
+              >
+                {isAnalyzing ? <Loader2 className="h-4 w-4 animate-spin" /> : <Target className="h-4 w-4" />}
+                {isAnalyzing ? "Analyzing & Generating Replies..." : "Analyze & Generate Strategic Replies"}
+              </Button>
+            </CardContent>
+          </Card>
+
+          {strategicResult && (
+            <div className="space-y-4">
+              <Card className={cn("border", getRelevanceColor(strategicResult.relevance_score))}>
+                <CardContent className="p-4 flex items-start gap-4">
+                  <div className={cn(
+                    "text-2xl font-bold w-12 h-12 rounded-xl flex items-center justify-center border shrink-0",
+                    getRelevanceColor(strategicResult.relevance_score)
+                  )}>
+                    {strategicResult.relevance_score}
+                  </div>
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Relevance Score</p>
+                    <p className="text-sm text-muted-foreground mt-0.5">{strategicResult.relevance_reason}</p>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {strategicResult.replies?.map((reply, i) => (
+                <Card key={i} className="border-border/60 hover:border-primary/30 transition-colors">
+                  <CardContent className="p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="outline" className="text-xs">{getToneLabel(reply.tone)}</Badge>
+                      <Button variant="outline" size="sm" onClick={() => handleCopyReply(reply.text)} className="gap-1.5 h-7">
+                        <Copy className="h-3 w-3" />
+                        Copy
+                      </Button>
+                    </div>
+                    <div className="bg-secondary/40 rounded-lg p-3 text-sm leading-relaxed whitespace-pre-wrap">
+                      {reply.text}
+                    </div>
+                    {reply.strategy_note && (
+                      <p className="text-[11px] text-muted-foreground italic">💡 {reply.strategy_note}</p>
+                    )}
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </TabsContent>
+
         <TabsContent value="schedule">
           <SocialScheduleQueue />
         </TabsContent>
 
         {/* ===== DRAFT TAB ===== */}
         <TabsContent value="draft" className="space-y-4">
-          {/* Platform selector */}
           <div className="flex flex-wrap gap-2">
             {PLATFORMS.map(p => (
               <button
@@ -223,58 +341,32 @@ export default function SocialCopilotPage() {
             ))}
           </div>
 
-          {/* Source input */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">What are you responding to?</CardTitle>
               <CardDescription>Paste the post URL and/or the text you want to respond to.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
-              <Input
-                placeholder="Post URL (optional) — e.g. https://x.com/alexhormozi/status/..."
-                value={sourceUrl}
-                onChange={e => setSourceUrl(e.target.value)}
-                className="text-sm"
-              />
-              <Textarea
-                placeholder="Paste the post text here..."
-                value={sourceText}
-                onChange={e => setSourceText(e.target.value)}
-                rows={4}
-                className="text-sm resize-none"
-              />
+              <Input placeholder="Post URL (optional)" value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} className="text-sm" />
+              <Textarea placeholder="Paste the post text here..." value={sourceText} onChange={e => setSourceText(e.target.value)} rows={4} className="text-sm resize-none" />
             </CardContent>
           </Card>
 
-          {/* Angle/instructions */}
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Your angle</CardTitle>
               <CardDescription>What should the response convey? Leave blank for a natural reply.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Textarea
-                placeholder="e.g. Relate this to how our tool solves this exact problem..."
-                value={userAngle}
-                onChange={e => setUserAngle(e.target.value)}
-                rows={3}
-                className="text-sm resize-none"
-              />
+              <Textarea placeholder="e.g. Relate this to how our tool solves this exact problem..." value={userAngle} onChange={e => setUserAngle(e.target.value)} rows={3} className="text-sm resize-none" />
             </CardContent>
           </Card>
 
-          {/* Generate */}
-          <Button
-            onClick={handleGenerateDraft}
-            disabled={isDrafting || (!sourceText.trim() && !sourceUrl.trim())}
-            className="w-full gap-2"
-            size="lg"
-          >
+          <Button onClick={handleGenerateDraft} disabled={isDrafting || (!sourceText.trim() && !sourceUrl.trim())} className="w-full gap-2" size="lg">
             {isDrafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             {isDrafting ? "Drafting..." : "Generate Draft"}
           </Button>
 
-          {/* Result */}
           {draftResult && (
             <Card className="border-primary/30">
               <CardHeader className="pb-2">
@@ -283,21 +375,13 @@ export default function SocialCopilotPage() {
                     <span>{selectedPlatform?.icon}</span>
                     Draft for {selectedPlatform?.label}
                   </CardTitle>
-                  <div className="flex gap-2">
-                    <Button variant="outline" size="sm" onClick={handleCopy} className="gap-1.5">
-                      <Copy className="h-3.5 w-3.5" />
-                      Copy
-                    </Button>
-                  </div>
+                  <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(draftResult); toast({ title: "Copied!" }); }} className="gap-1.5">
+                    <Copy className="h-3.5 w-3.5" /> Copy
+                  </Button>
                 </div>
               </CardHeader>
               <CardContent>
-                <div className="bg-secondary/40 rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap">
-                  {draftResult}
-                </div>
-                <p className="text-[11px] text-muted-foreground mt-3">
-                  Copy this text, then paste it into {selectedPlatform?.label}'s reply field. Edit as needed before posting.
-                </p>
+                <div className="bg-secondary/40 rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap">{draftResult}</div>
               </CardContent>
             </Card>
           )}
@@ -308,51 +392,24 @@ export default function SocialCopilotPage() {
           <Card>
             <CardHeader className="pb-3">
               <CardTitle className="text-base">Add Context</CardTitle>
-              <CardDescription>
-                Add anything that helps craft better responses — your bio, book notes, product info, opinions, tone preferences, or reference material.
-              </CardDescription>
+              <CardDescription>Add anything that helps craft better responses.</CardDescription>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex flex-wrap gap-2">
                 {["document", "product", "tone", "bio", "notes", "reference"].map(t => (
-                  <button
-                    key={t}
-                    onClick={() => setKbType(t)}
-                    className={cn(
-                      "px-3 py-1 rounded-md text-xs font-medium capitalize transition-all border",
-                      kbType === t
-                        ? "bg-primary/15 border-primary/40 text-primary"
-                        : "bg-secondary/40 border-border/50 text-muted-foreground hover:text-foreground"
-                    )}
-                  >
-                    {t}
-                  </button>
+                  <button key={t} onClick={() => setKbType(t)} className={cn(
+                    "px-3 py-1 rounded-md text-xs font-medium capitalize transition-all border",
+                    kbType === t ? "bg-primary/15 border-primary/40 text-primary" : "bg-secondary/40 border-border/50 text-muted-foreground hover:text-foreground"
+                  )}>{t}</button>
                 ))}
               </div>
-              <Input
-                placeholder="Title — e.g. 'My Book Review of Atomic Habits' or 'Company Overview'"
-                value={kbTitle}
-                onChange={e => setKbTitle(e.target.value)}
-              />
-              <Textarea
-                placeholder="Paste or type the content here..."
-                value={kbContent}
-                onChange={e => setKbContent(e.target.value)}
-                rows={6}
-                className="resize-none"
-              />
-              <Button
-                onClick={() => addKbEntry.mutate()}
-                disabled={!kbTitle.trim() || !kbContent.trim() || addKbEntry.isPending}
-                className="gap-2"
-              >
-                <Plus className="h-4 w-4" />
-                Add to Knowledge Base
+              <Input placeholder="Title" value={kbTitle} onChange={e => setKbTitle(e.target.value)} />
+              <Textarea placeholder="Paste or type the content here..." value={kbContent} onChange={e => setKbContent(e.target.value)} rows={6} className="resize-none" />
+              <Button onClick={() => addKbEntry.mutate()} disabled={!kbTitle.trim() || !kbContent.trim() || addKbEntry.isPending} className="gap-2">
+                <Plus className="h-4 w-4" /> Add to Knowledge Base
               </Button>
             </CardContent>
           </Card>
-
-          {/* Existing entries */}
           <div className="space-y-2">
             {knowledgeBase.map((entry: any) => (
               <Card key={entry.id} className="bg-secondary/30">
@@ -365,22 +422,13 @@ export default function SocialCopilotPage() {
                     </div>
                     <p className="text-xs text-muted-foreground mt-0.5 line-clamp-2">{entry.content}</p>
                   </div>
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => deleteKbEntry.mutate(entry.id)}
-                    className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0"
-                  >
+                  <Button variant="ghost" size="sm" onClick={() => deleteKbEntry.mutate(entry.id)} className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive shrink-0">
                     <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </CardContent>
               </Card>
             ))}
-            {knowledgeBase.length === 0 && (
-              <p className="text-sm text-muted-foreground text-center py-8">
-                No context added yet. Add your first entry above to ground your drafts.
-              </p>
-            )}
+            {knowledgeBase.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No context added yet.</p>}
           </div>
         </TabsContent>
 
@@ -391,39 +439,18 @@ export default function SocialCopilotPage() {
               <CardContent className="p-3 space-y-2">
                 <div className="flex items-center gap-2">
                   <Badge variant="outline" className="text-[10px] uppercase">{draft.platform}</Badge>
-                  <span className="text-[11px] text-muted-foreground">
-                    {new Date(draft.created_at).toLocaleDateString()}
-                  </span>
-                  {draft.source_url && (
-                    <a href={draft.source_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
-                      <ExternalLink className="h-3 w-3" />
-                    </a>
-                  )}
+                  <span className="text-[11px] text-muted-foreground">{new Date(draft.created_at).toLocaleDateString()}</span>
+                  {draft.source_url && <a href={draft.source_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline"><ExternalLink className="h-3 w-3" /></a>}
                 </div>
-                {draft.user_angle && (
-                  <p className="text-xs text-muted-foreground italic">Angle: {draft.user_angle}</p>
-                )}
+                {draft.user_angle && <p className="text-xs text-muted-foreground italic">Angle: {draft.user_angle}</p>}
                 <p className="text-sm text-foreground whitespace-pre-wrap line-clamp-4">{draft.draft_text}</p>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    navigator.clipboard.writeText(draft.draft_text);
-                    toast({ title: "Copied!" });
-                  }}
-                  className="gap-1.5 h-7 text-xs"
-                >
-                  <Copy className="h-3 w-3" />
-                  Copy
+                <Button variant="ghost" size="sm" onClick={() => { navigator.clipboard.writeText(draft.draft_text); toast({ title: "Copied!" }); }} className="gap-1.5 h-7 text-xs">
+                  <Copy className="h-3 w-3" /> Copy
                 </Button>
               </CardContent>
             </Card>
           ))}
-          {draftHistory.length === 0 && (
-            <p className="text-sm text-muted-foreground text-center py-8">
-              No drafts yet. Generate your first one from the Draft tab.
-            </p>
-          )}
+          {draftHistory.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No drafts yet.</p>}
         </TabsContent>
       </Tabs>
     </div>
