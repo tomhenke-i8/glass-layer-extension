@@ -72,6 +72,7 @@ export default function BillingPage() {
   }
 
   return (
+    <VerifyEmailGate featureLabel="Billing & Subscriptions" softGate={false}>
     <div className="space-y-8 p-6 max-w-5xl mx-auto">
       <div className="flex items-center justify-between">
         <div>
