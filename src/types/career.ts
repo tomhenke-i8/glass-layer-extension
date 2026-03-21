@@ -1,5 +1,11 @@
 export interface ResumeAnalysis {
   thesis: string;
+  marketValueRange?: {
+    low: number;
+    high: number;
+    currency: string;
+    basis: string;
+  };
   strengths: {
     title: string;
     description: string;
@@ -22,6 +28,11 @@ export interface ResumeAnalysis {
     roles: string[];
     matchScore: number;
     keySignal: string;
+    salaryRange?: {
+      low: number;
+      high: number;
+      currency: string;
+    };
   }[];
   outreachTip: string;
 }
