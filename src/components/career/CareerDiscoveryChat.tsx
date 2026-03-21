@@ -3,6 +3,8 @@ import { Send, Loader2, Compass, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ChatAttachButton from "@/components/ChatAttachButton";
 import ReactMarkdown from "react-markdown";
+import { toast } from "sonner";
+import { parseResumeFile } from "@/lib/resume-parser";
 
 type Msg = { role: "user" | "assistant"; content: string };
 
@@ -25,6 +27,8 @@ const CareerDiscoveryChat = ({ onComplete }: CareerDiscoveryChatProps) => {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isParsingAttachment, setIsParsingAttachment] = useState(false);
+  const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [discoveryComplete, setDiscoveryComplete] = useState(false);
   const [selectedPrompts, setSelectedPrompts] = useState<Set<string>>(new Set());
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -121,6 +125,33 @@ const CareerDiscoveryChat = ({ onComplete }: CareerDiscoveryChatProps) => {
       ]);
     } finally {
       setIsLoading(false);
+    }
+  };
+
+  const handleFileAttach = async (file: File | null) => {
+    setAttachedFile(file);
+    if (!file || isLoading || isParsingAttachment) return;
+
+    setIsParsingAttachment(true);
+    try {
+      const extracted = await parseResumeFile(file);
+      const trimmed = extracted.trim();
+      if (!trimmed) {
+        throw new Error("Could not extract text from this file. Try a text-based .pdf/.docx or paste the content.");
+      }
+
+      const truncated =
+        trimmed.length > 12000
+          ? `${trimmed.slice(0, 12000)}\n\n[Resume truncated for discovery context.]`
+          : trimmed;
+
+      await send(`Use this resume content as context for my career discovery:\n\n${truncated}`);
+      toast.success("Resume attached and added to discovery context.");
+      setAttachedFile(null);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not process this file. Please paste the content instead.");
+    } finally {
+      setIsParsingAttachment(false);
     }
   };
 
@@ -223,19 +254,24 @@ const CareerDiscoveryChat = ({ onComplete }: CareerDiscoveryChatProps) => {
           onSubmit={(e) => { e.preventDefault(); send(input); }}
           className="flex gap-2"
         >
-          <ChatAttachButton attachedFile={null} onFileAttach={() => {}} />
+          <ChatAttachButton attachedFile={attachedFile} onFileAttach={handleFileAttach} />
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
             placeholder="Tell me about your background and what you're looking for..."
             className="flex-1 bg-muted/30 border border-border rounded-lg px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground/40 focus:outline-none focus:border-primary/50 transition-colors"
-            disabled={isLoading}
+            disabled={isLoading || isParsingAttachment}
           />
-          <Button size="icon" type="submit" disabled={!input.trim() || isLoading} className="h-[46px] w-[46px]">
+          <Button size="icon" type="submit" disabled={!input.trim() || isLoading || isParsingAttachment} className="h-[46px] w-[46px]">
             <Send className="w-4 h-4" />
           </Button>
         </form>
-        {messages.length >= 4 && !discoveryComplete && (
+        {isParsingAttachment && (
+          <div className="mt-3 text-xs text-muted-foreground flex items-center gap-2">
+            <Loader2 className="w-3.5 h-3.5 animate-spin" /> Reading attachment…
+          </div>
+        )}
+        {messages.length >= 1 && !discoveryComplete && (
           <button
             onClick={handleProceed}
             className="w-full text-center text-xs text-muted-foreground hover:text-primary mt-3 transition-colors"
