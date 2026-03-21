@@ -156,7 +156,12 @@ export default function SocialCopilotPage() {
     setStrategicResult(null);
     try {
       const { data, error } = await supabase.functions.invoke("strategic-reply", {
-        body: { post_text: strategicPostText, platform: strategicPlatform },
+        body: {
+          post_text: strategicPostText,
+          platform: strategicPlatform,
+          custom_context: selectedContext?.context_text || undefined,
+          context_name: selectedContext?.name || undefined,
+        },
       });
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
