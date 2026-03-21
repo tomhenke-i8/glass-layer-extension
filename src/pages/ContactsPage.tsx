@@ -21,6 +21,7 @@ import NextBestActionWidget from "@/components/crm/NextBestActionWidget";
 import SmartTagsWidget from "@/components/crm/SmartTagsWidget";
 import CsvImportDialog from "@/components/crm/CsvImportDialog";
 import CampaignStagingView from "@/components/crm/CampaignStagingView";
+import ShadowPoolView from "@/components/crm/ShadowPoolView";
 
 const SOURCE_LABELS: Record<string, string> = {
   manual: "Manual",
