@@ -165,6 +165,9 @@ export default function ContactsPage() {
         </div>
       </div>
 
+      <ContextualNudge surface="contacts" trigger="empty_state" condition={contacts.length === 0 && !loadingContacts} />
+      <ContextualNudge surface="contacts" trigger="milestone" condition={contacts.length >= 10} />
+
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList>
           <TabsTrigger value="contacts">
