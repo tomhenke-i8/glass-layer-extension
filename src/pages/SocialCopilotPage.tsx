@@ -335,7 +335,27 @@ export default function SocialCopilotPage() {
           )}
         </TabsContent>
 
-        <TabsContent value="schedule">
+        {/* ===== CONTEXTS TAB ===== */}
+        <TabsContent value="contexts" className="space-y-4">
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <FolderOpen className="h-4 w-4 text-primary" />
+                Strategy Contexts
+              </CardTitle>
+              <CardDescription>
+                Create reusable contexts for different projects, personas, or topics. Each context shapes how the AI generates replies — upload strategy docs, paste talking points, or combine both.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <StrategyContextManager
+                selectedId={selectedContext?.id}
+                onSelect={setSelectedContext}
+              />
+            </CardContent>
+          </Card>
+        </TabsContent>
+
           <SocialScheduleQueue />
         </TabsContent>
 
