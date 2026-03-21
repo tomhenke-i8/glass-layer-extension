@@ -229,7 +229,7 @@ export default function ContactsPage() {
                         {c.tags?.slice(0, 2).map((t: string) => (
                           <Badge key={t} variant="secondary" className="text-xs">{t}</Badge>
                         ))}
-                        <Badge variant="outline" className="text-xs">{SOURCE_LABELS[c.source] || c.source}</Badge>
+                        <Badge variant="outline" className="text-xs">{getSourceLabel(c.source)}</Badge>
                       </div>
                     </CardContent>
                   </Card>
