@@ -333,11 +333,19 @@ export default function SettingsPage() {
 
   useEffect(() => {
     const root = document.documentElement;
-    root.classList.remove("font-small", "font-large");
+    root.classList.remove("font-small", "font-large", "font-xl");
     if (fontSize === "small") root.classList.add("font-small");
     if (fontSize === "large") root.classList.add("font-large");
+    if (fontSize === "xl") root.classList.add("font-xl");
     localStorage.setItem("glass-font-size", fontSize);
   }, [fontSize]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove("font-system", "font-space-grotesk", "font-inter", "font-georgia", "font-mono", "font-opendyslexic");
+    if (fontFamily !== "default") root.classList.add(`font-${fontFamily}`);
+    localStorage.setItem("glass-font-family", fontFamily);
+  }, [fontFamily]);
 
   const privacyTiers: { key: PrivacyTier; label: string; icon: React.ElementType; desc: string }[] = [
     { key: "local", label: "Local Only", icon: Lock, desc: "All processing stays on your device." },
