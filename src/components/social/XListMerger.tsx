@@ -391,3 +391,7 @@ export default function XListMerger() {
             <XListDiscovery lists={lists} />
           </TabsContent>
         </Tabs>
+      </CardContent>
+    </Card>
+  );
+}
