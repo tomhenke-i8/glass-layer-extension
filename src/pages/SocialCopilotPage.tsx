@@ -63,6 +63,7 @@ export default function SocialCopilotPage() {
   const [strategicResults, setStrategicResults] = useState<Record<string, StrategicResult>>({});
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedContext, setSelectedContext] = useState<StrategyContext | null>(null);
+  const [editedReplies, setEditedReplies] = useState<Record<string, string>>({});
 
   // Knowledge base state
   const [kbTitle, setKbTitle] = useState("");
@@ -177,6 +178,7 @@ export default function SocialCopilotPage() {
     }
     setIsAnalyzing(true);
     setStrategicResults({});
+    setEditedReplies({});
     try {
       // Generate replies for each selected platform
       const results: Record<string, StrategicResult> = {};
@@ -393,7 +395,10 @@ export default function SocialCopilotPage() {
                   </CardContent>
                 </Card>
 
-                {result.replies?.map((reply, i) => (
+                {result.replies?.map((reply, i) => {
+                  const editKey = `${platId}-${i}`;
+                  const currentText = editedReplies[editKey] ?? reply.text;
+                  return (
                   <Card key={i} className="border-border/60 hover:border-primary/30 transition-colors">
                     <CardContent className="p-4 space-y-3">
                       <div className="flex items-center justify-between">
@@ -403,20 +408,24 @@ export default function SocialCopilotPage() {
                             <Badge variant="secondary" className="text-[10px]">{platInfo?.icon} {platInfo?.label}</Badge>
                           )}
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => handleCopyReply(reply.text)} className="gap-1.5 h-7">
+                        <Button variant="outline" size="sm" onClick={() => handleCopyReply(currentText)} className="gap-1.5 h-7">
                           <Copy className="h-3 w-3" />
                           Copy
                         </Button>
                       </div>
-                      <div className="bg-secondary/40 rounded-lg p-3 text-sm leading-relaxed whitespace-pre-wrap">
-                        {reply.text}
-                      </div>
+                      <Textarea
+                        value={currentText}
+                        onChange={e => setEditedReplies(prev => ({ ...prev, [editKey]: e.target.value }))}
+                        className="bg-secondary/40 rounded-lg text-sm leading-relaxed resize-none min-h-[80px]"
+                        rows={4}
+                      />
                       {reply.strategy_note && (
                         <p className="text-[11px] text-muted-foreground italic">💡 {reply.strategy_note}</p>
                       )}
                     </CardContent>
                   </Card>
-                ))}
+                  );
+                })}
               </div>
             );
           })}
