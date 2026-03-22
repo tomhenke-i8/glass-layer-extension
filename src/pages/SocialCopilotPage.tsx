@@ -58,6 +58,7 @@ export default function SocialCopilotPage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedContext, setSelectedContext] = useState<StrategyContext | null>(null);
   const [editedReplies, setEditedReplies] = useState<Record<string, string>>({});
+  const [postingToX, setPostingToX] = useState<string | null>(null);
 
   // Knowledge base state
   const [kbTitle, setKbTitle] = useState("");
