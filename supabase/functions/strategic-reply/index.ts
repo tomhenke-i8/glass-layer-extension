@@ -194,8 +194,13 @@ OUTPUT FORMAT (strict JSON):
     try {
       result = JSON.parse(content);
     } catch {
-      // If JSON parsing fails, return raw content
-      result = { relevance_score: 5, relevance_reason: "Could not parse structured response", replies: [{ tone: "general", text: content, strategy_note: "" }] };
+      // JSON parsing failed — don't fabricate a score
+      result = {
+        relevance_score: null,
+        relevance_reason: "Could not parse structured response — please paste the actual post text instead of a URL.",
+        parse_failed: true,
+        replies: [{ tone: "general", text: content, strategy_note: "Raw AI response (structured parsing failed)" }],
+      };
     }
 
     return new Response(JSON.stringify(result), {
