@@ -300,6 +300,116 @@ serve(async (req) => {
       });
     }
 
+    // Action: lookup_list - look up a public list by ID
+    if (action === "lookup_list") {
+      const listId = body.list_id;
+      if (!listId) throw new Error("list_id required");
+
+      const url = `${API_BASE}/lists/${listId}`;
+      const auth = await generateOAuthHeader(
+        "GET", url, { "list.fields": "member_count,owner_id,description" },
+        consumerKey, consumerSecret, access_token, access_token_secret
+      );
+      const res = await fetch(`${url}?list.fields=member_count,owner_id,description`, {
+        headers: { Authorization: auth },
+      });
+      if (!res.ok) {
+        const errBody = await res.text();
+        throw new Error(`Failed to lookup list [${res.status}]: ${errBody}`);
+      }
+      const data = await res.json();
+      return new Response(JSON.stringify({ list: data.data }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Action: search_users - search for X users by query
+    if (action === "search_users") {
+      const query = body.query;
+      if (!query) throw new Error("query required");
+
+      // Use tweets/search to find users isn't ideal; use users/by for username lookup
+      // For flexible search, we use the v1.1 users/search endpoint via OAuth
+      const url = "https://api.x.com/1.1/users/search.json";
+      const params: Record<string, string> = { q: query, count: "20" };
+      const auth = await generateOAuthHeader(
+        "GET", url, params,
+        consumerKey, consumerSecret, access_token, access_token_secret
+      );
+      const paramStr = new URLSearchParams(params).toString();
+      const res = await fetch(`${url}?${paramStr}`, {
+        headers: { Authorization: auth },
+      });
+      if (!res.ok) {
+        const errBody = await res.text();
+        throw new Error(`Failed to search users [${res.status}]: ${errBody}`);
+      }
+      const users = await res.json();
+      return new Response(JSON.stringify({
+        users: (users || []).map((u: any) => ({
+          id: u.id_str,
+          name: u.name,
+          username: u.screen_name,
+          followers_count: u.followers_count,
+          profile_image_url: u.profile_image_url_https,
+          description: u.description,
+          verified: u.verified,
+        })),
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
+    // Action: add_users_to_list - add specific user IDs to a list
+    if (action === "add_users_to_list") {
+      const userIds: string[] = body.user_ids;
+      const listId = body.list_id;
+      const listName = body.list_name;
+      if (!userIds?.length) throw new Error("user_ids required");
+
+      let targetListId = listId;
+      let createdList = null;
+
+      if (!targetListId && listName) {
+        const createUrl = `${API_BASE}/lists`;
+        const createData = await apiPostOAuth(createUrl, {
+          name: listName,
+          description: `Curated list created via Glass AI`,
+          private: false,
+        });
+        targetListId = createData.data.id;
+        createdList = createData.data;
+      }
+      if (!targetListId) throw new Error("list_id or list_name required");
+
+      let added = 0;
+      let failed = 0;
+      const errors: string[] = [];
+      for (const userId of userIds) {
+        try {
+          const addUrl = `${API_BASE}/lists/${targetListId}/members`;
+          await apiPostOAuth(addUrl, { user_id: userId });
+          added++;
+          if (added % 25 === 0) await new Promise(r => setTimeout(r, 1000));
+        } catch (err: any) {
+          failed++;
+          errors.push(`${userId}: ${err.message}`);
+          if (err.message.includes("429")) await new Promise(r => setTimeout(r, 60000));
+        }
+      }
+
+      return new Response(JSON.stringify({
+        success: true,
+        target_list_id: targetListId,
+        created_list: createdList,
+        added,
+        failed,
+        errors: errors.slice(0, 10),
+      }), {
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     throw new Error(`Unknown action: ${action}`);
   } catch (error: unknown) {
     console.error("x-list-merger error:", error);
