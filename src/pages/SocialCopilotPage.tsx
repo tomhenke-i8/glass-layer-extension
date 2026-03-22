@@ -58,6 +58,7 @@ export default function SocialCopilotPage() {
 
   // Strategic reply state
   const [strategicPostText, setStrategicPostText] = useState("");
+  const [strategicUserIntent, setStrategicUserIntent] = useState("");
   const [strategicPlatforms, setStrategicPlatforms] = useState<string[]>(["x"]);
   const [strategicResults, setStrategicResults] = useState<Record<string, StrategicResult>>({});
   const [isAnalyzing, setIsAnalyzing] = useState(false);
