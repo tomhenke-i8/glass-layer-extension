@@ -1,0 +1,29 @@
+Subject: The Agent Era just got real - two podcasts, one strategic brief
+
+Hi [Name],
+
+You've probably already seen these two conversations from last week:
+
+1) NVIDIA's $1 Trillion Prediction, Anthropic Beats OpenAI, Tesla vs. TSMC & The CS Job Collapse (All-In 240)
+https://www.youtube.com/watch?v=uOGHXAfvK8w
+
+2) Jensen Huang: Nvidia's Future, Physical AI, Rise of the Agent, Inference Explosion, AI PR Crisis
+https://www.youtube.com/watch?v=gwW8GKwHB3I
+
+What was discussed:
+- Model commoditization is accelerating; the moat is orchestration and trust.
+- Agentic systems are replacing junior execution and changing value capture.
+- Inference demand is exploding as agents reason, plan, and execute at scale.
+- Trust and governance are becoming core product requirements, not add-ons.
+
+How this relates to us:
+- We decided to go open and align architecture to this shift.
+- We created a strategic brief mapping product direction, ecosystem integration, and go-to-market priorities.
+- The brief is attached and intended for investor-level discussion.
+
+If helpful, I'd love to walk you through it in 15 minutes and get your view.
+
+Best,
+Tom Henke
+Founder, Glass AI
+glassai.dev
