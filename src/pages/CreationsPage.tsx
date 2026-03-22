@@ -275,7 +275,17 @@ export default function CreationsPage() {
                   >
                     <Card
                       className="group hover:border-primary/30 transition-all overflow-hidden cursor-pointer"
-                      onClick={() => navigate(`/task-workspace?creation=${creation.id}`)}
+                      onClick={() => {
+                        const CREATION_ROUTES: Record<string, string> = {
+                          "career-pack": "/career",
+                        };
+                        const directRoute = CREATION_ROUTES[creation.creation_type];
+                        if (directRoute) {
+                          navigate(directRoute);
+                        } else {
+                          navigate(`/task-workspace?creation=${creation.id}`);
+                        }
+                      }}
                     >
                       <div className="h-32 bg-gradient-to-br from-primary/10 to-accent/5 flex items-center justify-center border-b border-border">
                         {creation.thumbnail_url ? (
