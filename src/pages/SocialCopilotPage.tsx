@@ -314,6 +314,10 @@ export default function SocialCopilotPage() {
             <BarChart3 className="h-3.5 w-3.5" />
             Analytics
           </TabsTrigger>
+          <TabsTrigger value="list-merger" className="gap-1.5">
+            <ListPlus className="h-3.5 w-3.5" />
+            List Merger
+          </TabsTrigger>
           <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge ({knowledgeBase.length})</TabsTrigger>
         </TabsList>
