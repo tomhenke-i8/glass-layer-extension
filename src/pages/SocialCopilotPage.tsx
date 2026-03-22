@@ -167,7 +167,8 @@ export default function SocialCopilotPage() {
       for (const plat of strategicPlatforms) {
         const { data, error } = await supabase.functions.invoke("strategic-reply", {
           body: {
-            post_text: strategicPostText,
+            post_text: strategicPostText || `(Post from URL: ${strategicPostUrl})`,
+            post_url: strategicPostUrl || undefined,
             platform: plat,
             custom_context: selectedContext?.context_text || undefined,
             context_name: selectedContext?.name || undefined,
