@@ -723,6 +723,11 @@ export default function SocialCopilotPage() {
             {knowledgeBase.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No context added yet.</p>}
           </div>
         </TabsContent>
+
+        {/* ===== LIST MERGER TAB ===== */}
+        <TabsContent value="list-merger" className="space-y-4">
+          <XListMerger />
+        </TabsContent>
       </Tabs>
     </div>
   );
