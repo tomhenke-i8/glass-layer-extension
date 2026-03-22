@@ -44,8 +44,8 @@ export default function CareerIntelligencePage() {
   const autoSaveCreation = async (analysisData: ResumeAnalysis) => {
     if (!user) return;
     try {
-      const title = analysisData.career_summary
-        ? `Career Analysis — ${analysisData.career_summary.slice(0, 60)}`
+      const title = analysisData.thesis
+        ? `Career Analysis — ${analysisData.thesis.slice(0, 60)}`
         : "Career Intelligence Report";
       await supabase.from("user_creations").insert({
         user_id: user.id,
