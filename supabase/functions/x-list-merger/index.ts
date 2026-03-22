@@ -76,10 +76,42 @@ serve(async (req) => {
       throw new Error("X API credentials not configured");
     }
 
-    const { action, source_list_ids, destination_list_id, destination_list_name, access_token, access_token_secret } = await req.json();
+    const body = await req.json();
+    const { action, source_list_ids, destination_list_id, destination_list_name } = body;
+    let access_token = body.access_token;
+    let access_token_secret = body.access_token_secret;
+
+    // If no tokens provided, try to load from stored credentials
+    if (!access_token || !access_token_secret) {
+      const authHeader = req.headers.get("Authorization");
+      if (authHeader?.startsWith("Bearer ")) {
+        const { createClient } = await import("https://esm.sh/@supabase/supabase-js@2");
+        const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+        const supabaseAnonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+        const supabase = createClient(supabaseUrl, supabaseAnonKey, {
+          global: { headers: { Authorization: authHeader } },
+        });
+        const token = authHeader.replace("Bearer ", "");
+        const { data: claimsData } = await supabase.auth.getClaims(token);
+        if (claimsData?.claims?.sub) {
+          const serviceSupabase = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
+          const { data: cred } = await serviceSupabase
+            .from("agent_credentials")
+            .select("access_token, refresh_token")
+            .eq("user_id", claimsData.claims.sub)
+            .eq("service_name", "x_twitter")
+            .eq("is_active", true)
+            .single();
+          if (cred) {
+            access_token = cred.access_token;
+            access_token_secret = cred.refresh_token; // stored in refresh_token field
+          }
+        }
+      }
+    }
 
     if (!access_token || !access_token_secret) {
-      throw new Error("User access token and secret are required. Please authenticate with X first.");
+      throw new Error("Not connected to X. Please connect your account first.");
     }
 
     const API_BASE = "https://api.x.com/2";
