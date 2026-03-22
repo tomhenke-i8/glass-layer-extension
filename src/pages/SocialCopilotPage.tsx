@@ -155,8 +155,8 @@ export default function SocialCopilotPage() {
   });
 
   const handleStrategicReply = async () => {
-    if (!strategicPostText.trim()) {
-      toast({ title: "Paste a post", description: "Paste the post text you want to analyze and reply to.", variant: "destructive" });
+    if (!strategicPostText.trim() && !strategicPostUrl.trim()) {
+      toast({ title: "Need content", description: "Paste a post URL or the post text to analyze.", variant: "destructive" });
       return;
     }
     setIsAnalyzing(true);
