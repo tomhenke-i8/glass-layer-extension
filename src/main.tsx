@@ -6,10 +6,16 @@ import { installErrorTelemetry } from "./lib/error-telemetry";
 // Install global error telemetry (catches unhandled errors + promise rejections)
 installErrorTelemetry();
 
-// Apply saved font size preference on load
+// Apply saved font preferences on load
 const savedFontSize = localStorage.getItem("glass-font-size");
 if (savedFontSize === "small") document.documentElement.classList.add("font-small");
 if (savedFontSize === "large") document.documentElement.classList.add("font-large");
+if (savedFontSize === "xl") document.documentElement.classList.add("font-xl");
+
+const savedFontFamily = localStorage.getItem("glass-font-family");
+if (savedFontFamily && savedFontFamily !== "default") {
+  document.documentElement.classList.add(`font-${savedFontFamily}`);
+}
 
 createRoot(document.getElementById("root")!).render(<App />);
 
