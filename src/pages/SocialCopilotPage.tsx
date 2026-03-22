@@ -238,6 +238,40 @@ export default function SocialCopilotPage() {
     }
   };
 
+  const handlePostToX = async (text: string, editKey: string, tone?: string, relevanceScore?: number) => {
+    setPostingToX(editKey);
+    try {
+      const { data, error } = await supabase.functions.invoke("x-post", {
+        body: { text, reply_to_id: undefined },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      toast({ title: "Posted to X! 🎉", description: `View at ${data.tweet_url}` });
+      // Also save interaction
+      if (user) {
+        const author = extractAuthorFromUrl(strategicPostUrl);
+        await supabase.from("social_interactions" as any).insert({
+          user_id: user.id,
+          platform: "x",
+          post_url: strategicPostUrl || null,
+          post_author_handle: author.handle || null,
+          original_post_text: strategicPostText,
+          response_text: text,
+          response_tone: tone || null,
+          response_type: "x_post",
+          relevance_score: relevanceScore || null,
+          strategy_context_name: selectedContext?.name || null,
+          user_intent: strategicUserIntent || null,
+        } as any);
+        queryClient.invalidateQueries({ queryKey: ["social_interactions"] });
+      }
+    } catch (err: any) {
+      toast({ title: "Failed to post", description: err.message, variant: "destructive" });
+    } finally {
+      setPostingToX(null);
+    }
+  };
+
   const handleScribeCapture = (text: string, url?: string) => {
     setStrategicPostText(text);
     if (url) {
