@@ -67,7 +67,7 @@ serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id || null;
 
-    const { post_text, platform = "x", tone = "founder-with-receipts", custom_context, context_name } = await req.json();
+    const { post_text, platform = "x", tone = "founder-with-receipts", custom_context, context_name, user_intent } = await req.json();
 
     if (!post_text?.trim()) {
       return new Response(JSON.stringify({ error: "post_text is required" }), {
@@ -122,8 +122,8 @@ INSTRUCTIONS:
    - Sound like a real human founder, not a marketing bot
    - Never start with "Great post!" or similar
    - Include "DMs open" only in the founder-with-receipts tone
-   - Reference specific Glass AI capabilities (e.g., "earned-trust autonomy", "zero-integration architecture") only when they genuinely relate to the post's topic
-
+    - Reference specific Glass AI capabilities (e.g., "earned-trust autonomy", "zero-integration architecture") only when they genuinely relate to the post's topic
+${user_intent ? `\nUSER'S COMMUNICATION INTENT:\nThe user wants their replies to specifically: ${user_intent}\nWeight this intent heavily when crafting replies — it should guide the angle and messaging.\n` : ""}
 PLATFORM: ${platform}
 PLATFORM LIMITS: ${platformLimits[platform] || platformLimits.other}
 
