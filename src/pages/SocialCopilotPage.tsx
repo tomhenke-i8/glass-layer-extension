@@ -541,6 +541,16 @@ export default function SocialCopilotPage() {
           })}
         </TabsContent>
 
+        {/* ===== X DASHBOARD TAB ===== */}
+        <TabsContent value="x-dashboard" className="space-y-4">
+          <XDashboard />
+        </TabsContent>
+
+        {/* ===== MENTIONS TAB ===== */}
+        <TabsContent value="mentions" className="space-y-4">
+          <XMentionsQueue />
+        </TabsContent>
+
         {/* ===== INTERACTIONS TAB ===== */}
         <TabsContent value="interactions" className="space-y-4">
           {/* Stats summary */}
