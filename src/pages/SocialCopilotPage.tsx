@@ -489,15 +489,29 @@ export default function SocialCopilotPage() {
                               <Badge variant="secondary" className="text-[10px]">{platInfo?.icon} {platInfo?.label}</Badge>
                             )}
                           </div>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleCopyReply(currentText, platId, reply.tone, result.relevance_score)}
-                            className="gap-1.5 h-7"
-                          >
-                            <Copy className="h-3 w-3" />
-                            Copy
-                          </Button>
+                          <div className="flex items-center gap-1.5">
+                            {platId === "x" && (
+                              <Button
+                                variant="default"
+                                size="sm"
+                                onClick={() => handlePostToX(currentText, editKey, reply.tone, result.relevance_score)}
+                                disabled={postingToX === editKey}
+                                className="gap-1.5 h-7"
+                              >
+                                {postingToX === editKey ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
+                                Post to X
+                              </Button>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleCopyReply(currentText, platId, reply.tone, result.relevance_score)}
+                              className="gap-1.5 h-7"
+                            >
+                              <Copy className="h-3 w-3" />
+                              Copy
+                            </Button>
+                          </div>
                         </div>
                         <Textarea
                           value={currentText}
