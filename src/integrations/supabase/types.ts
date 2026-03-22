@@ -3553,6 +3553,60 @@ export type Database = {
         }
         Relationships: []
       }
+      social_interactions: {
+        Row: {
+          copied_at: string
+          created_at: string
+          id: string
+          original_post_text: string
+          platform: string
+          post_author_handle: string | null
+          post_author_name: string | null
+          post_url: string | null
+          relevance_score: number | null
+          response_text: string
+          response_tone: string | null
+          response_type: string | null
+          strategy_context_name: string | null
+          user_id: string
+          user_intent: string | null
+        }
+        Insert: {
+          copied_at?: string
+          created_at?: string
+          id?: string
+          original_post_text: string
+          platform: string
+          post_author_handle?: string | null
+          post_author_name?: string | null
+          post_url?: string | null
+          relevance_score?: number | null
+          response_text: string
+          response_tone?: string | null
+          response_type?: string | null
+          strategy_context_name?: string | null
+          user_id: string
+          user_intent?: string | null
+        }
+        Update: {
+          copied_at?: string
+          created_at?: string
+          id?: string
+          original_post_text?: string
+          platform?: string
+          post_author_handle?: string | null
+          post_author_name?: string | null
+          post_url?: string | null
+          relevance_score?: number | null
+          response_text?: string
+          response_tone?: string | null
+          response_type?: string | null
+          strategy_context_name?: string | null
+          user_id?: string
+          user_intent?: string | null
+        }
+        Relationships: []
+      }
       social_knowledge_base: {
         Row: {
           content: string
