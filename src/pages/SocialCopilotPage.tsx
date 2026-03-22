@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users } from "lucide-react";
+import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users, ListPlus } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
@@ -19,6 +19,7 @@ import EngagementAnalytics from "@/components/social/EngagementAnalytics";
 import ScribeToSocialBridge from "@/components/social/ScribeToSocialBridge";
 import AutoContextDetector from "@/components/social/AutoContextDetector";
 import MultiPlatformSelect from "@/components/social/MultiPlatformSelect";
+import XListMerger from "@/components/social/XListMerger";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
@@ -312,6 +313,10 @@ export default function SocialCopilotPage() {
           <TabsTrigger value="analytics" className="gap-1.5">
             <BarChart3 className="h-3.5 w-3.5" />
             Analytics
+          </TabsTrigger>
+          <TabsTrigger value="list-merger" className="gap-1.5">
+            <ListPlus className="h-3.5 w-3.5" />
+            List Merger
           </TabsTrigger>
           <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge ({knowledgeBase.length})</TabsTrigger>
@@ -717,6 +722,11 @@ export default function SocialCopilotPage() {
             ))}
             {knowledgeBase.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No context added yet.</p>}
           </div>
+        </TabsContent>
+
+        {/* ===== LIST MERGER TAB ===== */}
+        <TabsContent value="list-merger" className="space-y-4">
+          <XListMerger />
         </TabsContent>
       </Tabs>
     </div>
