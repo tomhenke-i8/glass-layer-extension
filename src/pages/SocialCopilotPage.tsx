@@ -303,7 +303,7 @@ export default function SocialCopilotPage() {
                 Paste a Post — Get Strategic Replies
               </CardTitle>
               <CardDescription>
-                Paste any social post. The system scores its relevance to your strategy, then generates reply options in different tones — grounded in your product, patents, and positioning.
+                Paste the post content below, then optionally describe what you want to communicate in your reply.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -320,13 +320,27 @@ export default function SocialCopilotPage() {
                 onSelect={setSelectedContext}
               />
 
-              <Textarea
-                placeholder="Paste the post text here... e.g. a tweet about agentic AI, a LinkedIn post about browser agents, anything you want to respond to strategically."
-                value={strategicPostText}
-                onChange={e => setStrategicPostText(e.target.value)}
-                rows={5}
-                className="text-sm resize-none"
-              />
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Post Content</label>
+                <Textarea
+                  placeholder="Paste the post text or URL here… e.g. a tweet, LinkedIn post, or any social content you want to respond to."
+                  value={strategicPostText}
+                  onChange={e => setStrategicPostText(e.target.value)}
+                  rows={4}
+                  className="text-sm resize-none"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Your Intent <span className="text-muted-foreground/60 normal-case">(optional)</span></label>
+                <Textarea
+                  placeholder="What do you want to communicate? e.g. 'Relate this to our agent marketplace' or 'Position us as solving this problem already'"
+                  value={strategicUserIntent}
+                  onChange={e => setStrategicUserIntent(e.target.value)}
+                  rows={2}
+                  className="text-sm resize-none"
+                />
+              </div>
 
               {/* Auto-context detection */}
               <AutoContextDetector
