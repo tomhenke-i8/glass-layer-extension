@@ -399,23 +399,50 @@ export default function SettingsPage() {
             </div>
           </div>
 
-          {/* Font Size */}
+          {/* Typography */}
           <div className="rounded-xl border border-border bg-card p-5">
             <div className="flex items-center gap-2 mb-4">
               <Palette className="w-4 h-4 text-primary" />
-              <h3 className="text-sm font-semibold text-foreground">Font Size</h3>
+              <h3 className="text-sm font-semibold text-foreground">Typography</h3>
             </div>
-            <div className="flex gap-3">
-              {(["small", "medium", "large"] as const).map((size) => (
+
+            {/* Font Family */}
+            <p className="text-xs text-muted-foreground mb-2">Font Family</p>
+            <div className="grid grid-cols-2 gap-2 mb-5">
+              {([
+                { key: "default", label: "Default", preview: "Space Grotesk" },
+                { key: "system", label: "System", preview: "System UI" },
+                { key: "inter", label: "Inter", preview: "Inter" },
+                { key: "georgia", label: "Georgia", preview: "Georgia" },
+                { key: "mono", label: "Monospace", preview: "JetBrains Mono" },
+                { key: "opendyslexic", label: "Dyslexia-Friendly", preview: "OpenDyslexic" },
+              ] as const).map((font) => (
+                <button
+                  key={font.key}
+                  onClick={() => setFontFamily(font.key)}
+                  className={`text-left p-3 rounded-lg border transition-all ${
+                    fontFamily === font.key ? "border-primary bg-primary/5" : "border-border bg-secondary/20 hover:border-border/80"
+                  }`}
+                >
+                  <p className={`text-xs font-medium ${fontFamily === font.key ? "text-primary" : "text-foreground"}`}>{font.label}</p>
+                  <p className="text-[10px] text-muted-foreground">{font.preview}</p>
+                </button>
+              ))}
+            </div>
+
+            {/* Font Size */}
+            <p className="text-xs text-muted-foreground mb-2">Font Size</p>
+            <div className="flex gap-2">
+              {(["small", "medium", "large", "xl"] as const).map((size) => (
                 <button
                   key={size}
                   onClick={() => setFontSize(size)}
                   className={`flex-1 py-3 rounded-lg font-medium capitalize transition-all ${
                     fontSize === size ? "bg-primary/10 text-primary border border-primary/30" : "bg-secondary/40 text-muted-foreground hover:text-foreground"
                   }`}
-                  style={{ fontSize: size === "small" ? "0.75rem" : size === "large" ? "1rem" : "0.875rem" }}
+                  style={{ fontSize: size === "small" ? "0.7rem" : size === "xl" ? "1.1rem" : size === "large" ? "0.95rem" : "0.8rem" }}
                 >
-                  {size}
+                  {size === "xl" ? "XL" : size}
                 </button>
               ))}
             </div>
