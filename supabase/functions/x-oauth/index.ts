@@ -131,15 +131,19 @@ serve(async (req) => {
       if (!oauthToken) throw new Error("No oauth_token in response");
 
       // Store the token secret temporarily (needed for step 3)
-      // Using service role to write to a temp store
       const serviceSupabase = createClient(supabaseUrl, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
-      await serviceSupabase.from("behavioral_memory").upsert({
+      // Clean up any previous temp tokens, then insert fresh
+      await serviceSupabase.from("behavioral_memory")
+        .delete()
+        .eq("user_id", userId)
+        .eq("type", "x_oauth_temp");
+      await serviceSupabase.from("behavioral_memory").insert({
         user_id: userId,
         type: "x_oauth_temp",
         value: oauthTokenSecret || "",
         context: oauthToken,
-        expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(), // 10 min
-      }, { onConflict: "user_id,type" }).throwOnError();
+        expires_at: new Date(Date.now() + 10 * 60 * 1000).toISOString(),
+      }).throwOnError();
 
       return new Response(JSON.stringify({
         auth_url: `https://api.x.com/oauth/authorize?oauth_token=${oauthToken}`,
