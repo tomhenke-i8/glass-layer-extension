@@ -1336,6 +1336,60 @@ export type Database = {
           },
         ]
       }
+      discovered_tasks: {
+        Row: {
+          avg_score: number | null
+          category: string
+          confidence: number
+          created_at: string
+          description: string | null
+          discovered_by: string | null
+          icon: string
+          id: string
+          is_promoted: boolean
+          label: string
+          metadata: Json | null
+          pattern_hash: string
+          prompt: string
+          source_sessions: number
+          updated_at: string
+        }
+        Insert: {
+          avg_score?: number | null
+          category?: string
+          confidence?: number
+          created_at?: string
+          description?: string | null
+          discovered_by?: string | null
+          icon?: string
+          id?: string
+          is_promoted?: boolean
+          label: string
+          metadata?: Json | null
+          pattern_hash: string
+          prompt: string
+          source_sessions?: number
+          updated_at?: string
+        }
+        Update: {
+          avg_score?: number | null
+          category?: string
+          confidence?: number
+          created_at?: string
+          description?: string | null
+          discovered_by?: string | null
+          icon?: string
+          id?: string
+          is_promoted?: boolean
+          label?: string
+          metadata?: Json | null
+          pattern_hash?: string
+          prompt?: string
+          source_sessions?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       email_campaigns: {
         Row: {
           agent_run_id: string | null
@@ -3394,6 +3448,69 @@ export type Database = {
           title?: string
           updated_at?: string
           view_count?: number
+        }
+        Relationships: []
+      }
+      skill_performance: {
+        Row: {
+          created_at: string
+          criteria_met: number | null
+          criteria_total: number | null
+          dimensions_covered: number | null
+          dimensions_expected: number | null
+          evidence_density: number | null
+          execution_context: Json | null
+          flags_count: number | null
+          id: string
+          overall_score: number
+          passed: boolean
+          quantification_rate: number | null
+          skill_id: string | null
+          source_function: string | null
+          specificity_score: number | null
+          structure_score: number | null
+          task_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          criteria_met?: number | null
+          criteria_total?: number | null
+          dimensions_covered?: number | null
+          dimensions_expected?: number | null
+          evidence_density?: number | null
+          execution_context?: Json | null
+          flags_count?: number | null
+          id?: string
+          overall_score: number
+          passed?: boolean
+          quantification_rate?: number | null
+          skill_id?: string | null
+          source_function?: string | null
+          specificity_score?: number | null
+          structure_score?: number | null
+          task_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          criteria_met?: number | null
+          criteria_total?: number | null
+          dimensions_covered?: number | null
+          dimensions_expected?: number | null
+          evidence_density?: number | null
+          execution_context?: Json | null
+          flags_count?: number | null
+          id?: string
+          overall_score?: number
+          passed?: boolean
+          quantification_rate?: number | null
+          skill_id?: string | null
+          source_function?: string | null
+          specificity_score?: number | null
+          structure_score?: number | null
+          task_id?: string
+          user_id?: string
         }
         Relationships: []
       }
