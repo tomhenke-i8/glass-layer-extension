@@ -388,7 +388,7 @@ export default function SocialCopilotPage() {
 
               <Button
                 onClick={handleStrategicReply}
-                disabled={isAnalyzing || !strategicPostText.trim()}
+                disabled={isAnalyzing || (!strategicPostText.trim() && !strategicPostUrl.trim())}
                 className="w-full gap-2"
                 size="lg"
               >
