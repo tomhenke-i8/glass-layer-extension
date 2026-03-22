@@ -472,6 +472,12 @@ Deno.serve(async (req) => {
         flags_count: flags.length,
         execution_context: {
           flags: flags.map(f => ({ severity: f.severity, category: f.category })),
+          diagnostic: diagnostic ? {
+            root_cause_category: diagnostic.root_cause_category,
+            confidence: diagnostic.confidence,
+            pattern_hash: diagnostic.pattern_hash,
+            methodology_phase: diagnostic.methodology_phase,
+          } : undefined,
         },
       }).then(({ error }) => {
         if (error) console.warn("[validate-output] Failed to persist score:", error.message);
