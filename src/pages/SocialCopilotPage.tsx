@@ -335,6 +335,14 @@ export default function SocialCopilotPage() {
             <Target className="h-3.5 w-3.5" />
             Compose
           </TabsTrigger>
+          <TabsTrigger value="x-dashboard" className="gap-1.5">
+            <TrendingUp className="h-3.5 w-3.5" />
+            X Dashboard
+          </TabsTrigger>
+          <TabsTrigger value="mentions" className="gap-1.5">
+            <AtSign className="h-3.5 w-3.5" />
+            Mentions
+          </TabsTrigger>
           <TabsTrigger value="interactions" className="gap-1.5">
             <MessageCircle className="h-3.5 w-3.5" />
             Interactions ({interactionStats.total})
