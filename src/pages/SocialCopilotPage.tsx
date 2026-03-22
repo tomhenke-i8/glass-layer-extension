@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users, ListPlus, Send } from "lucide-react";
+import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users, ListPlus, Send, TrendingUp, AtSign } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
@@ -20,6 +20,8 @@ import ScribeToSocialBridge from "@/components/social/ScribeToSocialBridge";
 import AutoContextDetector from "@/components/social/AutoContextDetector";
 import MultiPlatformSelect from "@/components/social/MultiPlatformSelect";
 import XListMerger from "@/components/social/XListMerger";
+import XDashboard from "@/components/social/XDashboard";
+import XMentionsQueue from "@/components/social/XMentionsQueue";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
