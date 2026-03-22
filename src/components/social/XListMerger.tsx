@@ -123,17 +123,30 @@ export default function XListMerger() {
     }
   };
 
+  const [creditsError, setCreditsError] = useState(false);
+
   const loadLists = async () => {
     setIsLoadingLists(true);
+    setCreditsError(false);
     try {
       const { data, error } = await supabase.functions.invoke("x-list-merger", {
         body: { action: "get_owned_lists" },
       });
       if (error) throw error;
-      if (data?.error) throw new Error(data.error);
+      if (data?.error) {
+        if (data.error.includes("CreditsDepleted") || data.error.includes("credits")) {
+          setCreditsError(true);
+          return;
+        }
+        throw new Error(data.error);
+      }
       setLists(data.lists || []);
       if (data.username && !screenName) setScreenName(data.username);
     } catch (err: any) {
+      if (err.message?.includes("CreditsDepleted") || err.message?.includes("credits")) {
+        setCreditsError(true);
+        return;
+      }
       toast({ title: "Failed to load lists", description: err.message, variant: "destructive" });
     } finally {
       setIsLoadingLists(false);
