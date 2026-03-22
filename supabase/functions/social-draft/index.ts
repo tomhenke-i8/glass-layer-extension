@@ -76,7 +76,7 @@ ${user_angle ? `MY ANGLE: ${user_angle}` : "Draft a natural, engaging response."
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")}`,
+        Authorization: `Bearer ${Deno.env.get("LOVABLE_API_KEY")}`,
       },
       body: JSON.stringify({
         model: "google/gemini-2.5-flash",
