@@ -6,8 +6,10 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Loader2, ListPlus, Users, CheckCircle2, AlertTriangle, RefreshCw, LogOut, ExternalLink } from "lucide-react";
+import { Loader2, ListPlus, Users, CheckCircle2, AlertTriangle, RefreshCw, LogOut, ExternalLink, Search } from "lucide-react";
+import XListDiscovery from "./XListDiscovery";
 
 interface XList {
   id: string;
