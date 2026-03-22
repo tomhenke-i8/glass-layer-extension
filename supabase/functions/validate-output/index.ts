@@ -279,6 +279,84 @@ function generateFlags(
   return flags;
 }
 
+// ─── Structured Diagnostic Engine ───────────────────────────────────────────
+function runDiagnostics(
+  output: string,
+  compliance: ComplianceResult,
+  quality: QualityResult,
+  flags: ValidationFlag[],
+  errorContext?: ErrorDiagnostic,
+): DiagnosticReport | undefined {
+  const criticalFlags = flags.filter(f => f.severity === "critical");
+  
+  // Only generate diagnostic if there are real problems
+  if (criticalFlags.length === 0 && !errorContext) return undefined;
+
+  // Step 1-2: Understand & Hypothesize
+  const hypotheses: string[] = [];
+  const actions: string[] = [];
+  let rootCategory: string = "unknown";
+  let confidence = 0.5;
+
+  // Data issues
+  if (quality.evidence_density < 15) {
+    hypotheses.push("Output lacks evidence — source data may be insufficient or model hallucinated");
+    rootCategory = "data";
+    confidence = 0.7;
+    actions.push("Re-run with explicit evidence requirements in the prompt");
+  }
+
+  // Logic issues
+  if (compliance.dimensions_covered < compliance.dimensions_expected * 0.3) {
+    hypotheses.push("Output missed most required dimensions — prompt may not have conveyed the spec");
+    rootCategory = "logic";
+    confidence = 0.8;
+    actions.push("Verify planning-context returns correct dimensions for this skill_id");
+  }
+
+  // Integration issues
+  if (quality.specificity_score < 20 && quality.evidence_density < 20) {
+    hypotheses.push("Both specificity and evidence are critically low — the generation function may have failed silently");
+    rootCategory = "integration";
+    confidence = 0.6;
+    actions.push("Check source function logs for errors or truncated responses");
+  }
+
+  // Config issues
+  if (compliance.criteria_total === 0 && compliance.dimensions_expected === 0) {
+    hypotheses.push("No verification criteria or dimensions were provided — planning-context may be misconfigured");
+    rootCategory = "config";
+    confidence = 0.9;
+    actions.push("Ensure skill_id maps to a valid planning template with criteria");
+  }
+
+  // Incorporate external error context if provided
+  if (errorContext?.verified_cause) {
+    hypotheses.unshift(`Caller-verified cause: ${errorContext.verified_cause}`);
+    confidence = Math.max(confidence, 0.85);
+  }
+  if (errorContext?.prevention) {
+    actions.push(...errorContext.prevention);
+  }
+
+  // Generate pattern hash for deduplication
+  const patternInput = `${rootCategory}:${criticalFlags.map(f => f.category).sort().join(",")}`;
+  let hash = 0;
+  for (let i = 0; i < patternInput.length; i++) {
+    const char = patternInput.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash |= 0;
+  }
+
+  return {
+    methodology_phase: criticalFlags.length > 0 ? "isolate" : "verify",
+    root_cause_category: rootCategory,
+    confidence,
+    recommended_actions: actions,
+    pattern_hash: `diag_${Math.abs(hash).toString(36)}`,
+  };
+}
+
 function calculateOverallScore(compliance: ComplianceResult, quality: QualityResult): number {
   // Compliance: 40% weight
   const compDimensionScore = compliance.dimensions_expected > 0
