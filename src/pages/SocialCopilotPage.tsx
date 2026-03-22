@@ -155,8 +155,8 @@ export default function SocialCopilotPage() {
   });
 
   const handleStrategicReply = async () => {
-    if (!strategicPostText.trim()) {
-      toast({ title: "Paste a post", description: "Paste the post text you want to analyze and reply to.", variant: "destructive" });
+    if (!strategicPostText.trim() && !strategicPostUrl.trim()) {
+      toast({ title: "Need content", description: "Paste a post URL or the post text to analyze.", variant: "destructive" });
       return;
     }
     setIsAnalyzing(true);
@@ -167,7 +167,8 @@ export default function SocialCopilotPage() {
       for (const plat of strategicPlatforms) {
         const { data, error } = await supabase.functions.invoke("strategic-reply", {
           body: {
-            post_text: strategicPostText,
+            post_text: strategicPostText || `(Post from URL: ${strategicPostUrl})`,
+            post_url: strategicPostUrl || undefined,
             platform: plat,
             custom_context: selectedContext?.context_text || undefined,
             context_name: selectedContext?.name || undefined,
@@ -387,7 +388,7 @@ export default function SocialCopilotPage() {
 
               <Button
                 onClick={handleStrategicReply}
-                disabled={isAnalyzing || !strategicPostText.trim()}
+                disabled={isAnalyzing || (!strategicPostText.trim() && !strategicPostUrl.trim())}
                 className="w-full gap-2"
                 size="lg"
               >
