@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain } from "lucide-react";
+import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
@@ -48,16 +48,9 @@ export default function SocialCopilotPage() {
   const { user } = useAuth();
   const queryClient = useQueryClient();
 
-  // Draft state
-  const [platform, setPlatform] = useState("x");
-  const [sourceUrl, setSourceUrl] = useState("");
-  const [sourceText, setSourceText] = useState("");
-  const [userAngle, setUserAngle] = useState("");
-  const [draftResult, setDraftResult] = useState("");
-  const [isDrafting, setIsDrafting] = useState(false);
-
   // Strategic reply state
   const [strategicPostText, setStrategicPostText] = useState("");
+  const [strategicPostUrl, setStrategicPostUrl] = useState("");
   const [strategicUserIntent, setStrategicUserIntent] = useState("");
   const [strategicPlatforms, setStrategicPlatforms] = useState<string[]>(["x"]);
   const [strategicResults, setStrategicResults] = useState<Record<string, StrategicResult>>({});
@@ -102,21 +95,38 @@ export default function SocialCopilotPage() {
     enabled: !!user,
   });
 
-  const { data: draftHistory = [] } = useQuery({
-    queryKey: ["social_drafts", user?.id],
+  // Load social interactions
+  const { data: interactions = [] } = useQuery({
+    queryKey: ["social_interactions", user?.id],
     queryFn: async () => {
       if (!user) return [];
       const { data, error } = await supabase
-        .from("social_drafts" as any)
+        .from("social_interactions" as any)
         .select("*")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
-        .limit(20);
+        .limit(50);
       if (error) throw error;
       return data as any[];
     },
     enabled: !!user,
   });
+
+  // Compute interaction stats
+  const interactionStats = useMemo(() => {
+    const byPlatform: Record<string, number> = {};
+    const byAuthor: Record<string, number> = {};
+    for (const i of interactions) {
+      byPlatform[i.platform] = (byPlatform[i.platform] || 0) + 1;
+      if (i.post_author_handle) {
+        byAuthor[i.post_author_handle] = (byAuthor[i.post_author_handle] || 0) + 1;
+      }
+    }
+    const topAuthors = Object.entries(byAuthor)
+      .sort(([, a], [, b]) => b - a)
+      .slice(0, 10);
+    return { byPlatform, topAuthors, total: interactions.length };
+  }, [interactions]);
 
   const addKbEntry = useMutation({
     mutationFn: async () => {
@@ -144,33 +154,6 @@ export default function SocialCopilotPage() {
     },
   });
 
-  const handleGenerateDraft = async () => {
-    if (!sourceText.trim() && !sourceUrl.trim()) {
-      toast({ title: "Need context", description: "Paste a post URL or text to respond to.", variant: "destructive" });
-      return;
-    }
-    setIsDrafting(true);
-    setDraftResult("");
-    try {
-      const { data, error } = await supabase.functions.invoke("social-draft", {
-        body: { platform, source_url: sourceUrl, source_text: sourceText, user_angle: userAngle },
-      });
-      if (error) throw error;
-      setDraftResult(data.draft || "");
-      if (user && data.draft) {
-        await supabase.from("social_drafts" as any).insert({
-          user_id: user.id, platform, source_url: sourceUrl || null,
-          source_text: sourceText || null, user_angle: userAngle || null, draft_text: data.draft,
-        } as any);
-        queryClient.invalidateQueries({ queryKey: ["social_drafts"] });
-      }
-    } catch (err: any) {
-      toast({ title: "Draft failed", description: err.message, variant: "destructive" });
-    } finally {
-      setIsDrafting(false);
-    }
-  };
-
   const handleStrategicReply = async () => {
     if (!strategicPostText.trim()) {
       toast({ title: "Paste a post", description: "Paste the post text you want to analyze and reply to.", variant: "destructive" });
@@ -180,7 +163,6 @@ export default function SocialCopilotPage() {
     setStrategicResults({});
     setEditedReplies({});
     try {
-      // Generate replies for each selected platform
       const results: Record<string, StrategicResult> = {};
       for (const plat of strategicPlatforms) {
         const { data, error } = await supabase.functions.invoke("strategic-reply", {
@@ -204,21 +186,65 @@ export default function SocialCopilotPage() {
     }
   };
 
-  const handleCopyReply = (text: string) => {
+  // Extract author handle from URL
+  const extractAuthorFromUrl = (url: string): { handle?: string; name?: string } => {
+    try {
+      const u = new URL(url);
+      if (u.hostname.includes("x.com") || u.hostname.includes("twitter.com")) {
+        const parts = u.pathname.split("/").filter(Boolean);
+        if (parts[0]) return { handle: `@${parts[0]}` };
+      }
+      if (u.hostname.includes("linkedin.com")) {
+        const match = u.pathname.match(/\/in\/([^/]+)/);
+        if (match) return { handle: match[1] };
+      }
+      if (u.hostname.includes("reddit.com")) {
+        const match = u.pathname.match(/\/u(?:ser)?\/([^/]+)/);
+        if (match) return { handle: `u/${match[1]}` };
+      }
+    } catch {}
+    return {};
+  };
+
+  const handleCopyReply = async (text: string, platform: string, tone?: string, relevanceScore?: number) => {
     navigator.clipboard.writeText(text);
     toast({ title: "Copied!", description: "Reply copied to clipboard." });
+
+    // Save interaction
+    if (user && strategicPostText.trim()) {
+      const author = extractAuthorFromUrl(strategicPostUrl);
+      try {
+        await supabase.from("social_interactions" as any).insert({
+          user_id: user.id,
+          platform,
+          post_url: strategicPostUrl || null,
+          post_author_handle: author.handle || null,
+          post_author_name: author.name || null,
+          original_post_text: strategicPostText,
+          response_text: text,
+          response_tone: tone || null,
+          response_type: "strategic_reply",
+          relevance_score: relevanceScore || null,
+          strategy_context_name: selectedContext?.name || null,
+          user_intent: strategicUserIntent || null,
+        } as any);
+        queryClient.invalidateQueries({ queryKey: ["social_interactions"] });
+      } catch (err) {
+        console.error("Failed to save interaction:", err);
+      }
+    }
   };
 
   const handleScribeCapture = (text: string, url?: string) => {
     setStrategicPostText(text);
     if (url) {
-      // Auto-detect platform from URL
+      setStrategicPostUrl(url);
       if (url.includes("x.com") || url.includes("twitter.com")) setStrategicPlatforms(["x"]);
       else if (url.includes("linkedin.com")) setStrategicPlatforms(["linkedin"]);
       else if (url.includes("reddit.com")) setStrategicPlatforms(["reddit"]);
       else if (url.includes("youtube.com")) setStrategicPlatforms(["youtube"]);
     }
-    toast({ title: "Capture loaded", description: "Post text loaded into Strategic Reply." });
+    toast({ title: "Capture loaded", description: "Post text loaded into composer." });
   };
 
   const getRelevanceColor = (score: number) => {
@@ -236,7 +262,6 @@ export default function SocialCopilotPage() {
     return labels[tone] || tone;
   };
 
-  const selectedPlatform = PLATFORMS.find(p => p.id === platform);
   const resultPlatforms = Object.keys(strategicResults);
 
   return (
@@ -247,7 +272,7 @@ export default function SocialCopilotPage() {
           Social Copilot
         </h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Draft context-aware responses for any social post. Strategic Reply mode auto-maps posts to your strategy.
+          Draft context-aware responses for any social post. Auto-maps posts to your strategy and tracks your engagement network.
         </p>
       </div>
 
@@ -265,13 +290,16 @@ export default function SocialCopilotPage() {
         </Card>
       )}
 
-      <Tabs defaultValue="strategic" className="space-y-4">
+      <Tabs defaultValue="compose" className="space-y-4">
         <TabsList className="flex-wrap">
-          <TabsTrigger value="strategic" className="gap-1.5">
+          <TabsTrigger value="compose" className="gap-1.5">
             <Target className="h-3.5 w-3.5" />
-            Strategic Reply
+            Compose
           </TabsTrigger>
-          <TabsTrigger value="draft">Draft a Response</TabsTrigger>
+          <TabsTrigger value="interactions" className="gap-1.5">
+            <MessageCircle className="h-3.5 w-3.5" />
+            Interactions ({interactionStats.total})
+          </TabsTrigger>
           <TabsTrigger value="contexts" className="gap-1.5">
             <FolderOpen className="h-3.5 w-3.5" />
             Contexts
@@ -286,12 +314,10 @@ export default function SocialCopilotPage() {
           </TabsTrigger>
           <TabsTrigger value="schedule">Schedule Queue</TabsTrigger>
           <TabsTrigger value="knowledge">Knowledge ({knowledgeBase.length})</TabsTrigger>
-          <TabsTrigger value="history">History ({draftHistory.length})</TabsTrigger>
         </TabsList>
 
-        {/* ===== STRATEGIC REPLY TAB ===== */}
-        <TabsContent value="strategic" className="space-y-4">
-          {/* Persona Quick Switch */}
+        {/* ===== COMPOSE TAB (merged Strategic Reply) ===== */}
+        <TabsContent value="compose" className="space-y-4">
           <PersonaQuickSwitch
             contexts={strategyContexts}
             selectedContextId={selectedContext?.id}
@@ -305,17 +331,15 @@ export default function SocialCopilotPage() {
                 Paste a Post — Get Strategic Replies
               </CardTitle>
               <CardDescription>
-                Paste the post content below, then optionally describe what you want to communicate in your reply.
+                Paste the post URL and content below, then optionally describe what you want to communicate.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              {/* Multi-platform selector */}
               <MultiPlatformSelect
                 selected={strategicPlatforms}
                 onChange={setStrategicPlatforms}
               />
 
-              {/* Context selector */}
               <StrategyContextManager
                 compact
                 selectedId={selectedContext?.id}
@@ -323,9 +347,19 @@ export default function SocialCopilotPage() {
               />
 
               <div className="space-y-1.5">
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Post URL <span className="text-muted-foreground/60 normal-case">(optional)</span></label>
+                <Input
+                  placeholder="https://x.com/username/status/... or any social post URL"
+                  value={strategicPostUrl}
+                  onChange={e => setStrategicPostUrl(e.target.value)}
+                  className="text-sm"
+                />
+              </div>
+
+              <div className="space-y-1.5">
                 <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Post Content</label>
                 <Textarea
-                  placeholder="Paste the post text or URL here… e.g. a tweet, LinkedIn post, or any social content you want to respond to."
+                  placeholder="Paste the post text here… e.g. a tweet, LinkedIn post, or any social content you want to respond to."
                   value={strategicPostText}
                   onChange={e => setStrategicPostText(e.target.value)}
                   rows={4}
@@ -344,7 +378,6 @@ export default function SocialCopilotPage() {
                 />
               </div>
 
-              {/* Auto-context detection */}
               <AutoContextDetector
                 postText={strategicPostText}
                 contexts={strategyContexts}
@@ -367,7 +400,7 @@ export default function SocialCopilotPage() {
             </CardContent>
           </Card>
 
-          {/* Results — grouped by platform when multi-platform */}
+          {/* Results */}
           {resultPlatforms.length > 0 && resultPlatforms.map(platId => {
             const result = strategicResults[platId];
             const platInfo = PLATFORMS.find(p => p.id === platId);
@@ -398,37 +431,185 @@ export default function SocialCopilotPage() {
                 {result.replies?.map((reply, i) => {
                   const editKey = `${platId}-${i}`;
                   const currentText = editedReplies[editKey] ?? reply.text;
+                  const isRecommended = i === 0;
                   return (
-                  <Card key={i} className="border-border/60 hover:border-primary/30 transition-colors">
-                    <CardContent className="p-4 space-y-3">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-2">
-                          <Badge variant="outline" className="text-xs">{getToneLabel(reply.tone)}</Badge>
-                          {resultPlatforms.length > 1 && (
-                            <Badge variant="secondary" className="text-[10px]">{platInfo?.icon} {platInfo?.label}</Badge>
-                          )}
+                    <Card key={i} className={cn(
+                      "border-border/60 hover:border-primary/30 transition-colors",
+                      isRecommended && "border-primary/40 ring-1 ring-primary/20"
+                    )}>
+                      <CardContent className="p-4 space-y-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-2">
+                            {isRecommended && (
+                              <Badge className="text-[10px] bg-primary/15 text-primary border-primary/30">⭐ Recommended</Badge>
+                            )}
+                            <Badge variant="outline" className="text-xs">{getToneLabel(reply.tone)}</Badge>
+                            {resultPlatforms.length > 1 && (
+                              <Badge variant="secondary" className="text-[10px]">{platInfo?.icon} {platInfo?.label}</Badge>
+                            )}
+                          </div>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleCopyReply(currentText, platId, reply.tone, result.relevance_score)}
+                            className="gap-1.5 h-7"
+                          >
+                            <Copy className="h-3 w-3" />
+                            Copy
+                          </Button>
                         </div>
-                        <Button variant="outline" size="sm" onClick={() => handleCopyReply(currentText)} className="gap-1.5 h-7">
-                          <Copy className="h-3 w-3" />
-                          Copy
-                        </Button>
-                      </div>
-                      <Textarea
-                        value={currentText}
-                        onChange={e => setEditedReplies(prev => ({ ...prev, [editKey]: e.target.value }))}
-                        className="bg-secondary/40 rounded-lg text-sm leading-relaxed resize-none min-h-[80px]"
-                        rows={4}
-                      />
-                      {reply.strategy_note && (
-                        <p className="text-[11px] text-muted-foreground italic">💡 {reply.strategy_note}</p>
-                      )}
-                    </CardContent>
-                  </Card>
+                        <Textarea
+                          value={currentText}
+                          onChange={e => setEditedReplies(prev => ({ ...prev, [editKey]: e.target.value }))}
+                          className="bg-secondary/40 rounded-lg text-sm leading-relaxed resize-none min-h-[80px]"
+                          rows={4}
+                        />
+                        {reply.strategy_note && (
+                          <p className="text-[11px] text-muted-foreground italic">💡 {reply.strategy_note}</p>
+                        )}
+                      </CardContent>
+                    </Card>
                   );
                 })}
               </div>
             );
           })}
+        </TabsContent>
+
+        {/* ===== INTERACTIONS TAB ===== */}
+        <TabsContent value="interactions" className="space-y-4">
+          {/* Stats summary */}
+          {interactionStats.total > 0 && (
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <Card className="bg-secondary/30">
+                <CardContent className="p-3 text-center">
+                  <p className="text-2xl font-bold text-foreground">{interactionStats.total}</p>
+                  <p className="text-xs text-muted-foreground">Total Interactions</p>
+                </CardContent>
+              </Card>
+              <Card className="bg-secondary/30">
+                <CardContent className="p-3 text-center">
+                  <p className="text-2xl font-bold text-foreground">{Object.keys(interactionStats.byPlatform).length}</p>
+                  <p className="text-xs text-muted-foreground">Platforms</p>
+                </CardContent>
+              </Card>
+              <Card className="bg-secondary/30">
+                <CardContent className="p-3 text-center">
+                  <p className="text-2xl font-bold text-foreground">{interactionStats.topAuthors.length}</p>
+                  <p className="text-xs text-muted-foreground">Unique Authors</p>
+                </CardContent>
+              </Card>
+              <Card className="bg-secondary/30">
+                <CardContent className="p-3 text-center">
+                  <p className="text-2xl font-bold text-foreground">
+                    {interactionStats.topAuthors[0]?.[1] || 0}
+                  </p>
+                  <p className="text-xs text-muted-foreground truncate">
+                    {interactionStats.topAuthors[0]?.[0] ? `Most: ${interactionStats.topAuthors[0][0]}` : "Top contact"}
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          )}
+
+          {/* Top engaged authors */}
+          {interactionStats.topAuthors.length > 0 && (
+            <Card>
+              <CardHeader className="pb-3">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Users className="h-4 w-4 text-primary" />
+                  Most Engaged
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="flex flex-wrap gap-2">
+                  {interactionStats.topAuthors.map(([handle, count]) => (
+                    <Badge key={handle} variant="outline" className="text-xs gap-1.5 py-1">
+                      <span className="font-medium">{handle}</span>
+                      <span className="text-muted-foreground">×{count}</span>
+                    </Badge>
+                  ))}
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Platform breakdown */}
+          {Object.keys(interactionStats.byPlatform).length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(interactionStats.byPlatform)
+                .sort(([, a], [, b]) => b - a)
+                .map(([plat, count]) => {
+                  const platInfo = PLATFORMS.find(p => p.id === plat);
+                  return (
+                    <Badge key={plat} variant="secondary" className="text-xs gap-1.5 py-1">
+                      <span>{platInfo?.icon || plat}</span>
+                      <span>{platInfo?.label || plat}</span>
+                      <span className="text-muted-foreground">({count})</span>
+                    </Badge>
+                  );
+                })}
+            </div>
+          )}
+
+          {/* Interaction list */}
+          <div className="space-y-2">
+            {interactions.map((interaction: any) => {
+              const platInfo = PLATFORMS.find(p => p.id === interaction.platform);
+              return (
+                <Card key={interaction.id} className="bg-secondary/30">
+                  <CardContent className="p-3 space-y-2">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Badge variant="outline" className="text-[10px] uppercase">{platInfo?.icon} {interaction.platform}</Badge>
+                      {interaction.post_author_handle && (
+                        <Badge variant="secondary" className="text-[10px]">{interaction.post_author_handle}</Badge>
+                      )}
+                      {interaction.response_tone && (
+                        <Badge variant="outline" className="text-[10px]">{getToneLabel(interaction.response_tone)}</Badge>
+                      )}
+                      {interaction.relevance_score && (
+                        <span className={cn("text-[10px] font-bold px-1.5 py-0.5 rounded border", getRelevanceColor(interaction.relevance_score))}>
+                          {interaction.relevance_score}/10
+                        </span>
+                      )}
+                      <span className="text-[11px] text-muted-foreground ml-auto">
+                        {new Date(interaction.created_at).toLocaleDateString()}
+                      </span>
+                      {interaction.post_url && (
+                        <a href={interaction.post_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
+                          <ExternalLink className="h-3 w-3" />
+                        </a>
+                      )}
+                    </div>
+                    <div className="text-xs text-muted-foreground line-clamp-2 italic">
+                      Original: {interaction.original_post_text}
+                    </div>
+                    <p className="text-sm text-foreground whitespace-pre-wrap line-clamp-4">
+                      {interaction.response_text}
+                    </p>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        navigator.clipboard.writeText(interaction.response_text);
+                        toast({ title: "Copied!" });
+                      }}
+                      className="gap-1.5 h-7 text-xs"
+                    >
+                      <Copy className="h-3 w-3" /> Copy
+                    </Button>
+                  </CardContent>
+                </Card>
+              );
+            })}
+            {interactions.length === 0 && (
+              <div className="text-center py-12 space-y-2">
+                <MessageCircle className="h-8 w-8 text-muted-foreground/40 mx-auto" />
+                <p className="text-sm text-muted-foreground">No interactions yet.</p>
+                <p className="text-xs text-muted-foreground/60">Copy a reply from the Compose tab to start tracking your social engagement network.</p>
+              </div>
+            )}
+          </div>
         </TabsContent>
 
         {/* ===== SCRIBE FEED TAB ===== */}
@@ -440,7 +621,7 @@ export default function SocialCopilotPage() {
                 Scribe-to-Social Bridge
               </CardTitle>
               <CardDescription>
-                Posts and content captured by the Glass Layer during browsing, surfaced as reply opportunities. Click "Reply" to load any capture into the Strategic Reply composer.
+                Posts and content captured by the Glass Layer during browsing, surfaced as reply opportunities. Click "Reply" to load any capture into the composer.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -492,72 +673,6 @@ export default function SocialCopilotPage() {
           <SocialScheduleQueue />
         </TabsContent>
 
-        {/* ===== DRAFT TAB ===== */}
-        <TabsContent value="draft" className="space-y-4">
-          <div className="flex flex-wrap gap-2">
-            {PLATFORMS.map(p => (
-              <button
-                key={p.id}
-                onClick={() => setPlatform(p.id)}
-                className={cn(
-                  "px-3 py-1.5 rounded-lg text-sm font-medium transition-all border",
-                  platform === p.id
-                    ? "bg-primary/15 border-primary/40 text-primary"
-                    : "bg-secondary/40 border-border/50 text-muted-foreground hover:text-foreground hover:bg-secondary/60"
-                )}
-              >
-                <span className="mr-1.5">{p.icon}</span>
-                {p.label}
-              </button>
-            ))}
-          </div>
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">What are you responding to?</CardTitle>
-              <CardDescription>Paste the post URL and/or the text you want to respond to.</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Input placeholder="Post URL (optional)" value={sourceUrl} onChange={e => setSourceUrl(e.target.value)} className="text-sm" />
-              <Textarea placeholder="Paste the post text here..." value={sourceText} onChange={e => setSourceText(e.target.value)} rows={4} className="text-sm resize-none" />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base">Your angle</CardTitle>
-              <CardDescription>What should the response convey? Leave blank for a natural reply.</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Textarea placeholder="e.g. Relate this to how our tool solves this exact problem..." value={userAngle} onChange={e => setUserAngle(e.target.value)} rows={3} className="text-sm resize-none" />
-            </CardContent>
-          </Card>
-
-          <Button onClick={handleGenerateDraft} disabled={isDrafting || (!sourceText.trim() && !sourceUrl.trim())} className="w-full gap-2" size="lg">
-            {isDrafting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {isDrafting ? "Drafting..." : "Generate Draft"}
-          </Button>
-
-          {draftResult && (
-            <Card className="border-primary/30">
-              <CardHeader className="pb-2">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base flex items-center gap-2">
-                    <span>{selectedPlatform?.icon}</span>
-                    Draft for {selectedPlatform?.label}
-                  </CardTitle>
-                  <Button variant="outline" size="sm" onClick={() => { navigator.clipboard.writeText(draftResult); toast({ title: "Copied!" }); }} className="gap-1.5">
-                    <Copy className="h-3.5 w-3.5" /> Copy
-                  </Button>
-                </div>
-              </CardHeader>
-              <CardContent>
-                <div className="bg-secondary/40 rounded-lg p-4 text-sm leading-relaxed whitespace-pre-wrap">{draftResult}</div>
-              </CardContent>
-            </Card>
-          )}
-        </TabsContent>
-
         {/* ===== KNOWLEDGE BASE TAB ===== */}
         <TabsContent value="knowledge" className="space-y-4">
           <Card>
@@ -601,27 +716,6 @@ export default function SocialCopilotPage() {
             ))}
             {knowledgeBase.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No context added yet.</p>}
           </div>
-        </TabsContent>
-
-        {/* ===== HISTORY TAB ===== */}
-        <TabsContent value="history" className="space-y-2">
-          {draftHistory.map((draft: any) => (
-            <Card key={draft.id} className="bg-secondary/30">
-              <CardContent className="p-3 space-y-2">
-                <div className="flex items-center gap-2">
-                  <Badge variant="outline" className="text-[10px] uppercase">{draft.platform}</Badge>
-                  <span className="text-[11px] text-muted-foreground">{new Date(draft.created_at).toLocaleDateString()}</span>
-                  {draft.source_url && <a href={draft.source_url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline"><ExternalLink className="h-3 w-3" /></a>}
-                </div>
-                {draft.user_angle && <p className="text-xs text-muted-foreground italic">Angle: {draft.user_angle}</p>}
-                <p className="text-sm text-foreground whitespace-pre-wrap line-clamp-4">{draft.draft_text}</p>
-                <Button variant="ghost" size="sm" onClick={() => { navigator.clipboard.writeText(draft.draft_text); toast({ title: "Copied!" }); }} className="gap-1.5 h-7 text-xs">
-                  <Copy className="h-3 w-3" /> Copy
-                </Button>
-              </CardContent>
-            </Card>
-          ))}
-          {draftHistory.length === 0 && <p className="text-sm text-muted-foreground text-center py-8">No drafts yet.</p>}
         </TabsContent>
       </Tabs>
     </div>
