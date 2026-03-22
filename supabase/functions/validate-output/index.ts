@@ -21,6 +21,26 @@ interface ValidationRequest {
   dimensions?: string[];             // Expected dimensions in the output
   auto_fix?: boolean;                // If true, attempt to fix issues inline
   source_function?: string;          // Which edge function produced this output
+  error_context?: ErrorDiagnostic;   // Structured debugging context for failures
+}
+
+// ─── Structured Debugging Methodology ───────────────────────────────────────
+interface ErrorDiagnostic {
+  problem_statement?: string;        // Step 1: What is expected vs what happened
+  hypotheses?: string[];             // Step 2: Ranked likely causes
+  isolation_result?: string;         // Step 3: Where the failure was narrowed to
+  verified_cause?: string;           // Step 4: Confirmed root cause
+  fix_applied?: string;              // Step 5: What minimal fix was applied
+  test_result?: string;              // Step 6: Did the fix work?
+  prevention?: string[];             // Step 7: Safeguards for the future
+}
+
+interface DiagnosticReport {
+  methodology_phase: string;         // Which debugging phase detected the issue
+  root_cause_category: string;       // "data" | "logic" | "integration" | "config" | "unknown"
+  confidence: number;                // 0-1 how confident in the diagnosis
+  recommended_actions: string[];     // What to do next
+  pattern_hash?: string;             // For deduplication of recurring issues
 }
 
 interface ValidationResult {
