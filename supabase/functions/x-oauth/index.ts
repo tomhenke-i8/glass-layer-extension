@@ -202,9 +202,7 @@ serve(async (req) => {
       const xUserId = params.get("user_id") || "";
 
       // Store credentials securely in agent_credentials
-      await serviceSupabase.from("agent_credentials").upsert({
-        user_id: userId,
-        service_name: "x_twitter",
+      const credentialPayload = {
         service_label: `@${screenName}`,
         access_token: accessToken,
         refresh_token: accessTokenSecret,
@@ -212,7 +210,34 @@ serve(async (req) => {
         metadata: { screen_name: screenName, x_user_id: xUserId },
         is_active: true,
         updated_at: new Date().toISOString(),
-      }, { onConflict: "user_id,service_name" }).throwOnError();
+      };
+
+      const { data: existingCredentials, error: existingCredsError } = await serviceSupabase
+        .from("agent_credentials")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("service_name", "x_twitter")
+        .limit(1);
+
+      if (existingCredsError) throw existingCredsError;
+
+      if (existingCredentials && existingCredentials.length > 0) {
+        await serviceSupabase
+          .from("agent_credentials")
+          .update(credentialPayload)
+          .eq("user_id", userId)
+          .eq("service_name", "x_twitter")
+          .throwOnError();
+      } else {
+        await serviceSupabase
+          .from("agent_credentials")
+          .insert({
+            user_id: userId,
+            service_name: "x_twitter",
+            ...credentialPayload,
+          })
+          .throwOnError();
+      }
 
       // Clean up temp token
       await serviceSupabase
