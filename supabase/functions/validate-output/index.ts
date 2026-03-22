@@ -439,12 +439,16 @@ Deno.serve(async (req) => {
     const overallScore = calculateOverallScore(compliance, quality);
     const passed = overallScore >= 60;
 
+    // Run structured diagnostics on failures
+    const diagnostic = runDiagnostics(output, compliance, quality, flags, error_context);
+
     const result: ValidationResult = {
       overall_score: overallScore,
       passed,
       compliance,
       quality,
       flags,
+      diagnostic,
     };
 
     // ─── Persist score to skill_performance (fire-and-forget) ───
