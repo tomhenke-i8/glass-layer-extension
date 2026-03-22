@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users, ListPlus } from "lucide-react";
+import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users, ListPlus, Send } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
@@ -58,6 +58,7 @@ export default function SocialCopilotPage() {
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [selectedContext, setSelectedContext] = useState<StrategyContext | null>(null);
   const [editedReplies, setEditedReplies] = useState<Record<string, string>>({});
+  const [postingToX, setPostingToX] = useState<string | null>(null);
 
   // Knowledge base state
   const [kbTitle, setKbTitle] = useState("");
@@ -234,6 +235,40 @@ export default function SocialCopilotPage() {
       } catch (err) {
         console.error("Failed to save interaction:", err);
       }
+    }
+  };
+
+  const handlePostToX = async (text: string, editKey: string, tone?: string, relevanceScore?: number) => {
+    setPostingToX(editKey);
+    try {
+      const { data, error } = await supabase.functions.invoke("x-post", {
+        body: { text, reply_to_id: undefined },
+      });
+      if (error) throw new Error(error.message);
+      if (data?.error) throw new Error(data.error);
+      toast({ title: "Posted to X! 🎉", description: `View at ${data.tweet_url}` });
+      // Also save interaction
+      if (user) {
+        const author = extractAuthorFromUrl(strategicPostUrl);
+        await supabase.from("social_interactions" as any).insert({
+          user_id: user.id,
+          platform: "x",
+          post_url: strategicPostUrl || null,
+          post_author_handle: author.handle || null,
+          original_post_text: strategicPostText,
+          response_text: text,
+          response_tone: tone || null,
+          response_type: "x_post",
+          relevance_score: relevanceScore || null,
+          strategy_context_name: selectedContext?.name || null,
+          user_intent: strategicUserIntent || null,
+        } as any);
+        queryClient.invalidateQueries({ queryKey: ["social_interactions"] });
+      }
+    } catch (err: any) {
+      toast({ title: "Failed to post", description: err.message, variant: "destructive" });
+    } finally {
+      setPostingToX(null);
     }
   };
 
@@ -454,15 +489,29 @@ export default function SocialCopilotPage() {
                               <Badge variant="secondary" className="text-[10px]">{platInfo?.icon} {platInfo?.label}</Badge>
                             )}
                           </div>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleCopyReply(currentText, platId, reply.tone, result.relevance_score)}
-                            className="gap-1.5 h-7"
-                          >
-                            <Copy className="h-3 w-3" />
-                            Copy
-                          </Button>
+                          <div className="flex items-center gap-1.5">
+                            {platId === "x" && (
+                              <Button
+                                variant="default"
+                                size="sm"
+                                onClick={() => handlePostToX(currentText, editKey, reply.tone, result.relevance_score)}
+                                disabled={postingToX === editKey}
+                                className="gap-1.5 h-7"
+                              >
+                                {postingToX === editKey ? <Loader2 className="h-3 w-3 animate-spin" /> : <Send className="h-3 w-3" />}
+                                Post to X
+                              </Button>
+                            )}
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleCopyReply(currentText, platId, reply.tone, result.relevance_score)}
+                              className="gap-1.5 h-7"
+                            >
+                              <Copy className="h-3 w-3" />
+                              Copy
+                            </Button>
+                          </div>
                         </div>
                         <Textarea
                           value={currentText}

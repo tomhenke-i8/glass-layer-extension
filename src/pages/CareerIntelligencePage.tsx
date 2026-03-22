@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { useAuth } from "@/contexts/AuthContext";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import CareerDiscoveryChat from "@/components/career/CareerDiscoveryChat";
 import CareerResumeUpload from "@/components/career/CareerResumeUpload";
@@ -26,6 +27,7 @@ const transition = { type: "spring" as const, duration: 0.4, bounce: 0 };
 
 export default function CareerIntelligencePage() {
   usePageTitle("Career Intelligence");
+  const { user } = useAuth();
 
   const [appState, setAppState] = useState<AppState>("discovery");
   const [analysis, setAnalysis] = useState<ResumeAnalysis | null>(null);
@@ -36,6 +38,25 @@ export default function CareerIntelligencePage() {
   const handleDiscoveryComplete = (context: string) => {
     setDiscoveryContext(context);
     setAppState("upload");
+  };
+
+  // Auto-save creation to user_creations
+  const autoSaveCreation = async (analysisData: ResumeAnalysis) => {
+    if (!user) return;
+    try {
+      const title = analysisData.thesis
+        ? `Career Analysis — ${analysisData.thesis.slice(0, 60)}`
+        : "Career Intelligence Report";
+      await supabase.from("user_creations").insert({
+        user_id: user.id,
+        title,
+        creation_type: "career-pack",
+        content: { analysis: analysisData, discoveryContext } as any,
+        status: "published",
+      });
+    } catch (err) {
+      console.error("Auto-save career creation failed:", err);
+    }
   };
 
   const handleTextExtracted = async (resumeText: string) => {
@@ -50,6 +71,8 @@ export default function CareerIntelligencePage() {
         setAnalysis(data.analysis);
         setAppState("results");
         setActiveTab("report");
+        // Auto-save to My Creations
+        autoSaveCreation(data.analysis);
       } else {
         throw new Error("No analysis returned");
       }
