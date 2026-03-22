@@ -163,7 +163,6 @@ export default function CreationsPage() {
   };
 
   return (
-    <PersonaGate requiredPersona="personal" featureLabel="My Creations">
     <div className="space-y-8 animate-slide-up max-w-4xl mx-auto">
       {/* Header */}
       <motion.div
@@ -495,7 +494,7 @@ export default function CreationsPage() {
               Sell Your Creations
             </h3>
             <p className="text-xs text-muted-foreground leading-relaxed">
-              Turn your best work into products. Package tasks, templates, or pages — set your price, Glass handles delivery. You keep 75%.
+              Turn your best work into products. Package tasks, templates, or pages — set your price, and Glass handles delivery and payment to your bank account automatically. You keep 75%.
             </p>
           </div>
           <Button variant="outline" size="sm" className="text-xs shrink-0" onClick={() => navigate("/marketplace")}>
@@ -545,6 +544,5 @@ export default function CreationsPage() {
         </DialogContent>
       </Dialog>
     </div>
-    </PersonaGate>
   );
 }
