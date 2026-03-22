@@ -187,6 +187,7 @@ export default function SocialCopilotPage() {
             platform: plat,
             custom_context: selectedContext?.context_text || undefined,
             context_name: selectedContext?.name || undefined,
+            user_intent: strategicUserIntent.trim() || undefined,
           },
         });
         if (error) throw error;
