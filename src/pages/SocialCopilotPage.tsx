@@ -19,6 +19,7 @@ import EngagementAnalytics from "@/components/social/EngagementAnalytics";
 import ScribeToSocialBridge from "@/components/social/ScribeToSocialBridge";
 import AutoContextDetector from "@/components/social/AutoContextDetector";
 import MultiPlatformSelect from "@/components/social/MultiPlatformSelect";
+import XListMerger from "@/components/social/XListMerger";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
