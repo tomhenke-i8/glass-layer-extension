@@ -16,6 +16,7 @@ const corsHeaders = {
 interface ValidationRequest {
   output: string;                    // The AI-generated content to validate
   skill_id?: string;                 // Which planning skill was used
+  task_id?: string;                  // Task template ID for performance tracking
   verification_criteria?: string[];  // Custom criteria (overrides skill defaults)
   dimensions?: string[];             // Expected dimensions in the output
   auto_fix?: boolean;                // If true, attempt to fix issues inline
