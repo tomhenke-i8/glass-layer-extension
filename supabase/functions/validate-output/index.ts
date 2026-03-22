@@ -50,6 +50,7 @@ interface ValidationResult {
   quality: QualityResult;            // Is the output high quality?
   flags: ValidationFlag[];           // Specific issues found
   improved_output?: string;          // If auto_fix was true and issues were found
+  diagnostic?: DiagnosticReport;     // Structured debugging analysis (when errors detected)
 }
 
 interface ComplianceResult {
