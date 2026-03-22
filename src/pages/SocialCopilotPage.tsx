@@ -178,6 +178,7 @@ export default function SocialCopilotPage() {
     }
     setIsAnalyzing(true);
     setStrategicResults({});
+    setEditedReplies({});
     try {
       // Generate replies for each selected platform
       const results: Record<string, StrategicResult> = {};
