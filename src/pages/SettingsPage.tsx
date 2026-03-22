@@ -295,11 +295,17 @@ export default function SettingsPage() {
   const [secondBrain, setSecondBrain] = useState(true);
   const [retentionDays, setRetentionDays] = useState(30);
   const [hydrated, setHydrated] = useState(false);
-  const [fontSize, setFontSize] = useState<"small" | "medium" | "large">(() => {
+  const [fontSize, setFontSize] = useState<"small" | "medium" | "large" | "xl">(() => {
     if (typeof window !== "undefined") {
-      return (localStorage.getItem("glass-font-size") as "small" | "medium" | "large") || "medium";
+      return (localStorage.getItem("glass-font-size") as "small" | "medium" | "large" | "xl") || "medium";
     }
     return "medium";
+  });
+  const [fontFamily, setFontFamily] = useState<string>(() => {
+    if (typeof window !== "undefined") {
+      return localStorage.getItem("glass-font-family") || "default";
+    }
+    return "default";
   });
 
   // Hydrate from DB preferences
