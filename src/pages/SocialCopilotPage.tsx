@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "@/hooks/use-toast";
-import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users, ListPlus, Send } from "lucide-react";
+import { Copy, Sparkles, FileText, Trash2, Loader2, ExternalLink, Plus, BookOpen, Target, Zap, FolderOpen, BarChart3, Brain, MessageCircle, Users, ListPlus, Send, TrendingUp, AtSign } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import SocialScheduleQueue from "@/components/social/SocialScheduleQueue";
@@ -20,6 +20,8 @@ import ScribeToSocialBridge from "@/components/social/ScribeToSocialBridge";
 import AutoContextDetector from "@/components/social/AutoContextDetector";
 import MultiPlatformSelect from "@/components/social/MultiPlatformSelect";
 import XListMerger from "@/components/social/XListMerger";
+import XDashboard from "@/components/social/XDashboard";
+import XMentionsQueue from "@/components/social/XMentionsQueue";
 
 const PLATFORMS = [
   { id: "x", label: "X (Twitter)", icon: "𝕏" },
@@ -333,6 +335,14 @@ export default function SocialCopilotPage() {
             <Target className="h-3.5 w-3.5" />
             Compose
           </TabsTrigger>
+          <TabsTrigger value="x-dashboard" className="gap-1.5">
+            <TrendingUp className="h-3.5 w-3.5" />
+            X Dashboard
+          </TabsTrigger>
+          <TabsTrigger value="mentions" className="gap-1.5">
+            <AtSign className="h-3.5 w-3.5" />
+            Mentions
+          </TabsTrigger>
           <TabsTrigger value="interactions" className="gap-1.5">
             <MessageCircle className="h-3.5 w-3.5" />
             Interactions ({interactionStats.total})
@@ -529,6 +539,16 @@ export default function SocialCopilotPage() {
               </div>
             );
           })}
+        </TabsContent>
+
+        {/* ===== X DASHBOARD TAB ===== */}
+        <TabsContent value="x-dashboard" className="space-y-4">
+          <XDashboard />
+        </TabsContent>
+
+        {/* ===== MENTIONS TAB ===== */}
+        <TabsContent value="mentions" className="space-y-4">
+          <XMentionsQueue />
         </TabsContent>
 
         {/* ===== INTERACTIONS TAB ===== */}
