@@ -398,7 +398,7 @@ Deno.serve(async (req) => {
     const { data: { user } } = await userClient.auth.getUser();
 
     const body: ValidationRequest = await req.json();
-    const { output, skill_id, verification_criteria, dimensions, source_function, task_id } = body;
+    const { output, skill_id, verification_criteria, dimensions, source_function, task_id, error_context } = body;
 
     if (!output) {
       return new Response(
