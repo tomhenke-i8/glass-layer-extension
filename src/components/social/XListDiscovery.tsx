@@ -60,6 +60,17 @@ export default function XListDiscovery({ lists, onListsDiscovered }: Props) {
       const match = listUrlInput.match(/lists\/(\d+)/);
       const listId = match ? match[1] : listUrlInput.trim();
 
+      // Validate that the ID is numeric
+      if (!/^\d+$/.test(listId)) {
+        toast({
+          title: "Invalid list ID",
+          description: "Please paste a valid X list URL (e.g. https://x.com/i/lists/123456) or a numeric list ID.",
+          variant: "destructive",
+        });
+        setIsSearchingLists(false);
+        return;
+      }
+
       const { data, error } = await supabase.functions.invoke("x-list-merger", {
         body: { action: "lookup_list", list_id: listId },
       });
