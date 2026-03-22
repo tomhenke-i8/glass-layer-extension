@@ -133,6 +133,27 @@ export function useAgentRun() {
       });
       if (error) throw error;
       if (data?.error) {
+        // Structured failure diagnosis — feed error context to validate-output
+        try {
+          await supabase.functions.invoke("validate-output", {
+            body: {
+              output: data.message || data.error || "Agent failed to start",
+              task_id: templateJson?.id || "agent-run-failure",
+              source_function: "agent-run",
+              error_context: {
+                problem_statement: `Agent run failed to start for goal: "${goal.substring(0, 100)}"`,
+                hypotheses: [
+                  "Planning context unavailable or skill_id invalid",
+                  "User tier limit exceeded",
+                  "Edge function timeout or rate limit",
+                ],
+                isolation_result: data.error || data.message,
+              },
+            },
+          });
+        } catch {
+          // Diagnostic persistence is best-effort
+        }
         toast.error(data.message || data.error);
         return;
       }

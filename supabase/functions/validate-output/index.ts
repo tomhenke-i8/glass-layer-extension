@@ -21,6 +21,26 @@ interface ValidationRequest {
   dimensions?: string[];             // Expected dimensions in the output
   auto_fix?: boolean;                // If true, attempt to fix issues inline
   source_function?: string;          // Which edge function produced this output
+  error_context?: ErrorDiagnostic;   // Structured debugging context for failures
+}
+
+// ─── Structured Debugging Methodology ───────────────────────────────────────
+interface ErrorDiagnostic {
+  problem_statement?: string;        // Step 1: What is expected vs what happened
+  hypotheses?: string[];             // Step 2: Ranked likely causes
+  isolation_result?: string;         // Step 3: Where the failure was narrowed to
+  verified_cause?: string;           // Step 4: Confirmed root cause
+  fix_applied?: string;              // Step 5: What minimal fix was applied
+  test_result?: string;              // Step 6: Did the fix work?
+  prevention?: string[];             // Step 7: Safeguards for the future
+}
+
+interface DiagnosticReport {
+  methodology_phase: string;         // Which debugging phase detected the issue
+  root_cause_category: string;       // "data" | "logic" | "integration" | "config" | "unknown"
+  confidence: number;                // 0-1 how confident in the diagnosis
+  recommended_actions: string[];     // What to do next
+  pattern_hash?: string;             // For deduplication of recurring issues
 }
 
 interface ValidationResult {
@@ -30,6 +50,7 @@ interface ValidationResult {
   quality: QualityResult;            // Is the output high quality?
   flags: ValidationFlag[];           // Specific issues found
   improved_output?: string;          // If auto_fix was true and issues were found
+  diagnostic?: DiagnosticReport;     // Structured debugging analysis (when errors detected)
 }
 
 interface ComplianceResult {
@@ -258,6 +279,84 @@ function generateFlags(
   return flags;
 }
 
+// ─── Structured Diagnostic Engine ───────────────────────────────────────────
+function runDiagnostics(
+  output: string,
+  compliance: ComplianceResult,
+  quality: QualityResult,
+  flags: ValidationFlag[],
+  errorContext?: ErrorDiagnostic,
+): DiagnosticReport | undefined {
+  const criticalFlags = flags.filter(f => f.severity === "critical");
+  
+  // Only generate diagnostic if there are real problems
+  if (criticalFlags.length === 0 && !errorContext) return undefined;
+
+  // Step 1-2: Understand & Hypothesize
+  const hypotheses: string[] = [];
+  const actions: string[] = [];
+  let rootCategory: string = "unknown";
+  let confidence = 0.5;
+
+  // Data issues
+  if (quality.evidence_density < 15) {
+    hypotheses.push("Output lacks evidence — source data may be insufficient or model hallucinated");
+    rootCategory = "data";
+    confidence = 0.7;
+    actions.push("Re-run with explicit evidence requirements in the prompt");
+  }
+
+  // Logic issues
+  if (compliance.dimensions_covered < compliance.dimensions_expected * 0.3) {
+    hypotheses.push("Output missed most required dimensions — prompt may not have conveyed the spec");
+    rootCategory = "logic";
+    confidence = 0.8;
+    actions.push("Verify planning-context returns correct dimensions for this skill_id");
+  }
+
+  // Integration issues
+  if (quality.specificity_score < 20 && quality.evidence_density < 20) {
+    hypotheses.push("Both specificity and evidence are critically low — the generation function may have failed silently");
+    rootCategory = "integration";
+    confidence = 0.6;
+    actions.push("Check source function logs for errors or truncated responses");
+  }
+
+  // Config issues
+  if (compliance.criteria_total === 0 && compliance.dimensions_expected === 0) {
+    hypotheses.push("No verification criteria or dimensions were provided — planning-context may be misconfigured");
+    rootCategory = "config";
+    confidence = 0.9;
+    actions.push("Ensure skill_id maps to a valid planning template with criteria");
+  }
+
+  // Incorporate external error context if provided
+  if (errorContext?.verified_cause) {
+    hypotheses.unshift(`Caller-verified cause: ${errorContext.verified_cause}`);
+    confidence = Math.max(confidence, 0.85);
+  }
+  if (errorContext?.prevention) {
+    actions.push(...errorContext.prevention);
+  }
+
+  // Generate pattern hash for deduplication
+  const patternInput = `${rootCategory}:${criticalFlags.map(f => f.category).sort().join(",")}`;
+  let hash = 0;
+  for (let i = 0; i < patternInput.length; i++) {
+    const char = patternInput.charCodeAt(i);
+    hash = ((hash << 5) - hash) + char;
+    hash |= 0;
+  }
+
+  return {
+    methodology_phase: criticalFlags.length > 0 ? "isolate" : "verify",
+    root_cause_category: rootCategory,
+    confidence,
+    recommended_actions: actions,
+    pattern_hash: `diag_${Math.abs(hash).toString(36)}`,
+  };
+}
+
 function calculateOverallScore(compliance: ComplianceResult, quality: QualityResult): number {
   // Compliance: 40% weight
   const compDimensionScore = compliance.dimensions_expected > 0
@@ -299,7 +398,7 @@ Deno.serve(async (req) => {
     const { data: { user } } = await userClient.auth.getUser();
 
     const body: ValidationRequest = await req.json();
-    const { output, skill_id, verification_criteria, dimensions, source_function, task_id } = body;
+    const { output, skill_id, verification_criteria, dimensions, source_function, task_id, error_context } = body;
 
     if (!output) {
       return new Response(
@@ -340,12 +439,16 @@ Deno.serve(async (req) => {
     const overallScore = calculateOverallScore(compliance, quality);
     const passed = overallScore >= 60;
 
+    // Run structured diagnostics on failures
+    const diagnostic = runDiagnostics(output, compliance, quality, flags, error_context);
+
     const result: ValidationResult = {
       overall_score: overallScore,
       passed,
       compliance,
       quality,
       flags,
+      diagnostic,
     };
 
     // ─── Persist score to skill_performance (fire-and-forget) ───
@@ -369,6 +472,12 @@ Deno.serve(async (req) => {
         flags_count: flags.length,
         execution_context: {
           flags: flags.map(f => ({ severity: f.severity, category: f.category })),
+          diagnostic: diagnostic ? {
+            root_cause_category: diagnostic.root_cause_category,
+            confidence: diagnostic.confidence,
+            pattern_hash: diagnostic.pattern_hash,
+            methodology_phase: diagnostic.methodology_phase,
+          } : undefined,
         },
       }).then(({ error }) => {
         if (error) console.warn("[validate-output] Failed to persist score:", error.message);

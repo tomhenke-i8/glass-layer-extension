@@ -884,6 +884,48 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
       { action_type: "api_call", description: "Draft personalized outreach emails with talking points", consent_required: false, params: {} },
       { action_type: "send_email", description: "Review and send outreach emails", consent_required: true, params: {} },
     ] } },
+
+  // ── Debugging Coach ──
+  { id: "debugging-coach", icon: "Bug", label: "Debugging Coach", prompt: "Walk me through a structured 8-step debugging methodology to isolate and fix an issue", category: "Technical", popular: true, personas: "both", badge: "new",
+    description: "A structured, evidence-based debugging assistant that guides you through the same methodology used by senior debugging engineers — no guessing, no random changes.",
+    capabilities: [
+      "Step 1: Restate and understand the problem clearly",
+      "Step 2: Form ranked hypotheses by probability",
+      "Step 3: Isolate the issue — test one variable at a time",
+      "Step 4: Verify root cause before applying any fix",
+      "Step 5: Apply minimal, controlled fix",
+      "Step 6: Test the fix and check for side effects",
+      "Step 7: Suggest safeguards to prevent recurrence",
+      "Step 8: Document findings and resolution",
+    ],
+    agentSteps: { estimatedSteps: 8, riskLevel: "low", steps: [
+      { action_type: "api_call", description: "Understand: Restate the problem, identify expected vs actual behavior", consent_required: false, params: { phase: "understand" } },
+      { action_type: "api_call", description: "Hypothesize: List most likely causes ranked by probability", consent_required: false, params: { phase: "hypothesize" } },
+      { action_type: "api_call", description: "Isolate: Break system into parts, narrow down failure point", consent_required: false, params: { phase: "isolate" } },
+      { action_type: "api_call", description: "Verify: Confirm root cause with evidence before fixing", consent_required: true, params: { phase: "verify" } },
+      { action_type: "api_call", description: "Fix: Apply minimal, controlled change", consent_required: true, params: { phase: "fix" } },
+      { action_type: "api_call", description: "Test: Validate fix resolves issue without side effects", consent_required: true, params: { phase: "test" } },
+      { action_type: "api_call", description: "Prevent: Recommend safeguards against recurrence", consent_required: false, params: { phase: "prevent" } },
+      { action_type: "api_call", description: "Document: Summarize findings, root cause, and resolution", consent_required: false, params: { phase: "document" } },
+    ] } },
+
+  // ── Open Source Tool Discovery ──
+  { id: "discover-tools", icon: "Telescope", label: "Discover Open Source Tools", prompt: "Search for and evaluate open-source tools, frameworks, and repositories that could solve my problem or enhance my workflow", category: "Technical", popular: true, personas: "both", badge: "new",
+    description: "Glass searches GitHub and the open-source ecosystem to find tools that match your needs — then evaluates them for quality, maintenance, and fit.",
+    capabilities: [
+      "Search GitHub trending and curated repositories",
+      "Evaluate project health: stars, contributors, last commit, license",
+      "Match tools to your specific use case or tech stack",
+      "Compare alternatives side-by-side",
+      "Generate integration recommendations",
+      "Curated library of vetted tools across categories",
+    ],
+    agentSteps: { estimatedSteps: 4, riskLevel: "low", steps: [
+      { action_type: "api_call", description: "Understand your needs: what problem are you solving?", consent_required: false, params: {} },
+      { action_type: "web_navigate", description: "Search GitHub and package registries for matching tools", consent_required: true, params: {} },
+      { action_type: "api_call", description: "Evaluate and rank discovered tools by quality and fit", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Generate comparison report with integration recommendations", consent_required: false, params: {} },
+    ] } },
 ];
 
 // ═══════════════════════════════════════════════════════════════
