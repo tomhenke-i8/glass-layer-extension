@@ -267,7 +267,25 @@ export default function XListMerger() {
           <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">
             Select Source Lists ({selectedListIds.length} selected)
           </label>
-          {isLoadingLists ? (
+          {creditsError ? (
+            <div className="flex flex-col items-center py-6 gap-3 text-center">
+              <AlertTriangle className="h-8 w-8 text-amber-500" />
+              <div>
+                <p className="text-sm font-medium text-foreground">X API Credits Depleted</p>
+                <p className="text-xs text-muted-foreground mt-1">
+                  Your X developer account has no remaining API credits. Visit the{" "}
+                  <a href="https://developer.x.com/en/portal/products" target="_blank" rel="noopener noreferrer" className="underline text-primary">
+                    X Developer Portal → Billing
+                  </a>{" "}
+                  to purchase credits or upgrade to the Basic tier.
+                </p>
+              </div>
+              <Button variant="outline" size="sm" onClick={loadLists} disabled={isLoadingLists}>
+                <RefreshCw className={`h-3.5 w-3.5 mr-1.5 ${isLoadingLists ? "animate-spin" : ""}`} />
+                Retry
+              </Button>
+            </div>
+          ) : isLoadingLists ? (
             <div className="flex items-center justify-center py-8 gap-2 text-muted-foreground">
               <Loader2 className="h-4 w-4 animate-spin" />
               <span className="text-sm">Loading lists…</span>
