@@ -286,8 +286,19 @@ Deno.serve(async (req) => {
   }
 
   try {
+    const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
+    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
+
+    // Auth — try to get user for score persistence
+    const authHeader = req.headers.get("Authorization") || "";
+    const userClient = createClient(supabaseUrl, anonKey, {
+      global: { headers: { Authorization: authHeader } },
+    });
+    const { data: { user } } = await userClient.auth.getUser();
+
     const body: ValidationRequest = await req.json();
-    const { output, skill_id, verification_criteria, dimensions, source_function } = body;
+    const { output, skill_id, verification_criteria, dimensions, source_function, task_id } = body;
 
     if (!output) {
       return new Response(
@@ -301,14 +312,13 @@ Deno.serve(async (req) => {
     let effectiveDimensions = dimensions || [];
 
     if (skill_id && (!verification_criteria || !dimensions)) {
-      // Fetch planning context to get default criteria
       try {
-        const planningUrl = `${Deno.env.get("SUPABASE_URL")}/functions/v1/planning-context`;
+        const planningUrl = `${supabaseUrl}/functions/v1/planning-context`;
         const planningRes = await fetch(planningUrl, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: `Bearer ${Deno.env.get("SUPABASE_ANON_KEY")}`,
+            Authorization: `Bearer ${anonKey}`,
           },
           body: JSON.stringify({ skill_id }),
         });
@@ -327,7 +337,7 @@ Deno.serve(async (req) => {
     const quality = validateQuality(output);
     const flags = generateFlags(compliance, quality, output);
     const overallScore = calculateOverallScore(compliance, quality);
-    const passed = overallScore >= 60; // Threshold: 60/100
+    const passed = overallScore >= 60;
 
     const result: ValidationResult = {
       overall_score: overallScore,
@@ -336,6 +346,34 @@ Deno.serve(async (req) => {
       quality,
       flags,
     };
+
+    // ─── Persist score to skill_performance (fire-and-forget) ───
+    if (user && (task_id || skill_id || source_function)) {
+      const adminClient = createClient(supabaseUrl, serviceKey);
+      adminClient.from("skill_performance").insert({
+        user_id: user.id,
+        task_id: task_id || source_function || "unknown",
+        skill_id: skill_id || null,
+        source_function: source_function || null,
+        overall_score: overallScore,
+        passed,
+        evidence_density: quality.evidence_density,
+        specificity_score: quality.specificity_score,
+        quantification_rate: quality.quantification_rate,
+        structure_score: quality.structure_score,
+        dimensions_covered: compliance.dimensions_covered,
+        dimensions_expected: compliance.dimensions_expected,
+        criteria_met: compliance.criteria_met,
+        criteria_total: compliance.criteria_total,
+        flags_count: flags.length,
+        execution_context: {
+          flags: flags.map(f => ({ severity: f.severity, category: f.category })),
+        },
+      }).then(({ error }) => {
+        if (error) console.warn("[validate-output] Failed to persist score:", error.message);
+        else console.log("[validate-output] Score persisted to skill_performance");
+      });
+    }
 
     console.log(`[validate-output] Score: ${overallScore}/100 | Passed: ${passed} | Source: ${source_function || "unknown"} | Flags: ${flags.length}`);
 
