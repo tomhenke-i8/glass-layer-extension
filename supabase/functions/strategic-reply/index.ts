@@ -67,7 +67,7 @@ serve(async (req) => {
     const { data: { user } } = await supabase.auth.getUser();
     const userId = user?.id || null;
 
-    const { post_text, platform = "x", tone = "founder-with-receipts", custom_context, context_name } = await req.json();
+    const { post_text, platform = "x", tone = "founder-with-receipts", custom_context, context_name, user_intent } = await req.json();
 
     if (!post_text?.trim()) {
       return new Response(JSON.stringify({ error: "post_text is required" }), {
