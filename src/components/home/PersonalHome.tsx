@@ -125,8 +125,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   const [showActivation, setShowActivation] = useState(false);
   const [activationFeature, setActivationFeature] = useState("this feature");
   const [searchQuery, setSearchQuery] = useState("");
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInitialQuery, setChatInitialQuery] = useState("");
+  const { openChat: globalOpenChat } = useGlobalChat();
   const [showLibrary, setShowLibrary] = useState(false);
   const [coCreationTemplate, setCoCreationTemplate] = useState<typeof CO_CREATION_TEMPLATES[number] | null>(null);
 
