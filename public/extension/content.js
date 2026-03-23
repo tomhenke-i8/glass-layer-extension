@@ -4230,7 +4230,7 @@
           <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="10" fill="black"/>
         </mask>
       </defs>
-      <rect width="100%" height="100%" fill="rgba(0,0,0,0.55)" mask="url(#uc-spotlight-mask)"/>
+      <rect width="100%" height="100%" fill="rgba(0,0,0,0.12)" mask="url(#uc-spotlight-mask)"/>
     `;
 
     return svg;
