@@ -133,8 +133,8 @@
   const SUCCESS = "#10B981";
   const WARNING = "#F59E0B";
   const ERROR = "#EF4444";
-  const PANEL_W = 400;
-  const PANEL_H = 500;
+  const PANEL_W = 360;
+  const PANEL_H = 340;
   const MIN_PILL_SIZE = 56;
   const SNAP_THRESHOLD = 40;
   let hostIsLight = false;
