@@ -3084,15 +3084,105 @@
     const step = steps[stepIdx];
     const desc = step.description || step.instruction || `Step ${stepIdx + 1}`;
     const hasUrl = step.url && step.actionType === "navigate";
+    const isChoice = step.actionType === "choose" || step.actionType === "decide" || step.choices?.length > 0;
+    const isFill = step.actionType === "fill" || step.actionType === "type" || step.actionType === "input";
 
-    // Simple inline instruction — no cards, no buttons
+    // === Decision point: present choices and wait for user ===
+    if (isChoice) {
+      const choices = step.choices || [];
+      const recommendation = step.recommendation || "";
+      let choiceMsg = `🤔 **${desc}**`;
+      if (choices.length > 0) {
+        choiceMsg += "\n\n" + choices.map((c, i) => `**${i + 1}.** ${c}`).join("\n");
+      }
+      if (recommendation) {
+        choiceMsg += `\n\n💡 **I recommend:** ${recommendation}`;
+      }
+      appendMessage(panel, "assistant", choiceMsg);
+
+      // Show choice buttons if we have them
+      if (choices.length > 0) {
+        const messages = panel.querySelector(".uc-messages");
+        const choiceRow = document.createElement("div");
+        choiceRow.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;padding:4px 0;animation:uc-msg-in 0.2s ease-out;";
+        choices.forEach((choice, i) => {
+          const btn = document.createElement("button");
+          btn.className = "uc-tooltip-btn uc-tooltip-btn-next";
+          btn.textContent = choice;
+          btn.style.cssText = "font-size:12px;padding:6px 12px;";
+          btn.addEventListener("click", () => {
+            choiceRow.remove();
+            appendMessage(panel, "user", choice);
+            chatMessages.push({ role: "user", content: `I chose: "${choice}" for step: "${desc}"` });
+            chatMessages.push({ role: "assistant", content: `Great, going with "${choice}".` });
+            // Try to click the matching element on the page
+            const el = findBestElementByText(choice.toLowerCase());
+            if (el) {
+              clearHighlightOverlays();
+              el.click();
+              el.focus && el.focus();
+            }
+            advanceStep(panel, stepIdx);
+          });
+          choiceRow.appendChild(btn);
+        });
+        messages.appendChild(choiceRow);
+        messages.scrollTop = messages.scrollHeight;
+      }
+      saveSessionState();
+      return;
+    }
+
+    // === Form fill: offer to insert known values ===
+    if (isFill) {
+      appendMessage(panel, "assistant", `✏️ **${desc}**`);
+      const targetText = (step.targetText || step.description || "").toLowerCase();
+      const targetSelector = step.targetSelector || step.selector || "";
+      const targetEl = findStepTarget(targetText, targetSelector);
+      if (targetEl) {
+        showHighlightTargets([{
+          text: targetText,
+          selector: targetSelector,
+          label: desc,
+          description: step.fillValue ? `I can fill this with: "${step.fillValue}"` : `Step ${stepIdx + 1} of ${steps.length}`,
+        }], { onClickAdvance: true, stepIdx: stepIdx, panel: panel });
+
+        // If we have a value to fill, offer it
+        if (step.fillValue && (targetEl.tagName === "INPUT" || targetEl.tagName === "TEXTAREA" || targetEl.tagName === "SELECT")) {
+          const messages = panel.querySelector(".uc-messages");
+          const fillRow = document.createElement("div");
+          fillRow.style.cssText = "display:flex;gap:6px;padding:4px 0;animation:uc-msg-in 0.2s ease-out;";
+          const fillBtn = document.createElement("button");
+          fillBtn.className = "uc-tooltip-btn uc-tooltip-btn-next";
+          fillBtn.textContent = `📋 Fill with "${step.fillValue}"`;
+          fillBtn.style.cssText = "font-size:12px;padding:6px 12px;";
+          fillBtn.addEventListener("click", () => {
+            fillRow.remove();
+            targetEl.value = step.fillValue;
+            targetEl.dispatchEvent(new Event("input", { bubbles: true }));
+            targetEl.dispatchEvent(new Event("change", { bubbles: true }));
+            appendMessage(panel, "assistant", `✓ Filled in "${step.fillValue}"`);
+            advanceStep(panel, stepIdx);
+          });
+          fillRow.appendChild(fillBtn);
+          messages.appendChild(fillRow);
+          messages.scrollTop = messages.scrollHeight;
+        }
+      } else {
+        watchForTargetAppearance(panel, step, stepIdx);
+      }
+      saveSessionState();
+      return;
+    }
+
+    // === Navigation step: auto-navigate ===
     if (hasUrl) {
       appendMessage(panel, "assistant", `👆 **${desc}**`);
-      // Navigate to the URL — reactive continuation will pick up on the new page
       setTimeout(() => { window.location.href = step.url; }, 600);
       return;
     }
 
+    // === Standard click step ===
     appendMessage(panel, "assistant", `👆 **${desc}**`);
 
     // Find and highlight the target element
@@ -3112,7 +3202,6 @@
       // Element not found — show instruction and wait for page changes
       const mode = panel.querySelector(".uc-mode");
       if (mode) mode.textContent = `Step ${stepIdx + 1}/${steps.length}`;
-      // Watch for DOM changes that might reveal the target
       watchForTargetAppearance(panel, step, stepIdx);
     }
 
