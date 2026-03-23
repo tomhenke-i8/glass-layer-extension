@@ -4339,6 +4339,20 @@
 
       pendingReanalysis = true;
 
+      // Build guidance context for the AI
+      const guidanceCtx = {};
+      if (activeGoal) guidanceCtx.activeGoal = activeGoal;
+      if (Array.isArray(steps) && steps.length > 0) {
+        guidanceCtx.steps = steps.map((s, i) => ({
+          index: i,
+          description: s.description || s.instruction || s.targetText || "",
+          completed: i < currentStepIndex,
+          current: i === currentStepIndex,
+        }));
+        guidanceCtx.currentStepIndex = currentStepIndex;
+        guidanceCtx.totalSteps = steps.length;
+      }
+
       chrome.runtime.sendMessage({
         type: "CHAT_MESSAGE",
         payload: {
@@ -4351,6 +4365,7 @@
             title: document.title,
             elements: freshElements,
           },
+          guidanceContext: guidanceCtx,
         },
       }, (response) => {
         typing.remove();
