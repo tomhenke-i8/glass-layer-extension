@@ -4722,7 +4722,7 @@
     spotlightSvg.setAttribute("width", "100%");
     spotlightSvg.setAttribute("height", "100%");
     spotlightSvg.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483644;";
-    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.35)" fill-rule="evenodd"/>`;
+    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.12)" fill-rule="evenodd"/>`;
 
     // Only auto-dismiss if explicitly requested (legacy behavior), otherwise persist
     if (options.autoDismiss) {

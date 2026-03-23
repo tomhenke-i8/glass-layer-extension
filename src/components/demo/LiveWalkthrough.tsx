@@ -640,9 +640,7 @@ export default function LiveWalkthrough({ flow }: { flow?: string }) {
                 <SpeculativeBadge />
               )}
 
-              {phase === "running" && showCoach && targetEl && !clicking && (
-                <PulseRing el={targetEl} />
-              )}
+              {/* PulseRing removed — theater spotlight replaces it */}
 
               {clicking && targetEl && (
                 <motion.div
