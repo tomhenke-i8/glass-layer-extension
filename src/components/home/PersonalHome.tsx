@@ -209,11 +209,6 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           </Button>
         </div>
         <ConsumerTaskLibrary onSelectTask={openChat} />
-        <InlineChatSheet
-          isOpen={chatOpen}
-          onClose={() => setChatOpen(false)}
-          initialQuery={chatInitialQuery}
-        />
       </div>
     );
   }
