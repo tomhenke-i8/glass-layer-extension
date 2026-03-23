@@ -7,11 +7,20 @@ const RAW_APP_URL = "%%DASHBOARD_URL%%";
 const APP_URL = RAW_APP_URL.startsWith("%%") ? "https://glassai.dev" : RAW_APP_URL;
 
 // ===== Auth Token Helper =====
-async function getAuthToken() {
+async function getAuthToken(retryCount = 0) {
   try {
     const result = await chrome.storage.local.get([
       "glassai_access_token", "glassai_token_expiry", "glassai_refresh_token"
     ]);
+
+    console.log("[Glass AI Auth] Token check:", {
+      hasToken: !!result.glassai_access_token,
+      hasRefresh: !!result.glassai_refresh_token,
+      expiry: result.glassai_token_expiry,
+      now: Date.now(),
+      retryCount,
+    });
+
     if (result.glassai_access_token) {
       const expiryMs = Number(result.glassai_token_expiry);
       const hasNumericExpiry = Number.isFinite(expiryMs);
@@ -26,22 +35,30 @@ async function getAuthToken() {
       }
       // Token expired — try refresh
       if (result.glassai_refresh_token) {
+        console.log("[Glass AI Auth] Token expired, attempting refresh...");
         const refreshed = await doRefreshToken(result.glassai_refresh_token);
         if (refreshed) return refreshed;
       }
-      // Last fallback: let API return 401 and trigger auto re-auth path.
-      if (result.glassai_access_token) {
-        return result.glassai_access_token;
-      }
-      // Refresh failed — clear stale tokens so popup shows logged-out state
-      console.warn("[Glass AI] Auth tokens expired and refresh failed. User must re-login.");
-      await chrome.storage.local.remove([
-        "glassai_access_token", "glassai_token_expiry", "glassai_refresh_token",
-        "glassai_user_email", "glassai_user_id"
-      ]);
+      // Last fallback: return the expired token and let the API decide.
+      // This prevents disruptive auto-reauth when the token might still work
+      // (e.g., clock skew, server-side grace period).
+      console.log("[Glass AI Auth] Returning expired token as fallback");
+      return result.glassai_access_token;
     }
-    return null; // No valid auth — return null instead of anon key
-  } catch { return null; }
+
+    // No token found — service worker may have just woken up; retry once after brief delay
+    if (retryCount < 1) {
+      console.log("[Glass AI Auth] No token found, retrying after 500ms...");
+      await new Promise(r => setTimeout(r, 500));
+      return getAuthToken(retryCount + 1);
+    }
+
+    console.warn("[Glass AI Auth] No auth tokens found after retry.");
+    return null;
+  } catch (e) {
+    console.error("[Glass AI Auth] Error reading tokens:", e);
+    return null;
+  }
 }
 
 async function doRefreshToken(refreshTok) {
@@ -92,20 +109,37 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
 // ===== Auto Re-Auth Helper =====
 let autoReauthInProgress = false;
-async function triggerAutoReauth() {
+async function triggerAutoReauth(openTab = false) {
   if (autoReauthInProgress) return;
   autoReauthInProgress = true;
-  console.log("[Glass AI] Triggering auto re-auth via web app...");
+  console.log("[Glass AI] Auth required.", openTab ? "Opening re-auth tab..." : "Notifying content script.");
+
+  // Notify active tab's content script to show a subtle re-auth prompt
   try {
-    const extId = chrome?.runtime?.id ? `&ext_id=${encodeURIComponent(chrome.runtime.id)}` : "";
-    await chrome.tabs.create({
-      url: `${APP_URL}/auth?extension_login=true&auto_reauth=true${extId}`,
-      active: true,
-    });
-  } catch (e) {
-    console.warn("[Glass AI] Auto re-auth failed:", e);
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (activeTab?.id) {
+      chrome.tabs.sendMessage(activeTab.id, {
+        type: "SHOW_TOAST",
+        message: "🔑 Session expired — click the Glass AI popup to sign in.",
+        variant: "warning",
+      }).catch(() => {});
+    }
+  } catch {}
+
+  // Only open a new tab if explicitly requested (avoid disruptive behavior)
+  if (openTab) {
+    try {
+      const extId = chrome?.runtime?.id ? `&ext_id=${encodeURIComponent(chrome.runtime.id)}` : "";
+      await chrome.tabs.create({
+        url: `${APP_URL}/auth?extension_login=true&auto_reauth=true${extId}`,
+        active: true,
+      });
+    } catch (e) {
+      console.warn("[Glass AI] Auto re-auth tab failed:", e);
+    }
   }
-  setTimeout(() => { autoReauthInProgress = false; }, 120000);
+
+  setTimeout(() => { autoReauthInProgress = false; }, 30000);
 }
 
 // Authenticated fetch wrapper with automatic 401 retry

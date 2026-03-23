@@ -5883,16 +5883,22 @@
     } catch (e) {
       const authRequired = !!e?.authRequired || /not authenticated|log in|sign in/i.test(String(e?.message || ""));
       if (authRequired) {
-        console.log("[Glass AI Form Intel] Auth required for Smart Fill — prompting sign-in");
-        if (btn) btn.innerHTML = "🔑 Sign in to use Smart Fill";
-        btn?.addEventListener("click", () => {
-          window.open(`${getExtensionAuthUrl(true)}`, "_blank", "noopener,noreferrer");
-        }, { once: true });
+        console.log("[Glass AI Form Intel] Auth required — showing sign-in prompt");
+        if (btn) {
+          btn.innerHTML = "🔑 Sign in to use Smart Fill";
+          btn.style.background = "linear-gradient(135deg, rgba(245, 158, 11, 0.9), rgba(234, 88, 12, 0.9))";
+          const newBtn = btn.cloneNode(true);
+          btn.replaceWith(newBtn);
+          newBtn.addEventListener("click", () => {
+            chrome.runtime.sendMessage({ type: "OPEN_POPUP" });
+            showGlassToast("Open the Glass AI popup (extension icon) to sign in", "warning");
+          });
+        }
         return;
       }
       console.warn("[Glass AI Form Intel] Error:", e);
-      if (btn) btn.innerHTML = "🧠 Smart Fill — Error";
-      showGlassToast("⚠️ Form intelligence failed: " + e.message, "error");
+      if (btn) btn.innerHTML = "🧠 Smart Fill — Retry";
+      showGlassToast("Smart Fill couldn't connect — try again", "warning");
     }
   }
 
