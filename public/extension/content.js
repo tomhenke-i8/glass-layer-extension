@@ -3208,11 +3208,12 @@
         addShowOnPageButton(panel, highlightTargets);
       }
 
-      // If AI returned guidance steps, offer to guide — don't dump a checklist
+      // If AI returned guidance steps — auto-detect nav intent and start immediately
       const guidanceSteps = response?.steps || response?.plan?.steps;
       if (guidanceSteps?.length > 0) {
         steps = guidanceSteps;
         currentStepIndex = 0;
+        guidanceStepTotal = guidanceSteps.length;
         window.__glassai_goal = text;
 
         // Run watchdog validation in background (non-blocking)
@@ -3223,22 +3224,32 @@
           }
         });
 
-        // Show a "Guide me" button instead of immediately starting
-        const messages = panel.querySelector(".uc-messages");
-        const offerRow = document.createElement("div");
-        offerRow.style.cssText = "display:flex;gap:8px;padding:4px 0;animation:uc-msg-in 0.2s ease-out;";
-        const guideBtn = document.createElement("button");
-        guideBtn.className = "uc-tooltip-btn uc-tooltip-btn-next";
-        guideBtn.textContent = "🧭 Guide me there";
-        guideBtn.style.cssText = "font-size:13px;padding:8px 16px;";
-        guideBtn.addEventListener("click", () => {
-          offerRow.remove();
+        // Auto-detect navigational intent — skip "Guide me" for obvious navigation requests
+        const navPatterns = /\b(go to|take me|navigate|open|get to|show me how to get|how do i get|bring me|head to|visit)\b/i;
+        if (navPatterns.test(text)) {
+          // Navigational intent — start immediately
+          updateProgressBar(panel, 0, guidanceSteps.length);
           startStepExecution(panel, 0);
           startReactiveContinuation(panel, text);
-        });
-        offerRow.appendChild(guideBtn);
-        messages.appendChild(offerRow);
-        messages.scrollTop = messages.scrollHeight;
+        } else {
+          // Ambiguous — offer the button
+          const messages = panel.querySelector(".uc-messages");
+          const offerRow = document.createElement("div");
+          offerRow.style.cssText = "display:flex;gap:8px;padding:4px 0;animation:uc-msg-in 0.2s ease-out;";
+          const guideBtn = document.createElement("button");
+          guideBtn.className = "uc-tooltip-btn uc-tooltip-btn-next";
+          guideBtn.textContent = "🧭 Guide me there";
+          guideBtn.style.cssText = "font-size:13px;padding:8px 16px;";
+          guideBtn.addEventListener("click", () => {
+            offerRow.remove();
+            updateProgressBar(panel, 0, guidanceSteps.length);
+            startStepExecution(panel, 0);
+            startReactiveContinuation(panel, text);
+          });
+          offerRow.appendChild(guideBtn);
+          messages.appendChild(offerRow);
+          messages.scrollTop = messages.scrollHeight;
+        }
       } else {
         // No steps — start reactive continuation for general chat
         startReactiveContinuation(panel, text);
