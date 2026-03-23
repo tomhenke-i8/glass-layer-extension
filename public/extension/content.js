@@ -3600,7 +3600,7 @@
       const mode = panel.querySelector(".uc-mode");
       if (mode) mode.textContent = "Watching…";
 
-      appendMessage(panel, "assistant", `👀 I noticed you ${actionDescription}. Checking if the page updated…`);
+      // Silently check — no verbose message
 
       const messages = panel.querySelector(".uc-messages");
       const typing = document.createElement("div");
