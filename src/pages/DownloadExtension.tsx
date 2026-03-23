@@ -7,7 +7,7 @@ import { Link, useNavigate } from "react-router-dom";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 
-const EXTENSION_VERSION = "9.23";
+const EXTENSION_VERSION = "9.24";
 const DESKTOP_VERSION = "0.1.0";
 const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/glass-ai-%E2%80%93-easy-openclaw/megppkcncacllajfmpnpdmoaalaidhgk";
 

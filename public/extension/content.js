@@ -3500,9 +3500,9 @@
     clearHighlightOverlays();
 
     currentStepIndex = fromIdx + 1;
-    saveSessionState(); // P1: persist step progress
+    saveSessionState();
+    updateProgressBar(panel, currentStepIndex, guidanceStepTotal || steps.length);
     
-    // Small delay to let DOM settle after user action
     setTimeout(() => {
       if (!executionActive) return;
       showStepCard(panel, currentStepIndex);
