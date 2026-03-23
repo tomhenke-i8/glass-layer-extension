@@ -7,8 +7,9 @@ import { Link, useNavigate } from "react-router-dom";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 
-const EXTENSION_VERSION = "9.25";
+const EXTENSION_VERSION = "9.26";
 const DESKTOP_VERSION = "0.1.0";
+const EXTENSION_APP_URL = "https://glassai.dev";
 const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/glass-ai-%E2%80%93-easy-openclaw/megppkcncacllajfmpnpdmoaalaidhgk";
 
 const GITHUB_REPO = "tomhenke-i8/glassai";
@@ -34,7 +35,7 @@ const DownloadExtension = () => {
       const replacements: Record<string, string> = {
         "%%SUPABASE_URL%%": import.meta.env.VITE_SUPABASE_URL || "",
         "%%SUPABASE_ANON_KEY%%": import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "",
-        "%%DASHBOARD_URL%%": window.location.origin,
+        "%%DASHBOARD_URL%%": EXTENSION_APP_URL,
       };
       // Put files at zip root (no subfolder) so "Load unpacked" finds manifest.json directly
       for (const file of EXTENSION_FILES) {

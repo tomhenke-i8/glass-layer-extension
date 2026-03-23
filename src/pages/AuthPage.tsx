@@ -18,9 +18,11 @@ const KNOWN_EXTENSION_IDS = [
 ];
 
 /** Try to send auth tokens to the Glass AI extension */
-function sendTokensToExtension(session: { access_token: string; refresh_token?: string; expires_in?: number; user?: { email?: string; id?: string } }) {
+function sendTokensToExtension(
+  session: { access_token: string; refresh_token?: string; expires_in?: number; user?: { email?: string; id?: string } },
+  targetExtensionId?: string,
+) {
   const w = window as any;
-  if (!w.chrome?.runtime?.sendMessage) return;
 
   const payload = {
     type: "EXTENSION_AUTH_TOKENS",
@@ -31,13 +33,22 @@ function sendTokensToExtension(session: { access_token: string; refresh_token?: 
     user_id: session.user?.id || "",
   };
 
-  // Try all known extension IDs
-  for (const extId of KNOWN_EXTENSION_IDS) {
-    try {
-      w.chrome.runtime.sendMessage(extId, payload, () => {
-        if (w.chrome.runtime.lastError) { /* extension not found, ignore */ }
-      });
-    } catch { /* ignore */ }
+  const extensionIds = Array.from(
+    new Set([targetExtensionId, ...KNOWN_EXTENSION_IDS].filter((id): id is string => !!id)),
+  );
+
+  if (w.chrome?.runtime?.sendMessage) {
+    for (const extId of extensionIds) {
+      try {
+        w.chrome.runtime.sendMessage(extId, payload, () => {
+          if (w.chrome.runtime.lastError) {
+            console.warn("[AuthPage] Extension token bridge failed:", w.chrome.runtime.lastError.message);
+          }
+        });
+      } catch {
+        // ignore
+      }
+    }
   }
 
   // Also broadcast via BroadcastChannel as fallback
@@ -45,7 +56,9 @@ function sendTokensToExtension(session: { access_token: string; refresh_token?: 
     const bc = new BroadcastChannel("glassai_ext_auth");
     bc.postMessage(payload);
     setTimeout(() => bc.close(), 1000);
-  } catch { /* ignore */ }
+  } catch {
+    // ignore
+  }
 }
 
 export default function AuthPage() {
@@ -65,6 +78,13 @@ export default function AuthPage() {
   const isDesktop = isDesktopApp();
   const isExtensionLogin = searchParams.get("extension_login") === "true";
   const isAutoReauth = searchParams.get("auto_reauth") === "true";
+  const extensionIdFromUrl = searchParams.get("ext_id") || "";
+  const extensionAuthRedirectUri = (() => {
+    const params = new URLSearchParams({ extension_login: "true" });
+    if (isAutoReauth) params.set("auto_reauth", "true");
+    if (extensionIdFromUrl) params.set("ext_id", extensionIdFromUrl);
+    return `${window.location.origin}/auth?${params.toString()}`;
+  })();
 
   // Auto-trigger Google OAuth for extension login (skip the double-click)
   // Use sessionStorage to prevent re-triggering after OAuth callback reload
@@ -76,7 +96,7 @@ export default function AuthPage() {
     sessionStorage.setItem("glassai_oauth_triggered", "1");
     const t = setTimeout(() => {
       lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin + "/auth?extension_login=true",
+        redirect_uri: extensionAuthRedirectUri,
       });
     }, 400);
     return () => clearTimeout(t);
@@ -97,7 +117,7 @@ export default function AuthPage() {
         refresh_token: session.refresh_token,
         expires_in: session.expires_in,
         user: { email: user.email, id: user.id },
-      });
+      }, extensionIdFromUrl);
 
       if (isAutoReauth) {
         // Silent re-auth: close the tab automatically
@@ -168,7 +188,7 @@ export default function AuthPage() {
 
   const handleGoogle = async () => {
     const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin + (isExtensionLogin ? "/auth?extension_login=true" : ""),
+      redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : window.location.origin,
     });
     if (error) toast.error(error.message);
   };

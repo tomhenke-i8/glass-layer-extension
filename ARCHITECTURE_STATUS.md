@@ -5,7 +5,7 @@
 ## Project Identity
 - **Domain**: glassai.dev
 - **Backend**: Lovable Cloud (Supabase project `mmgooizxfzrexioyzqvl`)
-- **Extension**: Chrome MV3, version 9.25
+- **Extension**: Chrome MV3, version 9.26
 - **Desktop**: Tauri v2 (shell only, not shipping)
 - **Ecosystem Role**: Orchestrator / Brain — all satellite apps route through Glass AI for auth, persistence, and monetization
 
@@ -105,6 +105,7 @@
 - ✅ Content script (5400+ lines) — Shadow DOM overlay, chat panel, step execution engine, Scribe mode
 - ✅ Navigation-sticky guidance companion — popup auto-restores and stays visible while navigation guidance is active
 - ✅ Session continuity hardening — guidance now restores from goal/steps/chat context (not goal-only) across redirects and tab navigations
+- ✅ Auth token bridge hardening — extension now appends `ext_id` during extension login/reauth so Smart Fill recovers auth reliably across redirected sign-in flows
 - ✅ Background service worker — session management, context menus, alarms
 - ✅ Popup UI (React-rendered via `ExtensionPopup` component)
 - ✅ `ingest-scribe` edge function — passive DOM capture to `shared_memory`
