@@ -5686,12 +5686,18 @@
   setTimeout(async () => {
     try {
       const state = await loadSessionState();
-      if (state && state.goal && state.executionActive && state.steps?.length > 0) {
-        // Active guidance session exists — auto-open panel and resume
+      if (state && state.goal && (state.executionActive || state.reactiveActive || state.chatMessages?.length > 0)) {
+        // Active guidance or chat session exists — auto-open panel and resume
+        // Pre-restore reactiveGoal so onReactiveNavigation can use it immediately
+        reactiveGoal = state.goal;
+        window.__glassai_goal = state.goal;
         createChatPanel({ restoreSession: true });
-        // After panel renders, re-trigger step detection with highlights
+        // After panel renders, continue guidance on the new page
         setTimeout(() => {
-          if (chatPanel && executionActive && currentStepIndex < steps.length) {
+          if (chatPanel && reactiveGoal) {
+            // Trigger reactive continuation to analyze the new page and show highlights
+            onReactiveNavigation(chatPanel, "navigated to a new page");
+          } else if (chatPanel && executionActive && currentStepIndex < steps.length) {
             const step = steps[currentStepIndex];
             const targetText = (step.targetText || step.description || "").toLowerCase();
             const targetSelector = step.targetSelector || step.selector || "";
