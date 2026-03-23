@@ -203,8 +203,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
   ];
 
   const openChat = (query: string) => {
-    setChatInitialQuery(query);
-    setChatOpen(true);
+    globalOpenChat(query);
   };
 
   const handleSearch = (e: React.FormEvent) => {
