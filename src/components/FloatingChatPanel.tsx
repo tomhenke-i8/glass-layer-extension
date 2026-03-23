@@ -224,6 +224,35 @@ export default function FloatingChatPanel({
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
   const [guidanceContext, setGuidanceContext] = useState<GuidanceContext | null>(null);
 
+  // Highlight the active guidance step's target element on the page
+  const highlightActiveStep = useCallback((stepsToCheck: Step[]) => {
+    const activeStep = stepsToCheck.find(s => s.status === "active");
+    if (!activeStep) {
+      setHighlightTargets([]);
+      return;
+    }
+    // Build a highlight query from the step
+    const queries = [{
+      text: activeStep.targetText,
+      selector: activeStep.selector,
+      label: activeStep.instruction,
+      description: "Click here to continue",
+    }];
+
+    // Try extension first for external pages
+    if (isChromeExtension() && guidanceContext?.target_type === "external") {
+      showHighlightsViaExtension(queries).catch(() => {});
+    }
+
+    // For in-app, use React overlay
+    setTimeout(() => {
+      const found = findPageElements(queries);
+      if (found.length > 0) {
+        setHighlightTargets(found);
+      }
+    }, 500);
+  }, [guidanceContext]);
+
   // Mark the current active step as done and advance to next
   const advanceStep = useCallback(() => {
     setSteps(prev => {
@@ -238,12 +267,20 @@ export default function FloatingChatPanel({
         if (nextStep.route && guidanceContext?.target_type === "in_app") {
           navigate(nextStep.route);
         }
+        // Highlight the next step's target
+        setTimeout(() => highlightActiveStep(updated), 600);
       } else {
+        setHighlightTargets([]);
         toast.success("Walkthrough complete! 🎉");
       }
       return updated;
     });
-  }, [guidanceContext, navigate]);
+  }, [guidanceContext, navigate, highlightActiveStep]);
+
+  // Handle highlight click — advance the guidance step
+  const handleHighlightClick = useCallback((_target: HighlightTarget) => {
+    advanceStep();
+  }, [advanceStep]);
 
   // Panel position & size state
   const [position, setPosition] = useState({ x: 80, y: 80 });
@@ -573,6 +610,7 @@ export default function FloatingChatPanel({
         <PageHighlights
           targets={highlightTargets}
           onDismiss={() => setHighlightTargets([])}
+          onTargetClick={steps.length > 0 ? handleHighlightClick : undefined}
         />
       )}
 
@@ -804,24 +842,24 @@ export default function FloatingChatPanel({
                                           setSteps(activeSteps);
                                           setGuidanceContext({ target_type: "in_app" });
                                           setActiveTab("guidance");
+                                          // Navigate to first step's route
                                           if (msg.guidanceOffer!.steps[0]?.route) {
                                             navigate(msg.guidanceOffer!.steps[0].route!);
                                           }
-                                          toast.success("Visual walkthrough started!");
+                                          // Auto-highlight the first step target
+                                          highlightActiveStep(activeSteps);
+                                          toast.success("Follow the highlights!");
                                         }}
                                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
                                       >
                                         <Compass className="w-3 h-3" />
-                                        Start visual walkthrough
+                                        Let's get started
                                       </button>
                                     ) : (
                                       <button
                                         onClick={() => {
-                                          // Open external site in new tab
                                           const domain = msg.guidanceOffer!.external_domain || "";
                                           const url = domain.startsWith("http") ? domain : `https://${domain}`;
-                                          window.open(url, "_blank");
-                                          // Set up guidance steps to track progress
                                           const activeSteps: Step[] = msg.guidanceOffer!.steps.map((s, i) => ({
                                             instruction: s.instruction,
                                             selector: undefined,
@@ -832,12 +870,22 @@ export default function FloatingChatPanel({
                                           setSteps(activeSteps);
                                           setGuidanceContext({ target_type: "external", external_domain: domain });
                                           setActiveTab("guidance");
-                                          toast.success(`Opened ${domain} — follow the steps here!`);
+                                          // If extension is installed, it will highlight on the external page
+                                          if (isChromeExtension()) {
+                                            window.open(url, "_blank");
+                                            highlightActiveStep(activeSteps);
+                                            toast.success(`Opened ${domain} — Glass Layer will highlight what to click!`);
+                                          } else {
+                                            window.open(url, "_blank");
+                                            toast.success(`Opened ${domain} — follow the steps here!`);
+                                          }
                                         }}
                                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
                                       >
                                         <Compass className="w-3 h-3" />
-                                        Open {msg.guidanceOffer.external_domain} & guide me
+                                        {isChromeExtension()
+                                          ? `Open ${msg.guidanceOffer.external_domain} — I'll highlight the way`
+                                          : `Open ${msg.guidanceOffer.external_domain} & guide me`}
                                       </button>
                                     )}
                                   </div>

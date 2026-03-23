@@ -13,9 +13,10 @@ export interface HighlightTarget {
 interface PageHighlightsProps {
   targets: HighlightTarget[];
   onDismiss: () => void;
+  onTargetClick?: (target: HighlightTarget) => void;
 }
 
-export default function PageHighlights({ targets, onDismiss }: PageHighlightsProps) {
+export default function PageHighlights({ targets, onDismiss, onTargetClick }: PageHighlightsProps) {
   const [rects, setRects] = useState<HighlightTarget[]>(targets);
 
   // Recalculate rects on scroll/resize
@@ -111,7 +112,7 @@ export default function PageHighlights({ targets, onDismiss }: PageHighlightsPro
         </svg>
 
         {/* Highlight borders + animated pulse */}
-        {rects.map(({ id, rect }, i) => (
+        {rects.map(({ id, rect, element, label, description }, i) => (
           <motion.div
             key={id}
             initial={{ opacity: 0, scale: 0.9 }}
@@ -126,8 +127,15 @@ export default function PageHighlights({ targets, onDismiss }: PageHighlightsPro
               border: "3px solid hsl(var(--primary))",
               boxShadow:
                 "0 0 0 4px hsl(var(--primary) / 0.15), 0 0 24px hsl(var(--primary) / 0.3), inset 0 0 12px hsl(var(--primary) / 0.05)",
-              pointerEvents: "none",
+              pointerEvents: onTargetClick ? "auto" : "none",
+              cursor: onTargetClick ? "pointer" : "default",
               animation: "glass-highlight-pulse 2s ease-in-out infinite",
+            }}
+            onClick={(e) => {
+              if (onTargetClick) {
+                e.stopPropagation();
+                onTargetClick({ id, label, description, element, rect });
+              }
             }}
           >
             {/* Numbered badge */}
