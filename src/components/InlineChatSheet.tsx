@@ -17,6 +17,8 @@ import {
   Maximize2,
   Minimize2,
   GripVertical,
+  Compass,
+  Chrome,
 } from "lucide-react";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
