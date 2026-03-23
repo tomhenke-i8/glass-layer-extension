@@ -17,6 +17,8 @@ import {
   Maximize2,
   Minimize2,
   GripVertical,
+  Compass,
+  Chrome,
 } from "lucide-react";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
@@ -72,6 +74,14 @@ interface AttachedPdfAction {
   action: "download_pdf";
 }
 
+interface GuidanceOffer {
+  target_type: "in_app" | "external";
+  external_domain?: string | null;
+  walkthrough_title: string;
+  steps: Array<{ instruction: string; route?: string; target_text?: string }>;
+  prefill_fields?: Array<{ field_name: string; remembered_value: string; step_index?: number }>;
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -81,6 +91,7 @@ interface ChatMessage {
   plan?: TaskPlan;
   documentAction?: DocumentAction;
   attachedPdfAction?: AttachedPdfAction;
+  guidanceOffer?: GuidanceOffer | null;
 }
 
 interface Step {
@@ -187,7 +198,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     return { title: document.title, url: window.location.href, navLinks: navLinks.slice(0, 10), buttons: buttons.slice(0, 10) };
   }, []);
 
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null; attachedPdfAction?: AttachedPdfAction | null }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null; attachedPdfAction?: AttachedPdfAction | null; guidanceOffer?: GuidanceOffer | null }> => {
     try {
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
@@ -223,6 +234,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         highlights: data.highlights || [],
         documentAction: data.documentAction || null,
         attachedPdfAction: data.attachedPdfAction || null,
+        guidanceOffer: data.guidanceOffer || null,
       };
     } catch (err) {
       console.warn("AI chat error:", err);
@@ -393,7 +405,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         (async () => {
           try {
             const result = await callAIChat([userMessage]);
-            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined }]);
+            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined, guidanceOffer: result.guidanceOffer || undefined }]);
             if (result.highlights && result.highlights.length > 0) {
               setTimeout(() => {
                 const found = findPageElements(result.highlights!);
@@ -432,7 +444,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     try {
       const allMessages = [...messages, userMessage];
       const result = await callAIChat(allMessages);
-      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined };
+      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined, guidanceOffer: result.guidanceOffer || undefined };
       setMessages((prev) => [...prev, assistantMsg]);
       // Auto-show highlights
       if (result.highlights && result.highlights.length > 0) {
@@ -766,6 +778,70 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                   Download PDF
                                   <span className="ml-auto text-[10px] opacity-80 truncate max-w-[140px]">{msg.attachedPdfAction.title}</span>
                                 </button>
+                              )}
+                              {/* Guidance Offer inline card */}
+                              {msg.guidanceOffer && (
+                                <div className="mt-3 rounded-lg border border-primary/30 bg-gradient-to-r from-primary/10 to-accent/10 overflow-hidden">
+                                  <div className="px-3 py-2.5">
+                                    <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-2">
+                                      <Compass className="w-4 h-4" />
+                                      <span>🧭 {msg.guidanceOffer.walkthrough_title}</span>
+                                    </div>
+                                    <div className="space-y-1.5 mb-2.5">
+                                      {msg.guidanceOffer.steps.map((step, idx) => (
+                                        <div key={idx} className="flex items-start gap-2 text-[11px] text-foreground/90">
+                                          <span className="flex-shrink-0 w-4 h-4 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center mt-0.5">{idx + 1}</span>
+                                          <span>{step.instruction}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {msg.guidanceOffer.prefill_fields && msg.guidanceOffer.prefill_fields.length > 0 && (
+                                      <div className="mb-2.5 rounded-md bg-accent/30 border border-accent/40 px-2.5 py-1.5">
+                                        <p className="text-[10px] font-semibold text-accent-foreground flex items-center gap-1 mb-1">
+                                          <span>🧠</span> I remember your info — I can prefill:
+                                        </p>
+                                        <div className="flex flex-wrap gap-1">
+                                          {msg.guidanceOffer.prefill_fields.map((f, i) => (
+                                            <span key={i} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-background/60 text-[9px] text-foreground font-medium">
+                                              {f.field_name.replace(/_/g, ' ')} <span className="text-muted-foreground">({f.remembered_value})</span>
+                                            </span>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    )}
+                                    {msg.guidanceOffer.target_type === "in_app" ? (
+                                      <button
+                                        onClick={() => {
+                                          const activeSteps: Step[] = msg.guidanceOffer!.steps.map((s, i) => ({
+                                            instruction: s.instruction,
+                                            selector: undefined,
+                                            targetText: s.target_text,
+                                            status: i === 0 ? "active" as const : "pending" as const,
+                                          }));
+                                          setSteps(activeSteps);
+                                          setGuidancePhase("active");
+                                          setActiveTab("guidance");
+                                          if (msg.guidanceOffer!.steps[0]?.route) {
+                                            navigate(msg.guidanceOffer!.steps[0].route!);
+                                          }
+                                          toast.success("Visual walkthrough started!");
+                                        }}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
+                                      >
+                                        <Compass className="w-3 h-3" />
+                                        Start visual walkthrough
+                                      </button>
+                                    ) : (
+                                      <button
+                                        onClick={() => navigate("/download")}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
+                                      >
+                                        <Chrome className="w-3 h-3" />
+                                        Get Extension to follow along
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
                               )}
                             </div>
                           ) : (
