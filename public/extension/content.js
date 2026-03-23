@@ -6412,17 +6412,70 @@
   // check if there's an active guidance session and auto-resume with highlights.
   setTimeout(async () => {
     try {
+      // Check for active Watch Me capture session (cross-page persistence)
+      const watchResult = await chrome.storage.local.get("glassai_watchme");
+      if (watchResult?.glassai_watchme?.active && watchResult.glassai_watchme.steps?.length >= 0) {
+        const savedSteps = watchResult.glassai_watchme.steps;
+        watchMeSteps = savedSteps;
+        watchMeStepCounter = savedSteps.length;
+        watchMeActive = true;
+        createChatPanel({});
+        setTimeout(() => {
+          if (chatPanel) {
+            appendMessage(chatPanel, "assistant",
+              `🎯 **Watch Me Capture** resumed on this page. ${savedSteps.length} step${savedSteps.length !== 1 ? "s" : ""} captured so far.\n\nKeep clicking targets or say **"done watching"** to finish.`
+            );
+            // Re-attach click handler
+            const watchClickHandler = (e) => {
+              const el = e.target;
+              if (el.closest("#glassai-shadow-host")) return;
+              if (el.closest(".uc-panel")) return;
+              const rect = el.getBoundingClientRect();
+              watchMeStepCounter++;
+              const stepData = {
+                id: `step_${String(watchMeStepCounter).padStart(2, "0")}`,
+                url: window.location.href,
+                page_title: document.title,
+                selector: buildUniqueSelector(el),
+                tag: el.tagName.toLowerCase(),
+                text: (el.textContent || "").trim().slice(0, 80),
+                aria_label: el.getAttribute("aria-label") || null,
+                bbox: { x: Math.round(rect.left), y: Math.round(rect.top), w: Math.round(rect.width), h: Math.round(rect.height) },
+                scroll: { x: Math.round(window.scrollX), y: Math.round(window.scrollY) },
+                viewport: { width: window.innerWidth, height: window.innerHeight },
+                bubble_side: determineBubbleSide(rect),
+                copy: "",
+                captured_at: new Date().toISOString(),
+              };
+              watchMeSteps.push(stepData);
+              showWatchMeCaptureFeedback(rect, watchMeStepCounter);
+              updateWatchMeIndicator();
+              const shortText = stepData.text.slice(0, 40) || stepData.tag;
+              appendMessage(chatPanel, "assistant", `✓ **Step ${watchMeStepCounter}** captured: "${shortText}"`);
+              chrome.storage.local.set({ glassai_watchme: { active: true, steps: watchMeSteps, flow_id: `capture_${Date.now()}` } });
+            };
+            document.addEventListener("click", watchClickHandler, true);
+            window.__glassai_watchMe = { handler: watchClickHandler, steps: watchMeSteps, panel: chatPanel, active: true };
+
+            // Re-create indicator
+            const root = ensureShadowHost();
+            watchMeIndicator = document.createElement("div");
+            watchMeIndicator.style.cssText = `position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(16,185,129,0.95);color:#fff;padding:6px 16px;border-radius:20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;z-index:2147483647;pointer-events:auto;box-shadow:0 4px 20px rgba(16,185,129,0.4);animation:uc-msg-in 0.3s ease-out;`;
+            watchMeIndicator.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:#fff;animation:uc-bounce 1.2s infinite;"></span><span>Recording</span><span class="wm-count" style="opacity:0.8;">${savedSteps.length} steps captured</span><button class="wm-stop" style="margin-left:8px;padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">Stop</button>`;
+            root.appendChild(watchMeIndicator);
+            watchMeIndicator.querySelector(".wm-stop").addEventListener("click", () => stopWatchMeMode(chatPanel));
+          }
+        }, 1000);
+        return; // Don't also restore guidance session
+      }
+
       const state = await loadSessionState();
       if (state && state.goal && (state.executionActive || state.reactiveActive || state.chatMessages?.length > 0)) {
-        // Active guidance or chat session exists — auto-open panel and resume
-        // Pre-restore reactiveGoal so onReactiveNavigation can use it immediately
         reactiveGoal = state.goal;
         window.__glassai_goal = state.goal;
         createChatPanel({ restoreSession: true });
-        // After panel renders, continue guidance on the new page
         setTimeout(() => {
           if (chatPanel && reactiveGoal) {
-            // Trigger reactive continuation to analyze the new page and show highlights
             onReactiveNavigation(chatPanel, "navigated to a new page");
           } else if (chatPanel && executionActive && currentStepIndex < steps.length) {
             const step = steps[currentStepIndex];
