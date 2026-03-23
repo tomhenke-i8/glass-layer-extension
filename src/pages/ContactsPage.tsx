@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { Plus, Search, Building2, User, Mail, Phone, Tag, Clock, Trash2, UserPlus, FileSpreadsheet, Layers } from "lucide-react";
 import ContextualNudge from "@/components/ContextualNudge";
+import ContactEmailsWidget from "@/components/crm/ContactEmailsWidget";
 import { format } from "date-fns";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { PersonaGate } from "@/components/PersonaGate";
@@ -255,12 +256,7 @@ export default function ContactsPage() {
                     <p className="text-sm text-muted-foreground">{selected.title}</p>
                   </CardHeader>
                   <CardContent className="space-y-4">
-                    {selected.email && (
-                      <div className="flex items-center gap-2 text-sm">
-                        <Mail className="h-4 w-4 text-muted-foreground" />
-                        <a href={`mailto:${selected.email}`} className="text-primary hover:underline">{selected.email}</a>
-                      </div>
-                    )}
+                    <ContactEmailsWidget contactId={selected.id} contactEmail={selected.email} />
                     {selected.phone && (
                       <div className="flex items-center gap-2 text-sm">
                         <Phone className="h-4 w-4 text-muted-foreground" />
