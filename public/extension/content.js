@@ -5679,6 +5679,33 @@
   // Show fab shortly after page load (non-blocking)
   setTimeout(createFab, 1500);
 
+  // ===== Auto-Resume Active Guidance Session After Navigation =====
+  // When the content script loads on a new page (e.g., after login redirect),
+  // check if there's an active guidance session and auto-resume with highlights.
+  setTimeout(async () => {
+    try {
+      const state = await loadSessionState();
+      if (state && state.goal && state.executionActive && state.steps?.length > 0) {
+        // Active guidance session exists — auto-open panel and resume
+        createChatPanel({ restoreSession: true });
+        // After panel renders, re-trigger step detection with highlights
+        setTimeout(() => {
+          if (chatPanel && executionActive && currentStepIndex < steps.length) {
+            const step = steps[currentStepIndex];
+            const targetText = (step.targetText || step.description || "").toLowerCase();
+            const targetSelector = step.targetSelector || step.selector || "";
+            const targetEl = findStepTarget(targetText, targetSelector);
+            if (targetEl) {
+              highlightStepTarget(targetEl);
+            }
+          }
+        }, 2000);
+      }
+    } catch (e) {
+      // Silently ignore — storage may not be available
+    }
+  }, 2000);
+
   function formatTimeAgo(ts) {
     const diff = Date.now() - ts;
     if (diff < 60000) return "just now";
