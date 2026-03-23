@@ -570,6 +570,58 @@ export default function LiveWalkthrough({ flow }: { flow?: string }) {
               exit={{ opacity: 0, x: -30 }}
               transition={{ duration: 0.4 }}
             >
+              {/* Theater Spotlight — dims everything, cuts out the target */}
+              {phase === "running" && showCoach && targetEl && !clicking && (
+                <svg className="absolute inset-0 w-full h-full z-10 pointer-events-none" style={{ mixBlendMode: "normal" }}>
+                  <defs>
+                    <mask id={`spotlight-mask-${currentStep}`}>
+                      <rect width="100%" height="100%" fill="white" />
+                      <rect
+                        x={`${targetEl.x - 2}%`}
+                        y={`${targetEl.y - 2}%`}
+                        width={`${targetEl.w + 4}%`}
+                        height={`${(targetEl.h || 6) + 4}%`}
+                        rx="8"
+                        fill="black"
+                      />
+                    </mask>
+                    <filter id="glow-filter">
+                      <feGaussianBlur stdDeviation="3" result="blur" />
+                      <feMerge>
+                        <feMergeNode in="blur" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <rect
+                    width="100%"
+                    height="100%"
+                    fill="rgba(0,0,0,0.72)"
+                    mask={`url(#spotlight-mask-${currentStep})`}
+                  />
+                  {/* Prismatic glow ring around target */}
+                  <rect
+                    x={`${targetEl.x - 2}%`}
+                    y={`${targetEl.y - 2}%`}
+                    width={`${targetEl.w + 4}%`}
+                    height={`${(targetEl.h || 6) + 4}%`}
+                    rx="8"
+                    fill="none"
+                    stroke="url(#prismatic-grad)"
+                    strokeWidth="2.5"
+                    filter="url(#glow-filter)"
+                  />
+                  <defs>
+                    <linearGradient id="prismatic-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stopColor="hsl(270, 60%, 58%)" />
+                      <stop offset="33%" stopColor="hsl(230, 70%, 65%)" />
+                      <stop offset="66%" stopColor="hsl(300, 50%, 70%)" />
+                      <stop offset="100%" stopColor="hsl(270, 60%, 58%)" />
+                    </linearGradient>
+                  </defs>
+                </svg>
+              )}
+
               {activePage?.elements.map((el) => (
                 <MockElement
                   key={el.id}
@@ -588,9 +640,7 @@ export default function LiveWalkthrough({ flow }: { flow?: string }) {
                 <SpeculativeBadge />
               )}
 
-              {phase === "running" && showCoach && targetEl && !clicking && (
-                <PulseRing el={targetEl} />
-              )}
+              {/* PulseRing removed — theater spotlight replaces it */}
 
               {clicking && targetEl && (
                 <motion.div

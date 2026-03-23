@@ -721,37 +721,22 @@
 
       /* ===== Glass Beam Highlight System ===== */
 
-      /* Iridescent highlight ring */
+      /* Subtle highlight indicator — non-intrusive, doesn't change page feel */
       .uc-highlight {
         position: fixed;
-        border: 2px solid transparent;
-        border-radius: 10px;
+        border: 2px solid rgba(${ACCENT_RGB}, 0.6);
+        border-radius: 8px;
         pointer-events: none;
         z-index: 2147483645;
-        background: linear-gradient(rgba(12,14,20,0), rgba(12,14,20,0)) padding-box,
-                    linear-gradient(135deg, ${ACCENT}, #818cf8, #c084fc, #f0abfc, ${ACCENT}) border-box;
-        background-size: 100% 100%, 300% 300%;
-        animation: uc-glass-beam 3s ease-in-out infinite, uc-beam-shimmer 3s ease infinite;
-        box-shadow:
-          0 0 0 4px rgba(${ACCENT_RGB}, 0.08),
-          0 0 30px rgba(${ACCENT_RGB}, 0.2),
-          0 0 60px rgba(129, 140, 248, 0.1);
+        box-shadow: 0 0 0 1px rgba(${ACCENT_RGB}, 0.15);
+        animation: uc-subtle-pulse 2.5s ease-in-out infinite;
       }
-      @keyframes uc-glass-beam {
-        0%, 100% {
-          box-shadow: 0 0 0 4px rgba(${ACCENT_RGB}, 0.08), 0 0 30px rgba(${ACCENT_RGB}, 0.2), 0 0 60px rgba(129, 140, 248, 0.1);
-        }
-        50% {
-          box-shadow: 0 0 0 6px rgba(${ACCENT_RGB}, 0.15), 0 0 40px rgba(${ACCENT_RGB}, 0.3), 0 0 80px rgba(192, 132, 252, 0.15);
-        }
-      }
-      @keyframes uc-beam-shimmer {
-        0% { background-position: 0% 0%, 0% 50%; }
-        50% { background-position: 0% 0%, 100% 50%; }
-        100% { background-position: 0% 0%, 0% 50%; }
+      @keyframes uc-subtle-pulse {
+        0%, 100% { border-color: rgba(${ACCENT_RGB}, 0.5); box-shadow: 0 0 0 1px rgba(${ACCENT_RGB}, 0.1); }
+        50% { border-color: rgba(${ACCENT_RGB}, 0.8); box-shadow: 0 0 8px rgba(${ACCENT_RGB}, 0.2); }
       }
 
-      /* Spotlight dimming overlay */
+      /* No spotlight overlay in real-world mode — keeps page feel intact */
       .uc-spotlight {
         position: fixed;
         top: 0;
@@ -760,7 +745,7 @@
         height: 100vh;
         pointer-events: none;
         z-index: 2147483644;
-        animation: uc-dim-in 0.5s ease-out;
+        animation: uc-dim-in 0.4s ease-out;
       }
       @keyframes uc-dim-in {
         from { opacity: 0; }
@@ -4245,7 +4230,7 @@
           <rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" rx="10" fill="black"/>
         </mask>
       </defs>
-      <rect width="100%" height="100%" fill="rgba(0,0,0,0.55)" mask="url(#uc-spotlight-mask)"/>
+      <rect width="100%" height="100%" fill="rgba(0,0,0,0.12)" mask="url(#uc-spotlight-mask)"/>
     `;
 
     return svg;
@@ -4737,7 +4722,7 @@
     spotlightSvg.setAttribute("width", "100%");
     spotlightSvg.setAttribute("height", "100%");
     spotlightSvg.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483644;";
-    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.35)" fill-rule="evenodd"/>`;
+    spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.12)" fill-rule="evenodd"/>`;
 
     // Only auto-dismiss if explicitly requested (legacy behavior), otherwise persist
     if (options.autoDismiss) {
