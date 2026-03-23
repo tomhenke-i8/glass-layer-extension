@@ -48,6 +48,7 @@
         title: document.title,
         savedAt: Date.now(),
         executionActive: executionActive,
+        reactiveActive: !!reactiveGoal,
       };
       // Content scripts can't use chrome.storage.session — use local instead
       await chrome.storage.local.set({ [SESSION_KEY]: state });
@@ -4204,6 +4205,9 @@
           sendResponse({ ok: false, reason: "no_session" });
           return;
         }
+        // Pre-restore goal so onReactiveNavigation can use it immediately
+        reactiveGoal = state.goal;
+        window.__glassai_goal = state.goal;
         // Create panel and restore — this is the key cross-page navigation fix
         createChatPanel({ restoreSession: true });
         // After panel is created, trigger reactive continuation for the new page
@@ -5685,12 +5689,18 @@
   setTimeout(async () => {
     try {
       const state = await loadSessionState();
-      if (state && state.goal && state.executionActive && state.steps?.length > 0) {
-        // Active guidance session exists — auto-open panel and resume
+      if (state && state.goal && (state.executionActive || state.reactiveActive || state.chatMessages?.length > 0)) {
+        // Active guidance or chat session exists — auto-open panel and resume
+        // Pre-restore reactiveGoal so onReactiveNavigation can use it immediately
+        reactiveGoal = state.goal;
+        window.__glassai_goal = state.goal;
         createChatPanel({ restoreSession: true });
-        // After panel renders, re-trigger step detection with highlights
+        // After panel renders, continue guidance on the new page
         setTimeout(() => {
-          if (chatPanel && executionActive && currentStepIndex < steps.length) {
+          if (chatPanel && reactiveGoal) {
+            // Trigger reactive continuation to analyze the new page and show highlights
+            onReactiveNavigation(chatPanel, "navigated to a new page");
+          } else if (chatPanel && executionActive && currentStepIndex < steps.length) {
             const step = steps[currentStepIndex];
             const targetText = (step.targetText || step.description || "").toLowerCase();
             const targetSelector = step.targetSelector || step.selector || "";
