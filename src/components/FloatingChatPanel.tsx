@@ -224,6 +224,35 @@ export default function FloatingChatPanel({
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
   const [guidanceContext, setGuidanceContext] = useState<GuidanceContext | null>(null);
 
+  // Highlight the active guidance step's target element on the page
+  const highlightActiveStep = useCallback((stepsToCheck: Step[]) => {
+    const activeStep = stepsToCheck.find(s => s.status === "active");
+    if (!activeStep) {
+      setHighlightTargets([]);
+      return;
+    }
+    // Build a highlight query from the step
+    const queries = [{
+      text: activeStep.targetText,
+      selector: activeStep.selector,
+      label: activeStep.instruction,
+      description: "Click here to continue",
+    }];
+
+    // Try extension first for external pages
+    if (isChromeExtension() && guidanceContext?.target_type === "external") {
+      showHighlightsViaExtension(queries).catch(() => {});
+    }
+
+    // For in-app, use React overlay
+    setTimeout(() => {
+      const found = findPageElements(queries);
+      if (found.length > 0) {
+        setHighlightTargets(found);
+      }
+    }, 500);
+  }, [guidanceContext]);
+
   // Mark the current active step as done and advance to next
   const advanceStep = useCallback(() => {
     setSteps(prev => {
@@ -238,12 +267,20 @@ export default function FloatingChatPanel({
         if (nextStep.route && guidanceContext?.target_type === "in_app") {
           navigate(nextStep.route);
         }
+        // Highlight the next step's target
+        setTimeout(() => highlightActiveStep(updated), 600);
       } else {
+        setHighlightTargets([]);
         toast.success("Walkthrough complete! 🎉");
       }
       return updated;
     });
-  }, [guidanceContext, navigate]);
+  }, [guidanceContext, navigate, highlightActiveStep]);
+
+  // Handle highlight click — advance the guidance step
+  const handleHighlightClick = useCallback((_target: HighlightTarget) => {
+    advanceStep();
+  }, [advanceStep]);
 
   // Panel position & size state
   const [position, setPosition] = useState({ x: 80, y: 80 });
