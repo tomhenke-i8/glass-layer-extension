@@ -779,6 +779,70 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                   <span className="ml-auto text-[10px] opacity-80 truncate max-w-[140px]">{msg.attachedPdfAction.title}</span>
                                 </button>
                               )}
+                              {/* Guidance Offer inline card */}
+                              {msg.guidanceOffer && (
+                                <div className="mt-3 rounded-lg border border-primary/30 bg-gradient-to-r from-primary/10 to-accent/10 overflow-hidden">
+                                  <div className="px-3 py-2.5">
+                                    <div className="flex items-center gap-2 text-xs font-semibold text-primary mb-2">
+                                      <Compass className="w-4 h-4" />
+                                      <span>🧭 {msg.guidanceOffer.walkthrough_title}</span>
+                                    </div>
+                                    <div className="space-y-1.5 mb-2.5">
+                                      {msg.guidanceOffer.steps.map((step, idx) => (
+                                        <div key={idx} className="flex items-start gap-2 text-[11px] text-foreground/90">
+                                          <span className="flex-shrink-0 w-4 h-4 rounded-full bg-primary/20 text-primary text-[10px] font-bold flex items-center justify-center mt-0.5">{idx + 1}</span>
+                                          <span>{step.instruction}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                    {msg.guidanceOffer.prefill_fields && msg.guidanceOffer.prefill_fields.length > 0 && (
+                                      <div className="mb-2.5 rounded-md bg-accent/30 border border-accent/40 px-2.5 py-1.5">
+                                        <p className="text-[10px] font-semibold text-accent-foreground flex items-center gap-1 mb-1">
+                                          <span>🧠</span> I remember your info — I can prefill:
+                                        </p>
+                                        <div className="flex flex-wrap gap-1">
+                                          {msg.guidanceOffer.prefill_fields.map((f, i) => (
+                                            <span key={i} className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-background/60 text-[9px] text-foreground font-medium">
+                                              {f.field_name.replace(/_/g, ' ')} <span className="text-muted-foreground">({f.remembered_value})</span>
+                                            </span>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    )}
+                                    {msg.guidanceOffer.target_type === "in_app" ? (
+                                      <button
+                                        onClick={() => {
+                                          const activeSteps: Step[] = msg.guidanceOffer!.steps.map((s, i) => ({
+                                            instruction: s.instruction,
+                                            selector: undefined,
+                                            targetText: s.target_text,
+                                            status: i === 0 ? "active" as const : "pending" as const,
+                                          }));
+                                          setSteps(activeSteps);
+                                          setGuidancePhase("active");
+                                          setActiveTab("guidance");
+                                          if (msg.guidanceOffer!.steps[0]?.route) {
+                                            navigate(msg.guidanceOffer!.steps[0].route!);
+                                          }
+                                          toast.success("Visual walkthrough started!");
+                                        }}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
+                                      >
+                                        <Compass className="w-3 h-3" />
+                                        Start visual walkthrough
+                                      </button>
+                                    ) : (
+                                      <button
+                                        onClick={() => navigate("/download")}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
+                                      >
+                                        <Chrome className="w-3 h-3" />
+                                        Get Extension to follow along
+                                      </button>
+                                    )}
+                                  </div>
+                                </div>
+                              )}
                             </div>
                           ) : (
                             msg.content
