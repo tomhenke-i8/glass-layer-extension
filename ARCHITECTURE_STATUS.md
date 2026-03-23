@@ -1,11 +1,11 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
-<!-- Last updated: 2026-03-20 -->
+<!-- Last updated: 2026-03-23 -->
 
 ## Project Identity
 - **Domain**: glassai.dev
 - **Backend**: Lovable Cloud (Supabase project `mmgooizxfzrexioyzqvl`)
-- **Extension**: Chrome MV3, version 9.15
+- **Extension**: Chrome MV3, version 9.25
 - **Desktop**: Tauri v2 (shell only, not shipping)
 - **Ecosystem Role**: Orchestrator / Brain — all satellite apps route through Glass AI for auth, persistence, and monetization
 
@@ -103,6 +103,7 @@
 
 ### Extension (Chrome MV3)
 - ✅ Content script (5400+ lines) — Shadow DOM overlay, chat panel, step execution engine, Scribe mode
+- ✅ Navigation-sticky guidance companion — popup auto-restores and stays visible while navigation guidance is active
 - ✅ Background service worker — session management, context menus, alarms
 - ✅ Popup UI (React-rendered via `ExtensionPopup` component)
 - ✅ `ingest-scribe` edge function — passive DOM capture to `shared_memory`

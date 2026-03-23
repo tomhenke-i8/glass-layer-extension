@@ -4275,6 +4275,11 @@
   function onReactiveNavigation(panel, actionDescription) {
     if (!panel || pendingReanalysis) return;
 
+    // Keep companion visible while navigating
+    if (isMinimized) restoreFromPill();
+    panel.style.display = "flex";
+    if (fabEl) fabEl.classList.add("uc-fab-hidden");
+
     // Re-scan for capturable values on the new page
     runValueCaptureScan();
 
@@ -4340,6 +4345,11 @@
   function onReactivePageUpdate(panel, actionDescription) {
     if (!panel || pendingReanalysis) return;
 
+    // Keep companion visible while navigating
+    if (isMinimized) restoreFromPill();
+    panel.style.display = "flex";
+    if (fabEl) fabEl.classList.add("uc-fab-hidden");
+
     // Similar to navigation but for same-page updates (AJAX, dynamic content)
     setTimeout(() => {
       // Check if DOM has significantly changed
@@ -4397,9 +4407,22 @@
     }, 1200);
   }
 
+  function isNavigationModeSticky() {
+    const hasGoal = !!(reactiveGoal || window.__glassai_goal);
+    const hasLiveGuidance = executionActive || !!reactiveWatcher || pendingReanalysis;
+    const hasPendingSteps = Array.isArray(steps) && steps.length > 0 && currentStepIndex < steps.length;
+    return hasGoal && (hasLiveGuidance || hasPendingSteps);
+  }
+
   let minimizedBar = null;
 
   function minimizeToFab(panel) {
+    // In navigation guidance mode, keep the companion open and visible
+    if (isNavigationModeSticky()) {
+      panel.style.display = "flex";
+      return;
+    }
+
     isMinimized = true;
     panel.style.display = "none";
     if (fabEl) fabEl.classList.remove("uc-fab-hidden");
@@ -4447,7 +4470,15 @@
     });
 
     expandBtn.addEventListener("click", (e) => { e.stopPropagation(); restoreFromBar(); });
-    closeBarBtn.addEventListener("click", (e) => { e.stopPropagation(); bar.remove(); minimizedBar = null; });
+    closeBarBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isNavigationModeSticky()) {
+        restoreFromBar();
+        return;
+      }
+      bar.remove();
+      minimizedBar = null;
+    });
 
     // Drag support for bar
     let barDragging = false;
@@ -4509,6 +4540,13 @@
   }
 
   function closePanel(panel) {
+    // In navigation guidance mode, keep the companion open and visible
+    if (isNavigationModeSticky()) {
+      if (isMinimized) restoreFromPill();
+      panel.style.display = "flex";
+      return;
+    }
+
     stopReactiveContinuation();
     stopExecution();
     const goal = window.__glassai_goal || reactiveGoal || "";
