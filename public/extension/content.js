@@ -3352,7 +3352,9 @@
       // All steps complete
       stopExecution();
       clearGuidanceOverlays();
-      appendMessage(panel, "assistant", "✅ All done! Need help with anything else?");
+      updateProgressBar(panel, steps.length, steps.length);
+      appendMessage(panel, "assistant", "✅ All done!");
+      showEndOfGuidanceHook(panel);
       return;
     }
 
