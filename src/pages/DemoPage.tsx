@@ -8,6 +8,7 @@ import LiveWalkthrough from "@/components/demo/LiveWalkthrough";
 import walkthroughVideo from "@/assets/glass-walkthrough.mp4";
 import {
   ChevronLeft,
+  Play,
   ChevronRight,
   Compass,
   Zap,
