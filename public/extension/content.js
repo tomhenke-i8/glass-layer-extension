@@ -4339,33 +4339,27 @@
 
       pendingReanalysis = true;
 
-      // Build guidance context for the AI
-      const guidanceCtx = {};
-      if (activeGoal) guidanceCtx.activeGoal = activeGoal;
+      // Build step progress context for the continuation goal
+      let continuationGoal = activeGoal || "this task";
       if (Array.isArray(steps) && steps.length > 0) {
-        guidanceCtx.steps = steps.map((s, i) => ({
-          index: i,
-          description: s.description || s.instruction || s.targetText || "",
-          completed: i < currentStepIndex,
-          current: i === currentStepIndex,
-        }));
-        guidanceCtx.currentStepIndex = currentStepIndex;
-        guidanceCtx.totalSteps = steps.length;
+        const remaining = steps.slice(currentStepIndex).map((s, i) =>
+          `${currentStepIndex + i + 1}. ${s.description || s.instruction || s.targetText || ""}`
+        ).join("; ");
+        continuationGoal += ` | Remaining steps: ${remaining}`;
       }
 
+      // Use PLAN_STEPS instead of CHAT_MESSAGE so AI returns structured steps with targetText
+      // This enables auto-highlighting without user needing to type "now what"
       chrome.runtime.sendMessage({
-        type: "CHAT_MESSAGE",
+        type: "PLAN_STEPS",
+        goal: `Continue guiding on this new page toward: "${activeGoal || "this task"}". I just ${actionDescription}. Give me the steps for THIS page only — what to click, fill, or do next. Be specific about which element to interact with.`,
         payload: {
-          messages: [
-            ...chatMessages,
-            { role: "user", content: `I just ${actionDescription}. I'm now on ${window.location.href} ("${document.title}"). Continue guiding me toward: "${activeGoal || "this task"}". Give me ONLY the single next action to take on this page. Be brief — just tell me what to click or do next.` },
-          ],
-          pageContext: {
+          goal: continuationGoal,
+          domData: {
             url: window.location.href,
             title: document.title,
             elements: freshElements,
           },
-          guidanceContext: guidanceCtx,
         },
       }, (response) => {
         typing.remove();
@@ -4373,28 +4367,32 @@
         pendingReanalysis = false;
 
         if (chrome.runtime.lastError || response?.error) {
-          appendMessage(panel, "assistant", "Let me know what you see and I'll help!");
+          appendMessage(panel, "assistant", "I'm here — tell me what you need on this page!");
           return;
         }
 
-        const reply = response?.response || response?.message || "";
-
-        // If AI returned new steps, start executing them silently (highlight-first)
+        // PLAN_STEPS returns structured steps — auto-execute with highlights
         const newSteps = response?.steps || response?.plan?.steps;
         if (newSteps?.length > 0) {
           steps = newSteps;
           currentStepIndex = 0;
-          // Don't show the full reply — just start highlighting
+          // Auto-start highlighting the first step — no user input needed
           startStepExecution(panel, 0);
-        } else if (reply) {
-          chatMessages.push({ role: "assistant", content: reply });
-          appendMessage(panel, "assistant", reply);
-          // Check for highlightable elements in the reply
-          const highlights = detectHighlightableElements(reply, activeGoal || reactiveGoal);
-          if (highlights.length > 0) addShowOnPageButton(panel, highlights);
+          saveSessionState();
+        } else {
+          // Fallback: if AI returned prose instead of steps, show it
+          const reply = response?.response || response?.message || "";
+          if (reply) {
+            chatMessages.push({ role: "assistant", content: reply });
+            appendMessage(panel, "assistant", reply);
+            const highlights = detectHighlightableElements(reply, activeGoal || reactiveGoal);
+            if (highlights.length > 0) addShowOnPageButton(panel, highlights);
+          } else {
+            appendMessage(panel, "assistant", "I'm on the new page with you. What should we do here?");
+          }
         }
       });
-    }, 1000); // 1s delay for page to render
+    }, 1200); // slightly longer delay for page to fully render
   }
 
   function onReactivePageUpdate(panel, actionDescription) {
