@@ -16,7 +16,7 @@ interface PageHighlightsProps {
   onTargetClick?: (target: HighlightTarget) => void;
 }
 
-export default function PageHighlights({ targets, onDismiss }: PageHighlightsProps) {
+export default function PageHighlights({ targets, onDismiss, onTargetClick }: PageHighlightsProps) {
   const [rects, setRects] = useState<HighlightTarget[]>(targets);
 
   // Recalculate rects on scroll/resize
