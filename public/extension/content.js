@@ -4415,6 +4415,12 @@
   let minimizedBar = null;
 
   function minimizeToFab(panel) {
+    // In navigation guidance mode, keep the companion open and visible
+    if (isNavigationModeSticky()) {
+      panel.style.display = "flex";
+      return;
+    }
+
     isMinimized = true;
     panel.style.display = "none";
     if (fabEl) fabEl.classList.remove("uc-fab-hidden");
@@ -4462,7 +4468,15 @@
     });
 
     expandBtn.addEventListener("click", (e) => { e.stopPropagation(); restoreFromBar(); });
-    closeBarBtn.addEventListener("click", (e) => { e.stopPropagation(); bar.remove(); minimizedBar = null; });
+    closeBarBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (isNavigationModeSticky()) {
+        restoreFromBar();
+        return;
+      }
+      bar.remove();
+      minimizedBar = null;
+    });
 
     // Drag support for bar
     let barDragging = false;
@@ -4524,6 +4538,13 @@
   }
 
   function closePanel(panel) {
+    // In navigation guidance mode, keep the companion open and visible
+    if (isNavigationModeSticky()) {
+      if (isMinimized) restoreFromPill();
+      panel.style.display = "flex";
+      return;
+    }
+
     stopReactiveContinuation();
     stopExecution();
     const goal = window.__glassai_goal || reactiveGoal || "";
