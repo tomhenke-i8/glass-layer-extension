@@ -4325,11 +4325,16 @@
           element.focus && element.focus();
         }
 
+        // If this is a guided step, auto-advance to next step
+        if (options.onClickAdvance && options.panel && typeof options.stepIdx === "number") {
+          advanceStep(options.panel, options.stepIdx);
+        }
+
         // Notify the web app that this step was completed
         try {
           chrome.runtime.sendMessage({
             type: "HIGHLIGHT_STEP_CLICKED",
-            stepIndex: i,
+            stepIndex: options.onClickAdvance ? options.stepIdx : i,
             label: label,
             url: window.location.href,
           }).catch(() => {});
