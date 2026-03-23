@@ -4278,6 +4278,7 @@
     // Keep companion visible while navigating
     if (isMinimized) restoreFromPill();
     panel.style.display = "flex";
+    if (fabEl) fabEl.classList.add("uc-fab-hidden");
 
     // Re-scan for capturable values on the new page
     runValueCaptureScan();
