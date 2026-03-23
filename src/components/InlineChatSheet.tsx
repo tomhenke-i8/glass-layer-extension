@@ -99,6 +99,12 @@ interface Step {
   status: "pending" | "active" | "done";
   selector?: string;
   targetText?: string;
+  route?: string;
+}
+
+interface GuidanceContext {
+  target_type: "in_app" | "external";
+  external_domain?: string | null;
 }
 
 interface InlineChatSheetProps {

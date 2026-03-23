@@ -51,6 +51,13 @@ interface Step {
   status: "pending" | "active" | "done";
   selector?: string;
   targetText?: string;
+  route?: string;
+}
+
+// Track guidance context for external vs in-app
+interface GuidanceContext {
+  target_type: "in_app" | "external";
+  external_domain?: string | null;
 }
 
 interface FloatingChatPanelProps {
