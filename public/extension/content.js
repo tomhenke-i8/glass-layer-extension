@@ -3535,11 +3535,9 @@
     setTimeout(() => {
       const freshElements = extractPageElements().slice(0, 30);
       const mode = panel.querySelector(".uc-mode");
-      if (mode) mode.textContent = "Analyzing new page…";
+      if (mode) mode.textContent = "Guiding…";
 
-      // Show a proactive notice in chat
-      appendMessage(panel, "assistant", `🔄 I see you ${actionDescription}. Let me check what to do next…`);
-
+      // Show typing indicator
       const messages = panel.querySelector(".uc-messages");
       const typing = document.createElement("div");
       typing.className = "uc-typing";
@@ -3554,7 +3552,7 @@
         payload: {
           messages: [
             ...chatMessages,
-            { role: "user", content: `I just ${actionDescription}. I'm now on ${window.location.href} ("${document.title}"). Continue guiding me toward: "${reactiveGoal}". What should I do next on this page?` },
+            { role: "user", content: `I just ${actionDescription}. I'm now on ${window.location.href} ("${document.title}"). Continue guiding me toward: "${reactiveGoal}". Give me ONLY the single next action to take on this page. Be brief — just tell me what to click or do next.` },
           ],
           pageContext: {
             url: window.location.href,
@@ -3568,29 +3566,28 @@
         pendingReanalysis = false;
 
         if (chrome.runtime.lastError || response?.error) {
-          appendMessage(panel, "assistant", "I couldn't analyze the new page. Let me know what you see and I'll help!");
+          appendMessage(panel, "assistant", "Let me know what you see and I'll help!");
           return;
         }
 
         const reply = response?.response || response?.message || "";
-        if (reply) {
-          chatMessages.push({ role: "assistant", content: reply });
-          appendMessage(panel, "assistant", reply);
-        }
 
-        // If AI returned new steps, start executing them
+        // If AI returned new steps, start executing them silently (highlight-first)
         const newSteps = response?.steps || response?.plan?.steps;
         if (newSteps?.length > 0) {
           steps = newSteps;
           currentStepIndex = 0;
+          // Don't show the full reply — just start highlighting
           startStepExecution(panel, 0);
-        } else {
+        } else if (reply) {
+          chatMessages.push({ role: "assistant", content: reply });
+          appendMessage(panel, "assistant", reply);
           // Check for highlightable elements in the reply
           const highlights = detectHighlightableElements(reply, reactiveGoal);
           if (highlights.length > 0) addShowOnPageButton(panel, highlights);
         }
       });
-    }, 1000); // 1s delay for page to render (Sense phase)
+    }, 1000); // 1s delay for page to render
   }
 
   function onReactivePageUpdate(panel, actionDescription) {
