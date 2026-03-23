@@ -86,7 +86,29 @@
     chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ENDED" }).catch(() => {});
   }
 
-  // ===== Session History (persisted to chrome.storage.local) =====
+  // Save session before page unload so it persists across navigations
+  window.addEventListener("pagehide", () => {
+    try {
+      const state = {
+        goal: window.__glassai_goal || reactiveGoal || "",
+        steps: steps,
+        currentStepIndex: currentStepIndex,
+        chatMessages: chatMessages.slice(-50),
+        url: window.location.href,
+        title: document.title,
+        savedAt: Date.now(),
+        executionActive: executionActive,
+        reactiveActive: !!reactiveGoal,
+      };
+      if (state.goal || state.chatMessages.length > 0) {
+        // Use synchronous-ish storage write via chrome.storage.local
+        chrome.storage.local.set({ [SESSION_KEY]: state });
+        chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ACTIVE" }).catch(() => {});
+      }
+    } catch (e) { /* ignore */ }
+  });
+
+
   async function saveSessionToHistory(goal, messageCount, stepCount) {
     try {
       const result = await chrome.storage.local.get(HISTORY_KEY);
