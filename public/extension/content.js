@@ -4252,6 +4252,8 @@
   function clearHighlightOverlays() {
     highlightOverlayEls.forEach(el => el.remove());
     highlightOverlayEls = [];
+    highlightClickListeners.forEach(({ el, handler }) => el.removeEventListener("click", handler));
+    highlightClickListeners = [];
   }
 
   function findElementByTextOrSelector(query) {
