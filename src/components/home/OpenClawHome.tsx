@@ -106,8 +106,7 @@ function formatTimeAgo(iso: string) {
 
 export default function OpenClawHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInitialQuery, setChatInitialQuery] = useState("");
+  const { openChat: globalOpenChat } = useGlobalChat();
   const [cmdInput, setCmdInput] = useState("");
   const [modernTheme, setModernTheme] = useState(() => 
     localStorage.getItem("oc-modern-theme") === "true"
