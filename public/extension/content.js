@@ -2461,22 +2461,49 @@
     runProactivePreprocessing();
   }, 8000);
 
+  // Rotating placeholder examples
+  const PLACEHOLDER_EXAMPLES = [
+    "Set up a new repo on GitHub…",
+    "Configure DNS on Cloudflare…",
+    "Find my latest invoice on Stripe…",
+    "Create an app registration in Azure…",
+    "Update my billing info on AWS…",
+    "Add a team member in Slack…",
+  ];
+  let placeholderIdx = 0;
+  let placeholderInterval = null;
+
+  function startPlaceholderRotation(input) {
+    if (placeholderInterval) return;
+    input.classList.add("uc-placeholder-rotate");
+    placeholderInterval = setInterval(() => {
+      input.style.opacity = "1";
+      placeholderIdx = (placeholderIdx + 1) % PLACEHOLDER_EXAMPLES.length;
+      input.placeholder = PLACEHOLDER_EXAMPLES[placeholderIdx];
+    }, 3500);
+  }
+
+  function stopPlaceholderRotation(input) {
+    if (placeholderInterval) { clearInterval(placeholderInterval); placeholderInterval = null; }
+    input.classList.remove("uc-placeholder-rotate");
+  }
+
   function buildWelcomeMessage(options) {
     const social = detectSocialPlatform();
     const contextChip = options.selectedText
       ? `<div class="uc-context-chip">📎 Selected: "${options.selectedText.slice(0, 60)}${options.selectedText.length > 60 ? '…' : ''}"</div>`
       : '';
 
-    // Social reply mode — context is shown in a separate banner, not here
+    // Social reply mode
     if (social && activeSocialContext?.postText) {
       return `
         <div class="uc-msg uc-msg-assistant">
-          ${social.icon} <strong>Reply Mode</strong> — Pick an intent below or type your own angle, and I'll draft a response.
+          ${social.icon} <strong>Reply Mode</strong> — Pick an intent below or type your own angle.
         </div>
       `;
     }
 
-    // Social platform (no specific post context) — show quick actions
+    // Social platform (no specific post context)
     if (social) {
       const actionButtons = social.actions.map(a =>
         `<button class="uc-quick-action" data-action="${a}">${a}</button>`
@@ -2490,10 +2517,10 @@
       `;
     }
 
-    // Normal page
+    // Normal page — warm, minimal welcome
     return `
-      <div class="uc-msg uc-msg-assistant">
-        What can I help you with on this page?
+      <div class="uc-msg uc-msg-assistant" style="font-size:13px;">
+        Where do you want to go?
       </div>
       ${contextChip}
     `;
