@@ -505,7 +505,25 @@ function AppShellInner({ children }: { children: React.ReactNode }) {
       <NotificationToast />
       <CapabilityCascade reveal={activeReveal} onDismiss={dismissCascade} />
       <GlassGuide isOpen={guidanceOpen} onToggle={() => setGuidanceOpen(!guidanceOpen)} />
+
+      {/* Global chat panel — persists across all navigation */}
+      <Suspense fallback={null}>
+        <InlineChatSheet
+          isOpen={chatState.isOpen}
+          onClose={closeChat}
+          initialQuery={chatState.initialQuery}
+          taskMode={chatState.taskMode}
+        />
+      </Suspense>
     </div>
     </CascadeContext.Provider>
+  );
+}
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <GlobalChatProvider>
+      <AppShellInner>{children}</AppShellInner>
+    </GlobalChatProvider>
   );
 }
