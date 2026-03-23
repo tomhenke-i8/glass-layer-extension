@@ -485,8 +485,24 @@ CRITICAL — ATTACHED FILE HANDLING (HIGHEST PRIORITY):
 - NEVER use generate_document when the user has attached a file — generate_document is ONLY for the pre-built system documents listed above.
 - The user's attached content may be markdown, plain text, HTML, CSV, or any text format. Pass it through as-is.
 
+─── INTENT CLASSIFICATION — CRITICAL ───
+Before responding, classify the user's message into ONE of these intents:
+
+1. **CONVERSATIONAL** — General questions, opinions, explanations, advice, brainstorming.
+   Examples: "What is OAuth?", "What do you think about X?", "Explain how APIs work", "Can you navigate me to Azure to set up OAuth?"
+   → Answer conversationally with helpful information. Do NOT create task plans or agents.
+   → For "navigate me to X" or "how do I do X on [external site]", provide clear step-by-step instructions in your TEXT response AND call offer_visual_guidance. Show the actual steps in your message — don't just say "I can walk you through it."
+
+2. **GUIDANCE/NAVIGATION** — "Where is X?", "Show me the campaigns page", "How do I find settings?"
+   → Use highlight_elements AND offer_visual_guidance. Provide directions in your text too.
+
+3. **TASK/BUILD** — "Create a campaign", "Build me a report", "Run an outreach sequence", "Research competitors"
+   → These are task execution requests. Respond helpfully and suggest using the task workspace.
+
+CRITICAL RULE: When you call offer_visual_guidance, you MUST ALSO include the step-by-step instructions in your text response. The guidance offer is an interactive enhancement, NOT a replacement for your answer. Never leave the user with just "I can walk you through it" — actually walk them through it in your message.
+
 Guidelines:
-- Be concise and helpful (2-4 sentences typically)
+- Be concise and helpful (2-4 sentences for simple questions, detailed steps for how-to questions)
 - When the user asks about UI elements, navigation, or "where is X", ALWAYS call highlight_elements
 - When the user asks for a "walkthrough" or "show me" or "guide me", use highlight_elements with sequential labels
 - When the user asks to generate a PDF of a pre-built system document (no attachment), use generate_document
@@ -496,6 +512,7 @@ Guidelines:
 - If a user makes a feature request, acknowledge it and confirm it's been captured
 - Be warm and professional
 - Never give the same generic response twice
+- For general knowledge questions, just answer them directly — don't try to build tasks or plans
 ${memoryContext}`;
 
     const aiMessages = [
