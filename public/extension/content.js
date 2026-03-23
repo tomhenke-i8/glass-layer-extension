@@ -2993,11 +2993,11 @@
 
       // Auto-detect page elements mentioned in the response and offer highlights
       const highlightTargets = detectHighlightableElements(reply, text);
-      if (highlightTargets.length > 0) {
+      if (highlightTargets.length > 0 && !response?.steps && !response?.plan?.steps) {
         addShowOnPageButton(panel, highlightTargets);
       }
 
-      // Auto-start guidance if steps are returned — with watchdog validation
+      // If AI returned guidance steps, offer to guide — don't dump a checklist
       const guidanceSteps = response?.steps || response?.plan?.steps;
       if (guidanceSteps?.length > 0) {
         steps = guidanceSteps;
@@ -3012,13 +3012,26 @@
           }
         });
 
-        // Start the auto-advancing execution engine
-        startStepExecution(panel, 0);
+        // Show a "Guide me" button instead of immediately starting
+        const messages = panel.querySelector(".uc-messages");
+        const offerRow = document.createElement("div");
+        offerRow.style.cssText = "display:flex;gap:8px;padding:4px 0;animation:uc-msg-in 0.2s ease-out;";
+        const guideBtn = document.createElement("button");
+        guideBtn.className = "uc-tooltip-btn uc-tooltip-btn-next";
+        guideBtn.textContent = "🧭 Guide me there";
+        guideBtn.style.cssText = "font-size:13px;padding:8px 16px;";
+        guideBtn.addEventListener("click", () => {
+          offerRow.remove();
+          startStepExecution(panel, 0);
+          startReactiveContinuation(panel, text);
+        });
+        offerRow.appendChild(guideBtn);
+        messages.appendChild(offerRow);
+        messages.scrollTop = messages.scrollHeight;
+      } else {
+        // No steps — start reactive continuation for general chat
+        startReactiveContinuation(panel, text);
       }
-
-      // Start reactive continuation — watches for user actions (typing, navigating)
-      // so we can auto-continue guidance without requiring a new prompt
-      startReactiveContinuation(panel, text);
     });
   }
 
