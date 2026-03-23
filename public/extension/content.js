@@ -2716,23 +2716,106 @@
     const sendBtn = panel.querySelector(".uc-send");
     const closeBtn = panel.querySelector(".uc-btn-close");
     const minBtn = panel.querySelector(".uc-btn-minimize");
-    const fontDownBtn = panel.querySelector(".uc-btn-font-down");
-    const fontUpBtn = panel.querySelector(".uc-btn-font-up");
+    const moreBtn = panel.querySelector(".uc-btn-more");
+    const voiceBtn = panel.querySelector(".uc-voice-btn");
 
-    // Font size controls
-    function applyFontSize() {
-      panel.style.fontSize = fontSize + "px";
+    // Start rotating placeholders (stop when user types)
+    startPlaceholderRotation(input);
+    input.addEventListener("focus", () => stopPlaceholderRotation(input));
+    input.addEventListener("blur", () => {
+      if (!input.value.trim()) startPlaceholderRotation(input);
+    });
+
+    // ⋯ More menu (font controls, history, watch me)
+    let moreMenuOpen = false;
+    moreBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (moreMenuOpen) {
+        const existing = panel.querySelector(".uc-more-menu");
+        if (existing) existing.remove();
+        moreMenuOpen = false;
+        return;
+      }
+      const menu = document.createElement("div");
+      menu.className = "uc-more-menu";
+      menu.innerHTML = `
+        <button class="uc-more-item" data-action="history">📋 Session History</button>
+        <button class="uc-more-item" data-action="font-up">A+ Larger Text</button>
+        <button class="uc-more-item" data-action="font-down">A− Smaller Text</button>
+        <button class="uc-more-item" data-action="watch-me">👁️ Watch Me Mode</button>
+      `;
+      panel.appendChild(menu);
+      moreMenuOpen = true;
+
+      menu.querySelectorAll(".uc-more-item").forEach(item => {
+        item.addEventListener("click", () => {
+          const action = item.dataset.action;
+          menu.remove();
+          moreMenuOpen = false;
+          if (action === "history") openSessionHistory(panel);
+          if (action === "font-up" && fontSize < FONT_MAX) { fontSize += FONT_STEP; panel.style.fontSize = fontSize + "px"; }
+          if (action === "font-down" && fontSize > FONT_MIN) { fontSize -= FONT_STEP; panel.style.fontSize = fontSize + "px"; }
+          if (action === "watch-me") startWatchMeMode(panel);
+        });
+      });
+
+      // Close on outside click
+      setTimeout(() => {
+        const closer = (ev) => {
+          if (!menu.contains(ev.target) && ev.target !== moreBtn) {
+            menu.remove();
+            moreMenuOpen = false;
+            document.removeEventListener("click", closer, true);
+          }
+        };
+        document.addEventListener("click", closer, true);
+      }, 50);
+    });
+
+    // Voice input (P2)
+    let voiceRecognition = null;
+    if (voiceBtn) {
+      voiceBtn.addEventListener("click", () => {
+        if (voiceRecognition) {
+          voiceRecognition.stop();
+          voiceRecognition = null;
+          voiceBtn.classList.remove("uc-voice-active");
+          return;
+        }
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SpeechRecognition) {
+          appendMessage(panel, "assistant", "Voice input isn't supported in this browser.");
+          return;
+        }
+        voiceRecognition = new SpeechRecognition();
+        voiceRecognition.continuous = false;
+        voiceRecognition.interimResults = true;
+        voiceRecognition.lang = "en-US";
+        voiceBtn.classList.add("uc-voice-active");
+
+        voiceRecognition.onresult = (event) => {
+          let transcript = "";
+          for (let i = 0; i < event.results.length; i++) {
+            transcript += event.results[i][0].transcript;
+          }
+          input.value = transcript;
+          input.style.height = "auto";
+          input.style.height = Math.min(input.scrollHeight, 120) + "px";
+        };
+        voiceRecognition.onend = () => {
+          voiceBtn.classList.remove("uc-voice-active");
+          voiceRecognition = null;
+          // Auto-send if we got text
+          if (input.value.trim()) sendMessage(panel);
+        };
+        voiceRecognition.onerror = () => {
+          voiceBtn.classList.remove("uc-voice-active");
+          voiceRecognition = null;
+        };
+        voiceRecognition.start();
+      });
     }
-    applyFontSize();
 
-    fontDownBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (fontSize > FONT_MIN) { fontSize -= FONT_STEP; applyFontSize(); }
-    });
-    fontUpBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (fontSize < FONT_MAX) { fontSize += FONT_STEP; applyFontSize(); }
-    });
     // Auto-expand textarea
     input.addEventListener("input", () => {
       input.style.height = "auto";
