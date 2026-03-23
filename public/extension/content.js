@@ -4,6 +4,11 @@
 (function () {
   "use strict";
 
+  // Guard against double-injection
+  if (window.__glassai_content_loaded) return;
+  window.__glassai_content_loaded = true;
+
+
   // ===== State =====
   let shadowHost = null;
   let shadowRoot = null;
