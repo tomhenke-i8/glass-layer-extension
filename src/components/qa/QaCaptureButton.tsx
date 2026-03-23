@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ClipboardCheck } from "lucide-react";
-import { AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useReviewCapture } from "@/hooks/useReviewCapture";
 import QaCapturePanel from "./QaCapturePanel";
