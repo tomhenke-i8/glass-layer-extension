@@ -519,11 +519,6 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         ))}
       </motion.div>
 
-      <InlineChatSheet
-        isOpen={chatOpen}
-        onClose={() => setChatOpen(false)}
-        initialQuery={chatInitialQuery}
-      />
     </div>
   );
 }
