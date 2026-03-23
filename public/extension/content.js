@@ -43,24 +43,57 @@
   const HISTORY_KEY = "glassai_session_history";
   const MAX_HISTORY = 10;
 
+  function inferGoalFromSteps(stepList = []) {
+    if (!Array.isArray(stepList) || stepList.length === 0) return "";
+    const seed = stepList.find((s) => s?.description || s?.instruction);
+    return (seed?.description || seed?.instruction || "").trim().slice(0, 200);
+  }
+
+  function inferGoalFromState(state) {
+    if (!state) return "";
+    if (typeof state.goal === "string" && state.goal.trim()) return state.goal.trim();
+    const lastUser = Array.isArray(state.chatMessages)
+      ? [...state.chatMessages].reverse().find((m) => m?.role === "user" && m?.content)
+      : null;
+    if (lastUser?.content) return String(lastUser.content).trim().slice(0, 200);
+    return inferGoalFromSteps(state.steps);
+  }
+
+  function hasRecoverableSession(state) {
+    if (!state) return false;
+    const hasGoal = !!inferGoalFromState(state);
+    const hasSteps = Array.isArray(state.steps) && state.steps.length > 0;
+    const hasMessages = Array.isArray(state.chatMessages) && state.chatMessages.length > 0;
+    return hasGoal || hasSteps || hasMessages;
+  }
+
+  function buildSessionSnapshot() {
+    const inferredGoal = inferGoalFromState({
+      goal: window.__glassai_goal || reactiveGoal || "",
+      chatMessages,
+      steps,
+    });
+
+    return {
+      goal: inferredGoal,
+      steps,
+      currentStepIndex,
+      chatMessages: chatMessages.slice(-50),
+      url: window.location.href,
+      title: document.title,
+      savedAt: Date.now(),
+      executionActive,
+      reactiveActive: !!reactiveGoal,
+    };
+  }
+
   async function saveSessionState() {
     try {
-      const state = {
-        goal: window.__glassai_goal || reactiveGoal || "",
-        steps: steps,
-        currentStepIndex: currentStepIndex,
-        chatMessages: chatMessages.slice(-50),
-        url: window.location.href,
-        title: document.title,
-        savedAt: Date.now(),
-        executionActive: executionActive,
-        reactiveActive: !!reactiveGoal,
-      };
+      const state = buildSessionSnapshot();
+      if (!hasRecoverableSession(state)) return;
       // Content scripts can't use chrome.storage.session — use local instead
       await chrome.storage.local.set({ [SESSION_KEY]: state });
-      if (state.goal) {
-        chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ACTIVE" }).catch(() => {});
-      }
+      chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ACTIVE" }).catch(() => {});
     } catch (e) {
       // Silently ignore — storage may not be available in all contexts
     }
@@ -89,18 +122,8 @@
   // Save session before page unload so it persists across navigations
   window.addEventListener("pagehide", () => {
     try {
-      const state = {
-        goal: window.__glassai_goal || reactiveGoal || "",
-        steps: steps,
-        currentStepIndex: currentStepIndex,
-        chatMessages: chatMessages.slice(-50),
-        url: window.location.href,
-        title: document.title,
-        savedAt: Date.now(),
-        executionActive: executionActive,
-        reactiveActive: !!reactiveGoal,
-      };
-      if (state.goal || state.chatMessages.length > 0) {
+      const state = buildSessionSnapshot();
+      if (hasRecoverableSession(state)) {
         // Use synchronous-ish storage write via chrome.storage.local
         chrome.storage.local.set({ [SESSION_KEY]: state });
         chrome.runtime.sendMessage({ type: "GUIDANCE_SESSION_ACTIVE" }).catch(() => {});
@@ -2943,7 +2966,8 @@
 
     // P1: Restore session state if available
     loadSessionState().then(state => {
-      if (!state || !state.goal) return;
+      if (!hasRecoverableSession(state)) return;
+      const restoredGoal = inferGoalFromState(state);
       // Restore chat history
       if (state.chatMessages?.length > 0) {
         chatMessages = state.chatMessages;
@@ -2953,9 +2977,9 @@
         }
       }
       // Restore goal and steps
-      if (state.goal) {
-        window.__glassai_goal = state.goal;
-        reactiveGoal = state.goal;
+      if (restoredGoal) {
+        window.__glassai_goal = restoredGoal;
+        reactiveGoal = restoredGoal;
       }
       if (state.steps?.length > 0) {
         steps = state.steps;
@@ -2964,11 +2988,11 @@
         const messages = panel.querySelector(".uc-messages");
         const notice = document.createElement("div");
         notice.style.cssText = `align-self:flex-start;font-size:11px;color:#9ca3af;padding:4px 10px;animation:uc-msg-in 0.2s ease-out;`;
-        notice.textContent = `🔄 Restored session: "${state.goal}" (step ${currentStepIndex + 1}/${steps.length})`;
+        notice.textContent = `🔄 Restored session: "${restoredGoal || "in-progress guidance"}" (step ${currentStepIndex + 1}/${steps.length})`;
         messages.appendChild(notice);
         messages.scrollTop = messages.scrollHeight;
         // Resume execution if it was active
-        if (state.executionActive && currentStepIndex < steps.length) {
+        if ((state.executionActive || state.reactiveActive || steps.length > 0) && currentStepIndex < steps.length) {
           startStepExecution(panel, currentStepIndex);
         }
       }
@@ -4185,7 +4209,7 @@
   function startReactiveContinuation(panel, goal) {
     stopReactiveContinuation();
     reactivePanel = panel;
-    reactiveGoal = goal || window.__glassai_goal || "";
+    reactiveGoal = goal || window.__glassai_goal || inferGoalFromState({ chatMessages, steps }) || "";
     lastKnownUrl = window.location.href;
 
     // 1. Watch for URL changes (navigation after clicking a link or submitting a form)
@@ -4274,6 +4298,8 @@
 
   function onReactiveNavigation(panel, actionDescription) {
     if (!panel || pendingReanalysis) return;
+    const activeGoal = reactiveGoal || inferGoalFromState({ goal: window.__glassai_goal, chatMessages, steps });
+    if (!reactiveGoal && activeGoal) reactiveGoal = activeGoal;
 
     // Keep companion visible while navigating
     if (isMinimized) restoreFromPill();
@@ -4304,7 +4330,7 @@
         payload: {
           messages: [
             ...chatMessages,
-            { role: "user", content: `I just ${actionDescription}. I'm now on ${window.location.href} ("${document.title}"). Continue guiding me toward: "${reactiveGoal}". Give me ONLY the single next action to take on this page. Be brief — just tell me what to click or do next.` },
+            { role: "user", content: `I just ${actionDescription}. I'm now on ${window.location.href} ("${document.title}"). Continue guiding me toward: "${activeGoal || "this task"}". Give me ONLY the single next action to take on this page. Be brief — just tell me what to click or do next.` },
           ],
           pageContext: {
             url: window.location.href,
@@ -4335,7 +4361,7 @@
           chatMessages.push({ role: "assistant", content: reply });
           appendMessage(panel, "assistant", reply);
           // Check for highlightable elements in the reply
-          const highlights = detectHighlightableElements(reply, reactiveGoal);
+          const highlights = detectHighlightableElements(reply, activeGoal || reactiveGoal);
           if (highlights.length > 0) addShowOnPageButton(panel, highlights);
         }
       });
@@ -4344,6 +4370,8 @@
 
   function onReactivePageUpdate(panel, actionDescription) {
     if (!panel || pendingReanalysis) return;
+    const activeGoal = reactiveGoal || inferGoalFromState({ goal: window.__glassai_goal, chatMessages, steps });
+    if (!reactiveGoal && activeGoal) reactiveGoal = activeGoal;
 
     // Keep companion visible while navigating
     if (isMinimized) restoreFromPill();
@@ -4373,7 +4401,7 @@
         payload: {
           messages: [
             ...chatMessages,
-            { role: "user", content: `I ${actionDescription} on this page (${window.location.href}). The page may have updated with new content. Continue guiding me toward: "${reactiveGoal}". What should I do next?` },
+            { role: "user", content: `I ${actionDescription} on this page (${window.location.href}). The page may have updated with new content. Continue guiding me toward: "${activeGoal || "this task"}". What should I do next?` },
           ],
           pageContext: {
             url: window.location.href,
@@ -4400,7 +4428,7 @@
           currentStepIndex = 0;
           startStepExecution(panel, 0);
         } else {
-          const highlights = detectHighlightableElements(reply, reactiveGoal);
+          const highlights = detectHighlightableElements(reply, activeGoal || reactiveGoal);
           if (highlights.length > 0) addShowOnPageButton(panel, highlights);
         }
       });
@@ -4408,10 +4436,10 @@
   }
 
   function isNavigationModeSticky() {
-    const hasGoal = !!(reactiveGoal || window.__glassai_goal);
+    const hasGoal = !!(reactiveGoal || window.__glassai_goal || inferGoalFromState({ chatMessages, steps }));
     const hasLiveGuidance = executionActive || !!reactiveWatcher || pendingReanalysis;
     const hasPendingSteps = Array.isArray(steps) && steps.length > 0 && currentStepIndex < steps.length;
-    return hasGoal && (hasLiveGuidance || hasPendingSteps);
+    return (hasGoal || hasPendingSteps) && (hasLiveGuidance || hasPendingSteps);
   }
 
   let minimizedBar = null;
@@ -4988,19 +5016,22 @@
     // ===== RESUME_SESSION: Auto-open panel and restore state after full page navigation =====
     if (message.type === "RESUME_SESSION") {
       loadSessionState().then(state => {
-        if (!state || !state.goal) {
+        if (!hasRecoverableSession(state)) {
           sendResponse({ ok: false, reason: "no_session" });
           return;
         }
+        const restoredGoal = inferGoalFromState(state);
         // Pre-restore goal so onReactiveNavigation can use it immediately
-        reactiveGoal = state.goal;
-        window.__glassai_goal = state.goal;
+        reactiveGoal = restoredGoal;
+        window.__glassai_goal = restoredGoal;
         // Create panel and restore — this is the key cross-page navigation fix
         createChatPanel({ restoreSession: true });
         // After panel is created, trigger reactive continuation for the new page
         setTimeout(() => {
           if (chatPanel && reactiveGoal) {
             onReactiveNavigation(chatPanel, "navigated to a new page");
+          } else if (chatPanel && Array.isArray(steps) && currentStepIndex < steps.length) {
+            startStepExecution(chatPanel, currentStepIndex);
           }
         }, 1500);
         sendResponse({ ok: true });
@@ -5828,7 +5859,11 @@
           },
         }, (resp) => {
           if (chrome.runtime.lastError) reject(new Error(chrome.runtime.lastError.message));
-          else if (resp?.error) reject(new Error(resp.error));
+          else if (resp?.error) {
+            const err = new Error(resp.error);
+            err.authRequired = !!resp.authRequired;
+            reject(err);
+          }
           else resolve(resp);
         });
       });
@@ -5840,6 +5875,17 @@
 
     } catch (e) {
       console.warn("[Glass AI Form Intel] Error:", e);
+      const authRequired = !!e?.authRequired || /not authenticated|log in|sign in/i.test(String(e?.message || ""));
+      if (authRequired) {
+        if (btn) btn.innerHTML = "🧠 Smart Fill — Sign in required";
+        showGlassToast("🔑 Sign in required for Smart Fill — opening secure sign-in.", "warning");
+        const now = Date.now();
+        if (now - autoLoginLastOpenedAt > 120000) {
+          autoLoginLastOpenedAt = now;
+          window.open(`${APP_URL}/auth?extension_login=true&auto_reauth=true`, "_blank", "noopener,noreferrer");
+        }
+        return;
+      }
       if (btn) btn.innerHTML = "🧠 Smart Fill — Error";
       showGlassToast("⚠️ Form intelligence failed: " + e.message, "error");
     }
@@ -6538,14 +6584,15 @@
       }
 
       const state = await loadSessionState();
-      if (state && state.goal && (state.executionActive || state.reactiveActive || state.chatMessages?.length > 0)) {
-        reactiveGoal = state.goal;
-        window.__glassai_goal = state.goal;
+      if (hasRecoverableSession(state)) {
+        const restoredGoal = inferGoalFromState(state);
+        reactiveGoal = restoredGoal;
+        window.__glassai_goal = restoredGoal;
         createChatPanel({ restoreSession: true });
         setTimeout(() => {
-          if (chatPanel && reactiveGoal) {
+          if (chatPanel && reactiveGoal && (state?.executionActive || state?.reactiveActive || (state?.chatMessages?.length > 0))) {
             onReactiveNavigation(chatPanel, "navigated to a new page");
-          } else if (chatPanel && executionActive && currentStepIndex < steps.length) {
+          } else if (chatPanel && currentStepIndex < steps.length) {
             const step = steps[currentStepIndex];
             const targetText = (step.targetText || step.description || "").toLowerCase();
             const targetSelector = step.targetSelector || step.selector || "";
