@@ -3107,6 +3107,36 @@
       return;
     }
 
+    // Check for Watch Me stop command
+    if (watchMeActive && /\b(done watching|stop watching|stop capture|end capture|finish capture)\b/i.test(text)) {
+      input.value = "";
+      input.style.height = "auto";
+      appendMessage(panel, "user", text);
+      stopWatchMeMode(panel);
+      return;
+    }
+
+    // If Watch Me is active and user types text, treat as label for last step
+    if (watchMeActive && watchMeSteps.length > 0) {
+      const lastStep = watchMeSteps[watchMeSteps.length - 1];
+      if (!lastStep.copy) {
+        lastStep.copy = text;
+        appendMessage(panel, "user", text);
+        input.value = "";
+        input.style.height = "auto";
+        appendMessage(panel, "assistant", `✓ Step ${watchMeSteps.length} labeled: "${text}"`);
+        // Update persisted data
+        chrome.storage.local.set({
+          glassai_watchme: {
+            active: true,
+            steps: watchMeSteps,
+            flow_id: `capture_${Date.now()}`,
+          },
+        });
+        return;
+      }
+    }
+
     // Add user message
     appendMessage(panel, "user", text);
     input.value = "";
@@ -3252,19 +3282,297 @@
     if (mode && total > 0) mode.textContent = `Step ${current + 1} of ${total}`;
   }
 
-  // ===== Watch Me Mode (P2) =====
+  // ===== Watch Me Capture Mode =====
+  // Records user clicks with full bounding-box, selector, URL, viewport, and screenshot data
+  // for deterministic walkthrough creation per demo-click-capture-playbook.md
+
+  let watchMeActive = false;
+  let watchMeSteps = [];
+  let watchMeStepCounter = 0;
+  let watchMeIndicator = null;
+
+  function buildUniqueSelector(el) {
+    if (el.id) return `#${el.id}`;
+    // Try aria-label
+    const ariaLabel = el.getAttribute("aria-label");
+    if (ariaLabel) return `[aria-label="${ariaLabel}"]`;
+    // Try data-testid
+    const testId = el.getAttribute("data-testid");
+    if (testId) return `[data-testid="${testId}"]`;
+    // Try href for links
+    if (el.tagName === "A" && el.getAttribute("href")) {
+      const href = el.getAttribute("href");
+      return `a[href="${href}"]`;
+    }
+    // Build path: tag.class nth-child
+    const parts = [];
+    let cur = el;
+    while (cur && cur !== document.body && parts.length < 4) {
+      let seg = cur.tagName.toLowerCase();
+      if (cur.className && typeof cur.className === "string") {
+        const cls = cur.className.trim().split(/\s+/).filter(c => c.length < 40).slice(0, 2).join(".");
+        if (cls) seg += "." + cls;
+      }
+      const parent = cur.parentElement;
+      if (parent) {
+        const siblings = Array.from(parent.children).filter(c => c.tagName === cur.tagName);
+        if (siblings.length > 1) seg += `:nth-child(${Array.from(parent.children).indexOf(cur) + 1})`;
+      }
+      parts.unshift(seg);
+      cur = parent;
+    }
+    return parts.join(" > ");
+  }
+
+  function determineBubbleSide(rect) {
+    const rightSpace = window.innerWidth - rect.right;
+    return rightSpace >= 320 ? "right" : "left";
+  }
+
+  function showWatchMeCaptureFeedback(rect, stepNum) {
+    const root = ensureShadowHost();
+    // Flash ring at click location
+    const ring = document.createElement("div");
+    ring.style.cssText = `
+      position:fixed;
+      top:${rect.top - 6}px;left:${rect.left - 6}px;
+      width:${rect.width + 12}px;height:${rect.height + 12}px;
+      border:3px solid ${SUCCESS};border-radius:8px;
+      pointer-events:none;z-index:2147483646;
+      animation:uc-watchme-flash 0.8s ease-out forwards;
+      box-shadow:0 0 20px rgba(16,185,129,0.4);
+    `;
+    const badge = document.createElement("div");
+    badge.style.cssText = `
+      position:fixed;
+      top:${rect.top - 18}px;left:${rect.right + 4}px;
+      background:${SUCCESS};color:#fff;
+      font-size:11px;font-weight:700;
+      padding:2px 8px;border-radius:10px;
+      pointer-events:none;z-index:2147483647;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      animation:uc-msg-in 0.2s ease-out;
+    `;
+    badge.textContent = `Step ${stepNum} ✓`;
+    root.appendChild(ring);
+    root.appendChild(badge);
+    setTimeout(() => { ring.remove(); badge.remove(); }, 1200);
+  }
+
+  function updateWatchMeIndicator() {
+    if (!watchMeIndicator) return;
+    const countEl = watchMeIndicator.querySelector(".wm-count");
+    if (countEl) countEl.textContent = `${watchMeSteps.length} step${watchMeSteps.length !== 1 ? "s" : ""} captured`;
+  }
+
   function startWatchMeMode(panel) {
-    appendMessage(panel, "assistant", "👁️ **Watch Me Mode** — I'm observing. Do your task and I'll record the steps. Say \"done watching\" when finished.");
-    const watchSteps = [];
+    watchMeActive = true;
+    watchMeSteps = [];
+    watchMeStepCounter = 0;
+
+    appendMessage(panel, "assistant",
+      "🎯 **Watch Me Capture** is active!\n\n" +
+      "Click on the elements you want to highlight in your walkthrough. " +
+      "I'll record the **exact position**, **selector**, and **page URL** for each click.\n\n" +
+      "• Navigate between pages — I'll follow and keep recording\n" +
+      "• Each click = one walkthrough step\n" +
+      "• Type a description after each click to label it\n\n" +
+      "Say **\"done watching\"** or click **Stop Capture** when finished."
+    );
+
+    // Add recording indicator bar
+    const root = ensureShadowHost();
+    watchMeIndicator = document.createElement("div");
+    watchMeIndicator.style.cssText = `
+      position:fixed;top:8px;left:50%;transform:translateX(-50%);
+      background:rgba(16,185,129,0.95);color:#fff;
+      padding:6px 16px;border-radius:20px;
+      font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;
+      font-size:12px;font-weight:600;
+      display:flex;align-items:center;gap:8px;
+      z-index:2147483647;pointer-events:auto;
+      box-shadow:0 4px 20px rgba(16,185,129,0.4);
+      animation:uc-msg-in 0.3s ease-out;
+    `;
+    watchMeIndicator.innerHTML = `
+      <span style="width:8px;height:8px;border-radius:50%;background:#fff;animation:uc-bounce 1.2s infinite;"></span>
+      <span>Recording</span>
+      <span class="wm-count" style="opacity:0.8;">0 steps captured</span>
+      <button class="wm-stop" style="
+        margin-left:8px;padding:3px 10px;border-radius:12px;
+        border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);
+        color:#fff;font-size:11px;font-weight:600;cursor:pointer;
+        font-family:inherit;
+      ">Stop</button>
+    `;
+    root.appendChild(watchMeIndicator);
+
+    // Stop button handler
+    watchMeIndicator.querySelector(".wm-stop").addEventListener("click", () => {
+      stopWatchMeMode(panel);
+    });
+
+    // Add flash animation to shadow styles
+    const existingStyle = root.querySelector("style");
+    if (existingStyle && !existingStyle.textContent.includes("uc-watchme-flash")) {
+      existingStyle.textContent += `
+        @keyframes uc-watchme-flash {
+          0% { opacity:1; transform:scale(1); }
+          50% { opacity:0.8; transform:scale(1.05); }
+          100% { opacity:0; transform:scale(1.1); }
+        }
+      `;
+    }
+
+    // Click capture handler
     const watchClickHandler = (e) => {
       const el = e.target;
+      // Ignore clicks on our own UI
       if (el.closest("#glassai-shadow-host")) return;
-      const desc = (el.textContent || "").trim().slice(0, 60) || el.tagName;
-      watchSteps.push({ description: `Clicked "${desc}"`, url: window.location.href, selector: el.tagName });
+      if (el.closest(".uc-panel")) return;
+
+      const rect = el.getBoundingClientRect();
+      watchMeStepCounter++;
+
+      const stepData = {
+        id: `step_${String(watchMeStepCounter).padStart(2, "0")}`,
+        url: window.location.href,
+        page_title: document.title,
+        selector: buildUniqueSelector(el),
+        tag: el.tagName.toLowerCase(),
+        text: (el.textContent || "").trim().slice(0, 80),
+        aria_label: el.getAttribute("aria-label") || null,
+        bbox: {
+          x: Math.round(rect.left),
+          y: Math.round(rect.top),
+          w: Math.round(rect.width),
+          h: Math.round(rect.height),
+        },
+        scroll: {
+          x: Math.round(window.scrollX),
+          y: Math.round(window.scrollY),
+        },
+        viewport: {
+          width: window.innerWidth,
+          height: window.innerHeight,
+        },
+        bubble_side: determineBubbleSide(rect),
+        copy: "", // User will label this
+        captured_at: new Date().toISOString(),
+      };
+
+      watchMeSteps.push(stepData);
+      showWatchMeCaptureFeedback(rect, watchMeStepCounter);
+      updateWatchMeIndicator();
+
+      // Show capture confirmation in chat
+      const shortText = stepData.text.slice(0, 40) || stepData.tag;
+      appendMessage(panel, "assistant",
+        `✓ **Step ${watchMeStepCounter}** captured: "${shortText}"\n` +
+        `📍 ${stepData.bbox.x},${stepData.bbox.y} (${stepData.bbox.w}×${stepData.bbox.h})\n` +
+        `💬 _Type a label for this step, or keep clicking to capture more._`
+      );
+
+      // Save to storage for cross-page persistence
+      chrome.storage.local.set({
+        glassai_watchme: {
+          active: true,
+          steps: watchMeSteps,
+          flow_id: `capture_${Date.now()}`,
+          started_at: watchMeSteps[0]?.captured_at,
+        },
+      });
     };
+
     document.addEventListener("click", watchClickHandler, true);
-    // Store cleanup so sendMessage can detect "done watching"
-    window.__glassai_watchMe = { handler: watchClickHandler, steps: watchSteps, panel };
+    window.__glassai_watchMe = { handler: watchClickHandler, steps: watchMeSteps, panel, active: true };
+  }
+
+  function stopWatchMeMode(panel) {
+    watchMeActive = false;
+
+    // Remove click handler
+    if (window.__glassai_watchMe?.handler) {
+      document.removeEventListener("click", window.__glassai_watchMe.handler, true);
+    }
+
+    // Remove indicator
+    if (watchMeIndicator) {
+      watchMeIndicator.remove();
+      watchMeIndicator = null;
+    }
+
+    // Clear persisted Watch Me state
+    chrome.storage.local.remove("glassai_watchme");
+
+    if (watchMeSteps.length === 0) {
+      appendMessage(panel, "assistant", "No steps were captured. Watch Me mode ended.");
+      window.__glassai_watchMe = null;
+      return;
+    }
+
+    // Build export payload
+    const captureData = {
+      flow_id: `capture_${Date.now()}`,
+      viewport: watchMeSteps[0]?.viewport || { width: window.innerWidth, height: window.innerHeight },
+      captured_at: new Date().toISOString(),
+      step_count: watchMeSteps.length,
+      steps: watchMeSteps,
+    };
+
+    // Save to chrome storage
+    chrome.storage.local.set({ glassai_watchme_export: captureData });
+
+    // Show summary
+    const stepList = watchMeSteps.map((s, i) =>
+      `${i + 1}. **${s.text?.slice(0, 50) || s.tag}** @ ${s.url.replace(/^https?:\/\//, "").split("/").slice(0, 2).join("/")}`
+    ).join("\n");
+
+    appendMessage(panel, "assistant",
+      `🎬 **Capture Complete!** ${watchMeSteps.length} steps recorded.\n\n${stepList}\n\n` +
+      `📋 Copy the JSON below to use in walkthroughs, or say **"create walkthrough"** to build one now.`
+    );
+
+    // Add copy JSON button
+    const messages = panel.querySelector(".uc-messages");
+    const btnRow = document.createElement("div");
+    btnRow.style.cssText = "display:flex;gap:8px;padding:6px 0;animation:uc-msg-in 0.2s ease-out;";
+
+    const copyBtn = document.createElement("button");
+    copyBtn.className = "uc-copy-draft";
+    copyBtn.textContent = "📋 Copy Capture JSON";
+    copyBtn.addEventListener("click", () => {
+      navigator.clipboard.writeText(JSON.stringify(captureData, null, 2)).then(() => {
+        copyBtn.textContent = "✓ Copied!";
+        copyBtn.classList.add("copied");
+        setTimeout(() => { copyBtn.textContent = "📋 Copy Capture JSON"; copyBtn.classList.remove("copied"); }, 2000);
+      });
+    });
+    btnRow.appendChild(copyBtn);
+
+    const replayBtn = document.createElement("button");
+    replayBtn.className = "uc-tooltip-btn uc-tooltip-btn-next";
+    replayBtn.textContent = "▶️ Preview as Walkthrough";
+    replayBtn.style.cssText = "font-size:12px;padding:6px 14px;";
+    replayBtn.addEventListener("click", () => {
+      // Convert captured steps to guidance steps and preview
+      const guidanceSteps = watchMeSteps.map(s => ({
+        description: s.copy || s.text || `Click ${s.tag}`,
+        instruction: s.copy || s.text || `Click ${s.tag}`,
+        targetText: s.text,
+        targetSelector: s.selector,
+        url: s.url,
+      }));
+      steps = guidanceSteps;
+      currentStepIndex = 0;
+      startStepExecution(panel, 0);
+    });
+    btnRow.appendChild(replayBtn);
+
+    messages.appendChild(btnRow);
+    messages.scrollTop = messages.scrollHeight;
+
+    window.__glassai_watchMe = null;
   }
 
   // ===== End-of-Guidance Conversion Hook =====
@@ -6107,17 +6415,70 @@
   // check if there's an active guidance session and auto-resume with highlights.
   setTimeout(async () => {
     try {
+      // Check for active Watch Me capture session (cross-page persistence)
+      const watchResult = await chrome.storage.local.get("glassai_watchme");
+      if (watchResult?.glassai_watchme?.active && watchResult.glassai_watchme.steps?.length >= 0) {
+        const savedSteps = watchResult.glassai_watchme.steps;
+        watchMeSteps = savedSteps;
+        watchMeStepCounter = savedSteps.length;
+        watchMeActive = true;
+        createChatPanel({});
+        setTimeout(() => {
+          if (chatPanel) {
+            appendMessage(chatPanel, "assistant",
+              `🎯 **Watch Me Capture** resumed on this page. ${savedSteps.length} step${savedSteps.length !== 1 ? "s" : ""} captured so far.\n\nKeep clicking targets or say **"done watching"** to finish.`
+            );
+            // Re-attach click handler
+            const watchClickHandler = (e) => {
+              const el = e.target;
+              if (el.closest("#glassai-shadow-host")) return;
+              if (el.closest(".uc-panel")) return;
+              const rect = el.getBoundingClientRect();
+              watchMeStepCounter++;
+              const stepData = {
+                id: `step_${String(watchMeStepCounter).padStart(2, "0")}`,
+                url: window.location.href,
+                page_title: document.title,
+                selector: buildUniqueSelector(el),
+                tag: el.tagName.toLowerCase(),
+                text: (el.textContent || "").trim().slice(0, 80),
+                aria_label: el.getAttribute("aria-label") || null,
+                bbox: { x: Math.round(rect.left), y: Math.round(rect.top), w: Math.round(rect.width), h: Math.round(rect.height) },
+                scroll: { x: Math.round(window.scrollX), y: Math.round(window.scrollY) },
+                viewport: { width: window.innerWidth, height: window.innerHeight },
+                bubble_side: determineBubbleSide(rect),
+                copy: "",
+                captured_at: new Date().toISOString(),
+              };
+              watchMeSteps.push(stepData);
+              showWatchMeCaptureFeedback(rect, watchMeStepCounter);
+              updateWatchMeIndicator();
+              const shortText = stepData.text.slice(0, 40) || stepData.tag;
+              appendMessage(chatPanel, "assistant", `✓ **Step ${watchMeStepCounter}** captured: "${shortText}"`);
+              chrome.storage.local.set({ glassai_watchme: { active: true, steps: watchMeSteps, flow_id: `capture_${Date.now()}` } });
+            };
+            document.addEventListener("click", watchClickHandler, true);
+            window.__glassai_watchMe = { handler: watchClickHandler, steps: watchMeSteps, panel: chatPanel, active: true };
+
+            // Re-create indicator
+            const root = ensureShadowHost();
+            watchMeIndicator = document.createElement("div");
+            watchMeIndicator.style.cssText = `position:fixed;top:8px;left:50%;transform:translateX(-50%);background:rgba(16,185,129,0.95);color:#fff;padding:6px 16px;border-radius:20px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',system-ui,sans-serif;font-size:12px;font-weight:600;display:flex;align-items:center;gap:8px;z-index:2147483647;pointer-events:auto;box-shadow:0 4px 20px rgba(16,185,129,0.4);animation:uc-msg-in 0.3s ease-out;`;
+            watchMeIndicator.innerHTML = `<span style="width:8px;height:8px;border-radius:50%;background:#fff;animation:uc-bounce 1.2s infinite;"></span><span>Recording</span><span class="wm-count" style="opacity:0.8;">${savedSteps.length} steps captured</span><button class="wm-stop" style="margin-left:8px;padding:3px 10px;border-radius:12px;border:1px solid rgba(255,255,255,0.4);background:rgba(255,255,255,0.15);color:#fff;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;">Stop</button>`;
+            root.appendChild(watchMeIndicator);
+            watchMeIndicator.querySelector(".wm-stop").addEventListener("click", () => stopWatchMeMode(chatPanel));
+          }
+        }, 1000);
+        return; // Don't also restore guidance session
+      }
+
       const state = await loadSessionState();
       if (state && state.goal && (state.executionActive || state.reactiveActive || state.chatMessages?.length > 0)) {
-        // Active guidance or chat session exists — auto-open panel and resume
-        // Pre-restore reactiveGoal so onReactiveNavigation can use it immediately
         reactiveGoal = state.goal;
         window.__glassai_goal = state.goal;
         createChatPanel({ restoreSession: true });
-        // After panel renders, continue guidance on the new page
         setTimeout(() => {
           if (chatPanel && reactiveGoal) {
-            // Trigger reactive continuation to analyze the new page and show highlights
             onReactiveNavigation(chatPanel, "navigated to a new page");
           } else if (chatPanel && executionActive && currentStepIndex < steps.length) {
             const step = steps[currentStepIndex];
