@@ -1,11 +1,11 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
-<!-- Last updated: 2026-03-20 -->
+<!-- Last updated: 2026-03-23 -->
 
 ## Project Identity
 - **Domain**: glassai.dev
 - **Backend**: Lovable Cloud (Supabase project `mmgooizxfzrexioyzqvl`)
-- **Extension**: Chrome MV3, version 9.15
+- **Extension**: Chrome MV3, version 9.25
 - **Desktop**: Tauri v2 (shell only, not shipping)
 - **Ecosystem Role**: Orchestrator / Brain — all satellite apps route through Glass AI for auth, persistence, and monetization
 
