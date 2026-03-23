@@ -3107,6 +3107,36 @@
       return;
     }
 
+    // Check for Watch Me stop command
+    if (watchMeActive && /\b(done watching|stop watching|stop capture|end capture|finish capture)\b/i.test(text)) {
+      input.value = "";
+      input.style.height = "auto";
+      appendMessage(panel, "user", text);
+      stopWatchMeMode(panel);
+      return;
+    }
+
+    // If Watch Me is active and user types text, treat as label for last step
+    if (watchMeActive && watchMeSteps.length > 0) {
+      const lastStep = watchMeSteps[watchMeSteps.length - 1];
+      if (!lastStep.copy) {
+        lastStep.copy = text;
+        appendMessage(panel, "user", text);
+        input.value = "";
+        input.style.height = "auto";
+        appendMessage(panel, "assistant", `✓ Step ${watchMeSteps.length} labeled: "${text}"`);
+        // Update persisted data
+        chrome.storage.local.set({
+          glassai_watchme: {
+            active: true,
+            steps: watchMeSteps,
+            flow_id: `capture_${Date.now()}`,
+          },
+        });
+        return;
+      }
+    }
+
     // Add user message
     appendMessage(panel, "user", text);
     input.value = "";
