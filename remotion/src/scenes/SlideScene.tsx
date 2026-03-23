@@ -15,15 +15,19 @@ export const SlideScene: React.FC<Props> = ({ slide, stepNumber, totalSteps }) =
   const frame = useCurrentFrame();
 
   // Subtle ken-burns style drift
-  const panX = interpolate(frame, [0, 150], [-5, 5], {
+  const panX = interpolate(frame, [0, 200], [-3, 3], {
     extrapolateRight: "clamp",
   });
-  const panY = interpolate(frame, [0, 150], [-2, 2], {
+  const panY = interpolate(frame, [0, 200], [-1, 1], {
     extrapolateRight: "clamp",
   });
-  const zoom = interpolate(frame, [0, 150], [1.02, 1.05], {
+  const zoom = interpolate(frame, [0, 200], [1.02, 1.04], {
     extrapolateRight: "clamp",
   });
+
+  // KEY CHANGE: Bubble appears FIRST (frame 12), highlight appears AFTER (frame 50)
+  const bubbleDelay = 12;
+  const highlightDelay = 50;
 
   return (
     <AbsoluteFill style={{ background: "#0a1628" }}>
@@ -60,23 +64,23 @@ export const SlideScene: React.FC<Props> = ({ slide, stepNumber, totalSteps }) =
         }}
       />
 
-      {/* Prismatic highlight ring */}
-      <PrismaticHighlight
-        x={slide.highlightX}
-        y={slide.highlightY}
-        w={slide.highlightW}
-        h={slide.highlightH}
-        delayFrames={25}
-        canFill={slide.canFill}
-      />
-
-      {/* Companion bubble */}
+      {/* Companion bubble — appears FIRST */}
       <CompanionBubble
         text={slide.bubbleText}
         side={slide.bubbleSide}
         highlightX={slide.highlightX}
         highlightY={slide.highlightY}
-        delayFrames={30}
+        delayFrames={bubbleDelay}
+      />
+
+      {/* Prismatic highlight ring — appears AFTER bubble */}
+      <PrismaticHighlight
+        x={slide.highlightX}
+        y={slide.highlightY}
+        w={slide.highlightW}
+        h={slide.highlightH}
+        delayFrames={highlightDelay}
+        canFill={slide.canFill}
       />
 
       {/* Step indicator */}
