@@ -4252,6 +4252,8 @@
   function clearHighlightOverlays() {
     highlightOverlayEls.forEach(el => el.remove());
     highlightOverlayEls = [];
+    highlightClickListeners.forEach(({ el, handler }) => el.removeEventListener("click", handler));
+    highlightClickListeners = [];
   }
 
   function findElementByTextOrSelector(query) {
@@ -4264,7 +4266,10 @@
     return null;
   }
 
-  function showHighlightTargets(targets) {
+  // Track active highlight click listeners for cleanup
+  let highlightClickListeners = [];
+
+  function showHighlightTargets(targets, options = {}) {
     clearHighlightOverlays();
     clearGuidanceOverlays();
     const root = ensureShadowHost();
@@ -4300,19 +4305,58 @@
     spotlightSvg.setAttribute("height", "100%");
     spotlightSvg.style.cssText = "position:fixed;top:0;left:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483644;";
     spotlightSvg.innerHTML = `<path d="${maskPath}" fill="rgba(0,0,0,0.35)" fill-rule="evenodd"/>`;
-    // Auto-dismiss after 5 seconds so it never permanently blocks the page
-    const spotlightTimer = setTimeout(() => clearHighlightOverlays(), 5000);
+
+    // Only auto-dismiss if explicitly requested (legacy behavior), otherwise persist
+    if (options.autoDismiss) {
+      setTimeout(() => clearHighlightOverlays(), options.autoDismiss);
+    }
+
     root.appendChild(spotlightSvg);
     highlightOverlayEls.push(spotlightSvg);
 
     // Render highlight rings + tooltips for each target
-    found.forEach(({ label, description, rect }, i) => {
+    found.forEach(({ label, description, rect, element }, i) => {
       // Highlight ring
       const ring = document.createElement("div");
       ring.className = "uc-highlight";
       ring.style.cssText = `top:${rect.top - 8}px;left:${rect.left - 8}px;width:${rect.width + 16}px;height:${rect.height + 16}px;pointer-events:none;`;
       root.appendChild(ring);
       highlightOverlayEls.push(ring);
+
+      // Clickable overlay zone on top of the actual element — lets user click through to it
+      const clickZone = document.createElement("div");
+      clickZone.style.cssText = `position:fixed;top:${rect.top}px;left:${rect.left}px;width:${rect.width}px;height:${rect.height}px;z-index:2147483645;pointer-events:auto;cursor:pointer;background:transparent;`;
+      root.appendChild(clickZone);
+      highlightOverlayEls.push(clickZone);
+
+      // When user clicks the highlighted element, clear highlights, click the real element, and notify advancement
+      const clickHandler = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        clearHighlightOverlays();
+
+        // Click the actual underlying element
+        if (element) {
+          element.click();
+          element.focus && element.focus();
+        }
+
+        // Notify the web app that this step was completed
+        try {
+          chrome.runtime.sendMessage({
+            type: "HIGHLIGHT_STEP_CLICKED",
+            stepIndex: i,
+            label: label,
+            url: window.location.href,
+          }).catch(() => {});
+        } catch (err) {}
+
+        // Save session state
+        saveSessionState();
+      };
+
+      clickZone.addEventListener("click", clickHandler);
+      highlightClickListeners.push({ el: clickZone, handler: clickHandler });
 
       // Numbered badge
       const badge = document.createElement("div");
@@ -4321,7 +4365,7 @@
       root.appendChild(badge);
       highlightOverlayEls.push(badge);
 
-      // Rich tooltip
+      // Rich tooltip with "Click here" prompt
       const spaceBelow = window.innerHeight - rect.bottom;
       const useBelow = spaceBelow > 140;
       const tooltip = document.createElement("div");
@@ -4343,8 +4387,9 @@
       tooltip.style.animation = "uc-tooltip-in 0.3s ease-out";
 
       tooltip.innerHTML = `
-        <div class="uc-step-label"><span class="uc-step-dot">${i + 1}</span> ${label}</div>
+        <div class="uc-step-label"><span class="uc-step-dot">👆</span> ${label}</div>
         ${description ? `<div style="font-size:12px;line-height:1.5;color:#d1d5db;margin-top:4px;">${description}</div>` : ''}
+        <div style="font-size:11px;color:rgba(${ACCENT_RGB},0.9);margin-top:6px;font-weight:600;">Click to continue →</div>
       `;
       root.appendChild(tooltip);
       highlightOverlayEls.push(tooltip);
@@ -4359,12 +4404,16 @@
     };
     document.addEventListener("keydown", escHandler);
 
-    // Reposition on scroll
+    // Reposition on scroll (re-render rather than dismiss)
+    let scrollDebounce = null;
     const scrollHandler = () => {
-      clearHighlightOverlays();
-      window.removeEventListener("scroll", scrollHandler, true);
+      clearTimeout(scrollDebounce);
+      scrollDebounce = setTimeout(() => {
+        // Re-render highlights at new positions
+        showHighlightTargets(targets, options);
+      }, 200);
     };
-    window.addEventListener("scroll", scrollHandler, true);
+    window.addEventListener("scroll", scrollHandler, { capture: true, once: true });
   }
 
   // ===== PASSIVE SCRIBE MODE =====
