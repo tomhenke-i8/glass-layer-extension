@@ -182,24 +182,24 @@
         position: fixed;
         width: ${PANEL_W}px;
         height: ${PANEL_H}px;
-        min-width: 320px;
-        min-height: 360px;
+        min-width: 300px;
+        min-height: 280px;
         max-width: 90vw;
         max-height: 85vh;
-        border-radius: 32px;
+        border-radius: 24px;
         overflow: hidden;
         display: flex;
         flex-direction: column;
         pointer-events: auto;
         z-index: 2147483647;
-        background: rgba(15, 18, 25, 0.85);
-        backdrop-filter: blur(24px) saturate(1.4);
-        -webkit-backdrop-filter: blur(24px) saturate(1.4);
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(12, 14, 20, 0.92);
+        backdrop-filter: blur(32px) saturate(1.5);
+        -webkit-backdrop-filter: blur(32px) saturate(1.5);
+        border: 1px solid rgba(255, 255, 255, 0.06);
         box-shadow:
-          0 24px 80px rgba(0, 0, 0, 0.5),
-          0 0 0 1px rgba(255, 255, 255, 0.05),
-          inset 0 1px 0 rgba(255, 255, 255, 0.06);
+          0 20px 60px rgba(0, 0, 0, 0.55),
+          0 0 0 1px rgba(255, 255, 255, 0.04),
+          inset 0 1px 0 rgba(255, 255, 255, 0.05);
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         color: #e5e7eb;
         font-size: 14px;
