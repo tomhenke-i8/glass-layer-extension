@@ -3076,80 +3076,47 @@
     if (stepIdx >= steps.length) {
       // All steps complete
       stopExecution();
-      const messages = panel.querySelector(".uc-messages");
-      const done = document.createElement("div");
-      done.className = "uc-step-card uc-step-complete";
-      done.innerHTML = `<div class="uc-step-card-icon">✅</div><div class="uc-step-card-body"><strong>All done!</strong> You've completed all ${steps.length} steps.</div>`;
-      messages.appendChild(done);
-      messages.scrollTop = messages.scrollHeight;
-      appendMessage(panel, "assistant", "Great work! All steps completed. Need help with anything else?");
+      clearGuidanceOverlays();
+      appendMessage(panel, "assistant", "✅ All done! Need help with anything else?");
       return;
     }
 
     const step = steps[stepIdx];
-    const messages = panel.querySelector(".uc-messages");
-
-    // Remove previous active step card's buttons
-    const prevActive = messages.querySelector(".uc-step-card.uc-step-active");
-    if (prevActive) {
-      prevActive.classList.remove("uc-step-active");
-      prevActive.classList.add("uc-step-done");
-      const actions = prevActive.querySelector(".uc-step-card-actions");
-      if (actions) actions.remove();
-      const icon = prevActive.querySelector(".uc-step-card-num");
-      if (icon) icon.innerHTML = "✓";
-    }
-
-    const card = document.createElement("div");
-    card.className = "uc-step-card uc-step-active";
-    card.setAttribute("data-step-idx", stepIdx);
-
-    const hasUrl = step.url && step.actionType === "navigate";
     const desc = step.description || step.instruction || `Step ${stepIdx + 1}`;
-    const actionType = step.actionType || "click";
+    const hasUrl = step.url && step.actionType === "navigate";
 
-    card.innerHTML = `
-      <div class="uc-step-card-num">${stepIdx + 1}</div>
-      <div class="uc-step-card-body">
-        <div class="uc-step-card-label">Step ${stepIdx + 1} of ${steps.length}</div>
-        <div class="uc-step-card-desc">${desc}</div>
-        ${hasUrl ? `<a class="uc-step-card-link" href="${step.url}" target="_blank">${step.url}</a>` : ''}
-        <div class="uc-step-card-status" style="font-size:11px;color:#9ca3af;margin-top:6px;display:none;"></div>
-        <div class="uc-step-card-actions">
-          ${hasUrl ? `<button class="uc-tooltip-btn uc-tooltip-btn-next uc-step-go">🔗 Go There</button>` : ''}
-          <button class="uc-tooltip-btn uc-tooltip-btn-next uc-step-done-btn">✓ Done</button>
-          <button class="uc-tooltip-btn uc-tooltip-btn-skip uc-step-skip-btn">Skip</button>
-          <button class="uc-tooltip-btn uc-tooltip-btn-cancel uc-step-stop-btn">Stop</button>
-        </div>
-      </div>
-    `;
-
-    messages.appendChild(card);
-    messages.scrollTop = messages.scrollHeight;
-
-    // Wire buttons
-    const goBtn = card.querySelector(".uc-step-go");
-    const doneBtn = card.querySelector(".uc-step-done-btn");
-    const skipBtn = card.querySelector(".uc-step-skip-btn");
-    const stopBtn = card.querySelector(".uc-step-stop-btn");
-
-    if (goBtn) {
-      goBtn.addEventListener("click", () => { window.open(step.url, "_blank"); });
+    // Simple inline instruction — no cards, no buttons
+    if (hasUrl) {
+      appendMessage(panel, "assistant", `👆 **${desc}**`);
+      // Navigate to the URL — reactive continuation will pick up on the new page
+      setTimeout(() => { window.location.href = step.url; }, 600);
+      return;
     }
-    doneBtn.addEventListener("click", () => advanceStep(panel, stepIdx));
-    skipBtn.addEventListener("click", () => advanceStep(panel, stepIdx));
-    stopBtn.addEventListener("click", () => {
-      stopExecution();
-      updateStepStatus(card, "⏹ Stopped");
-      appendMessage(panel, "assistant", "Guidance stopped. Let me know if you need anything else!");
-    });
 
-    // Set up auto-detection: click tracking + DOM mutation watching
-    if (executionActive && !hasUrl) {
-      attachStepDetection(panel, card, step, stepIdx);
-    } else if (hasUrl) {
-      updateStepStatus(card, "👆 Click 'Go There' or open the link, then mark as Done");
+    appendMessage(panel, "assistant", `👆 **${desc}**`);
+
+    // Find and highlight the target element
+    const targetText = (step.targetText || step.description || "").toLowerCase();
+    const targetSelector = step.targetSelector || step.selector || "";
+    const targetEl = findStepTarget(targetText, targetSelector);
+
+    if (targetEl) {
+      // Use the spotlight highlight system with click-to-advance
+      showHighlightTargets([{
+        text: targetText,
+        selector: targetSelector,
+        label: desc,
+        description: `Step ${stepIdx + 1} of ${steps.length}`,
+      }], { onClickAdvance: true, stepIdx: stepIdx, panel: panel });
+    } else {
+      // Element not found — show instruction and wait for page changes
+      const mode = panel.querySelector(".uc-mode");
+      if (mode) mode.textContent = `Step ${stepIdx + 1}/${steps.length}`;
+      // Watch for DOM changes that might reveal the target
+      watchForTargetAppearance(panel, step, stepIdx);
     }
+
+    saveSessionState();
   }
 
   function updateStepStatus(card, text) {
