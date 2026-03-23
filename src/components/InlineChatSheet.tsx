@@ -405,7 +405,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         (async () => {
           try {
             const result = await callAIChat([userMessage]);
-            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined }]);
+            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined, guidanceOffer: result.guidanceOffer || undefined }]);
             if (result.highlights && result.highlights.length > 0) {
               setTimeout(() => {
                 const found = findPageElements(result.highlights!);
