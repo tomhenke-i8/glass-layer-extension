@@ -3144,6 +3144,7 @@
   }
 
   // Watch for a target element to appear in the DOM (e.g. after page transition)
+  // If not found after timeout, ask AI for an alternative approach
   function watchForTargetAppearance(panel, step, stepIdx) {
     const targetText = (step.targetText || step.description || "").toLowerCase();
     const targetSelector = step.targetSelector || step.selector || "";
@@ -3163,8 +3164,68 @@
         }], { onClickAdvance: true, stepIdx: stepIdx, panel: panel });
       } else if (attempts >= maxAttempts) {
         clearInterval(checker);
+        // Element not found — ask AI for an alternative
+        requestAlternativePath(panel, step, stepIdx);
       }
     }, 500);
+  }
+
+  // When an expected element isn't found, ask AI to re-analyze the page and suggest alternatives
+  function requestAlternativePath(panel, failedStep, stepIdx) {
+    const desc = failedStep.description || failedStep.instruction || "";
+    const freshElements = extractPageElements().slice(0, 40);
+    const goal = window.__glassai_goal || reactiveGoal || "";
+
+    appendMessage(panel, "assistant", `🔍 I can't find "${desc}" on this page. Let me look for another way…`);
+
+    const messages = panel.querySelector(".uc-messages");
+    const typing = document.createElement("div");
+    typing.className = "uc-typing";
+    typing.innerHTML = '<div class="uc-typing-dot"></div><div class="uc-typing-dot"></div><div class="uc-typing-dot"></div>';
+    messages.appendChild(typing);
+    messages.scrollTop = messages.scrollHeight;
+
+    chrome.runtime.sendMessage({
+      type: "CHAT_MESSAGE",
+      payload: {
+        messages: [
+          ...chatMessages,
+          { role: "user", content: `I'm trying to: "${goal}". The expected element "${desc}" is NOT on this page — it may have been moved, renamed, or the site was updated. Here are the elements I can see on this page. Find an alternative way to accomplish the same thing. Give me ONLY the single next action to take. Be brief.` },
+        ],
+        pageContext: {
+          url: window.location.href,
+          title: document.title,
+          elements: freshElements,
+        },
+      },
+    }, (response) => {
+      typing.remove();
+
+      if (chrome.runtime.lastError || response?.error) {
+        appendMessage(panel, "assistant", "I couldn't find an alternative. Try scrolling down — the element might be below the fold. Or let me know what you see!");
+        return;
+      }
+
+      const reply = response?.response || response?.message || "";
+      const newSteps = response?.steps || response?.plan?.steps;
+
+      if (newSteps?.length > 0) {
+        // Replace remaining steps with AI's new plan
+        steps = [...steps.slice(0, stepIdx), ...newSteps];
+        currentStepIndex = stepIdx;
+        chatMessages.push({ role: "assistant", content: reply || "Found an alternative path!" });
+        if (reply) appendMessage(panel, "assistant", reply);
+        showStepCard(panel, stepIdx);
+      } else if (reply) {
+        chatMessages.push({ role: "assistant", content: reply });
+        appendMessage(panel, "assistant", reply);
+        // Try to highlight anything mentioned in the reply
+        const highlights = detectHighlightableElements(reply, goal);
+        if (highlights.length > 0) {
+          showHighlightTargets(highlights, { onClickAdvance: true, stepIdx: stepIdx, panel: panel });
+        }
+      }
+    });
   }
 
   function attachStepDetection(panel, card, step, stepIdx) {
