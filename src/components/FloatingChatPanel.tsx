@@ -842,24 +842,24 @@ export default function FloatingChatPanel({
                                           setSteps(activeSteps);
                                           setGuidanceContext({ target_type: "in_app" });
                                           setActiveTab("guidance");
+                                          // Navigate to first step's route
                                           if (msg.guidanceOffer!.steps[0]?.route) {
                                             navigate(msg.guidanceOffer!.steps[0].route!);
                                           }
-                                          toast.success("Visual walkthrough started!");
+                                          // Auto-highlight the first step target
+                                          highlightActiveStep(activeSteps);
+                                          toast.success("Follow the highlights!");
                                         }}
                                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
                                       >
                                         <Compass className="w-3 h-3" />
-                                        Start visual walkthrough
+                                        Let's get started
                                       </button>
                                     ) : (
                                       <button
                                         onClick={() => {
-                                          // Open external site in new tab
                                           const domain = msg.guidanceOffer!.external_domain || "";
                                           const url = domain.startsWith("http") ? domain : `https://${domain}`;
-                                          window.open(url, "_blank");
-                                          // Set up guidance steps to track progress
                                           const activeSteps: Step[] = msg.guidanceOffer!.steps.map((s, i) => ({
                                             instruction: s.instruction,
                                             selector: undefined,
@@ -870,12 +870,22 @@ export default function FloatingChatPanel({
                                           setSteps(activeSteps);
                                           setGuidanceContext({ target_type: "external", external_domain: domain });
                                           setActiveTab("guidance");
-                                          toast.success(`Opened ${domain} — follow the steps here!`);
+                                          // If extension is installed, it will highlight on the external page
+                                          if (isChromeExtension()) {
+                                            window.open(url, "_blank");
+                                            highlightActiveStep(activeSteps);
+                                            toast.success(`Opened ${domain} — Glass Layer will highlight what to click!`);
+                                          } else {
+                                            window.open(url, "_blank");
+                                            toast.success(`Opened ${domain} — follow the steps here!`);
+                                          }
                                         }}
                                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
                                       >
                                         <Compass className="w-3 h-3" />
-                                        Open {msg.guidanceOffer.external_domain} & guide me
+                                        {isChromeExtension()
+                                          ? `Open ${msg.guidanceOffer.external_domain} — I'll highlight the way`
+                                          : `Open ${msg.guidanceOffer.external_domain} & guide me`}
                                       </button>
                                     )}
                                   </div>
