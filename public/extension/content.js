@@ -30,6 +30,13 @@
   const RAW_APP_URL = "%%DASHBOARD_URL%%";
   const APP_URL = RAW_APP_URL.startsWith("%%") ? "https://glassai.dev" : RAW_APP_URL;
   const APP_HOST = (() => { try { return new URL(APP_URL).hostname; } catch { return "glassai.dev"; } })();
+  const EXTENSION_ID = chrome?.runtime?.id || "";
+  function getExtensionAuthUrl(autoReauth = false) {
+    const params = new URLSearchParams({ extension_login: "true" });
+    if (autoReauth) params.set("auto_reauth", "true");
+    if (EXTENSION_ID) params.set("ext_id", EXTENSION_ID);
+    return `${APP_URL}/auth?${params.toString()}`;
+  }
 
   // ===== Step Execution Engine State =====
   let executionActive = false;
@@ -3071,7 +3078,7 @@
           const now = Date.now();
           if (now - autoLoginLastOpenedAt > 120000) {
             autoLoginLastOpenedAt = now;
-            window.open(`${APP_URL}/auth?extension_login=true&auto_reauth=true`, "_blank", "noopener,noreferrer");
+            window.open(`${getExtensionAuthUrl(true)}`, "_blank", "noopener,noreferrer");
           }
         } else {
           appendMessage(panel, "assistant", "⚠️ " + response.error);
@@ -3254,7 +3261,7 @@
           const now = Date.now();
           if (now - autoLoginLastOpenedAt > 120000) {
             autoLoginLastOpenedAt = now;
-            window.open(`${APP_URL}/auth?extension_login=true&auto_reauth=true`, "_blank", "noopener,noreferrer");
+            window.open(`${getExtensionAuthUrl(true)}`, "_blank", "noopener,noreferrer");
           }
         } else {
           appendMessage(panel, "assistant", "⚠️ " + response.error);
@@ -5879,7 +5886,7 @@
         console.log("[Glass AI Form Intel] Auth required for Smart Fill — prompting sign-in");
         if (btn) btn.innerHTML = "🔑 Sign in to use Smart Fill";
         btn?.addEventListener("click", () => {
-          window.open(`${APP_URL}/auth?extension_login=true&auto_reauth=true`, "_blank", "noopener,noreferrer");
+          window.open(`${getExtensionAuthUrl(true)}`, "_blank", "noopener,noreferrer");
         }, { once: true });
         return;
       }

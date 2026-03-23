@@ -155,7 +155,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const authGoogleBtn = document.getElementById("authGoogleBtn");
   authGoogleBtn.addEventListener("click", () => {
     // Open the web auth page — it will send tokens back to the extension after login
-    chrome.tabs.create({ url: APP_URL + "/auth?extension_login=true" });
+    const extId = chrome?.runtime?.id ? `&ext_id=${encodeURIComponent(chrome.runtime.id)}` : "";
+    chrome.tabs.create({ url: APP_URL + `/auth?extension_login=true${extId}` });
     authGoogleBtn.textContent = "Waiting for web sign-in...";
     authGoogleBtn.disabled = true;
 
