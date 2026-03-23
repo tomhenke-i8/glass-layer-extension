@@ -302,12 +302,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message.type === "CHECK_VERSION") {
-    // Use the manifest bundled with the extension — no network fetch needed
     const manifest = chrome.runtime.getManifest();
     sendResponse({ latestVersion: manifest.version });
     return false;
-      .catch(() => sendResponse({ latestVersion: null }));
-    return true;
   }
 
   if (message.type === "CHAT_MESSAGE") {
