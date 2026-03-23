@@ -109,20 +109,37 @@ chrome.alarms.onAlarm.addListener(async (alarm) => {
 
 // ===== Auto Re-Auth Helper =====
 let autoReauthInProgress = false;
-async function triggerAutoReauth() {
+async function triggerAutoReauth(openTab = false) {
   if (autoReauthInProgress) return;
   autoReauthInProgress = true;
-  console.log("[Glass AI] Triggering auto re-auth via web app...");
+  console.log("[Glass AI] Auth required.", openTab ? "Opening re-auth tab..." : "Notifying content script.");
+
+  // Notify active tab's content script to show a subtle re-auth prompt
   try {
-    const extId = chrome?.runtime?.id ? `&ext_id=${encodeURIComponent(chrome.runtime.id)}` : "";
-    await chrome.tabs.create({
-      url: `${APP_URL}/auth?extension_login=true&auto_reauth=true${extId}`,
-      active: true,
-    });
-  } catch (e) {
-    console.warn("[Glass AI] Auto re-auth failed:", e);
+    const [activeTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    if (activeTab?.id) {
+      chrome.tabs.sendMessage(activeTab.id, {
+        type: "SHOW_TOAST",
+        message: "🔑 Session expired — click the Glass AI popup to sign in.",
+        variant: "warning",
+      }).catch(() => {});
+    }
+  } catch {}
+
+  // Only open a new tab if explicitly requested (avoid disruptive behavior)
+  if (openTab) {
+    try {
+      const extId = chrome?.runtime?.id ? `&ext_id=${encodeURIComponent(chrome.runtime.id)}` : "";
+      await chrome.tabs.create({
+        url: `${APP_URL}/auth?extension_login=true&auto_reauth=true${extId}`,
+        active: true,
+      });
+    } catch (e) {
+      console.warn("[Glass AI] Auto re-auth tab failed:", e);
+    }
   }
-  setTimeout(() => { autoReauthInProgress = false; }, 120000);
+
+  setTimeout(() => { autoReauthInProgress = false; }, 30000);
 }
 
 // Authenticated fetch wrapper with automatic 401 retry
