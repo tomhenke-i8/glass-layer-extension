@@ -3236,12 +3236,27 @@
       elements: extractPageElements().slice(0, 20),
     };
 
+    // Include active guidance context so AI continues walkthrough instead of treating as fresh question
+    const guidanceContext = {};
+    const activeGoal = reactiveGoal || window.__glassai_goal || "";
+    if (activeGoal) guidanceContext.activeGoal = activeGoal;
+    if (Array.isArray(steps) && steps.length > 0) {
+      guidanceContext.steps = steps.map((s, i) => ({
+        index: i,
+        description: s.description || s.instruction || s.targetText || "",
+        completed: i < currentStepIndex,
+        current: i === currentStepIndex,
+      }));
+      guidanceContext.currentStepIndex = currentStepIndex;
+      guidanceContext.totalSteps = steps.length;
+    }
+
     chatMessages.push({ role: "user", content: text });
     saveSessionState(); // P1: persist after each user message
 
     chrome.runtime.sendMessage({
       type: "CHAT_MESSAGE",
-      payload: { messages: chatMessages, pageContext },
+      payload: { messages: chatMessages, pageContext, guidanceContext },
     }, (response) => {
       typing.remove();
       mode.textContent = "Ready";
@@ -4324,6 +4339,20 @@
 
       pendingReanalysis = true;
 
+      // Build guidance context for the AI
+      const guidanceCtx = {};
+      if (activeGoal) guidanceCtx.activeGoal = activeGoal;
+      if (Array.isArray(steps) && steps.length > 0) {
+        guidanceCtx.steps = steps.map((s, i) => ({
+          index: i,
+          description: s.description || s.instruction || s.targetText || "",
+          completed: i < currentStepIndex,
+          current: i === currentStepIndex,
+        }));
+        guidanceCtx.currentStepIndex = currentStepIndex;
+        guidanceCtx.totalSteps = steps.length;
+      }
+
       chrome.runtime.sendMessage({
         type: "CHAT_MESSAGE",
         payload: {
@@ -4336,6 +4365,7 @@
             title: document.title,
             elements: freshElements,
           },
+          guidanceContext: guidanceCtx,
         },
       }, (response) => {
         typing.remove();
@@ -6593,7 +6623,8 @@
         window.__glassai_goal = restoredGoal;
         createChatPanel({ restoreSession: true });
         setTimeout(() => {
-          if (chatPanel && reactiveGoal && (state?.executionActive || state?.reactiveActive || (state?.chatMessages?.length > 0))) {
+          // Resume if there's an active goal OR steps OR chat history — be generous about resuming
+          if (chatPanel && (reactiveGoal || (state?.steps?.length > 0) || state?.executionActive || state?.reactiveActive || (state?.chatMessages?.length > 0))) {
             onReactiveNavigation(chatPanel, "navigated to a new page");
           } else if (chatPanel && currentStepIndex < steps.length) {
             const step = steps[currentStepIndex];

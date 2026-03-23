@@ -701,7 +701,7 @@ async function getPageContextFromActiveTab() {
 }
 
 // ===== Chat Message Handler =====
-async function handleChatMessage({ messages, pageContext }) {
+async function handleChatMessage({ messages, pageContext, guidanceContext }) {
   const payload = {
     mode: "chat",
     messages: messages || [],
@@ -709,7 +709,25 @@ async function handleChatMessage({ messages, pageContext }) {
   };
 
   if (pageContext) {
-    payload.systemPrompt = `You are Glass AI, a Universal Task Engine that helps users accomplish tasks on any website. You are currently on: ${pageContext.url} (${pageContext.title}). Available interactive elements on this page: ${JSON.stringify(pageContext.elements?.slice(0, 30))}. If the user asks for guidance on this page, provide step-by-step instructions referencing specific elements. For general questions, respond conversationally and helpfully.`;
+    let systemPrompt = `You are Glass AI, a Universal Task Engine that helps users accomplish tasks on any website. You are currently on: ${pageContext.url} (${pageContext.title}). Available interactive elements on this page: ${JSON.stringify(pageContext.elements?.slice(0, 30))}.`;
+
+    // If there's an active walkthrough, inject that context so AI continues guidance
+    if (guidanceContext?.activeGoal) {
+      systemPrompt += `\n\nIMPORTANT: The user is in an ACTIVE WALKTHROUGH session. Their goal is: "${guidanceContext.activeGoal}".`;
+      if (guidanceContext.steps?.length > 0) {
+        const stepsDesc = guidanceContext.steps.map(s => 
+          `${s.index + 1}. ${s.completed ? '✅' : s.current ? '👉' : '⬜'} ${s.description}`
+        ).join('\n');
+        systemPrompt += `\n\nWalkthrough progress (step ${(guidanceContext.currentStepIndex || 0) + 1} of ${guidanceContext.totalSteps}):\n${stepsDesc}`;
+        systemPrompt += `\n\nWhen the user asks "now what", "next", "continue", or similar — give them the NEXT specific action in this walkthrough. Do NOT restart or give generic page advice. Continue from where they left off.`;
+      } else {
+        systemPrompt += `\nContinue guiding them toward this goal. Give the single next action to take on this page.`;
+      }
+    } else {
+      systemPrompt += ` If the user asks for guidance on this page, provide step-by-step instructions referencing specific elements. For general questions, respond conversationally and helpfully.`;
+    }
+
+    payload.systemPrompt = systemPrompt;
   }
 
   const resp = await authFetch(`${API_BASE}/plan-steps`, {
