@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import LiveWalkthrough from "@/components/demo/LiveWalkthrough";
+import walkthroughVideo from "@/assets/glass-walkthrough.mp4";
 import {
   ChevronLeft,
   ChevronRight,
