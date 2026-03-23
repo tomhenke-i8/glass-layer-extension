@@ -6608,7 +6608,8 @@
         window.__glassai_goal = restoredGoal;
         createChatPanel({ restoreSession: true });
         setTimeout(() => {
-          if (chatPanel && reactiveGoal && (state?.executionActive || state?.reactiveActive || (state?.chatMessages?.length > 0))) {
+          // Resume if there's an active goal OR steps OR chat history — be generous about resuming
+          if (chatPanel && (reactiveGoal || (state?.steps?.length > 0) || state?.executionActive || state?.reactiveActive || (state?.chatMessages?.length > 0))) {
             onReactiveNavigation(chatPanel, "navigated to a new page");
           } else if (chatPanel && currentStepIndex < steps.length) {
             const step = steps[currentStepIndex];
