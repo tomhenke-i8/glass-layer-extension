@@ -4275,6 +4275,10 @@
   function onReactiveNavigation(panel, actionDescription) {
     if (!panel || pendingReanalysis) return;
 
+    // Keep companion visible while navigating
+    if (isMinimized) restoreFromPill();
+    panel.style.display = "flex";
+
     // Re-scan for capturable values on the new page
     runValueCaptureScan();
 
@@ -4340,6 +4344,10 @@
   function onReactivePageUpdate(panel, actionDescription) {
     if (!panel || pendingReanalysis) return;
 
+    // Keep companion visible while navigating
+    if (isMinimized) restoreFromPill();
+    panel.style.display = "flex";
+
     // Similar to navigation but for same-page updates (AJAX, dynamic content)
     setTimeout(() => {
       // Check if DOM has significantly changed
@@ -4395,6 +4403,13 @@
         }
       });
     }, 1200);
+  }
+
+  function isNavigationModeSticky() {
+    const hasGoal = !!(reactiveGoal || window.__glassai_goal);
+    const hasLiveGuidance = executionActive || !!reactiveWatcher || pendingReanalysis;
+    const hasPendingSteps = Array.isArray(steps) && steps.length > 0 && currentStepIndex < steps.length;
+    return hasGoal && (hasLiveGuidance || hasPendingSteps);
   }
 
   let minimizedBar = null;
