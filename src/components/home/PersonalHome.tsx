@@ -143,8 +143,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
       navigate(query);
       return;
     }
-    setChatInitialQuery(query);
-    setChatOpen(true);
+    globalOpenChat(query);
   };
 
   const handleSearch = (e: React.FormEvent) => {
