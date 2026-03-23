@@ -17,6 +17,7 @@
   let panelPos = { x: -1, y: -1 }; // -1 = use default
   let unreadCount = 0;
   let fontSize = 14; // base font size in px
+  let guidanceStepTotal = 0; // for progress bar
   const FONT_MIN = 11;
   const FONT_MAX = 22;
   const FONT_STEP = 1;
