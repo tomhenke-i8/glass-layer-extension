@@ -7,9 +7,9 @@ import { Link, useNavigate } from "react-router-dom";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 
-const EXTENSION_VERSION = "9.15";
+const EXTENSION_VERSION = "9.16";
 const DESKTOP_VERSION = "0.1.0";
-const CHROME_STORE_URL = "";
+const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/glass-layer-by-glass-ai/YOUR_EXTENSION_ID";
 
 const GITHUB_REPO = "tomhenke-i8/glassai";
 const GITHUB_RELEASES_BASE = `https://github.com/${GITHUB_REPO}/releases`;
@@ -25,7 +25,7 @@ const DownloadExtension = () => {
   const navigate = useNavigate();
   usePageTitle("Download Glass AI");
 
-  const isStoreReady = !!CHROME_STORE_URL;
+  
 
   const handleDownload = async () => {
     setDownloading(true);
@@ -184,82 +184,74 @@ const DownloadExtension = () => {
           >
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Chrome Extension</h2>
 
-            {isStoreReady ? (
-              <Button size="lg" className="w-full gap-2 py-6 text-base" asChild>
-                <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-                  <Chrome className="w-5 h-5" />
-                  Add to Chrome — Free
-                </a>
-              </Button>
-            ) : (
-              <>
+            {/* Primary: Chrome Web Store */}
+            <Button size="lg" className="w-full gap-2 py-6 text-base mb-3" asChild>
+              <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+                <Chrome className="w-5 h-5" />
+                Add to Chrome — Free
+              </a>
+            </Button>
+            <p className="text-[11px] text-muted-foreground text-center mb-6">
+              One-click install · Works with Chrome, Edge, Brave & Arc
+            </p>
+
+            {/* Secondary: Beta / Dev build */}
+            <details className="group rounded-xl border border-border bg-card">
+              <summary className="flex items-center justify-between cursor-pointer p-4 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors">
+                <span className="flex items-center gap-2">
+                  <Download className="w-4 h-4" />
+                  Developer Preview (Load Unpacked)
+                </span>
+                <span className="text-xs px-2 py-0.5 rounded-full bg-accent/10 text-accent">Beta</span>
+              </summary>
+              <div className="px-4 pb-4 pt-1 border-t border-border">
+                <p className="text-[11px] text-muted-foreground mb-3">
+                  Get the latest build before it hits the Chrome Web Store. For testers and developers.
+                </p>
                 <Button
-                  size="lg"
+                  size="sm"
+                  variant="outline"
                   onClick={handleDownload}
                   disabled={downloading}
-                  className="w-full gap-2 py-6 text-base font-semibold mb-2"
+                  className="w-full gap-2 mb-3"
                 >
                   {downloading ? (
-                    <><RefreshCw className="w-5 h-5 animate-spin" /> Packaging…</>
+                    <><RefreshCw className="w-4 h-4 animate-spin" /> Packaging…</>
                   ) : downloaded ? (
-                    <><CheckCircle className="w-5 h-5" /> Downloaded — Download Again</>
+                    <><CheckCircle className="w-4 h-4" /> Downloaded — Download Again</>
                   ) : (
-                    <><Download className="w-5 h-5" /> Download Extension (.zip)</>
+                    <><Download className="w-4 h-4" /> Download v{EXTENSION_VERSION} (.zip)</>
                   )}
                 </Button>
-                <p className="text-[11px] text-muted-foreground text-center">
-                  v{EXTENSION_VERSION} · Works with Chrome, Edge, Brave & Arc
-                </p>
-              </>
-            )}
-          </motion.div>
-
-          {/* Install Steps — only for sideload */}
-          {!isStoreReady && (
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.15 }}
-              className="rounded-xl border border-border bg-card p-6"
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <h3 className="text-sm font-semibold text-foreground">Install in 5 steps</h3>
-                <span className="px-2 py-0.5 rounded-full bg-accent/10 text-accent text-[10px] font-medium">Chrome Web Store submission pending</span>
+                <ol className="space-y-2 text-xs text-muted-foreground">
+                  <li className="flex gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">1</span>
+                    <span>Unzip the downloaded file.</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">2</span>
+                    <div>
+                      Go to{" "}
+                      <button
+                        onClick={() => { navigator.clipboard.writeText("chrome://extensions"); setCopiedUrl(true); setTimeout(() => setCopiedUrl(false), 2000); }}
+                        className="inline font-mono text-[10px] px-1 py-0.5 rounded bg-secondary border border-border text-foreground hover:bg-secondary/80 cursor-pointer"
+                      >
+                        chrome://extensions {copiedUrl ? "✓" : "📋"}
+                      </button>
+                    </div>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">3</span>
+                    <span>Enable <strong className="text-foreground">Developer Mode</strong> (top-right toggle).</span>
+                  </li>
+                  <li className="flex gap-2">
+                    <span className="flex-shrink-0 w-5 h-5 rounded-full bg-primary/10 text-primary text-[10px] font-bold flex items-center justify-center">4</span>
+                    <span>Click <strong className="text-foreground">Load unpacked</strong> → select the unzipped folder. Done! 🎉</span>
+                  </li>
+                </ol>
               </div>
-              <p className="text-[11px] text-muted-foreground mb-4">One-click install coming soon. For now, manual setup takes ~2 minutes:</p>
-              <ol className="space-y-3 text-sm">
-                <li className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">1</span>
-                  <span className="text-muted-foreground">Click <strong className="text-foreground">Download Extension</strong> above. You'll get a .zip file.</span>
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">2</span>
-                  <span className="text-muted-foreground"><strong className="text-foreground">Unzip</strong> the file (right-click → Extract All on Windows, double-click on Mac).</span>
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">3</span>
-                  <div className="text-muted-foreground">
-                    Go to{" "}
-                    <button
-                      onClick={() => { navigator.clipboard.writeText("chrome://extensions"); setCopiedUrl(true); setTimeout(() => setCopiedUrl(false), 2000); }}
-                      className="inline font-mono text-xs px-1.5 py-0.5 rounded bg-secondary border border-border text-foreground hover:bg-secondary/80 cursor-pointer"
-                    >
-                      chrome://extensions {copiedUrl ? "✓" : "📋"}
-                    </button>{" "}
-                    in your browser.
-                  </div>
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">4</span>
-                  <span className="text-muted-foreground">Turn on <strong className="text-foreground">Developer Mode</strong> (toggle in the top-right).</span>
-                </li>
-                <li className="flex gap-3">
-                  <span className="flex-shrink-0 w-6 h-6 rounded-full bg-primary/10 text-primary text-xs font-bold flex items-center justify-center">5</span>
-                  <span className="text-muted-foreground">Click <strong className="text-foreground">Load unpacked</strong> → select the unzipped folder. Done! 🎉</span>
-                </li>
-              </ol>
-            </motion.div>
-          )}
+            </details>
+          </motion.div>
 
         </div>
       </main>
