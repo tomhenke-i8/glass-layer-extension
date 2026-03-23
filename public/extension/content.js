@@ -2993,11 +2993,11 @@
 
       // Auto-detect page elements mentioned in the response and offer highlights
       const highlightTargets = detectHighlightableElements(reply, text);
-      if (highlightTargets.length > 0) {
+      if (highlightTargets.length > 0 && !response?.steps && !response?.plan?.steps) {
         addShowOnPageButton(panel, highlightTargets);
       }
 
-      // Auto-start guidance if steps are returned — with watchdog validation
+      // If AI returned guidance steps, offer to guide — don't dump a checklist
       const guidanceSteps = response?.steps || response?.plan?.steps;
       if (guidanceSteps?.length > 0) {
         steps = guidanceSteps;
@@ -3012,13 +3012,26 @@
           }
         });
 
-        // Start the auto-advancing execution engine
-        startStepExecution(panel, 0);
+        // Show a "Guide me" button instead of immediately starting
+        const messages = panel.querySelector(".uc-messages");
+        const offerRow = document.createElement("div");
+        offerRow.style.cssText = "display:flex;gap:8px;padding:4px 0;animation:uc-msg-in 0.2s ease-out;";
+        const guideBtn = document.createElement("button");
+        guideBtn.className = "uc-tooltip-btn uc-tooltip-btn-next";
+        guideBtn.textContent = "🧭 Guide me there";
+        guideBtn.style.cssText = "font-size:13px;padding:8px 16px;";
+        guideBtn.addEventListener("click", () => {
+          offerRow.remove();
+          startStepExecution(panel, 0);
+          startReactiveContinuation(panel, text);
+        });
+        offerRow.appendChild(guideBtn);
+        messages.appendChild(offerRow);
+        messages.scrollTop = messages.scrollHeight;
+      } else {
+        // No steps — start reactive continuation for general chat
+        startReactiveContinuation(panel, text);
       }
-
-      // Start reactive continuation — watches for user actions (typing, navigating)
-      // so we can auto-continue guidance without requiring a new prompt
-      startReactiveContinuation(panel, text);
     });
   }
 
@@ -3063,80 +3076,47 @@
     if (stepIdx >= steps.length) {
       // All steps complete
       stopExecution();
-      const messages = panel.querySelector(".uc-messages");
-      const done = document.createElement("div");
-      done.className = "uc-step-card uc-step-complete";
-      done.innerHTML = `<div class="uc-step-card-icon">✅</div><div class="uc-step-card-body"><strong>All done!</strong> You've completed all ${steps.length} steps.</div>`;
-      messages.appendChild(done);
-      messages.scrollTop = messages.scrollHeight;
-      appendMessage(panel, "assistant", "Great work! All steps completed. Need help with anything else?");
+      clearGuidanceOverlays();
+      appendMessage(panel, "assistant", "✅ All done! Need help with anything else?");
       return;
     }
 
     const step = steps[stepIdx];
-    const messages = panel.querySelector(".uc-messages");
-
-    // Remove previous active step card's buttons
-    const prevActive = messages.querySelector(".uc-step-card.uc-step-active");
-    if (prevActive) {
-      prevActive.classList.remove("uc-step-active");
-      prevActive.classList.add("uc-step-done");
-      const actions = prevActive.querySelector(".uc-step-card-actions");
-      if (actions) actions.remove();
-      const icon = prevActive.querySelector(".uc-step-card-num");
-      if (icon) icon.innerHTML = "✓";
-    }
-
-    const card = document.createElement("div");
-    card.className = "uc-step-card uc-step-active";
-    card.setAttribute("data-step-idx", stepIdx);
-
-    const hasUrl = step.url && step.actionType === "navigate";
     const desc = step.description || step.instruction || `Step ${stepIdx + 1}`;
-    const actionType = step.actionType || "click";
+    const hasUrl = step.url && step.actionType === "navigate";
 
-    card.innerHTML = `
-      <div class="uc-step-card-num">${stepIdx + 1}</div>
-      <div class="uc-step-card-body">
-        <div class="uc-step-card-label">Step ${stepIdx + 1} of ${steps.length}</div>
-        <div class="uc-step-card-desc">${desc}</div>
-        ${hasUrl ? `<a class="uc-step-card-link" href="${step.url}" target="_blank">${step.url}</a>` : ''}
-        <div class="uc-step-card-status" style="font-size:11px;color:#9ca3af;margin-top:6px;display:none;"></div>
-        <div class="uc-step-card-actions">
-          ${hasUrl ? `<button class="uc-tooltip-btn uc-tooltip-btn-next uc-step-go">🔗 Go There</button>` : ''}
-          <button class="uc-tooltip-btn uc-tooltip-btn-next uc-step-done-btn">✓ Done</button>
-          <button class="uc-tooltip-btn uc-tooltip-btn-skip uc-step-skip-btn">Skip</button>
-          <button class="uc-tooltip-btn uc-tooltip-btn-cancel uc-step-stop-btn">Stop</button>
-        </div>
-      </div>
-    `;
-
-    messages.appendChild(card);
-    messages.scrollTop = messages.scrollHeight;
-
-    // Wire buttons
-    const goBtn = card.querySelector(".uc-step-go");
-    const doneBtn = card.querySelector(".uc-step-done-btn");
-    const skipBtn = card.querySelector(".uc-step-skip-btn");
-    const stopBtn = card.querySelector(".uc-step-stop-btn");
-
-    if (goBtn) {
-      goBtn.addEventListener("click", () => { window.open(step.url, "_blank"); });
+    // Simple inline instruction — no cards, no buttons
+    if (hasUrl) {
+      appendMessage(panel, "assistant", `👆 **${desc}**`);
+      // Navigate to the URL — reactive continuation will pick up on the new page
+      setTimeout(() => { window.location.href = step.url; }, 600);
+      return;
     }
-    doneBtn.addEventListener("click", () => advanceStep(panel, stepIdx));
-    skipBtn.addEventListener("click", () => advanceStep(panel, stepIdx));
-    stopBtn.addEventListener("click", () => {
-      stopExecution();
-      updateStepStatus(card, "⏹ Stopped");
-      appendMessage(panel, "assistant", "Guidance stopped. Let me know if you need anything else!");
-    });
 
-    // Set up auto-detection: click tracking + DOM mutation watching
-    if (executionActive && !hasUrl) {
-      attachStepDetection(panel, card, step, stepIdx);
-    } else if (hasUrl) {
-      updateStepStatus(card, "👆 Click 'Go There' or open the link, then mark as Done");
+    appendMessage(panel, "assistant", `👆 **${desc}**`);
+
+    // Find and highlight the target element
+    const targetText = (step.targetText || step.description || "").toLowerCase();
+    const targetSelector = step.targetSelector || step.selector || "";
+    const targetEl = findStepTarget(targetText, targetSelector);
+
+    if (targetEl) {
+      // Use the spotlight highlight system with click-to-advance
+      showHighlightTargets([{
+        text: targetText,
+        selector: targetSelector,
+        label: desc,
+        description: `Step ${stepIdx + 1} of ${steps.length}`,
+      }], { onClickAdvance: true, stepIdx: stepIdx, panel: panel });
+    } else {
+      // Element not found — show instruction and wait for page changes
+      const mode = panel.querySelector(".uc-mode");
+      if (mode) mode.textContent = `Step ${stepIdx + 1}/${steps.length}`;
+      // Watch for DOM changes that might reveal the target
+      watchForTargetAppearance(panel, step, stepIdx);
     }
+
+    saveSessionState();
   }
 
   function updateStepStatus(card, text) {
@@ -3151,6 +3131,7 @@
     // Clean up current detection
     if (executionObserver) { executionObserver.disconnect(); executionObserver = null; }
     if (executionTimeout) { clearTimeout(executionTimeout); executionTimeout = null; }
+    clearHighlightOverlays();
 
     currentStepIndex = fromIdx + 1;
     saveSessionState(); // P1: persist step progress
@@ -3159,7 +3140,31 @@
     setTimeout(() => {
       if (!executionActive) return;
       showStepCard(panel, currentStepIndex);
-    }, 300);
+    }, 500);
+  }
+
+  // Watch for a target element to appear in the DOM (e.g. after page transition)
+  function watchForTargetAppearance(panel, step, stepIdx) {
+    const targetText = (step.targetText || step.description || "").toLowerCase();
+    const targetSelector = step.targetSelector || step.selector || "";
+    let attempts = 0;
+    const maxAttempts = 20; // 10 seconds
+    const checker = setInterval(() => {
+      attempts++;
+      const el = findStepTarget(targetText, targetSelector);
+      if (el) {
+        clearInterval(checker);
+        const desc = step.description || step.instruction || `Step ${stepIdx + 1}`;
+        showHighlightTargets([{
+          text: targetText,
+          selector: targetSelector,
+          label: desc,
+          description: `Step ${stepIdx + 1} of ${steps.length}`,
+        }], { onClickAdvance: true, stepIdx: stepIdx, panel: panel });
+      } else if (attempts >= maxAttempts) {
+        clearInterval(checker);
+      }
+    }, 500);
   }
 
   function attachStepDetection(panel, card, step, stepIdx) {
@@ -3530,11 +3535,9 @@
     setTimeout(() => {
       const freshElements = extractPageElements().slice(0, 30);
       const mode = panel.querySelector(".uc-mode");
-      if (mode) mode.textContent = "Analyzing new page…";
+      if (mode) mode.textContent = "Guiding…";
 
-      // Show a proactive notice in chat
-      appendMessage(panel, "assistant", `🔄 I see you ${actionDescription}. Let me check what to do next…`);
-
+      // Show typing indicator
       const messages = panel.querySelector(".uc-messages");
       const typing = document.createElement("div");
       typing.className = "uc-typing";
@@ -3549,7 +3552,7 @@
         payload: {
           messages: [
             ...chatMessages,
-            { role: "user", content: `I just ${actionDescription}. I'm now on ${window.location.href} ("${document.title}"). Continue guiding me toward: "${reactiveGoal}". What should I do next on this page?` },
+            { role: "user", content: `I just ${actionDescription}. I'm now on ${window.location.href} ("${document.title}"). Continue guiding me toward: "${reactiveGoal}". Give me ONLY the single next action to take on this page. Be brief — just tell me what to click or do next.` },
           ],
           pageContext: {
             url: window.location.href,
@@ -3563,29 +3566,28 @@
         pendingReanalysis = false;
 
         if (chrome.runtime.lastError || response?.error) {
-          appendMessage(panel, "assistant", "I couldn't analyze the new page. Let me know what you see and I'll help!");
+          appendMessage(panel, "assistant", "Let me know what you see and I'll help!");
           return;
         }
 
         const reply = response?.response || response?.message || "";
-        if (reply) {
-          chatMessages.push({ role: "assistant", content: reply });
-          appendMessage(panel, "assistant", reply);
-        }
 
-        // If AI returned new steps, start executing them
+        // If AI returned new steps, start executing them silently (highlight-first)
         const newSteps = response?.steps || response?.plan?.steps;
         if (newSteps?.length > 0) {
           steps = newSteps;
           currentStepIndex = 0;
+          // Don't show the full reply — just start highlighting
           startStepExecution(panel, 0);
-        } else {
+        } else if (reply) {
+          chatMessages.push({ role: "assistant", content: reply });
+          appendMessage(panel, "assistant", reply);
           // Check for highlightable elements in the reply
           const highlights = detectHighlightableElements(reply, reactiveGoal);
           if (highlights.length > 0) addShowOnPageButton(panel, highlights);
         }
       });
-    }, 1000); // 1s delay for page to render (Sense phase)
+    }, 1000); // 1s delay for page to render
   }
 
   function onReactivePageUpdate(panel, actionDescription) {
@@ -3598,7 +3600,7 @@
       const mode = panel.querySelector(".uc-mode");
       if (mode) mode.textContent = "Watching…";
 
-      appendMessage(panel, "assistant", `👀 I noticed you ${actionDescription}. Checking if the page updated…`);
+      // Silently check — no verbose message
 
       const messages = panel.querySelector(".uc-messages");
       const typing = document.createElement("div");
@@ -4345,11 +4347,16 @@
           element.focus && element.focus();
         }
 
+        // If this is a guided step, auto-advance to next step
+        if (options.onClickAdvance && options.panel && typeof options.stepIdx === "number") {
+          advanceStep(options.panel, options.stepIdx);
+        }
+
         // Notify the web app that this step was completed
         try {
           chrome.runtime.sendMessage({
             type: "HIGHLIGHT_STEP_CLICKED",
-            stepIndex: i,
+            stepIndex: options.onClickAdvance ? options.stepIdx : i,
             label: label,
             url: window.location.href,
           }).catch(() => {});
