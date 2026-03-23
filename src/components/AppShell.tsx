@@ -186,7 +186,8 @@ function NavGroup({ title, items, pathname, defaultOpen = false, accent, isBrows
   );
 }
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+function AppShellInner({ children }: { children: React.ReactNode }) {
+  const { chatState, closeChat } = useGlobalChat();
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
