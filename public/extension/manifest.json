@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glass Layer by Glass AI",
-  "version": "9.29",
+  "version": "9.30",
   "description": "Browser-Native Agents with Earned-Trust Governance. Your intelligent Glass Layer for every web app.",
   "permissions": ["activeTab", "storage", "scripting", "contextMenus", "alarms"],
   "action": {
