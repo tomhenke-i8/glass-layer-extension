@@ -719,30 +719,36 @@
       }
       .uc-minimized-bar .uc-bar-btn:hover { background: rgba(255,255,255,0.12); color: #e5e7eb; }
 
-      /* ===== Visual Guidance Elements ===== */
+      /* ===== Glass Beam Highlight System ===== */
 
-      /* Highlight rectangle */
+      /* Iridescent highlight ring */
       .uc-highlight {
         position: fixed;
-        border: 3px solid ${ACCENT};
-        border-radius: 8px;
+        border: 2px solid transparent;
+        border-radius: 10px;
         pointer-events: none;
         z-index: 2147483645;
-        animation: uc-highlight-pulse 2s ease-in-out infinite;
+        background: linear-gradient(rgba(12,14,20,0), rgba(12,14,20,0)) padding-box,
+                    linear-gradient(135deg, ${ACCENT}, #818cf8, #c084fc, #f0abfc, ${ACCENT}) border-box;
+        background-size: 100% 100%, 300% 300%;
+        animation: uc-glass-beam 3s ease-in-out infinite, uc-beam-shimmer 3s ease infinite;
         box-shadow:
-          0 0 0 4px rgba(${ACCENT_RGB}, 0.15),
-          0 0 24px rgba(${ACCENT_RGB}, 0.3),
-          inset 0 0 12px rgba(${ACCENT_RGB}, 0.05);
+          0 0 0 4px rgba(${ACCENT_RGB}, 0.08),
+          0 0 30px rgba(${ACCENT_RGB}, 0.2),
+          0 0 60px rgba(129, 140, 248, 0.1);
       }
-      @keyframes uc-highlight-pulse {
+      @keyframes uc-glass-beam {
         0%, 100% {
-          box-shadow: 0 0 0 4px rgba(${ACCENT_RGB}, 0.15), 0 0 24px rgba(${ACCENT_RGB}, 0.3), inset 0 0 12px rgba(${ACCENT_RGB}, 0.05);
-          transform: scale(1);
+          box-shadow: 0 0 0 4px rgba(${ACCENT_RGB}, 0.08), 0 0 30px rgba(${ACCENT_RGB}, 0.2), 0 0 60px rgba(129, 140, 248, 0.1);
         }
         50% {
-          box-shadow: 0 0 0 6px rgba(${ACCENT_RGB}, 0.25), 0 0 40px rgba(${ACCENT_RGB}, 0.45), inset 0 0 16px rgba(${ACCENT_RGB}, 0.08);
-          transform: scale(1.01);
+          box-shadow: 0 0 0 6px rgba(${ACCENT_RGB}, 0.15), 0 0 40px rgba(${ACCENT_RGB}, 0.3), 0 0 80px rgba(192, 132, 252, 0.15);
         }
+      }
+      @keyframes uc-beam-shimmer {
+        0% { background-position: 0% 0%, 0% 50%; }
+        50% { background-position: 0% 0%, 100% 50%; }
+        100% { background-position: 0% 0%, 0% 50%; }
       }
 
       /* Spotlight dimming overlay */
@@ -754,80 +760,68 @@
         height: 100vh;
         pointer-events: none;
         z-index: 2147483644;
-        animation: uc-dim-in 0.4s ease-out;
+        animation: uc-dim-in 0.5s ease-out;
       }
       @keyframes uc-dim-in {
         from { opacity: 0; }
         to { opacity: 1; }
       }
 
-      /* Guidance tooltip */
+      /* Guidance tooltip — compact speech bubble */
       .uc-guide-tooltip {
         position: fixed;
-        background: rgba(15, 18, 25, 0.92);
-        backdrop-filter: blur(16px) saturate(1.3);
-        -webkit-backdrop-filter: blur(16px) saturate(1.3);
-        border: 1px solid rgba(${ACCENT_RGB}, 0.25);
-        border-radius: 14px;
-        padding: 14px 18px;
-        max-width: 340px;
+        background: rgba(12, 14, 20, 0.94);
+        backdrop-filter: blur(20px) saturate(1.4);
+        -webkit-backdrop-filter: blur(20px) saturate(1.4);
+        border: 1px solid rgba(129, 140, 248, 0.2);
+        border-radius: 16px;
+        padding: 12px 16px;
+        max-width: 280px;
         color: #e5e7eb;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         font-size: 13px;
         line-height: 1.5;
         pointer-events: none;
         z-index: 2147483647;
-        box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.04);
-        animation: uc-tooltip-in 0.25s ease-out;
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.5), 0 0 20px rgba(129, 140, 248, 0.08);
+        animation: uc-tooltip-in 0.3s ease-out;
       }
       @keyframes uc-tooltip-in {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
+        from { opacity: 0; transform: translateY(6px) scale(0.97); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
       }
 
       .uc-guide-tooltip::before {
         content: '';
         position: absolute;
-        width: 12px;
-        height: 12px;
-        background: rgba(15, 18, 25, 0.92);
-        border-left: 1px solid rgba(${ACCENT_RGB}, 0.25);
-        border-top: 1px solid rgba(${ACCENT_RGB}, 0.25);
+        width: 10px;
+        height: 10px;
+        background: rgba(12, 14, 20, 0.94);
+        border-left: 1px solid rgba(129, 140, 248, 0.2);
+        border-top: 1px solid rgba(129, 140, 248, 0.2);
         transform: rotate(45deg);
       }
       .uc-guide-tooltip.uc-tooltip-below::before {
-        top: -7px;
+        top: -6px;
         left: 24px;
       }
       .uc-guide-tooltip.uc-tooltip-above::before {
-        bottom: -7px;
+        bottom: -6px;
         left: 24px;
         transform: rotate(225deg);
       }
 
       .uc-step-label {
-        font-size: 11px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.06em;
-        color: ${ACCENT};
-        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #f3f4f6;
         display: flex;
         align-items: center;
         gap: 6px;
       }
 
       .uc-step-dot {
-        width: 20px;
-        height: 20px;
-        border-radius: 50%;
-        background: ${ACCENT};
-        color: #fff;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 11px;
-        font-weight: 800;
+        font-size: 14px;
       }
 
       .uc-coach-tip {
@@ -843,7 +837,7 @@
       .uc-tooltip-actions {
         display: flex;
         gap: 8px;
-        margin-top: 12px;
+        margin-top: 10px;
       }
       .uc-tooltip-btn {
         padding: 6px 14px;
@@ -856,10 +850,10 @@
         pointer-events: auto;
       }
       .uc-tooltip-btn-next {
-        background: ${ACCENT};
+        background: linear-gradient(135deg, ${ACCENT}, #818cf8);
         color: #fff;
       }
-      .uc-tooltip-btn-next:hover { filter: brightness(1.15); }
+      .uc-tooltip-btn-next:hover { filter: brightness(1.15); transform: translateY(-1px); }
       .uc-tooltip-btn-skip {
         background: rgba(255, 255, 255, 0.08);
         color: #9ca3af;
@@ -880,20 +874,20 @@
       }
       .uc-arrow-path {
         fill: none;
-        stroke: ${ACCENT};
-        stroke-width: 3;
+        stroke: url(#glass-beam-gradient);
+        stroke-width: 2.5;
         stroke-linecap: round;
         stroke-dasharray: var(--path-length);
         stroke-dashoffset: var(--path-length);
         animation: uc-draw-arrow 0.6s ease-out forwards;
-        filter: drop-shadow(0 0 6px rgba(${ACCENT_RGB}, 0.4));
+        filter: drop-shadow(0 0 6px rgba(129, 140, 248, 0.4));
       }
       @keyframes uc-draw-arrow {
         to { stroke-dashoffset: 0; }
       }
       .uc-arrow-head {
-        fill: ${ACCENT};
-        filter: drop-shadow(0 0 4px rgba(${ACCENT_RGB}, 0.5));
+        fill: #818cf8;
+        filter: drop-shadow(0 0 4px rgba(129, 140, 248, 0.5));
         animation: uc-arrow-head-in 0.3s ease-out 0.5s both;
       }
       @keyframes uc-arrow-head-in {
@@ -901,18 +895,18 @@
         to { opacity: 1; transform: scale(1); }
       }
 
-      /* Ripple dot */
+      /* Particle shimmer (replaces ripple dot) */
       .uc-ripple-dot {
         position: fixed;
         pointer-events: none;
         z-index: 2147483645;
       }
       .uc-ripple-center {
-        width: 14px;
-        height: 14px;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
-        background: ${ACCENT};
-        box-shadow: 0 0 12px rgba(${ACCENT_RGB}, 0.5);
+        background: linear-gradient(135deg, ${ACCENT}, #c084fc);
+        box-shadow: 0 0 16px rgba(129, 140, 248, 0.6), 0 0 32px rgba(192, 132, 252, 0.3);
         position: absolute;
         top: 50%;
         left: 50%;
@@ -923,17 +917,76 @@
         top: 50%;
         left: 50%;
         transform: translate(-50%, -50%);
-        width: 14px;
-        height: 14px;
+        width: 10px;
+        height: 10px;
         border-radius: 50%;
-        border: 2px solid rgba(${ACCENT_RGB}, 0.5);
-        animation: uc-ripple 1.5s ease-out infinite;
+        border: 1.5px solid rgba(129, 140, 248, 0.4);
+        animation: uc-ripple 2s ease-out infinite;
       }
-      .uc-ripple-ring:nth-child(2) { animation-delay: 0.5s; }
-      .uc-ripple-ring:nth-child(3) { animation-delay: 1s; }
+      .uc-ripple-ring:nth-child(2) { animation-delay: 0.6s; }
+      .uc-ripple-ring:nth-child(3) { animation-delay: 1.2s; }
       @keyframes uc-ripple {
-        0% { width: 14px; height: 14px; opacity: 1; }
-        100% { width: 50px; height: 50px; opacity: 0; }
+        0% { width: 10px; height: 10px; opacity: 0.8; }
+        100% { width: 60px; height: 60px; opacity: 0; }
+      }
+
+      /* Scroll indicator (off-screen element) */
+      .uc-scroll-indicator {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        padding: 8px 16px;
+        border-radius: 20px;
+        background: rgba(12, 14, 20, 0.92);
+        backdrop-filter: blur(16px);
+        border: 1px solid rgba(129, 140, 248, 0.25);
+        color: #e5e7eb;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        font-size: 12px;
+        font-weight: 600;
+        z-index: 2147483646;
+        pointer-events: auto;
+        cursor: pointer;
+        animation: uc-bounce-gentle 1.5s ease-in-out infinite;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      }
+      .uc-scroll-indicator:hover { background: rgba(20, 22, 30, 0.95); }
+      @keyframes uc-bounce-gentle {
+        0%, 100% { transform: translateX(-50%) translateY(0); }
+        50% { transform: translateX(-50%) translateY(-4px); }
+      }
+
+      /* Voice input button */
+      .uc-voice-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        border: none;
+        background: rgba(255, 255, 255, 0.06);
+        color: #9ca3af;
+        font-size: 16px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s;
+        flex-shrink: 0;
+        pointer-events: auto;
+      }
+      .uc-voice-btn:hover { background: rgba(255, 255, 255, 0.12); color: #e5e7eb; }
+      .uc-voice-btn.uc-voice-active {
+        background: rgba(239, 68, 68, 0.2);
+        color: #fca5a5;
+        animation: uc-voice-pulse 1.5s ease-in-out infinite;
+      }
+      @keyframes uc-voice-pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.3); }
+        50% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+      }
+
+      /* Rotating placeholder animation */
+      .uc-input.uc-placeholder-rotate::placeholder {
+        transition: opacity 0.3s ease;
       }
 
       /* Completion toast */
