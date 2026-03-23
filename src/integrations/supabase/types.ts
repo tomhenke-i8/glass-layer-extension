@@ -573,6 +573,45 @@ export type Database = {
           },
         ]
       }
+      bridge_exports: {
+        Row: {
+          created_at: string
+          export_type: string
+          id: string
+          payload: Json
+          processed_at: string | null
+          source_id: string | null
+          source_project: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          export_type?: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          source_id?: string | null
+          source_project?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          export_type?: string
+          id?: string
+          payload?: Json
+          processed_at?: string | null
+          source_id?: string | null
+          source_project?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       browser_task_profiles: {
         Row: {
           content_patterns: string[] | null
@@ -1080,6 +1119,56 @@ export type Database = {
             columns: ["deal_id"]
             isOneToOne: false
             referencedRelation: "deals"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      contact_emails: {
+        Row: {
+          contact_id: string
+          created_at: string
+          email_address: string
+          id: string
+          is_primary: boolean
+          label: string
+          last_seen_at: string | null
+          source: string
+          updated_at: string
+          user_id: string
+          verified_at: string | null
+        }
+        Insert: {
+          contact_id: string
+          created_at?: string
+          email_address: string
+          id?: string
+          is_primary?: boolean
+          label?: string
+          last_seen_at?: string | null
+          source?: string
+          updated_at?: string
+          user_id: string
+          verified_at?: string | null
+        }
+        Update: {
+          contact_id?: string
+          created_at?: string
+          email_address?: string
+          id?: string
+          is_primary?: boolean
+          label?: string
+          last_seen_at?: string | null
+          source?: string
+          updated_at?: string
+          user_id?: string
+          verified_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "contact_emails_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
             referencedColumns: ["id"]
           },
         ]
