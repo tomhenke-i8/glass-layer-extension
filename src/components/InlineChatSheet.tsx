@@ -679,7 +679,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
               <div className="flex flex-col h-full">
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                   {messages.length === 0 && (
-                    <div className="flex flex-col items-center justify-center h-full text-center py-12 gap-3">
+                    <div className="flex flex-col items-center justify-center h-full text-center py-8 gap-4">
                       <div className="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
                         <Sparkles className="w-6 h-6 text-primary" />
                       </div>
@@ -688,6 +688,61 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                         <p className="text-xs text-muted-foreground mt-1 max-w-[280px]">
                           Ask me anything about this page or what you're trying to do. 🚀
                         </p>
+                      </div>
+                      {/* Suggested prompts */}
+                      <div className="w-full max-w-[320px] space-y-1.5 mt-2">
+                        <p className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-semibold">Try asking</p>
+                        {[
+                          "Walk me through filing a trademark on USPTO",
+                          "Show me how to update my 401k contributions",
+                          "Guide me through setting up a new campaign",
+                        ].map((prompt) => (
+                          <button
+                            key={prompt}
+                            onClick={() => {
+                              setQuery(prompt);
+                              // Auto-send after a tick
+                              setTimeout(() => {
+                                const userMessage: ChatMessage = {
+                                  id: crypto.randomUUID(),
+                                  role: "user",
+                                  content: prompt,
+                                  timestamp: new Date(),
+                                };
+                                setMessages((prev) => [...prev, userMessage]);
+                                setIsLoading(true);
+                                callAIChat([userMessage]).then((result) => {
+                                  const assistantMsg: ChatMessage = {
+                                    id: crypto.randomUUID(),
+                                    role: "assistant",
+                                    content: result.content,
+                                    timestamp: new Date(),
+                                    highlights: result.highlights,
+                                    guidanceOffer: result.guidanceOffer || undefined,
+                                  };
+                                  setMessages((prev) => [...prev, assistantMsg]);
+                                  if (result.highlights && result.highlights.length > 0) {
+                                    setTimeout(() => {
+                                      const found = findPageElements(result.highlights!);
+                                      setHighlightTargets(found);
+                                    }, 300);
+                                  }
+                                }).catch(() => {
+                                  setMessages((prev) => [...prev, {
+                                    id: crypto.randomUUID(),
+                                    role: "assistant",
+                                    content: `I can help with that! Could you tell me more?`,
+                                    timestamp: new Date(),
+                                  }]);
+                                }).finally(() => setIsLoading(false));
+                                setQuery("");
+                              }, 50);
+                            }}
+                            className="w-full text-left px-3 py-2 rounded-lg border border-border/50 bg-secondary/30 hover:bg-secondary/60 text-xs text-foreground/80 hover:text-foreground transition-colors"
+                          >
+                            {prompt}
+                          </button>
+                        ))}
                       </div>
                     </div>
                   )}
