@@ -506,6 +506,42 @@ export default function DemoPage() {
         />
       </div>
 
+      {/* Walkthrough Video Hero */}
+      <div className="container py-8 md:py-12">
+        <div className="max-w-4xl mx-auto text-center space-y-6">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="space-y-3"
+          >
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-primary/20 text-primary">
+              <Play className="w-3.5 h-3.5" />
+              See it in action
+            </span>
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground">
+              Watch the Glass Layer Guide You
+            </h2>
+            <p className="text-muted-foreground max-w-xl mx-auto">
+              See how Glass AI walks you through a real USPTO trademark registration — step by step, with Smart Fill and contextual guidance.
+            </p>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.6, delay: 0.2 }}
+            className="rounded-2xl overflow-hidden border border-border shadow-2xl"
+          >
+            <video
+              src={walkthroughVideo}
+              controls
+              className="w-full aspect-video bg-black"
+              poster=""
+            />
+          </motion.div>
+        </div>
+      </div>
+
       {/* Content */}
       <div className="container py-8 md:py-16">
         <AnimatePresence mode="wait">
