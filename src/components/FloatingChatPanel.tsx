@@ -51,6 +51,13 @@ interface Step {
   status: "pending" | "active" | "done";
   selector?: string;
   targetText?: string;
+  route?: string;
+}
+
+// Track guidance context for external vs in-app
+interface GuidanceContext {
+  target_type: "in_app" | "external";
+  external_domain?: string | null;
 }
 
 interface FloatingChatPanelProps {
@@ -215,6 +222,28 @@ export default function FloatingChatPanel({
   const [steps, setSteps] = useState<Step[]>([]);
   const [activeTab, setActiveTab] = useState<"chat" | "guidance">("chat");
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
+  const [guidanceContext, setGuidanceContext] = useState<GuidanceContext | null>(null);
+
+  // Mark the current active step as done and advance to next
+  const advanceStep = useCallback(() => {
+    setSteps(prev => {
+      const activeIdx = prev.findIndex(s => s.status === "active");
+      if (activeIdx === -1) return prev;
+      const updated = [...prev];
+      updated[activeIdx] = { ...updated[activeIdx], status: "done" };
+      if (activeIdx + 1 < updated.length) {
+        updated[activeIdx + 1] = { ...updated[activeIdx + 1], status: "active" };
+        // Auto-navigate for in-app steps
+        const nextStep = updated[activeIdx + 1];
+        if (nextStep.route && guidanceContext?.target_type === "in_app") {
+          navigate(nextStep.route);
+        }
+      } else {
+        toast.success("Walkthrough complete! 🎉");
+      }
+      return updated;
+    });
+  }, [guidanceContext, navigate]);
 
   // Panel position & size state
   const [position, setPosition] = useState({ x: 80, y: 80 });
@@ -769,9 +798,11 @@ export default function FloatingChatPanel({
                                             instruction: s.instruction,
                                             selector: undefined,
                                             targetText: s.target_text,
+                                            route: s.route,
                                             status: i === 0 ? "active" as const : "pending" as const,
                                           }));
                                           setSteps(activeSteps);
+                                          setGuidanceContext({ target_type: "in_app" });
                                           setActiveTab("guidance");
                                           if (msg.guidanceOffer!.steps[0]?.route) {
                                             navigate(msg.guidanceOffer!.steps[0].route!);
@@ -784,15 +815,30 @@ export default function FloatingChatPanel({
                                         Start visual walkthrough
                                       </button>
                                     ) : (
-                                      <div className="flex gap-2">
-                                        <button
-                                          onClick={() => navigate("/download")}
-                                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
-                                        >
-                                          <Chrome className="w-3 h-3" />
-                                          Get Extension to follow along
-                                        </button>
-                                      </div>
+                                      <button
+                                        onClick={() => {
+                                          // Open external site in new tab
+                                          const domain = msg.guidanceOffer!.external_domain || "";
+                                          const url = domain.startsWith("http") ? domain : `https://${domain}`;
+                                          window.open(url, "_blank");
+                                          // Set up guidance steps to track progress
+                                          const activeSteps: Step[] = msg.guidanceOffer!.steps.map((s, i) => ({
+                                            instruction: s.instruction,
+                                            selector: undefined,
+                                            targetText: s.target_text,
+                                            route: s.route,
+                                            status: i === 0 ? "active" as const : "pending" as const,
+                                          }));
+                                          setSteps(activeSteps);
+                                          setGuidanceContext({ target_type: "external", external_domain: domain });
+                                          setActiveTab("guidance");
+                                          toast.success(`Opened ${domain} — follow the steps here!`);
+                                        }}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
+                                      >
+                                        <Compass className="w-3 h-3" />
+                                        Open {msg.guidanceOffer.external_domain} & guide me
+                                      </button>
                                     )}
                                   </div>
                                 </div>
@@ -827,6 +873,14 @@ export default function FloatingChatPanel({
                     </div>
                   ) : (
                     <>
+                      {/* Context header */}
+                      {guidanceContext?.external_domain && (
+                        <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-accent/10 border border-accent/20 text-[11px] text-muted-foreground">
+                          <Compass className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                          <span>Guiding you on <strong className="text-foreground">{guidanceContext.external_domain}</strong></span>
+                        </div>
+                      )}
+
                       {/* Progress */}
                       <div>
                         <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
@@ -841,15 +895,16 @@ export default function FloatingChatPanel({
                         </div>
                       </div>
 
-                      {/* Steps */}
+                      {/* Steps — active step is clickable */}
                       <div className="space-y-2">
                         {steps.map((step, i) => (
                           <div
                             key={i}
+                            onClick={() => step.status === "active" && advanceStep()}
                             className={cn(
                               "flex items-center gap-3 p-3 rounded-lg transition-all",
                               step.status === "active"
-                                ? "bg-primary/10 border border-primary/30"
+                                ? "bg-primary/10 border border-primary/30 cursor-pointer hover:bg-primary/20"
                                 : step.status === "done"
                                 ? "bg-primary/5"
                                 : "bg-secondary/30"
@@ -866,7 +921,7 @@ export default function FloatingChatPanel({
                             </div>
                             <span
                               className={cn(
-                                "text-sm",
+                                "text-sm flex-1",
                                 step.status === "active"
                                   ? "text-foreground font-medium"
                                   : step.status === "done"
@@ -877,7 +932,9 @@ export default function FloatingChatPanel({
                               {step.instruction}
                             </span>
                             {step.status === "active" && (
-                              <ArrowRight className="w-3.5 h-3.5 text-primary ml-auto" />
+                              <span className="text-[10px] text-primary font-medium whitespace-nowrap">
+                                ✓ Done
+                              </span>
                             )}
                           </div>
                         ))}
