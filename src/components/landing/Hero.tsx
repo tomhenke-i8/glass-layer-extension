@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Play, Sparkles, Bot, Shield, Zap, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import demoVideo from "@/assets/demo-video.mp4";
+import demoVideo from "@/assets/glass-walkthrough.mp4";
 
 /** Agent-focused product mockup */
 function HeroMockup() {
