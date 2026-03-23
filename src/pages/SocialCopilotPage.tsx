@@ -398,24 +398,42 @@ export default function SocialCopilotPage() {
               />
 
               <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Post URL <span className="text-muted-foreground/60 normal-case">(optional)</span></label>
-                <Input
-                  placeholder="https://x.com/username/status/... or any social post URL"
-                  value={strategicPostUrl}
-                  onChange={e => setStrategicPostUrl(e.target.value)}
-                  className="text-sm"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Post Content</label>
+                <label className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Post URL or Content</label>
                 <Textarea
-                  placeholder="Paste the post text here… e.g. a tweet, LinkedIn post, or any social content you want to respond to."
-                  value={strategicPostText}
-                  onChange={e => setStrategicPostText(e.target.value)}
+                  placeholder="Paste a post URL (e.g. https://x.com/…/status/123) or the post text directly. You can include both — a URL on the first line followed by the content."
+                  value={(() => {
+                    const parts: string[] = [];
+                    if (strategicPostUrl) parts.push(strategicPostUrl);
+                    if (strategicPostText) parts.push(strategicPostText);
+                    return parts.join("\n");
+                  })()}
+                  onChange={e => {
+                    const val = e.target.value;
+                    const lines = val.split("\n");
+                    const urlPattern = /^https?:\/\/\S+$/;
+                    if (lines[0] && urlPattern.test(lines[0].trim())) {
+                      setStrategicPostUrl(lines[0].trim());
+                      setStrategicPostText(lines.slice(1).join("\n"));
+                      // Auto-detect platform from URL
+                      const url = lines[0].trim();
+                      if (url.includes("x.com") || url.includes("twitter.com")) setStrategicPlatforms(["x"]);
+                      else if (url.includes("linkedin.com")) setStrategicPlatforms(["linkedin"]);
+                      else if (url.includes("reddit.com")) setStrategicPlatforms(["reddit"]);
+                      else if (url.includes("youtube.com")) setStrategicPlatforms(["youtube"]);
+                    } else {
+                      setStrategicPostUrl("");
+                      setStrategicPostText(val);
+                    }
+                  }}
                   rows={4}
                   className="text-sm resize-none"
                 />
+                {strategicPostUrl && (
+                  <div className="flex items-center gap-1.5 text-[10px] text-primary/70">
+                    <ExternalLink className="h-3 w-3" />
+                    <span>URL detected: {strategicPostUrl}</span>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-1.5">
