@@ -9,7 +9,7 @@ import { saveAs } from "file-saver";
 
 const EXTENSION_VERSION = "9.16";
 const DESKTOP_VERSION = "0.1.0";
-const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/glass-layer-by-glass-ai/YOUR_EXTENSION_ID";
+const CHROME_STORE_URL = "";
 
 const GITHUB_REPO = "tomhenke-i8/glassai";
 const GITHUB_RELEASES_BASE = `https://github.com/${GITHUB_REPO}/releases`;
@@ -184,16 +184,20 @@ const DownloadExtension = () => {
           >
             <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Chrome Extension</h2>
 
-            {/* Primary: Chrome Web Store */}
-            <Button size="lg" className="w-full gap-2 py-6 text-base mb-3" asChild>
-              <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-                <Chrome className="w-5 h-5" />
-                Add to Chrome — Free
-              </a>
-            </Button>
-            <p className="text-[11px] text-muted-foreground text-center mb-6">
-              One-click install · Works with Chrome, Edge, Brave & Arc
-            </p>
+            {/* Primary: Chrome Web Store (only when URL is configured) */}
+            {CHROME_STORE_URL && (
+              <>
+                <Button size="lg" className="w-full gap-2 py-6 text-base mb-3" asChild>
+                  <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
+                    <Chrome className="w-5 h-5" />
+                    Add to Chrome — Free
+                  </a>
+                </Button>
+                <p className="text-[11px] text-muted-foreground text-center mb-6">
+                  One-click install · Works with Chrome, Edge, Brave & Arc
+                </p>
+              </>
+            )}
 
             {/* Secondary: Beta / Dev build */}
             <details className="group rounded-xl border border-border bg-card">
