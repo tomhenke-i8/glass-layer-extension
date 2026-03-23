@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Glass Layer by Glass AI",
-  "version": "9.24",
+  "version": "9.25",
   "description": "Browser-Native Agents with Earned-Trust Governance. Your intelligent Glass Layer for every web app.",
   "permissions": ["activeTab", "storage", "scripting", "contextMenus", "alarms"],
   "action": {
@@ -15,6 +15,14 @@
   "background": {
     "service_worker": "background.js"
   },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["content.js"],
+      "run_at": "document_idle",
+      "exclude_matches": ["*://extensions/*", "*://chrome.google.com/*"]
+    }
+  ],
   "externally_connectable": {
     "matches": ["*://glassai.dev/*", "*://*.glassai.dev/*"]
   },
