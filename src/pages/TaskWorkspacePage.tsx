@@ -629,6 +629,7 @@ Before generating steps, create a PLAN PREVIEW that shows the user your approach
 
 IMPORTANT: Return ONLY valid JSON, nothing else.`;
 
+      console.log("[TaskWorkspace] Invoking chat for plan preview...");
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
           messages: [{ role: "user", content: planPrompt }],
@@ -636,7 +637,10 @@ IMPORTANT: Return ONLY valid JSON, nothing else.`;
         },
       });
 
-      if (!error) {
+      if (error) {
+        console.error("[TaskWorkspace] Plan preview error:", error);
+      } else {
+        console.log("[TaskWorkspace] Plan preview response:", data);
         const reply = data?.content || data?.reply || data?.message || "";
         const jsonMatch = reply.match(/\{[\s\S]*\}/);
         if (jsonMatch) {
@@ -656,10 +660,16 @@ IMPORTANT: Return ONLY valid JSON, nothing else.`;
             setShowPlanPreview(true);
             setGeneratingSteps(false);
             return; // Don't proceed to workspace yet
-          } catch { /* fall through */ }
+          } catch (parseErr) {
+            console.error("[TaskWorkspace] JSON parse error:", parseErr, "Raw reply:", reply);
+          }
+        } else {
+          console.warn("[TaskWorkspace] No JSON found in reply:", reply);
         }
       }
-    } catch { /* fall through */ }
+    } catch (err) {
+      console.error("[TaskWorkspace] Plan generation exception:", err);
+    }
 
     // Fallback: skip plan preview and go straight to workspace
     await generateStepsAndProceed(briefText);

@@ -630,8 +630,17 @@ const PROFESSIONAL_TASKS: UnifiedTask[] = [
       { action_type: "web_screenshot", description: "Capture and annotate", consent_required: false, params: {} },
       { action_type: "api_call", description: "Save review", consent_required: true, params: {} },
     ] } },
+  { id: "markdown-to-pdf", icon: "FileText", label: "Markdown to PDF Converter", prompt: "Convert a markdown file into a nicely formatted PDF document.", category: "Productivity", personas: "both", badge: "new",
+    description: "Upload a markdown file and get a beautifully formatted PDF with professional typography, headers, code blocks, and tables.",
+    capabilities: ["Markdown parsing", "Professional PDF formatting", "Code block styling", "Table rendering", "Custom typography"],
+    agentSteps: { estimatedSteps: 5, riskLevel: "low", steps: [
+      { action_type: "file_operation", description: "Upload and read the markdown file", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Parse markdown structure (headings, lists, code blocks, tables)", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Apply professional formatting and typography", consent_required: false, params: {} },
+      { action_type: "api_call", description: "Generate the formatted PDF document", consent_required: false, params: {} },
+      { action_type: "file_operation", description: "Download the completed PDF", consent_required: true, params: {} },
+    ] } },
 
-  // ── Finance ──
   { id: "bill-pay", icon: "ShoppingCart", label: "Bill Payment Assistant", prompt: "Navigate to provider websites and pay bills.", category: "Finance", personas: "professional",
     description: "Navigate to provider websites and process pending bill payments safely.",
     capabilities: ["Billing portal navigation", "Balance capture", "Payment processing", "Confirmation screenshots"],
