@@ -798,9 +798,11 @@ export default function FloatingChatPanel({
                                             instruction: s.instruction,
                                             selector: undefined,
                                             targetText: s.target_text,
+                                            route: s.route,
                                             status: i === 0 ? "active" as const : "pending" as const,
                                           }));
                                           setSteps(activeSteps);
+                                          setGuidanceContext({ target_type: "in_app" });
                                           setActiveTab("guidance");
                                           if (msg.guidanceOffer!.steps[0]?.route) {
                                             navigate(msg.guidanceOffer!.steps[0].route!);
@@ -813,15 +815,30 @@ export default function FloatingChatPanel({
                                         Start visual walkthrough
                                       </button>
                                     ) : (
-                                      <div className="flex gap-2">
-                                        <button
-                                          onClick={() => navigate("/download")}
-                                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
-                                        >
-                                          <Chrome className="w-3 h-3" />
-                                          Get Extension to follow along
-                                        </button>
-                                      </div>
+                                      <button
+                                        onClick={() => {
+                                          // Open external site in new tab
+                                          const domain = msg.guidanceOffer!.external_domain || "";
+                                          const url = domain.startsWith("http") ? domain : `https://${domain}`;
+                                          window.open(url, "_blank");
+                                          // Set up guidance steps to track progress
+                                          const activeSteps: Step[] = msg.guidanceOffer!.steps.map((s, i) => ({
+                                            instruction: s.instruction,
+                                            selector: undefined,
+                                            targetText: s.target_text,
+                                            route: s.route,
+                                            status: i === 0 ? "active" as const : "pending" as const,
+                                          }));
+                                          setSteps(activeSteps);
+                                          setGuidanceContext({ target_type: "external", external_domain: domain });
+                                          setActiveTab("guidance");
+                                          toast.success(`Opened ${domain} — follow the steps here!`);
+                                        }}
+                                        className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
+                                      >
+                                        <Compass className="w-3 h-3" />
+                                        Open {msg.guidanceOffer.external_domain} & guide me
+                                      </button>
                                     )}
                                   </div>
                                 </div>
