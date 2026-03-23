@@ -3074,12 +3074,8 @@
 
       if (response?.error) {
         if (response.authRequired || response.error.toLowerCase().includes("not authenticated")) {
-          appendMessage(panel, "assistant", "🔑 Please sign in first.");
-          const now = Date.now();
-          if (now - autoLoginLastOpenedAt > 120000) {
-            autoLoginLastOpenedAt = now;
-            window.open(`${getExtensionAuthUrl(true)}`, "_blank", "noopener,noreferrer");
-          }
+          appendMessage(panel, "assistant", "🔑 Please sign in via the Glass AI extension popup (click the icon in your toolbar).");
+          showGlassToast("🔑 Click the Glass AI extension icon to sign in", "warning");
         } else {
           appendMessage(panel, "assistant", "⚠️ " + response.error);
         }
@@ -3257,12 +3253,8 @@
 
       if (response?.error) {
         if (response.error.toLowerCase().includes("not authenticated") || response.error.toLowerCase().includes("log in") || response.authRequired) {
-          appendMessage(panel, "assistant", "🔑 Your session expired — opening sign-in now.");
-          const now = Date.now();
-          if (now - autoLoginLastOpenedAt > 120000) {
-            autoLoginLastOpenedAt = now;
-            window.open(`${getExtensionAuthUrl(true)}`, "_blank", "noopener,noreferrer");
-          }
+          appendMessage(panel, "assistant", "🔑 Session expired — click the Glass AI extension icon to sign in.");
+          showGlassToast("🔑 Click the Glass AI extension icon to sign in", "warning");
         } else {
           appendMessage(panel, "assistant", "⚠️ " + response.error);
         }
