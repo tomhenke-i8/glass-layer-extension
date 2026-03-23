@@ -122,8 +122,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
   const handleCmd = (e: React.FormEvent) => {
     e.preventDefault();
     if (cmdInput.trim()) {
-      setChatInitialQuery(cmdInput.trim());
-      setChatOpen(true);
+      globalOpenChat(cmdInput.trim(), true);
       setCmdInput("");
     }
   };
