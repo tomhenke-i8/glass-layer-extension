@@ -372,12 +372,6 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
         </motion.div>
       </div>
 
-      <InlineChatSheet
-        isOpen={chatOpen}
-        onClose={() => setChatOpen(false)}
-        initialQuery={chatInitialQuery}
-        taskMode={true}
-      />
     </div>
   );
 }
