@@ -46,10 +46,29 @@ All three surfaces share the same autonomous engine and Lovable Cloud backend.
 
 ## Key Features
 
-### 1. Consumer Task Library (80+ Tasks)
+### 🔦 1. Glass Layer Visual Guidance (FLAGSHIP — First in Market)
+The Chrome Extension's signature capability: **live, interactive spotlight navigation across any website on the internet**.
+
+**How it works:**
+1. User says "navigate me to Azure to set up OAuth" (or any goal on any website)
+2. Glass AI opens the target site and identifies the first element to interact with
+3. A pulsing spotlight overlay highlights the exact button, link, or field to click
+4. User clicks the highlighted element — Glass AI auto-advances to the next step
+5. Process repeats until the goal is complete
+
+**Why this is unique:**
+| Product | What it does | Limitation |
+|---------|-------------|------------|
+| **WalkMe / Pendo / Whatfix** | Onboarding overlays | Only work inside the app owner's own product — requires setup by the developer |
+| **OpenAI Operator / Google Mariner** | AI browser agents | Take control away from the user — the AI clicks for you |
+| **Glass AI Glass Layer** | Visual spotlight guidance | Works on **any website**, keeps the **user in control**, auto-advances on click |
+
+No other published product gives end users interactive visual guidance across the open internet while keeping them in the driver's seat. Protected under Claims 53-76 of the CIP patent filing.
+
+### 2. Consumer Task Library (80+ Tasks)
 Ten categories: Home & Family, Finance, Health, Travel, Education, Career, Legal, Creative, Social, and Instant Apps. Each task follows an Explain → Activate two-step flow with contextual "power-up" badges showing available channels (SMS, email, voice, instant app).
 
-### 2. Co-Creation Flow (The "60-Second Magic Trick")
+### 3. Co-Creation Flow (The "60-Second Magic Trick")
 The signature UX pattern:
 1. User picks a task (e.g., "Plan a birthday party")
 2. AI asks 3–5 conversational questions
@@ -58,21 +77,21 @@ The signature UX pattern:
 5. Output is a live, responsive HTML page with a shareable URL
 6. Post-creation: copy link, share via text/email, QR code
 
-### 3. Viral Share Infrastructure
+### 4. Viral Share Infrastructure
 - Every generated output gets a unique slug (`/s/{short-id}`)
 - Auto-generated OG meta tags for social previews
 - "Made with Glass AI" footer on all shared pages
 - One-click "Remix" — recipients create their own version instantly
 - View count tracking for creators
 
-### 4. Three Persona Modes
+### 5. Three Persona Modes
 | Persona | Focus | Dashboard |
 |---------|-------|-----------|
 | **Personal** | Life tasks, family, health, finance | Task library + creations gallery |
 | **Professional** | CRM, campaigns, deals, documents | Pipeline + analytics |
 | **OpenClaw** | Raw engine access, transparency | Full agent console |
 
-### 5. Browser-Level Moat
+### 6. Browser-Level Moat
 Unlike API-limited competitors, Glass AI operates at the browser level — navigating actual UIs on Instagram, TikTok, YouTube, banking sites, and government portals. This enables automation on platforms that explicitly restrict API access.
 
 ### 6. Intelligence Layer
