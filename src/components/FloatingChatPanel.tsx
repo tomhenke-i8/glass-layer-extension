@@ -222,6 +222,28 @@ export default function FloatingChatPanel({
   const [steps, setSteps] = useState<Step[]>([]);
   const [activeTab, setActiveTab] = useState<"chat" | "guidance">("chat");
   const [highlightTargets, setHighlightTargets] = useState<HighlightTarget[]>([]);
+  const [guidanceContext, setGuidanceContext] = useState<GuidanceContext | null>(null);
+
+  // Mark the current active step as done and advance to next
+  const advanceStep = useCallback(() => {
+    setSteps(prev => {
+      const activeIdx = prev.findIndex(s => s.status === "active");
+      if (activeIdx === -1) return prev;
+      const updated = [...prev];
+      updated[activeIdx] = { ...updated[activeIdx], status: "done" };
+      if (activeIdx + 1 < updated.length) {
+        updated[activeIdx + 1] = { ...updated[activeIdx + 1], status: "active" };
+        // Auto-navigate for in-app steps
+        const nextStep = updated[activeIdx + 1];
+        if (nextStep.route && guidanceContext?.target_type === "in_app") {
+          navigate(nextStep.route);
+        }
+      } else {
+        toast.success("Walkthrough complete! 🎉");
+      }
+      return updated;
+    });
+  }, [guidanceContext, navigate]);
 
   // Panel position & size state
   const [position, setPosition] = useState({ x: 80, y: 80 });
