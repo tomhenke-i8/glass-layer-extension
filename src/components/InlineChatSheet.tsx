@@ -74,6 +74,14 @@ interface AttachedPdfAction {
   action: "download_pdf";
 }
 
+interface GuidanceOffer {
+  target_type: "in_app" | "external";
+  external_domain?: string | null;
+  walkthrough_title: string;
+  steps: Array<{ instruction: string; route?: string; target_text?: string }>;
+  prefill_fields?: Array<{ field_name: string; remembered_value: string; step_index?: number }>;
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -83,6 +91,7 @@ interface ChatMessage {
   plan?: TaskPlan;
   documentAction?: DocumentAction;
   attachedPdfAction?: AttachedPdfAction;
+  guidanceOffer?: GuidanceOffer | null;
 }
 
 interface Step {
