@@ -4205,6 +4205,9 @@
           sendResponse({ ok: false, reason: "no_session" });
           return;
         }
+        // Pre-restore goal so onReactiveNavigation can use it immediately
+        reactiveGoal = state.goal;
+        window.__glassai_goal = state.goal;
         // Create panel and restore — this is the key cross-page navigation fix
         createChatPanel({ restoreSession: true });
         // After panel is created, trigger reactive continuation for the new page
