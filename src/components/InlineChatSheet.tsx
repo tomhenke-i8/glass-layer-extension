@@ -941,6 +941,12 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
 
                 {guidancePhase === "active" && steps.length > 0 && (
                   <>
+                    {guidanceContext?.external_domain && (
+                      <div className="flex items-center gap-2 px-3 py-2 rounded-lg bg-accent/10 border border-accent/20 text-[11px] text-muted-foreground">
+                        <Compass className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                        <span>Guiding you on <strong className="text-foreground">{guidanceContext.external_domain}</strong></span>
+                      </div>
+                    )}
                     <div>
                       <div className="flex justify-between text-xs text-muted-foreground mb-1.5">
                         <span>Progress</span>
@@ -952,15 +958,21 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                     </div>
                     <div className="space-y-2">
                       {steps.map((step, i) => (
-                        <div key={i} className={cn(
-                          "flex items-center gap-3 p-3 rounded-lg transition-all",
-                          step.status === "active" ? "bg-primary/10 border border-primary/30" : step.status === "done" ? "bg-primary/5" : "bg-secondary/30"
-                        )}>
+                        <div
+                          key={i}
+                          onClick={() => step.status === "active" && advanceStep()}
+                          className={cn(
+                            "flex items-center gap-3 p-3 rounded-lg transition-all",
+                            step.status === "active" ? "bg-primary/10 border border-primary/30 cursor-pointer hover:bg-primary/20" : step.status === "done" ? "bg-primary/5" : "bg-secondary/30"
+                          )}
+                        >
                           <div className="flex-shrink-0">
                             {step.status === "done" ? <CheckCircle2 className="w-4 h-4 text-primary" /> : step.status === "active" ? <div className="w-4 h-4 rounded-full border-2 border-primary animate-pulse" /> : <div className="w-4 h-4 rounded-full border-2 border-muted-foreground/30" />}
                           </div>
-                          <span className={cn("text-sm", step.status === "active" ? "text-foreground font-medium" : step.status === "done" ? "text-muted-foreground line-through" : "text-muted-foreground")}>{step.instruction}</span>
-                          {step.status === "active" && <ArrowRight className="w-3.5 h-3.5 text-primary ml-auto" />}
+                          <span className={cn("text-sm flex-1", step.status === "active" ? "text-foreground font-medium" : step.status === "done" ? "text-muted-foreground line-through" : "text-muted-foreground")}>{step.instruction}</span>
+                          {step.status === "active" && (
+                            <span className="text-[10px] text-primary font-medium whitespace-nowrap">✓ Done</span>
+                          )}
                         </div>
                       ))}
                     </div>
