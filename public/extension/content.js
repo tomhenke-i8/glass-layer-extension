@@ -3502,6 +3502,9 @@
       watchMeIndicator = null;
     }
 
+    // Clear persisted Watch Me state
+    chrome.storage.local.remove("glassai_watchme");
+
     if (watchMeSteps.length === 0) {
       appendMessage(panel, "assistant", "No steps were captured. Watch Me mode ended.");
       window.__glassai_watchMe = null;
