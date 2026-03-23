@@ -319,10 +319,22 @@ export default function FloatingChatPanel({
   // Call AI chat backend
   const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; guidanceOffer?: GuidanceOffer | null }> => {
     try {
+      // Build guidance state if active
+      const activeStep = steps.find(s => s.status === "active");
+      const guidancePayload = steps.length > 0 ? {
+        goal: steps[0]?.instruction || "",
+        currentStepIndex: steps.findIndex(s => s.status === "active"),
+        totalSteps: steps.length,
+        currentInstruction: activeStep?.instruction || "",
+        targetType: guidanceContext?.target_type || "in_app",
+        externalDomain: guidanceContext?.external_domain || null,
+      } : null;
+
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
           messages: allMessages.map((m) => ({ role: m.role, content: m.content })),
           pageContext: getPageContext(),
+          guidanceState: guidancePayload,
         },
       });
 
@@ -361,7 +373,7 @@ export default function FloatingChatPanel({
       const result = generatePageAwareResponse(lastUserMsg?.content || "");
       return { content: result.content, highlights: result.highlights || [], guidanceOffer: null };
     }
-  }, [getPageContext]);
+  }, [getPageContext, steps, guidanceContext]);
 
   // Handle initial query — auto-send it
   const initialQuerySentRef = useRef("");

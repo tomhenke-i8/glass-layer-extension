@@ -8,12 +8,13 @@ const corsHeaders = {
 };
 
 function buildCors(origin: string | null) {
-  // Only allow *.glassai.dev origins
   const allowed =
     origin &&
     (origin.endsWith(".glassai.dev") ||
       origin === "https://glassai.dev" ||
-      origin.includes("localhost"));
+      origin.includes("localhost") ||
+      origin.includes("lovableproject.com") ||
+      origin.includes("lovable.app"));
   return {
     ...corsHeaders,
     "Access-Control-Allow-Origin": allowed ? origin : "https://glassai.dev",
