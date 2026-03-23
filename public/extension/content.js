@@ -3131,6 +3131,7 @@
     // Clean up current detection
     if (executionObserver) { executionObserver.disconnect(); executionObserver = null; }
     if (executionTimeout) { clearTimeout(executionTimeout); executionTimeout = null; }
+    clearHighlightOverlays();
 
     currentStepIndex = fromIdx + 1;
     saveSessionState(); // P1: persist step progress
@@ -3139,7 +3140,31 @@
     setTimeout(() => {
       if (!executionActive) return;
       showStepCard(panel, currentStepIndex);
-    }, 300);
+    }, 500);
+  }
+
+  // Watch for a target element to appear in the DOM (e.g. after page transition)
+  function watchForTargetAppearance(panel, step, stepIdx) {
+    const targetText = (step.targetText || step.description || "").toLowerCase();
+    const targetSelector = step.targetSelector || step.selector || "";
+    let attempts = 0;
+    const maxAttempts = 20; // 10 seconds
+    const checker = setInterval(() => {
+      attempts++;
+      const el = findStepTarget(targetText, targetSelector);
+      if (el) {
+        clearInterval(checker);
+        const desc = step.description || step.instruction || `Step ${stepIdx + 1}`;
+        showHighlightTargets([{
+          text: targetText,
+          selector: targetSelector,
+          label: desc,
+          description: `Step ${stepIdx + 1} of ${steps.length}`,
+        }], { onClickAdvance: true, stepIdx: stepIdx, panel: panel });
+      } else if (attempts >= maxAttempts) {
+        clearInterval(checker);
+      }
+    }, 500);
   }
 
   function attachStepDetection(panel, card, step, stepIdx) {
