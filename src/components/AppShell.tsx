@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, createContext, useContext } from "react";
+import { useState, useEffect, useMemo, createContext, useContext, lazy, Suspense } from "react";
 import { useTrackPageView } from "@/hooks/useTrackEvent";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -33,7 +33,9 @@ import glassIcon from "@/assets/glass-ai-icon-purple.png";
 import CapabilityCascade, { useCapabilityCascade } from "@/components/onboarding/CapabilityCascade";
 import ActivationPrompt from "@/components/ActivationPrompt";
 import GlassGuide from "@/components/GlassGuide";
+import { GlobalChatProvider, useGlobalChat } from "@/contexts/GlobalChatContext";
 
+const InlineChatSheet = lazy(() => import("@/components/InlineChatSheet"));
 // Export cascade context so child pages can trigger reveals
 const CascadeContext = createContext<{ triggerCascade: (trigger: string) => void }>({ triggerCascade: () => {} });
 export const useCascade = () => useContext(CascadeContext);
@@ -184,7 +186,8 @@ function NavGroup({ title, items, pathname, defaultOpen = false, accent, isBrows
   );
 }
 
-export default function AppShell({ children }: { children: React.ReactNode }) {
+function AppShellInner({ children }: { children: React.ReactNode }) {
+  const { chatState, closeChat } = useGlobalChat();
   const location = useLocation();
   const navigate = useNavigate();
   const { user, signOut } = useAuth();
@@ -502,7 +505,25 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       <NotificationToast />
       <CapabilityCascade reveal={activeReveal} onDismiss={dismissCascade} />
       <GlassGuide isOpen={guidanceOpen} onToggle={() => setGuidanceOpen(!guidanceOpen)} />
+
+      {/* Global chat panel — persists across all navigation */}
+      <Suspense fallback={null}>
+        <InlineChatSheet
+          isOpen={chatState.isOpen}
+          onClose={closeChat}
+          initialQuery={chatState.initialQuery}
+          taskMode={chatState.taskMode}
+        />
+      </Suspense>
     </div>
     </CascadeContext.Provider>
+  );
+}
+
+export default function AppShell({ children }: { children: React.ReactNode }) {
+  return (
+    <GlobalChatProvider>
+      <AppShellInner>{children}</AppShellInner>
+    </GlobalChatProvider>
   );
 }

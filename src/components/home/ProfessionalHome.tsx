@@ -18,7 +18,7 @@ import { useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import InlineChatSheet from "@/components/InlineChatSheet";
+import { useGlobalChat } from "@/contexts/GlobalChatContext";
 
 // Flagship AGENT TASKS — pre-configured, run through the same agent engine
 const FLAGSHIP_AGENT_TASKS = [
@@ -186,8 +186,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
   const navigate = useNavigate();
   const { professionalFlavor } = usePersona();
   const [searchQuery, setSearchQuery] = useState("");
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInitialQuery, setChatInitialQuery] = useState("");
+  const { openChat: globalOpenChat } = useGlobalChat();
   const kpi = useKpiData();
 
   const isBenefitsBroker = professionalFlavor === "benefits-broker";
@@ -203,8 +202,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
   ];
 
   const openChat = (query: string) => {
-    setChatInitialQuery(query);
-    setChatOpen(true);
+    globalOpenChat(query);
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -426,11 +424,6 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         </motion.div>
       </div>
 
-      <InlineChatSheet
-        isOpen={chatOpen}
-        onClose={() => setChatOpen(false)}
-        initialQuery={chatInitialQuery}
-      />
     </div>
   );
 }

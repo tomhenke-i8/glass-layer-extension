@@ -10,7 +10,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import InlineChatSheet from "@/components/InlineChatSheet";
+import { useGlobalChat } from "@/contexts/GlobalChatContext";
 
 function useSystemStatus() {
   const { user } = useAuth();
@@ -105,8 +105,7 @@ function formatTimeAgo(iso: string) {
 
 export default function OpenClawHome({ displayName }: { displayName?: string }) {
   const navigate = useNavigate();
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInitialQuery, setChatInitialQuery] = useState("");
+  const { openChat: globalOpenChat } = useGlobalChat();
   const [cmdInput, setCmdInput] = useState("");
   const [modernTheme, setModernTheme] = useState(() => 
     localStorage.getItem("oc-modern-theme") === "true"
@@ -122,8 +121,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
   const handleCmd = (e: React.FormEvent) => {
     e.preventDefault();
     if (cmdInput.trim()) {
-      setChatInitialQuery(cmdInput.trim());
-      setChatOpen(true);
+      globalOpenChat(cmdInput.trim(), true);
       setCmdInput("");
     }
   };
@@ -373,12 +371,6 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
         </motion.div>
       </div>
 
-      <InlineChatSheet
-        isOpen={chatOpen}
-        onClose={() => setChatOpen(false)}
-        initialQuery={chatInitialQuery}
-        taskMode={true}
-      />
     </div>
   );
 }

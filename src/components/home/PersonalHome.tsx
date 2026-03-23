@@ -14,7 +14,7 @@ import ContextualNudge from "@/components/ContextualNudge";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
-import InlineChatSheet from "@/components/InlineChatSheet";
+import { useGlobalChat } from "@/contexts/GlobalChatContext";
 import ConsumerTaskLibrary from "@/components/home/ConsumerTaskLibrary";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";
 import CoCreateHub from "@/components/home/CoCreateHub";
@@ -124,8 +124,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
   const [showActivation, setShowActivation] = useState(false);
   const [activationFeature, setActivationFeature] = useState("this feature");
   const [searchQuery, setSearchQuery] = useState("");
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInitialQuery, setChatInitialQuery] = useState("");
+  const { openChat: globalOpenChat } = useGlobalChat();
   const [showLibrary, setShowLibrary] = useState(false);
   const [coCreationTemplate, setCoCreationTemplate] = useState<typeof CO_CREATION_TEMPLATES[number] | null>(null);
 
@@ -143,8 +142,7 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
       navigate(query);
       return;
     }
-    setChatInitialQuery(query);
-    setChatOpen(true);
+    globalOpenChat(query);
   };
 
   const handleSearch = (e: React.FormEvent) => {
@@ -210,11 +208,6 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
           </Button>
         </div>
         <ConsumerTaskLibrary onSelectTask={openChat} />
-        <InlineChatSheet
-          isOpen={chatOpen}
-          onClose={() => setChatOpen(false)}
-          initialQuery={chatInitialQuery}
-        />
       </div>
     );
   }
@@ -525,11 +518,6 @@ export default function PersonalHome({ displayName }: { displayName?: string }) 
         ))}
       </motion.div>
 
-      <InlineChatSheet
-        isOpen={chatOpen}
-        onClose={() => setChatOpen(false)}
-        initialQuery={chatInitialQuery}
-      />
     </div>
   );
 }
