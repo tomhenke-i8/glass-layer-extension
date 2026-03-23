@@ -373,7 +373,7 @@ export default function FloatingChatPanel({
       const result = generatePageAwareResponse(lastUserMsg?.content || "");
       return { content: result.content, highlights: result.highlights || [], guidanceOffer: null };
     }
-  }, [getPageContext]);
+  }, [getPageContext, steps, guidanceContext]);
 
   // Handle initial query — auto-send it
   const initialQuerySentRef = useRef("");
