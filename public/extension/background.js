@@ -524,8 +524,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
     // Always re-inject if there's an active guidance session for this tab
     const hasActiveSession = activeGuidanceTabs.has(tabId);
     
-    // Also check chrome.storage.session for persisted session
-    const sessionResult = await chrome.storage.session.get("glassai_session");
+    // Also check chrome.storage.local for persisted session (matches content.js SESSION_KEY)
+    const sessionResult = await chrome.storage.local.get("glassai_session");
     const hasPersistedSession = sessionResult?.glassai_session?.goal && 
       (Date.now() - (sessionResult.glassai_session.savedAt || 0) < 2 * 60 * 60 * 1000);
     
