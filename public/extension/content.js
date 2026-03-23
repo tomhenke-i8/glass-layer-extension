@@ -3257,6 +3257,59 @@
     });
   }
 
+  // ===== Progress Bar =====
+  function updateProgressBar(panel, current, total) {
+    const fill = panel?.querySelector(".uc-progress-fill");
+    if (!fill) return;
+    const pct = total > 0 ? Math.round(((current) / total) * 100) : 0;
+    fill.style.width = pct + "%";
+    const mode = panel.querySelector(".uc-mode");
+    if (mode && total > 0) mode.textContent = `Step ${current + 1} of ${total}`;
+  }
+
+  // ===== Watch Me Mode (P2) =====
+  function startWatchMeMode(panel) {
+    appendMessage(panel, "assistant", "👁️ **Watch Me Mode** — I'm observing. Do your task and I'll record the steps. Say \"done watching\" when finished.");
+    const watchSteps = [];
+    const watchClickHandler = (e) => {
+      const el = e.target;
+      if (el.closest("#glassai-shadow-host")) return;
+      const desc = (el.textContent || "").trim().slice(0, 60) || el.tagName;
+      watchSteps.push({ description: `Clicked "${desc}"`, url: window.location.href, selector: el.tagName });
+    };
+    document.addEventListener("click", watchClickHandler, true);
+    // Store cleanup so sendMessage can detect "done watching"
+    window.__glassai_watchMe = { handler: watchClickHandler, steps: watchSteps, panel };
+  }
+
+  // ===== End-of-Guidance Conversion Hook =====
+  function showEndOfGuidanceHook(panel) {
+    const goal = window.__glassai_goal || reactiveGoal || "";
+    const messages = panel.querySelector(".uc-messages");
+    const hookRow = document.createElement("div");
+    hookRow.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;padding:6px 0;animation:uc-msg-in 0.3s ease-out;";
+    const saveBtn = document.createElement("button");
+    saveBtn.className = "uc-tooltip-btn uc-tooltip-btn-next";
+    saveBtn.textContent = "💾 Remember this for next time";
+    saveBtn.style.cssText = "font-size:12px;padding:6px 14px;";
+    saveBtn.addEventListener("click", () => {
+      hookRow.remove();
+      appendMessage(panel, "assistant", "✓ Saved! I'll remember this workflow for you.");
+      saveSessionState();
+    });
+    hookRow.appendChild(saveBtn);
+    messages.appendChild(hookRow);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  // ===== Session History Opener =====
+  function openSessionHistory(panel) {
+    // Delegate to existing history drawer logic
+    const historyBtn = panel.querySelector(".uc-btn-history");
+    if (historyBtn) { historyBtn.click(); return; }
+    appendMessage(panel, "assistant", "No previous sessions found.");
+  }
+
   function appendMessage(panel, role, text) {
     const messages = panel.querySelector(".uc-messages");
     const msg = document.createElement("div");
