@@ -25,7 +25,7 @@ const DownloadExtension = () => {
   const navigate = useNavigate();
   usePageTitle("Download Glass AI");
 
-  const isStoreReady = !!CHROME_STORE_URL;
+  
 
   const handleDownload = async () => {
     setDownloading(true);
