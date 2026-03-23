@@ -13,6 +13,7 @@ export interface HighlightTarget {
 interface PageHighlightsProps {
   targets: HighlightTarget[];
   onDismiss: () => void;
+  onTargetClick?: (target: HighlightTarget) => void;
 }
 
 export default function PageHighlights({ targets, onDismiss }: PageHighlightsProps) {
