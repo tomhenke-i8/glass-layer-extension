@@ -26,15 +26,17 @@
 
 ### What's Actually Unique (No Competitor Has This)
 
-1. **Co-Creation → Shareable Output → Viral CTA loop**: This is real, working, and unique. No competitor turns a 5-question conversation into a live shareable page with built-in viral mechanics. Canva makes designs. Carrd makes pages. Neither does it conversationally with zero learning curve.
+1. **🔦 Glass Layer Visual Guidance (FIRST IN MARKET)**: The Chrome Extension provides **live, interactive spotlight navigation across any website on the internet**. Users say "navigate me to Azure to set up OAuth" and Glass AI opens the site, highlights the exact element to click with a pulsing spotlight overlay, and auto-advances when clicked — guiding users step-by-step through any web interface like a laser pointer. **No other product does this.** WalkMe/Pendo only work inside their own customers' apps (owner-configured). Browser agents (OpenAI Operator, Google Mariner) take control away from the user. Glass AI is the only product that gives **end users** visual guidance across the **open internet** while keeping them in control. This is protected under Claims 53-76 of the CIP patent filing.
 
-2. **Outcome framing, not tool framing**: The task library doesn't say "use our page builder." It says "Baby Announcement" and walks you through it. This is the Uber pattern — hiding complexity behind intent.
+2. **Co-Creation → Shareable Output → Viral CTA loop**: This is real, working, and unique. No competitor turns a 5-question conversation into a live shareable page with built-in viral mechanics. Canva makes designs. Carrd makes pages. Neither does it conversationally with zero learning curve.
 
-3. **Earned Trust autonomy model**: The `task_trust_scores` table and consent-gated execution are architecturally unique. Nobody else has progressive agent autonomy based on tracked success rates. But it's **theoretical** until the execution layer works.
+3. **Outcome framing, not tool framing**: The task library doesn't say "use our page builder." It says "Baby Announcement" and walks you through it. This is the Uber pattern — hiding complexity behind intent.
 
-4. **52-claim provisional patent**: Real IP protection for the three-tier deployment model and consent-gated autonomy.
+4. **Earned Trust autonomy model**: The `task_trust_scores` table and consent-gated execution are architecturally unique. Nobody else has progressive agent autonomy based on tracked success rates. But it's **theoretical** until the execution layer works.
 
-5. **Multi-surface architecture**: Web + Extension + Desktop sharing one engine. Architecturally sound, but only the web surface is functional today.
+5. **181-claim patent portfolio**: Real IP protection for the three-tier deployment model, consent-gated autonomy, Glass Layer interaction model, and cross-agent context orchestration.
+
+6. **Multi-surface architecture**: Web + Extension + Desktop sharing one engine. Architecturally sound, but only the web surface is functional today.
 
 ### Honest Uniqueness Score: 8/10 on Architecture, 4/10 on Delivered Experience
 

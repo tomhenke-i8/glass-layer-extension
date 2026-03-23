@@ -13,6 +13,7 @@ We solve **point-solution fatigue** for individuals and small teams who only use
 
 **Core differentiators** (none of which exist together in any product today):
 
+- **🔦 Glass Layer Visual Guidance (FIRST IN MARKET)** — the extension provides live, interactive spotlight navigation across **any website on the internet**. Users describe where they want to go, and Glass AI opens the page, highlights the exact element to click with a pulsing spotlight, and auto-advances when clicked. No other product does this — WalkMe/Pendo only work inside owner-configured apps; browser agents like Operator take control away. Glass AI keeps the user in control while guiding them visually through any web interface.
 - 3-surface local-first architecture (web + Shadow-DOM Chrome extension + native Tauri desktop)
 - Earned-Trust graduated autonomy (4 tiers per task type)
 - Viral co-creation (60-second shareable micro-sites with Remix CTA)
