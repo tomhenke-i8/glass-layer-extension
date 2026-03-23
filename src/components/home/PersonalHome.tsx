@@ -14,7 +14,6 @@ import ContextualNudge from "@/components/ContextualNudge";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { useNavigate } from "react-router-dom";
-import InlineChatSheet from "@/components/InlineChatSheet";
 import { useGlobalChat } from "@/contexts/GlobalChatContext";
 import ConsumerTaskLibrary from "@/components/home/ConsumerTaskLibrary";
 import CoCreationFlow, { CO_CREATION_TEMPLATES, type CoCreationPreview } from "@/components/home/CoCreationFlow";

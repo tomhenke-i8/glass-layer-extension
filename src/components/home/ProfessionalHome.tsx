@@ -18,7 +18,6 @@ import { useNavigate, Link } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
-import InlineChatSheet from "@/components/InlineChatSheet";
 import { useGlobalChat } from "@/contexts/GlobalChatContext";
 
 // Flagship AGENT TASKS — pre-configured, run through the same agent engine
