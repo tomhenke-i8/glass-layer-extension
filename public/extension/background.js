@@ -13,13 +13,25 @@ async function getAuthToken() {
       "glassai_access_token", "glassai_token_expiry", "glassai_refresh_token"
     ]);
     if (result.glassai_access_token) {
-      if (result.glassai_token_expiry && Date.now() < result.glassai_token_expiry) {
+      const expiryMs = Number(result.glassai_token_expiry);
+      const hasNumericExpiry = Number.isFinite(expiryMs);
+
+      // Legacy compatibility: if expiry is missing or malformed, optimistically try current token.
+      if (!hasNumericExpiry) {
+        return result.glassai_access_token;
+      }
+
+      if (Date.now() < expiryMs) {
         return result.glassai_access_token;
       }
       // Token expired — try refresh
       if (result.glassai_refresh_token) {
         const refreshed = await doRefreshToken(result.glassai_refresh_token);
         if (refreshed) return refreshed;
+      }
+      // Last fallback: let API return 401 and trigger auto re-auth path.
+      if (result.glassai_access_token) {
+        return result.glassai_access_token;
       }
       // Refresh failed — clear stale tokens so popup shows logged-out state
       console.warn("[Glass AI] Auth tokens expired and refresh failed. User must re-login.");
@@ -464,8 +476,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           body: JSON.stringify(message.payload),
         });
         if (!resp.ok) {
+          const status = resp.status;
           const errData = await resp.json().catch(() => ({}));
-          sendResponse({ error: errData.error || `API error: ${resp.status}` });
+          sendResponse({
+            error: errData.error || `API error: ${status}`,
+            authRequired: !!errData.authRequired || status === 401,
+          });
           return;
         }
         const data = await resp.json();
@@ -526,8 +542,14 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
     
     // Also check chrome.storage.local for persisted session (matches content.js SESSION_KEY)
     const sessionResult = await chrome.storage.local.get("glassai_session");
-    const hasPersistedSession = sessionResult?.glassai_session?.goal && 
-      (Date.now() - (sessionResult.glassai_session.savedAt || 0) < 2 * 60 * 60 * 1000);
+    const persisted = sessionResult?.glassai_session;
+    const isFresh = Date.now() - (persisted?.savedAt || 0) < 2 * 60 * 60 * 1000;
+    const hasContext = !!(
+      persisted?.goal ||
+      (Array.isArray(persisted?.steps) && persisted.steps.length > 0) ||
+      (Array.isArray(persisted?.chatMessages) && persisted.chatMessages.length > 0)
+    );
+    const hasPersistedSession = isFresh && hasContext;
     
     if (hasActiveSession || hasPersistedSession) {
       await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
