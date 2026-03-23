@@ -33,7 +33,9 @@ import glassIcon from "@/assets/glass-ai-icon-purple.png";
 import CapabilityCascade, { useCapabilityCascade } from "@/components/onboarding/CapabilityCascade";
 import ActivationPrompt from "@/components/ActivationPrompt";
 import GlassGuide from "@/components/GlassGuide";
+import { GlobalChatProvider, useGlobalChat } from "@/contexts/GlobalChatContext";
 
+const InlineChatSheet = lazy(() => import("@/components/InlineChatSheet"));
 // Export cascade context so child pages can trigger reveals
 const CascadeContext = createContext<{ triggerCascade: (trigger: string) => void }>({ triggerCascade: () => {} });
 export const useCascade = () => useContext(CascadeContext);
