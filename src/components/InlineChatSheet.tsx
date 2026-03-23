@@ -842,9 +842,11 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                             instruction: s.instruction,
                                             selector: undefined,
                                             targetText: s.target_text,
+                                            route: s.route,
                                             status: i === 0 ? "active" as const : "pending" as const,
                                           }));
                                           setSteps(activeSteps);
+                                          setGuidanceContext({ target_type: "in_app" });
                                           setGuidancePhase("active");
                                           setActiveTab("guidance");
                                           if (msg.guidanceOffer!.steps[0]?.route) {
@@ -859,11 +861,27 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                       </button>
                                     ) : (
                                       <button
-                                        onClick={() => navigate("/download")}
+                                        onClick={() => {
+                                          const domain = msg.guidanceOffer!.external_domain || "";
+                                          const url = domain.startsWith("http") ? domain : `https://${domain}`;
+                                          window.open(url, "_blank");
+                                          const activeSteps: Step[] = msg.guidanceOffer!.steps.map((s, i) => ({
+                                            instruction: s.instruction,
+                                            selector: undefined,
+                                            targetText: s.target_text,
+                                            route: s.route,
+                                            status: i === 0 ? "active" as const : "pending" as const,
+                                          }));
+                                          setSteps(activeSteps);
+                                          setGuidanceContext({ target_type: "external", external_domain: domain });
+                                          setGuidancePhase("active");
+                                          setActiveTab("guidance");
+                                          toast.success(`Opened ${domain} — follow the steps here!`);
+                                        }}
                                         className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-primary text-primary-foreground text-[11px] font-semibold hover:bg-primary/90 transition-colors"
                                       >
-                                        <Chrome className="w-3 h-3" />
-                                        Get Extension to follow along
+                                        <Compass className="w-3 h-3" />
+                                        Open {msg.guidanceOffer.external_domain} & guide me
                                       </button>
                                     )}
                                   </div>
