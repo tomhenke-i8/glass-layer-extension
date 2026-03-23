@@ -219,14 +219,14 @@
         to { opacity: 0; transform: translateY(10px) scale(0.95); }
       }
 
-      /* ===== Header ===== */
+      /* ===== Header (compact) ===== */
       .uc-header {
         display: flex;
         align-items: center;
-        gap: 10px;
-        padding: 12px 16px;
-        background: rgba(255, 255, 255, 0.03);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.02);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
         cursor: grab;
         user-select: none;
         flex-shrink: 0;
@@ -234,30 +234,79 @@
       .uc-header:active { cursor: grabbing; }
 
       .uc-logo {
-        width: 28px;
-        height: 28px;
-        border-radius: 8px;
-        background: linear-gradient(135deg, ${ACCENT}, #6366f1);
+        width: 24px;
+        height: 24px;
+        border-radius: 7px;
+        background: linear-gradient(135deg, ${ACCENT}, #818cf8, #c084fc);
         display: flex;
         align-items: center;
         justify-content: center;
         font-weight: 800;
-        font-size: 13px;
+        font-size: 11px;
         color: #fff;
         flex-shrink: 0;
       }
 
       .uc-title {
         flex: 1;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
         color: #f3f4f6;
       }
       .uc-mode {
-        font-size: 11px;
-        color: rgba(${ACCENT_RGB}, 0.8);
+        font-size: 10px;
+        color: rgba(${ACCENT_RGB}, 0.7);
         font-weight: 500;
       }
+
+      /* ===== Progress Bar ===== */
+      .uc-progress-bar {
+        height: 2px;
+        background: rgba(255, 255, 255, 0.04);
+        flex-shrink: 0;
+        overflow: hidden;
+      }
+      .uc-progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, ${ACCENT}, #818cf8, #c084fc);
+        border-radius: 1px;
+        transition: width 0.4s ease;
+        width: 0%;
+      }
+
+      /* ===== More Menu ===== */
+      .uc-more-menu {
+        position: absolute;
+        top: 44px;
+        right: 12px;
+        background: rgba(10, 12, 18, 0.96);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 12px;
+        padding: 4px;
+        z-index: 10;
+        min-width: 160px;
+        animation: uc-msg-in 0.15s ease-out;
+        box-shadow: 0 12px 32px rgba(0,0,0,0.5);
+      }
+      .uc-more-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: none;
+        background: none;
+        color: #d1d5db;
+        font-size: 12px;
+        font-family: inherit;
+        cursor: pointer;
+        width: 100%;
+        text-align: left;
+        transition: background 0.1s;
+        pointer-events: auto;
+      }
+      .uc-more-item:hover { background: rgba(255, 255, 255, 0.06); color: #f3f4f6; }
 
       .uc-header-btn {
         width: 28px;
