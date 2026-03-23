@@ -7,9 +7,9 @@ import { Link, useNavigate } from "react-router-dom";
 import JSZip from "jszip";
 import { saveAs } from "file-saver";
 
-const EXTENSION_VERSION = "9.15";
+const EXTENSION_VERSION = "9.16";
 const DESKTOP_VERSION = "0.1.0";
-const CHROME_STORE_URL = "";
+const CHROME_STORE_URL = "https://chromewebstore.google.com/detail/glass-layer-by-glass-ai/YOUR_EXTENSION_ID";
 
 const GITHUB_REPO = "tomhenke-i8/glassai";
 const GITHUB_RELEASES_BASE = `https://github.com/${GITHUB_REPO}/releases`;
