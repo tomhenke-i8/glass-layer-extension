@@ -4348,6 +4348,7 @@
     // Keep companion visible while navigating
     if (isMinimized) restoreFromPill();
     panel.style.display = "flex";
+    if (fabEl) fabEl.classList.add("uc-fab-hidden");
 
     // Similar to navigation but for same-page updates (AJAX, dynamic content)
     setTimeout(() => {
