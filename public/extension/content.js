@@ -2570,22 +2570,20 @@
         <div class="uc-logo">G</div>
         <div style="flex:1">
           <div class="uc-title">Glass AI</div>
-          <div class="uc-mode">${hasSocialContext ? '📝 Reply Mode' : 'Ready'}</div>
+          <div class="uc-mode">${hasSocialContext ? '📝 Reply Mode' : ''}</div>
         </div>
-        <button class="uc-header-btn uc-btn-history" title="Session History" style="font-size:16px;">📋</button>
-        <div class="uc-font-ctrl">
-          <button class="uc-font-btn uc-btn-font-down" title="Decrease font size">A−</button>
-          <button class="uc-font-btn uc-btn-font-up" title="Increase font size">A+</button>
-        </div>
+        <button class="uc-header-btn uc-btn-more" title="More" style="font-size:14px;position:relative;">⋯</button>
         <button class="uc-header-btn uc-btn-minimize" title="Minimize">─</button>
         <button class="uc-header-btn uc-btn-close" title="Close">✕</button>
       </div>
+      <div class="uc-progress-bar"><div class="uc-progress-fill"></div></div>
       ${socialContextHTML}
       <div class="uc-messages">
         ${buildWelcomeMessage(options)}
       </div>
       <div class="uc-composer">
-        <textarea class="uc-input" placeholder="${hasSocialContext ? 'Type your angle or pick an intent above…' : 'Ask anything or describe your task…'}" rows="1"></textarea>
+        <button class="uc-voice-btn" title="Voice input">🎤</button>
+        <textarea class="uc-input" placeholder="${hasSocialContext ? 'Type your angle…' : PLACEHOLDER_EXAMPLES[0]}" rows="1"></textarea>
         <button class="uc-send" title="Send">▶</button>
       </div>
       <div class="uc-resize-handle uc-resize-n" data-dir="n"></div>
