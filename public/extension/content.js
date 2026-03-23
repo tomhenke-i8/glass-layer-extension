@@ -5874,18 +5874,16 @@
       renderFormSuggestions(result.suggestions, fields);
 
     } catch (e) {
-      console.warn("[Glass AI Form Intel] Error:", e);
       const authRequired = !!e?.authRequired || /not authenticated|log in|sign in/i.test(String(e?.message || ""));
       if (authRequired) {
-        if (btn) btn.innerHTML = "🧠 Smart Fill — Sign in required";
-        showGlassToast("🔑 Sign in required for Smart Fill — opening secure sign-in.", "warning");
-        const now = Date.now();
-        if (now - autoLoginLastOpenedAt > 120000) {
-          autoLoginLastOpenedAt = now;
+        console.log("[Glass AI Form Intel] Auth required for Smart Fill — prompting sign-in");
+        if (btn) btn.innerHTML = "🔑 Sign in to use Smart Fill";
+        btn?.addEventListener("click", () => {
           window.open(`${APP_URL}/auth?extension_login=true&auto_reauth=true`, "_blank", "noopener,noreferrer");
-        }
+        }, { once: true });
         return;
       }
+      console.warn("[Glass AI Form Intel] Error:", e);
       if (btn) btn.innerHTML = "🧠 Smart Fill — Error";
       showGlassToast("⚠️ Form intelligence failed: " + e.message, "error");
     }
