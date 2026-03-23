@@ -48,6 +48,7 @@
         title: document.title,
         savedAt: Date.now(),
         executionActive: executionActive,
+        reactiveActive: !!reactiveGoal,
       };
       // Content scripts can't use chrome.storage.session — use local instead
       await chrome.storage.local.set({ [SESSION_KEY]: state });
