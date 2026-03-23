@@ -187,8 +187,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
   const navigate = useNavigate();
   const { professionalFlavor } = usePersona();
   const [searchQuery, setSearchQuery] = useState("");
-  const [chatOpen, setChatOpen] = useState(false);
-  const [chatInitialQuery, setChatInitialQuery] = useState("");
+  const { openChat: globalOpenChat } = useGlobalChat();
   const kpi = useKpiData();
 
   const isBenefitsBroker = professionalFlavor === "benefits-broker";
