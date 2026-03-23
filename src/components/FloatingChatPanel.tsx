@@ -610,6 +610,7 @@ export default function FloatingChatPanel({
         <PageHighlights
           targets={highlightTargets}
           onDismiss={() => setHighlightTargets([])}
+          onTargetClick={steps.length > 0 ? handleHighlightClick : undefined}
         />
       )}
 
