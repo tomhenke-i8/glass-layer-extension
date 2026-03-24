@@ -38,6 +38,7 @@ interface ChatMessage {
   content: string;
   timestamp: Date;
   steps?: GuidanceStep[];
+  tourStop?: TourStop | null;
 }
 
 const GUEST_MESSAGE_LIMIT = 3;
