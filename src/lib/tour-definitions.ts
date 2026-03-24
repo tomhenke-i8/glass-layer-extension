@@ -116,7 +116,7 @@ export const GLASS_PRODUCT_TOUR: TourDefinition = {
     {
       id: "style-capture-mock",
       type: "style_capture_mock",
-      message: "No worries! Let me show you what this looks like in action. 🎬\n\nHere's a demo: imagine you visited **stripe.com** and clicked on their hero gradient, their clean sans-serif font, and their card layout. Glass AI would capture all of that and build you a page with:\n\n🎨 **Colors:** Deep indigo → purple gradient\n✏️ **Typography:** Clean geometric sans-serif\n📐 **Layout:** Card-based with generous whitespace\n\nWith the extension installed, you'd do this live on *any* website. It's like Pinterest meets a website builder — but powered by AI.",
+      message: "No extension yet — so I can't do the live capture right now. But I can show you exactly what it looks like, or you can grab the extension and try it for real. Your call 👇",
     },
 
     // Stop 8: Closing
