@@ -2968,8 +2968,12 @@
       });
     }
 
-    // Focus input
-    setTimeout(() => input.focus(), 100);
+    // Focus input only if no other element is focused (don't steal focus from host page)
+    setTimeout(() => {
+      const active = document.activeElement;
+      const isHostInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable) && !active.closest("#glassai-shadow-host");
+      if (!isHostInput) input.focus();
+    }, 100);
 
     // P1: Restore session state if available
     loadSessionState().then(state => {
@@ -4249,11 +4253,29 @@
     window.addEventListener("hashchange", popstateHandler);
 
     // 3. Watch for user typing in search/input fields (following Quick Tips)
+    // IMPORTANT: Only observe, never preventDefault/stopPropagation on host page inputs
     const inputHandler = (e) => {
       const el = e.target;
       if (!el || el.closest("#glassai-shadow-host")) return;
       const tag = el.tagName;
-      if (tag !== "INPUT" && tag !== "TEXTAREA") return;
+      const isContentEditable = el.getAttribute("contenteditable") === "true" || el.isContentEditable;
+      if (tag !== "INPUT" && tag !== "TEXTAREA" && !isContentEditable) return;
+
+      // Skip social compose areas — never interfere with post/reply composition
+      const isSocialCompose = el.closest("[data-testid='tweetTextarea_0']") ||
+        el.closest("[role='textbox'][data-placeholder]") ||
+        el.closest(".ql-editor") ||
+        el.closest("[contenteditable='true'][role='textbox']") ||
+        el.closest("[aria-label*='Post']") ||
+        el.closest("[aria-label*='Reply']") ||
+        el.closest("[aria-label*='Comment']");
+      if (isSocialCompose) return;
+
+      // Only attach to search-like inputs, not general text fields
+      const inputType = (el.getAttribute("type") || "").toLowerCase();
+      const isSearchLike = inputType === "search" || el.getAttribute("role") === "searchbox" ||
+        (el.getAttribute("placeholder") || "").toLowerCase().includes("search");
+      if (!isSearchLike && tag !== "INPUT") return;
 
       // Detect form submission after typing (Enter key or form submit)
       if (!el.__glassai_submit_listener) {
