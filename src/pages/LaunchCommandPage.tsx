@@ -309,11 +309,22 @@ export default function LaunchCommandPage() {
   usePageTitle("Launch Command");
   const doneCount = launchChecklist.filter(i => i.done).length;
   const [copied, setCopied] = useState<string | null>(null);
+  const [viewerDoc, setViewerDoc] = useState<{ url: string; title: string } | null>(null);
 
-  const handleCopy = async (path: string, title: string) => {
-    await copyMarkdown(path, title);
-    setCopied(path);
-    setTimeout(() => setCopied(null), 2000);
+  const handleView = async (a: ArtifactItem) => {
+    const { data, error } = await supabase.storage
+      .from("sensitive-docs")
+      .createSignedUrl(a.storagePath, 300);
+    if (error || !data?.signedUrl) {
+      toast.error("Failed to access document — are you signed in?");
+      return;
+    }
+    const ext = a.storagePath.split(".").pop()?.toLowerCase() || "";
+    setViewerDoc({ url: data.signedUrl, title: `${a.title}.${ext}` });
+  };
+
+  const handleDownload = async (a: ArtifactItem) => {
+    await downloadProtectedFile(a.storagePath, a.title);
   };
 
   return (
