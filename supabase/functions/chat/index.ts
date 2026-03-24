@@ -848,7 +848,7 @@ ${memoryContext}`;
     }
 
     return new Response(
-      JSON.stringify({ content, highlights, documentAction, attachedPdfAction, guidanceOffer, intentMetadata }),
+      JSON.stringify({ content, highlights, documentAction, attachedPdfAction, guidanceOffer, intentOptions, intentMetadata }),
       { headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
     );
   } catch (error) {
