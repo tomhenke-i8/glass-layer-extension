@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import DocViewer from "@/components/DocViewer";
+import DocViewer, { downloadBlob } from "@/components/DocViewer";
 
 interface ArtifactItem {
   id: string;
@@ -177,18 +177,10 @@ export default function ArtifactsPanel() {
 
   const handleDownload = async (item: ArtifactItem) => {
     if (item.source === "db" && item.fileUrl) {
-      const a = document.createElement("a");
-      a.href = item.fileUrl;
-      a.download = item.name;
-      a.click();
+      await downloadBlob(item.fileUrl, item.name);
     } else if (item.source === "bucket") {
       const url = await getSignedUrl(item.storagePath);
-      if (url) {
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = item.name;
-        a.click();
-      }
+      if (url) await downloadBlob(url, item.name);
     }
   };
 
@@ -247,8 +239,8 @@ export default function ArtifactsPanel() {
                 <div className="space-y-2">
                   {items.map(item => {
                     const ext = item.name.split(".").pop()?.toLowerCase() || "";
-                    const isPdf = ext === "pdf";
-                    const isViewable = isPdf || !!item.fileUrl || !!item.externalLink;
+                    const isViewable = ext === "pdf" || ext === "md" || ext === "html" || !!item.fileUrl || !!item.externalLink;
+                    const displayTitle = ext ? `${item.displayName}.${ext}` : item.displayName;
                     return (
                       <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg border border-border/50 hover:border-primary/30 transition-colors">
                         <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
