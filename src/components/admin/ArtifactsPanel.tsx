@@ -148,6 +148,59 @@ export default function ArtifactsPanel() {
 
   const categories = [...new Set(filtered.map(i => i.category))].sort();
 
+  const EXPIRY_OPTIONS = [
+    { label: "1 hour", seconds: 3600 },
+    { label: "24 hours", seconds: 86400 },
+    { label: "7 days", seconds: 604800 },
+  ];
+
+  function ShareButton({ storagePath, name }: { storagePath: string; name: string }) {
+    const [copied, setCopied] = useState(false);
+    const [generating, setGenerating] = useState(false);
+
+    const generateShareLink = async (expirySeconds: number) => {
+      setGenerating(true);
+      const { data, error } = await supabase.storage
+        .from("sensitive-docs")
+        .createSignedUrl(storagePath, expirySeconds);
+      setGenerating(false);
+      if (error || !data?.signedUrl) {
+        toast.error("Failed to generate share link");
+        return;
+      }
+      await navigator.clipboard.writeText(data.signedUrl);
+      setCopied(true);
+      toast.success(`Share link copied — expires in ${EXPIRY_OPTIONS.find(o => o.seconds === expirySeconds)?.label}`);
+      setTimeout(() => setCopied(false), 2000);
+    };
+
+    return (
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="sm">
+            {copied ? <Check className="h-3.5 w-3.5 text-green-500" /> : <Share2 className="h-3.5 w-3.5" />}
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent className="w-48 p-2" align="end">
+          <p className="text-xs font-medium text-muted-foreground mb-2 px-1">Share with expiry</p>
+          {EXPIRY_OPTIONS.map(opt => (
+            <Button
+              key={opt.seconds}
+              variant="ghost"
+              size="sm"
+              className="w-full justify-start text-xs gap-2"
+              disabled={generating}
+              onClick={() => generateShareLink(opt.seconds)}
+            >
+              <Clock className="h-3 w-3" />
+              {opt.label}
+            </Button>
+          ))}
+        </PopoverContent>
+      </Popover>
+    );
+  }
+
   return (
     <div className="space-y-4 mt-4">
       <Card>
