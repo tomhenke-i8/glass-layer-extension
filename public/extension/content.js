@@ -4523,10 +4523,6 @@
     expandBtn.addEventListener("click", (e) => { e.stopPropagation(); restoreFromBar(); });
     closeBarBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (isNavigationModeSticky()) {
-        restoreFromBar();
-        return;
-      }
       bar.remove();
       minimizedBar = null;
     });
