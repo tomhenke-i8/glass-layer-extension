@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { ArrowRight, Play, Sparkles, Bot, Shield, Zap, X } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import demoVideo from "@/assets/glass-walkthrough.mp4";
+import demoVideo from "@/assets/glass-walkthrough-web.mp4";
 
 /** Agent-focused product mockup */
 function HeroMockup() {
@@ -164,7 +164,7 @@ const Hero = () => {
               transition={{ duration: 0.7, delay: 0.3 }}
             >
               <button
-                onClick={() => navigate('/dashboard')}
+                onClick={() => navigate('/chat')}
                 className="group px-7 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base hover:scale-[1.03] transition-all flex items-center gap-2 shadow-lg"
                 style={{ boxShadow: "0 8px 32px hsl(174 72% 50% / 0.3)" }}
               >
@@ -203,12 +203,10 @@ const Hero = () => {
                   >
                     <X className="w-4 h-4" />
                   </button>
-                  <video
-                    src={demoVideo}
-                    controls
-                    autoPlay
-                    className="w-full aspect-video bg-black"
-                  />
+                  <video controls autoPlay muted playsInline preload="metadata" className="w-full aspect-video bg-black">
+                    <source src={demoVideo} type="video/mp4" />
+                    Your browser doesn&apos;t support HTML5 video.
+                  </video>
                 </motion.div>
               </motion.div>
             )}
