@@ -179,7 +179,7 @@ const Hero = () => {
                   <Play className="w-4 h-4 text-primary ml-0.5" />
                   <span className="absolute inset-0 rounded-full border-2 border-primary/30 animate-ping" />
                 </div>
-                <span>Watch 60-Second Demo</span>
+                <span>Watch Demo</span>
               </button>
             </motion.div>
 
