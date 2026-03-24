@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   Terminal, Activity, Cpu, Zap, ChevronRight, Clock,
   Shield, AlertTriangle, Server, Code2, Play, Eye,
-  Cog, Database, Globe, Lock, Paintbrush
+  Cog, Database, Globe, Lock, Paintbrush, RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
