@@ -43,6 +43,10 @@ const REPO_DOCS = [
   { name: "Influencer Outreach Template", path: "/docs/influencer-outreach-template.md", category: "Marketing" },
   { name: "Sample Influencer Report", path: "/docs/sample-influencer-report-matt-wolfe.md", category: "Marketing" },
   { name: "VTB Email Warmup Brief", path: "/docs/vtb-email-warmup-brief.md", category: "Sales" },
+  { name: "Executive Strategic Brief (v3)", path: "/docs/Glass-AI-Executive-Strategic-Brief-v3.pdf", category: "Investment" },
+  { name: "Follow-Up Email (v3)", path: "/docs/Glass-AI-Follow-Up-Email-v3.pdf", category: "Investment" },
+  { name: "Investor Intro Email (v3)", path: "/docs/Glass-AI-Investor-Intro-Email-v3.pdf", category: "Investment" },
+  { name: "Glass Layer Product Overview (v3)", path: "/docs/Glass-Layer-Product-Overview-v3.pdf", category: "Investment" },
 ];
 
 export default function ArtifactsPanel() {
