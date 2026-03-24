@@ -67,7 +67,7 @@ const Navbar = () => {
                 Sign In
               </Link>
               <Link
-                to="/auth"
+                to="/dashboard"
                 className="px-5 py-2 rounded-lg bg-primary text-primary-foreground font-medium text-sm hover:scale-105 transition-transform"
               >
                 Get Started
