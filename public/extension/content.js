@@ -4472,11 +4472,7 @@
   let minimizedBar = null;
 
   function minimizeToFab(panel) {
-    // In navigation guidance mode, keep the companion open and visible
-    if (isNavigationModeSticky()) {
-      panel.style.display = "flex";
-      return;
-    }
+    // Always allow minimize — user should be able to collapse the panel
 
     isMinimized = true;
     panel.style.display = "none";
@@ -4527,10 +4523,6 @@
     expandBtn.addEventListener("click", (e) => { e.stopPropagation(); restoreFromBar(); });
     closeBarBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      if (isNavigationModeSticky()) {
-        restoreFromBar();
-        return;
-      }
       bar.remove();
       minimizedBar = null;
     });
@@ -4594,13 +4586,22 @@
     badge.textContent = unreadCount > 9 ? "9+" : unreadCount;
   }
 
-  function closePanel(panel) {
-    // In navigation guidance mode, keep the companion open and visible
-    if (isNavigationModeSticky()) {
-      if (isMinimized) restoreFromPill();
-      panel.style.display = "flex";
-      return;
+  function closePanel(panel, forceClose) {
+    // User explicitly clicked X — always allow close
+    if (!forceClose && isNavigationModeSticky()) {
+      // Show a brief confirmation instead of blocking
+      if (!panel._closeConfirmPending) {
+        panel._closeConfirmPending = true;
+        const orig = panel.querySelector(".uc-btn-close");
+        if (orig) { orig.title = "Click again to close"; orig.textContent = "⚠"; }
+        setTimeout(() => {
+          panel._closeConfirmPending = false;
+          if (orig) { orig.title = "Close"; orig.textContent = "✕"; }
+        }, 2000);
+        return;
+      }
     }
+    panel._closeConfirmPending = false;
 
     stopReactiveContinuation();
     stopExecution();
