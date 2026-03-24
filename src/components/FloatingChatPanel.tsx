@@ -381,7 +381,7 @@ export default function FloatingChatPanel({
       console.warn("AI chat error, falling back to local:", err);
       const lastUserMsg = allMessages.filter(m => m.role === "user").pop();
       const result = generatePageAwareResponse(lastUserMsg?.content || "");
-      return { content: result.content, highlights: result.highlights || [], guidanceOffer: null };
+      return { content: result.content, highlights: result.highlights || [], guidanceOffer: null, intentOptions: null };
     }
   }, [getPageContext, steps, guidanceContext]);
 
