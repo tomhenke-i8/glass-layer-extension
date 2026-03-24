@@ -1207,11 +1207,12 @@
         font-size: 20px;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         border: none;
-        cursor: pointer;
+        cursor: grab;
         display: flex;
         align-items: center;
         justify-content: center;
         pointer-events: auto;
+        touch-action: none;
         z-index: 2147483646;
         box-shadow: 0 4px 20px rgba(0,0,0,0.35), 0 0 0 2px rgba(255,255,255,0.08);
         transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
