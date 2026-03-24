@@ -177,18 +177,10 @@ export default function ArtifactsPanel() {
 
   const handleDownload = async (item: ArtifactItem) => {
     if (item.source === "db" && item.fileUrl) {
-      const a = document.createElement("a");
-      a.href = item.fileUrl;
-      a.download = item.name;
-      a.click();
+      await downloadBlob(item.fileUrl, item.name);
     } else if (item.source === "bucket") {
       const url = await getSignedUrl(item.storagePath);
-      if (url) {
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = item.name;
-        a.click();
-      }
+      if (url) await downloadBlob(url, item.name);
     }
   };
 
