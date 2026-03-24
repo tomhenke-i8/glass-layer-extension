@@ -162,6 +162,7 @@ export default function ChatPage() {
   };
 
   const quickChips = [
+    { label: "✨ Show me what Glass can do", goal: "__START_TOUR__" },
     { label: "🛠️ Build a landing page", goal: "Build me a simple landing page for my new product launch" },
     { label: "🧭 Walk me through SEO basics", goal: "Guide me through setting up SEO for my website step by step" },
     { label: "💡 What is a sales funnel?", goal: "What is a sales funnel and how does it work?" },
