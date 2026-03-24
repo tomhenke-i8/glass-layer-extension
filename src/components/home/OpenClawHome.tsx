@@ -14,8 +14,9 @@ import { useGlobalChat } from "@/contexts/GlobalChatContext";
 
 function useSystemStatus() {
   const { user } = useAuth();
+  const freshOpts = { staleTime: 0, refetchOnMount: "always" as const };
 
-  const { data: latestRun } = useQuery({
+  const { data: latestRun, dataUpdatedAt, refetch: r1 } = useQuery({
     queryKey: ["oc-latest-run", user?.id],
     queryFn: async () => {
       const { data } = await supabase
@@ -28,9 +29,10 @@ function useSystemStatus() {
       return data;
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: templateCount } = useQuery({
+  const { data: templateCount, refetch: r2 } = useQuery({
     queryKey: ["oc-skills"],
     queryFn: async () => {
       const { count } = await supabase
@@ -39,9 +41,10 @@ function useSystemStatus() {
         .eq("is_active", true);
       return count || 0;
     },
+    ...freshOpts,
   });
 
-  const { data: memoryCount } = useQuery({
+  const { data: memoryCount, refetch: r3 } = useQuery({
     queryKey: ["oc-memory", user?.id],
     queryFn: async () => {
       const { count } = await supabase
@@ -51,9 +54,10 @@ function useSystemStatus() {
       return count || 0;
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: recentRuns } = useQuery({
+  const { data: recentRuns, refetch: r4 } = useQuery({
     queryKey: ["oc-recent-runs", user?.id],
     queryFn: async () => {
       const { data } = await supabase
@@ -65,6 +69,7 @@ function useSystemStatus() {
       return data || [];
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
   const agentStatus = latestRun
@@ -74,6 +79,8 @@ function useSystemStatus() {
   const heartbeat = latestRun
     ? formatTimeAgo(latestRun.updated_at)
     : "—";
+
+  const refetchAll = () => { r1(); r2(); r3(); r4(); };
 
   return {
     status: [
@@ -89,6 +96,8 @@ function useSystemStatus() {
           goal: r.goal,
         }))
       : [{ status: "No agent runs yet", time: "—", goal: "Run your first agent task to see history here" }],
+    lastUpdatedAt: dataUpdatedAt || Date.now(),
+    refetchAll,
   };
 }
 
