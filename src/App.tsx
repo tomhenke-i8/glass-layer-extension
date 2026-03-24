@@ -78,6 +78,7 @@ const WellnessPage = lazy(() => import("@/pages/WellnessPage"));
 const WaitlistPage = lazy(() => import("@/pages/WaitlistPage"));
 const TributeSignupPage = lazy(() => import("@/pages/TributeSignupPage"));
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
+const DocViewerPage = lazy(() => import("@/pages/DocViewerPage"));
 
 const queryClient = new QueryClient();
 
@@ -113,6 +114,7 @@ const App = () => (
                 <Route path="/specs" element={<ProductSpecsPage />} />
                 <Route path="/s/:slug" element={<SharedPageView />} />
                 <Route path="/patent-download" element={<PatentDownloadPage />} />
+                <Route path="/view-doc" element={<DocViewerPage />} />
                 <Route path="/purchase-success" element={<PurchaseSuccessPage />} />
                 <Route path="/try/outreach" element={<TryOutreachPage />} />
                 <Route path="/try/agency" element={<TryAgencyPage />} />

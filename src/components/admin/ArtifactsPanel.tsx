@@ -5,10 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { FileText, Download, ExternalLink, FolderOpen, Search } from "lucide-react";
+import { FileText, Download, ExternalLink, FolderOpen, Search, Eye } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import DocViewer from "@/components/DocViewer";
 
 interface SalesDocument {
   id: string;
@@ -42,6 +43,14 @@ const REPO_DOCS = [
   { name: "Influencer Outreach Template", path: "/docs/influencer-outreach-template.md", category: "Marketing" },
   { name: "Sample Influencer Report", path: "/docs/sample-influencer-report-matt-wolfe.md", category: "Marketing" },
   { name: "VTB Email Warmup Brief", path: "/docs/vtb-email-warmup-brief.md", category: "Sales" },
+  { name: "Executive Strategic Brief (v3)", path: "/docs/Glass-AI-Executive-Strategic-Brief-v3.pdf", category: "Investment" },
+  { name: "Follow-Up Email (v3)", path: "/docs/Glass-AI-Follow-Up-Email-v3.pdf", category: "Investment" },
+  { name: "Investor Intro Email (v3)", path: "/docs/Glass-AI-Investor-Intro-Email-v3.pdf", category: "Investment" },
+  { name: "Glass Layer Product Overview (v3)", path: "/docs/Glass-Layer-Product-Overview-v3.pdf", category: "Investment" },
+  { name: "Executive Strategic Brief (v4)", path: "/docs/Glass-AI-Executive-Strategic-Brief-v4.pdf", category: "Investment" },
+  { name: "Follow-Up Email (v4)", path: "/docs/Glass-AI-Follow-Up-Email-v4.pdf", category: "Investment" },
+  { name: "Investor Intro Email (v4)", path: "/docs/Glass-AI-Investor-Intro-Email-v4.pdf", category: "Investment" },
+  { name: "Glass Layer Product Overview (v4)", path: "/docs/Glass-Layer-Product-Overview-v4.pdf", category: "Investment" },
 ];
 
 export default function ArtifactsPanel() {
@@ -49,6 +58,7 @@ export default function ArtifactsPanel() {
   const [documents, setDocuments] = useState<SalesDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [viewerDoc, setViewerDoc] = useState<{ url: string; title: string } | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -148,11 +158,18 @@ export default function ArtifactsPanel() {
                         </div>
                       </div>
                       {item.url && (
-                        <Button variant="ghost" size="sm" asChild className="shrink-0">
-                          <a href={item.url} target="_blank" rel="noopener noreferrer">
-                            {item.type === "repo" ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-                          </a>
-                        </Button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {item.url.toLowerCase().endsWith(".pdf") && (
+                            <Button variant="ghost" size="sm" onClick={() => setViewerDoc({ url: item.url!, title: item.name })}>
+                              <Eye className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                          <Button variant="ghost" size="sm" asChild>
+                            <a href={item.url} target="_blank" rel="noopener noreferrer">
+                              {item.type === "repo" ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
+                            </a>
+                          </Button>
+                        </div>
                       )}
                     </div>
                   ))}
@@ -161,6 +178,14 @@ export default function ArtifactsPanel() {
             </Card>
           );
         })
+      )}
+      {viewerDoc && (
+        <DocViewer
+          url={viewerDoc.url}
+          title={viewerDoc.title}
+          open={!!viewerDoc}
+          onOpenChange={(open) => { if (!open) setViewerDoc(null); }}
+        />
       )}
     </div>
   );
