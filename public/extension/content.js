@@ -4472,11 +4472,7 @@
   let minimizedBar = null;
 
   function minimizeToFab(panel) {
-    // In navigation guidance mode, keep the companion open and visible
-    if (isNavigationModeSticky()) {
-      panel.style.display = "flex";
-      return;
-    }
+    // Always allow minimize — user should be able to collapse the panel
 
     isMinimized = true;
     panel.style.display = "none";
