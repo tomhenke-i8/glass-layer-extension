@@ -291,6 +291,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
             </CardContent>
           </Card>
         ))}
+        </div>
       </motion.div>
 
       {/* Search */}
