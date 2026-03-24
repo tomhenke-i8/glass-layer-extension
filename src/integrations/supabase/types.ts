@@ -3282,48 +3282,88 @@ export type Database = {
       }
       sales_documents: {
         Row: {
+          admin_only: boolean
           category: string | null
+          contact_id: string | null
           created_at: string
+          deal_id: string | null
+          description: string | null
           external_link: string | null
           file_size: number | null
           file_type: string | null
           file_url: string | null
           id: string
           name: string
+          project_id: string | null
           tags: string[] | null
           updated_at: string
           usage_count: number | null
           user_id: string
+          visibility: string
         }
         Insert: {
+          admin_only?: boolean
           category?: string | null
+          contact_id?: string | null
           created_at?: string
+          deal_id?: string | null
+          description?: string | null
           external_link?: string | null
           file_size?: number | null
           file_type?: string | null
           file_url?: string | null
           id?: string
           name: string
+          project_id?: string | null
           tags?: string[] | null
           updated_at?: string
           usage_count?: number | null
           user_id: string
+          visibility?: string
         }
         Update: {
+          admin_only?: boolean
           category?: string | null
+          contact_id?: string | null
           created_at?: string
+          deal_id?: string | null
+          description?: string | null
           external_link?: string | null
           file_size?: number | null
           file_type?: string | null
           file_url?: string | null
           id?: string
           name?: string
+          project_id?: string | null
           tags?: string[] | null
           updated_at?: string
           usage_count?: number | null
           user_id?: string
+          visibility?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "sales_documents_contact_id_fkey"
+            columns: ["contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_documents_deal_id_fkey"
+            columns: ["deal_id"]
+            isOneToOne: false
+            referencedRelation: "deals"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_documents_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       session_archives: {
         Row: {
