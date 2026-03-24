@@ -204,6 +204,7 @@ export default function ArtifactsPanel() {
                           </div>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
+                          <ShareButton storagePath={item.storagePath} name={item.name} />
                           {isPdf && (
                             <Button variant="ghost" size="sm" onClick={() => handleView(item)}>
                               <Eye className="h-3.5 w-3.5" />
