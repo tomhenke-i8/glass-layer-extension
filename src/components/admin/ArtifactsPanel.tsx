@@ -50,6 +50,7 @@ export default function ArtifactsPanel() {
   const [documents, setDocuments] = useState<SalesDocument[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [viewerDoc, setViewerDoc] = useState<{ url: string; title: string } | null>(null);
 
   useEffect(() => {
     if (!user) return;
