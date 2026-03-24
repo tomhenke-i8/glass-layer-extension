@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import {
   Send,
@@ -21,6 +21,9 @@ import { useSearchParams } from "react-router-dom";
 import { useCascade } from "@/components/AppShell";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
 import ActivationPrompt from "@/components/ActivationPrompt";
+import { useTourEngine } from "@/hooks/useTourEngine";
+import { TourStopCard } from "@/components/tour/TourStopCard";
+import type { TourStop } from "@/lib/tour-definitions";
 
 interface GuidanceStep {
   description: string;
@@ -35,6 +38,7 @@ interface ChatMessage {
   content: string;
   timestamp: Date;
   steps?: GuidanceStep[];
+  tourStop?: TourStop | null;
 }
 
 const GUEST_MESSAGE_LIMIT = 3;
@@ -67,6 +71,62 @@ export default function ChatPage() {
   const { trackQuery } = useQueryTracker();
   const { triggerCascade } = useCascade();
   const isBrowsing = useIsBrowsing();
+  const tour = useTourEngine();
+
+  // Inject a tour stop as a chat message
+  const injectTourStop = useCallback((stop: TourStop) => {
+    const msg: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content: stop.message,
+      timestamp: new Date(),
+      tourStop: stop,
+    };
+    setMessages(prev => [...prev, msg]);
+  }, []);
+
+  // Handle tour progression
+  const handleTourAdvance = useCallback(() => {
+    const next = tour.advanceTour();
+    if (next) {
+      if (next.route) navigate(next.route);
+      setTimeout(() => injectTourStop(next), 600);
+    }
+  }, [tour, injectTourStop, navigate]);
+
+  const handleTourChoice = useCallback((label: string) => {
+    // Add user's choice as a message
+    setMessages(prev => [...prev, {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: label,
+      timestamp: new Date(),
+    }]);
+    handleTourAdvance();
+  }, [handleTourAdvance]);
+
+  const handleTourResume = useCallback(() => {
+    const next = tour.resumeFromPause();
+    if (next) {
+      if (next.route) navigate(next.route);
+      setTimeout(() => injectTourStop(next), 600);
+    }
+  }, [tour, injectTourStop, navigate]);
+
+  const handleExtensionChoice = useCallback((hasIt: boolean) => {
+    // Advance to the appropriate style capture stop
+    handleTourAdvance();
+  }, [handleTourAdvance]);
+
+  const handleStyleCaptureUrl = useCallback((url: string) => {
+    tour.setStyleCaptureUrl(url);
+    // Open in new tab for extension users
+    const formatted = url.startsWith("http") ? url : `https://${url}`;
+    window.open(formatted, "_blank");
+    toast.success("Opened — click 2-3 things you love, then come back!");
+    // Advance to closing
+    setTimeout(() => handleTourAdvance(), 1000);
+  }, [tour, handleTourAdvance]);
 
   // Pre-fill from marketplace trending query click
   useEffect(() => {
@@ -162,6 +222,7 @@ export default function ChatPage() {
   };
 
   const quickChips = [
+    { label: "✨ Show me what Glass can do", goal: "__START_TOUR__" },
     { label: "🛠️ Build a landing page", goal: "Build me a simple landing page for my new product launch" },
     { label: "🧭 Walk me through SEO basics", goal: "Guide me through setting up SEO for my website step by step" },
     { label: "💡 What is a sales funnel?", goal: "What is a sales funnel and how does it work?" },
@@ -244,8 +305,32 @@ export default function ChatPage() {
                   )}
                 >
                   {msg.role === "assistant" ? (
-                    <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-3 [&>p:last-child]:mb-0 [&>ul]:mb-3 [&>ol]:mb-3">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    <div>
+                      <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-3 [&>p:last-child]:mb-0 [&>ul]:mb-3 [&>ol]:mb-3">
+                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      </div>
+                      {/* Tour stop special UI */}
+                      {msg.tourStop && (
+                        <TourStopCard
+                          stop={msg.tourStop}
+                          hasExtension={tour.tourState.hasExtension}
+                          isPaused={tour.tourState.isPaused}
+                          onChoice={handleTourChoice}
+                          onContinue={tour.tourState.isPaused ? handleTourResume : handleTourAdvance}
+                          onEndTour={tour.endTour}
+                          onExtensionChoice={handleExtensionChoice}
+                          onStyleCaptureUrl={handleStyleCaptureUrl}
+                        />
+                      )}
+                      {/* Auto-advance for normal tour stops (no special type, no pause) */}
+                      {msg.tourStop && !msg.tourStop.type && !msg.tourStop.pauseAfter && msg === messages[messages.length - 1] && tour.tourState.isActive && (
+                        <button
+                          onClick={handleTourAdvance}
+                          className="mt-3 flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs font-medium text-primary hover:bg-primary/20 transition-colors"
+                        >
+                          Next →
+                        </button>
+                      )}
                     </div>
                   ) : (
                     msg.content
@@ -393,7 +478,14 @@ export default function ChatPage() {
             {quickChips.map((chip) => (
               <button
                 key={chip.label}
-                onClick={() => setQuery(chip.goal)}
+                onClick={() => {
+                  if (chip.goal === "__START_TOUR__") {
+                    const firstStop = tour.startTour();
+                    if (firstStop) injectTourStop(firstStop);
+                  } else {
+                    setQuery(chip.goal);
+                  }
+                }}
                 className="px-3 py-1.5 rounded-lg bg-secondary/50 border border-border/50 text-xs text-muted-foreground hover:bg-primary/10 hover:border-primary/30 hover:text-foreground transition-all"
               >
                 {chip.label}
