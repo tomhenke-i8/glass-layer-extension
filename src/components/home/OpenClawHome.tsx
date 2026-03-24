@@ -234,6 +234,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
             <span className={`text-sm font-bold ${cx.font} ${s.ok ? cx.teal : cx.accentDim}`}>{s.value}</span>
           </div>
         ))}
+        </div>
       </motion.div>
 
       {/* ── Quick Start terminal ── */}
