@@ -2559,10 +2559,10 @@
       `;
     }
 
-    // Normal page — warm, minimal welcome
+    // Normal page — warm, generic helper
     return `
       <div class="uc-msg uc-msg-assistant" style="font-size:13px;">
-        Where do you want to go?
+        Hey! I can answer questions, guide you through tasks, or build things for you. What do you need?
       </div>
       ${contextChip}
     `;
