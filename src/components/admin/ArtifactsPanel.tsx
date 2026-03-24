@@ -1,106 +1,149 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ScrollArea } from "@/components/ui/scroll-area";
-import { FileText, Download, ExternalLink, FolderOpen, Search, Eye } from "lucide-react";
+import { FileText, Download, Search, Eye, FolderOpen, Lock } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { format } from "date-fns";
 import DocViewer from "@/components/DocViewer";
 
-interface SalesDocument {
-  id: string;
+interface StorageFile {
   name: string;
-  category: string | null;
-  file_type: string | null;
-  file_url: string | null;
-  external_link: string | null;
-  file_size: number | null;
-  tags: string[] | null;
-  usage_count: number | null;
-  created_at: string;
-  updated_at: string;
+  id?: string;
+  created_at?: string;
+  metadata?: { size?: number; mimetype?: string };
 }
 
-// Static docs shipped with the repo
-const REPO_DOCS = [
-  { name: "Product Brief", path: "/docs/product-brief.md", category: "Strategy" },
-  { name: "Pricing Strategy", path: "/docs/pricing-strategy.md", category: "Strategy" },
-  { name: "Feature Inventory", path: "/docs/feature-inventory.md", category: "Product" },
-  { name: "Strategic Analysis (March 2026)", path: "/docs/strategic-analysis-march-2026.md", category: "Strategy" },
-  { name: "Virality Marketing Plan", path: "/docs/virality-marketing-plan.md", category: "Marketing" },
-  { name: "Risk Mitigation Strategy", path: "/docs/risk-mitigation-strategy.md", category: "Strategy" },
-  { name: "Hype Cycle Assessment", path: "/docs/hype-cycle-assessment.md", category: "Strategy" },
-  { name: "Patentable Items", path: "/docs/patentable-items-list.md", category: "Legal" },
-  { name: "Trademark Application", path: "/docs/trademark-application.md", category: "Legal" },
-  { name: "Trademark Assessment", path: "/docs/trademark-assessment.md", category: "Legal" },
-  { name: "Deal Room Investor Overview", path: "/docs/deal-room-investor-overview.md", category: "Investment" },
-  { name: "Website Audit", path: "/docs/website-audit-glass-ai.md", category: "Marketing" },
-  { name: "Influencer Target List", path: "/docs/influencer-target-list.md", category: "Marketing" },
-  { name: "Influencer Outreach Template", path: "/docs/influencer-outreach-template.md", category: "Marketing" },
-  { name: "Sample Influencer Report", path: "/docs/sample-influencer-report-matt-wolfe.md", category: "Marketing" },
-  { name: "VTB Email Warmup Brief", path: "/docs/vtb-email-warmup-brief.md", category: "Sales" },
-  { name: "Executive Strategic Brief (v3)", path: "/docs/Glass-AI-Executive-Strategic-Brief-v3.pdf", category: "Investment" },
-  { name: "Follow-Up Email (v3)", path: "/docs/Glass-AI-Follow-Up-Email-v3.pdf", category: "Investment" },
-  { name: "Investor Intro Email (v3)", path: "/docs/Glass-AI-Investor-Intro-Email-v3.pdf", category: "Investment" },
-  { name: "Glass Layer Product Overview (v3)", path: "/docs/Glass-Layer-Product-Overview-v3.pdf", category: "Investment" },
-  { name: "Executive Strategic Brief (v4)", path: "/docs/Glass-AI-Executive-Strategic-Brief-v4.pdf", category: "Investment" },
-  { name: "Follow-Up Email (v4)", path: "/docs/Glass-AI-Follow-Up-Email-v4.pdf", category: "Investment" },
-  { name: "Investor Intro Email (v4)", path: "/docs/Glass-AI-Investor-Intro-Email-v4.pdf", category: "Investment" },
-  { name: "Glass Layer Product Overview (v4)", path: "/docs/Glass-Layer-Product-Overview-v4.pdf", category: "Investment" },
-];
+interface ArtifactItem {
+  id: string;
+  name: string;
+  displayName: string;
+  category: string;
+  storagePath: string;
+  date: string | null;
+}
+
+const CATEGORY_MAP: Record<string, string> = {
+  "executive-strategic-brief": "Investment",
+  "follow-up-email": "Investment",
+  "investor-intro-email": "Investment",
+  "product-overview": "Investment",
+  "strategic-brief": "Investment",
+  "revenue-engines": "Strategy",
+  "product-brief": "Strategy",
+  "pricing-strategy": "Strategy",
+  "strategic-analysis": "Strategy",
+  "risk-mitigation": "Strategy",
+  "hype-cycle": "Strategy",
+  "strategic-ideas": "Strategy",
+  "platform-execution": "Strategy",
+  "feature-inventory": "Product",
+  "persona-feature": "Product",
+  "ecosystem-summary": "Product",
+  "ai-context-pack": "Product",
+  "context-gaps": "Product",
+  "patentable-items": "Legal",
+  "trademark": "Legal",
+  "provisional-cip": "Legal",
+  "deal-room": "Investment",
+  "virality-marketing": "Marketing",
+  "influencer": "Marketing",
+  "launch-posts": "Marketing",
+  "linkedin": "Marketing",
+  "website-audit": "Marketing",
+  "brand-strategy": "Marketing",
+  "agent-campaign": "Sales",
+  "demo-click": "Sales",
+  "vtb-email": "Sales",
+  "external-task": "Technical",
+  "glass-ai-tools": "Technical",
+  "glass-ai-original": "Reference",
+};
+
+function categorize(filename: string): string {
+  const lower = filename.toLowerCase();
+  for (const [key, cat] of Object.entries(CATEGORY_MAP)) {
+    if (lower.includes(key)) return cat;
+  }
+  return "Other";
+}
+
+function humanize(filename: string): string {
+  return filename
+    .replace(/\.[^.]+$/, "")
+    .replace(/[-_]/g, " ")
+    .replace(/\b\w/g, c => c.toUpperCase());
+}
 
 export default function ArtifactsPanel() {
   const { user } = useAuth();
-  const [documents, setDocuments] = useState<SalesDocument[]>([]);
+  const [files, setFiles] = useState<ArtifactItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState("");
   const [viewerDoc, setViewerDoc] = useState<{ url: string; title: string } | null>(null);
 
   useEffect(() => {
     if (!user) return;
-    loadDocuments();
+    loadFiles();
   }, [user]);
 
-  const loadDocuments = async () => {
+  const loadFiles = async () => {
     setLoading(true);
-    const { data } = await supabase
-      .from("sales_documents")
-      .select("*")
-      .order("updated_at", { ascending: false });
-    setDocuments((data || []) as SalesDocument[]);
+    const { data, error } = await supabase.storage
+      .from("sensitive-docs")
+      .list("artifacts", { limit: 200, sortBy: { column: "name", order: "asc" } });
+
+    if (error) {
+      toast.error("Failed to load artifacts");
+      setLoading(false);
+      return;
+    }
+
+    const items: ArtifactItem[] = (data || []).map((f: StorageFile) => ({
+      id: f.name,
+      name: f.name,
+      displayName: humanize(f.name),
+      category: categorize(f.name),
+      storagePath: `artifacts/${f.name}`,
+      date: f.created_at || null,
+    }));
+
+    setFiles(items);
     setLoading(false);
   };
 
-  const allItems = [
-    ...documents.map(d => ({
-      id: d.id,
-      name: d.name,
-      category: d.category || "Uncategorized",
-      type: "uploaded" as const,
-      tags: d.tags || [],
-      url: d.file_url || d.external_link,
-      date: d.updated_at,
-      usageCount: d.usage_count || 0,
-    })),
-    ...REPO_DOCS.map(d => ({
-      id: d.path,
-      name: d.name,
-      category: d.category,
-      type: "repo" as const,
-      tags: [],
-      url: d.path,
-      date: null as string | null,
-      usageCount: 0,
-    })),
-  ];
+  const getSignedUrl = useCallback(async (path: string): Promise<string | null> => {
+    const { data, error } = await supabase.storage
+      .from("sensitive-docs")
+      .createSignedUrl(path, 300); // 5 min expiry
+    if (error) {
+      toast.error("Access denied");
+      return null;
+    }
+    return data.signedUrl;
+  }, []);
+
+  const handleView = async (item: ArtifactItem) => {
+    const url = await getSignedUrl(item.storagePath);
+    if (url) setViewerDoc({ url, title: item.displayName });
+  };
+
+  const handleDownload = async (item: ArtifactItem) => {
+    const url = await getSignedUrl(item.storagePath);
+    if (url) {
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = item.name;
+      a.click();
+    }
+  };
 
   const filtered = search
-    ? allItems.filter(i => i.name.toLowerCase().includes(search.toLowerCase()) || i.category.toLowerCase().includes(search.toLowerCase()))
-    : allItems;
+    ? files.filter(i => i.displayName.toLowerCase().includes(search.toLowerCase()) || i.category.toLowerCase().includes(search.toLowerCase()))
+    : files;
 
   const categories = [...new Set(filtered.map(i => i.category))].sort();
 
@@ -109,11 +152,11 @@ export default function ArtifactsPanel() {
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <FolderOpen className="h-4 w-4 text-primary" />
-            Project Artifacts
+            <Lock className="h-4 w-4 text-primary" />
+            Secure Artifacts
           </CardTitle>
           <CardDescription>
-            All documents, strategies, and assets — both uploaded and AI-generated.
+            All documents stored in private encrypted storage. Signed URLs expire after 5 minutes.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -146,33 +189,32 @@ export default function ArtifactsPanel() {
               </CardHeader>
               <CardContent>
                 <div className="space-y-2">
-                  {items.map(item => (
-                    <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg border border-border/50 hover:border-primary/30 transition-colors">
-                      <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
-                      <div className="flex-1 min-w-0">
-                        <p className="text-sm font-medium text-foreground truncate">{item.name}</p>
-                        <div className="flex items-center gap-2 mt-0.5">
-                          <Badge variant="outline" className="text-[10px]">{item.type === "repo" ? "Built-in" : "Uploaded"}</Badge>
-                          {item.date && <span className="text-[10px] text-muted-foreground">{format(new Date(item.date), "MMM d, yyyy")}</span>}
-                          {item.tags?.map(t => <Badge key={t} variant="secondary" className="text-[10px]">{t}</Badge>)}
+                  {items.map(item => {
+                    const ext = item.name.split(".").pop()?.toLowerCase() || "";
+                    const isPdf = ext === "pdf";
+                    return (
+                      <div key={item.id} className="flex items-center gap-3 p-2 rounded-lg border border-border/50 hover:border-primary/30 transition-colors">
+                        <FileText className="h-4 w-4 text-muted-foreground shrink-0" />
+                        <div className="flex-1 min-w-0">
+                          <p className="text-sm font-medium text-foreground truncate">{item.displayName}</p>
+                          <div className="flex items-center gap-2 mt-0.5">
+                            <Badge variant="outline" className="text-[10px]">{ext.toUpperCase()}</Badge>
+                            {item.date && <span className="text-[10px] text-muted-foreground">{format(new Date(item.date), "MMM d, yyyy")}</span>}
+                          </div>
                         </div>
-                      </div>
-                      {item.url && (
                         <div className="flex items-center gap-1 shrink-0">
-                          {item.url.toLowerCase().endsWith(".pdf") && (
-                            <Button variant="ghost" size="sm" onClick={() => setViewerDoc({ url: item.url!, title: item.name })}>
+                          {isPdf && (
+                            <Button variant="ghost" size="sm" onClick={() => handleView(item)}>
                               <Eye className="h-3.5 w-3.5" />
                             </Button>
                           )}
-                          <Button variant="ghost" size="sm" asChild>
-                            <a href={item.url} target="_blank" rel="noopener noreferrer">
-                              {item.type === "repo" ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-                            </a>
+                          <Button variant="ghost" size="sm" onClick={() => handleDownload(item)}>
+                            <Download className="h-3.5 w-3.5" />
                           </Button>
                         </div>
-                      )}
-                    </div>
-                  ))}
+                      </div>
+                    );
+                  })}
                 </div>
               </CardContent>
             </Card>
