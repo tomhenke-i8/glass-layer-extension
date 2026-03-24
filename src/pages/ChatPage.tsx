@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import {
   Send,
@@ -21,6 +21,9 @@ import { useSearchParams } from "react-router-dom";
 import { useCascade } from "@/components/AppShell";
 import { useIsBrowsing } from "@/components/BrowsableRoute";
 import ActivationPrompt from "@/components/ActivationPrompt";
+import { useTourEngine } from "@/hooks/useTourEngine";
+import { TourStopCard } from "@/components/tour/TourStopCard";
+import type { TourStop } from "@/lib/tour-definitions";
 
 interface GuidanceStep {
   description: string;
