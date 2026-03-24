@@ -952,6 +952,53 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                   </div>
                                 </div>
                               )}
+                              {/* Intent Options — smart alternatives */}
+                              {msg.intentOptions && msg.intentOptions.length > 0 && (
+                                <div className="mt-3 space-y-1.5">
+                                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Or I can:</p>
+                                  {msg.intentOptions.map((opt, idx) => (
+                                    <button
+                                      key={idx}
+                                      onClick={() => {
+                                        // Send the followup prompt as a user message
+                                        const userMsg: ChatMessage = {
+                                          id: crypto.randomUUID(),
+                                          role: "user",
+                                          content: opt.followup_prompt,
+                                          timestamp: new Date(),
+                                        };
+                                        setMessages(prev => [...prev, userMsg]);
+                                        setIsLoading(true);
+                                        callAIChat([...messages, userMsg]).then(result => {
+                                          setMessages(prev => [...prev, {
+                                            id: crypto.randomUUID(),
+                                            role: "assistant",
+                                            content: result.content,
+                                            timestamp: new Date(),
+                                            highlights: result.highlights,
+                                            guidanceOffer: result.guidanceOffer || undefined,
+                                            intentOptions: result.intentOptions || undefined,
+                                          }]);
+                                          if (result.highlights && result.highlights.length > 0) {
+                                            setTimeout(() => {
+                                              const found = findPageElements(result.highlights!);
+                                              setHighlightTargets(found);
+                                            }, 300);
+                                          }
+                                        }).finally(() => setIsLoading(false));
+                                      }}
+                                      className="flex items-center gap-2 w-full px-3 py-2 rounded-lg border border-border/50 bg-card/60 hover:bg-primary/10 hover:border-primary/30 text-left transition-all group"
+                                    >
+                                      <span className="text-base flex-shrink-0">{opt.icon}</span>
+                                      <div className="flex-1 min-w-0">
+                                        <p className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">{opt.label}</p>
+                                        <p className="text-[10px] text-muted-foreground truncate">{opt.description}</p>
+                                      </div>
+                                      <ArrowRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           ) : (
                             msg.content
