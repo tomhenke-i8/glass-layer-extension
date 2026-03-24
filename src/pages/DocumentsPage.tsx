@@ -194,11 +194,65 @@ export default function DocumentsPage() {
   );
 }
 
+/** Resolve a file_url that may use the storage:bucket/path convention */
+async function resolveFileUrl(fileUrl: string): Promise<string | null> {
+  if (!fileUrl) return null;
+  if (fileUrl.startsWith("storage:")) {
+    const rest = fileUrl.slice("storage:".length); // "sensitive-docs/artifacts/foo.pdf"
+    const slashIdx = rest.indexOf("/");
+    if (slashIdx < 0) return null;
+    const bucket = rest.slice(0, slashIdx);
+    const path = rest.slice(slashIdx + 1);
+    const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, 300);
+    if (error || !data?.signedUrl) return null;
+    return data.signedUrl;
+  }
+  return fileUrl;
+}
+
 function DocumentCard({ doc, onDelete }: { doc: any; onDelete: (id: string) => void }) {
   const visIcon = doc.visibility === "team" ? Users : doc.visibility === "shared" ? Globe : Lock;
   const VisIcon = visIcon;
   const catInfo = CATEGORIES.find((c) => c.value === doc.category);
   const CatIcon = catInfo?.icon || FileText;
+  const [downloading, setDownloading] = useState(false);
+
+  const handleView = async () => {
+    if (!doc.file_url) return;
+    setDownloading(true);
+    try {
+      const url = await resolveFileUrl(doc.file_url);
+      if (url) {
+        // For downloadable files, fetch as blob to bypass CORS
+        const resp = await fetch(url);
+        const blob = await resp.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = doc.name + (doc.file_type === "application/pdf" ? ".pdf" : doc.file_type?.includes("word") ? ".docx" : "");
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(blobUrl);
+        toast.success("Download started");
+      } else {
+        toast.error("Could not generate download link");
+      }
+    } catch {
+      toast.error("Download failed");
+    } finally {
+      setDownloading(false);
+    }
+  };
+
+  const handleOpenInline = async () => {
+    if (!doc.file_url) return;
+    const url = await resolveFileUrl(doc.file_url);
+    if (url) window.open(url, "_blank");
+    else toast.error("Could not generate link");
+  };
+
+  const isStorageFile = doc.file_url?.startsWith("storage:");
 
   return (
     <Card className="hover:border-primary/30 transition-all group">
@@ -230,11 +284,20 @@ function DocumentCard({ doc, onDelete }: { doc: any; onDelete: (id: string) => v
         </div>
 
         <div className="flex items-center gap-2">
-          {doc.file_url && (
+          {doc.file_url && isStorageFile ? (
+            <>
+              <Button variant="outline" size="sm" className="text-xs" onClick={handleOpenInline} disabled={downloading}>
+                <ExternalLink className="h-3 w-3 mr-1" /> View
+              </Button>
+              <Button variant="outline" size="sm" className="text-xs" onClick={handleView} disabled={downloading}>
+                <FileText className="h-3 w-3 mr-1" /> {downloading ? "Downloading..." : "Download"}
+              </Button>
+            </>
+          ) : doc.file_url ? (
             <a href={doc.file_url} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm" className="text-xs"><ExternalLink className="h-3 w-3 mr-1" /> View</Button>
             </a>
-          )}
+          ) : null}
           {doc.external_link && (
             <a href={doc.external_link} target="_blank" rel="noopener noreferrer">
               <Button variant="outline" size="sm" className="text-xs"><Link2 className="h-3 w-3 mr-1" /> Link</Button>
@@ -244,6 +307,7 @@ function DocumentCard({ doc, onDelete }: { doc: any; onDelete: (id: string) => v
 
         <p className="text-xs text-muted-foreground">
           {format(new Date(doc.created_at), "MMM d, yyyy")}
+          {doc.file_size ? ` · ${(doc.file_size / 1024).toFixed(0)} KB` : ""}
           {doc.usage_count > 0 && ` · Used ${doc.usage_count}x`}
         </p>
       </CardContent>
@@ -259,21 +323,28 @@ function ShareButton({ doc }: { doc: any }) {
       toast.error("No file to share");
       return;
     }
-    // Extract storage path from URL
-    const urlParts = doc.file_url.split("/sales-documents/");
-    if (urlParts.length < 2) {
-      toast.error("Cannot generate share link for this file");
-      return;
+
+    let signedUrl: string | null = null;
+
+    if (doc.file_url.startsWith("storage:")) {
+      const rest = doc.file_url.slice("storage:".length);
+      const slashIdx = rest.indexOf("/");
+      if (slashIdx < 0) { toast.error("Invalid storage path"); return; }
+      const bucket = rest.slice(0, slashIdx);
+      const path = rest.slice(slashIdx + 1);
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, hours * 3600);
+      if (error || !data?.signedUrl) { toast.error("Failed to generate link"); return; }
+      signedUrl = data.signedUrl;
+    } else {
+      const urlParts = doc.file_url.split("/sales-documents/");
+      if (urlParts.length < 2) { toast.error("Cannot generate share link"); return; }
+      const path = decodeURIComponent(urlParts[1]);
+      const { data, error } = await supabase.storage.from("sales-documents").createSignedUrl(path, hours * 3600);
+      if (error || !data?.signedUrl) { toast.error("Failed to generate link"); return; }
+      signedUrl = data.signedUrl;
     }
-    const path = decodeURIComponent(urlParts[1]);
-    const { data, error } = await supabase.storage
-      .from("sales-documents")
-      .createSignedUrl(path, hours * 3600);
-    if (error || !data?.signedUrl) {
-      toast.error("Failed to generate link");
-      return;
-    }
-    await navigator.clipboard.writeText(data.signedUrl);
+
+    await navigator.clipboard.writeText(signedUrl!);
     setCopied(true);
     toast.success(`Link copied — expires in ${hours}h`);
     setTimeout(() => setCopied(false), 2000);
