@@ -375,6 +375,7 @@ export default function FloatingChatPanel({
         content: data.content || "I'm not sure how to help with that.",
         highlights: data.highlights || [],
         guidanceOffer: data.guidanceOffer || null,
+        intentOptions: data.intentOptions || null,
       };
     } catch (err) {
       console.warn("AI chat error, falling back to local:", err);
