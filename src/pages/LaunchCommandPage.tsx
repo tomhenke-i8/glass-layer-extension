@@ -15,93 +15,124 @@ import DocViewer from "@/components/DocViewer";
 
 interface ArtifactItem {
   title: string;
-  path: string;
   description: string;
   icon: React.ElementType;
   status: "complete" | "in-progress" | "pending";
-  protected?: boolean;
-  storagePath?: string;
+  storagePath: string;
 }
 
 const artifacts: ArtifactItem[] = [
   {
     title: "Patent Application (UNIFIED)",
-    path: "",
     storagePath: "patent/Patent_Application_UNIFIED.pdf",
     description: "52 claims, 27 sections — provisional patent application (auth-protected)",
     icon: ShieldCheck,
-    status: "complete" as const,
-    protected: true,
+    status: "complete",
   },
   {
-    title: "Virality Marketing Plan v2",
-    path: "/docs/virality-marketing-plan.md",
+    title: "Glass AI Executive Strategic Brief v4",
+    storagePath: "artifacts/Glass-AI-Executive-Strategic-Brief-v4.pdf",
+    description: "Executive strategic brief — latest version",
+    icon: Briefcase,
+    status: "complete",
+  },
+  {
+    title: "Glass Layer Product Overview v4",
+    storagePath: "artifacts/Glass-Layer-Product-Overview-v4.pdf",
+    description: "Glass Layer product overview for investors and partners",
+    icon: BookOpen,
+    status: "complete",
+  },
+  {
+    title: "Glass AI Follow-Up Email v4",
+    storagePath: "artifacts/Glass-AI-Follow-Up-Email-v4.pdf",
+    description: "Investor follow-up email template — latest version",
+    icon: FileText,
+    status: "complete",
+  },
+  {
+    title: "Glass AI Investor Intro Email v4",
+    storagePath: "artifacts/Glass-AI-Investor-Intro-Email-v4.pdf",
+    description: "Investor intro email template — latest version",
+    icon: FileText,
+    status: "complete",
+  },
+  {
+    title: "Virality Marketing Plan",
+    storagePath: "artifacts/virality-marketing-plan.md",
     description: "Dual viral vectors, influencer scripts, day-by-day execution plan",
     icon: TrendingUp,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Product Brief",
-    path: "/docs/product-brief.md",
+    storagePath: "artifacts/product-brief.md",
     description: "Comprehensive product overview, architecture, and positioning",
     icon: BookOpen,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Pricing Strategy",
-    path: "/docs/pricing-strategy.md",
+    storagePath: "artifacts/pricing-strategy.md",
     description: "Hybrid billing model — base tiers, add-ons, competitive positioning",
     icon: FileText,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Website Audit Report",
-    path: "/docs/website-audit-glass-ai.md",
+    storagePath: "artifacts/website-audit-glass-ai.md",
     description: "Self-audit of Glass AI web presence",
     icon: FileText,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Hype Cycle Assessment",
-    path: "/docs/hype-cycle-assessment.md",
+    storagePath: "artifacts/hype-cycle-assessment.md",
     description: "Honest beta readiness assessment — what works, what's simulated, what's next",
     icon: Lightbulb,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Risk Mitigation Strategy",
-    path: "/docs/risk-mitigation-strategy.md",
+    storagePath: "artifacts/risk-mitigation-strategy.md",
     description: "High-risk challenge playbook — execution reliability, acquisition, retention",
     icon: ShieldCheck,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Sample Influencer Report — Matt Wolfe",
-    path: "/docs/sample-influencer-report-matt-wolfe.md",
+    storagePath: "artifacts/sample-influencer-report-matt-wolfe.md",
     description: "Revenue-leak audit template — $27K–$48K/mo opportunity identified",
     icon: BarChart3,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Influencer Outreach Templates",
-    path: "/docs/influencer-outreach-template.md",
-    description: "OpenClaw-first narrative — tech & non-tech variants, follow-up sequence, personalization checklist",
+    storagePath: "artifacts/influencer-outreach-template.md",
+    description: "OpenClaw-first narrative — tech & non-tech variants, follow-up sequence",
     icon: Megaphone,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Deal Room & Investor Overview",
-    path: "/docs/deal-room-investor-overview.md",
+    storagePath: "artifacts/deal-room-investor-overview.md",
     description: "Consolidated vision, SWOT, market sizing, financial projections, and technical moats",
     icon: TrendingUp,
-    status: "complete" as const,
+    status: "complete",
   },
   {
     title: "Strategic Analysis (March 2026)",
-    path: "/docs/strategic-analysis-march-2026.md",
+    storagePath: "artifacts/strategic-analysis-march-2026.md",
     description: "5-year proforma, market analysis, low/mid/high growth scenarios",
     icon: BarChart3,
-    status: "complete" as const,
+    status: "complete",
+  },
+  {
+    title: "Glass Layer 21 Revenue Engines",
+    storagePath: "artifacts/Glass-Layer-21-Revenue-Engines.docx",
+    description: "Revenue engine breakdown across the ecosystem",
+    icon: TrendingUp,
+    status: "complete",
   },
 ];
 const launchChecklist = [
