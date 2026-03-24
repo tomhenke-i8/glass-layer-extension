@@ -34,7 +34,7 @@
 
 4. **Earned Trust autonomy model**: The `task_trust_scores` table and consent-gated execution are architecturally unique. Nobody else has progressive agent autonomy based on tracked success rates. But it's **theoretical** until the execution layer works.
 
-5. **181-claim patent portfolio**: Real IP protection for the three-tier deployment model, consent-gated autonomy, Glass Layer interaction model, and cross-agent context orchestration.
+5. **212-claim patent portfolio**: Real IP protection for the three-tier deployment model, consent-gated autonomy, Glass Layer interaction model, and cross-agent context orchestration.: Real IP protection for the three-tier deployment model, consent-gated autonomy, Glass Layer interaction model, and cross-agent context orchestration.
 
 6. **Multi-surface architecture**: Web + Extension + Desktop sharing one engine. Architecturally sound, but only the web surface is functional today.
 
