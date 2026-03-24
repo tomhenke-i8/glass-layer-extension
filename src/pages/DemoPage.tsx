@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import LiveWalkthrough from "@/components/demo/LiveWalkthrough";
-import walkthroughVideo from "@/assets/glass-walkthrough.mp4";
+import walkthroughVideo from "@/assets/glass-walkthrough-web.mp4";
 import {
   ChevronLeft,
   Play,
@@ -533,12 +533,10 @@ export default function DemoPage() {
             transition={{ duration: 0.6, delay: 0.2 }}
             className="rounded-2xl overflow-hidden border border-border shadow-2xl"
           >
-            <video
-              src={walkthroughVideo}
-              controls
-              className="w-full aspect-video bg-black"
-              poster=""
-            />
+            <video controls playsInline preload="metadata" className="w-full aspect-video bg-black" poster="">
+              <source src={walkthroughVideo} type="video/mp4" />
+              Your browser doesn&apos;t support HTML5 video.
+            </video>
           </motion.div>
         </div>
       </div>
