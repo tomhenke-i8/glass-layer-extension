@@ -82,6 +82,14 @@ interface GuidanceOffer {
   prefill_fields?: Array<{ field_name: string; remembered_value: string; step_index?: number }>;
 }
 
+interface IntentOption {
+  intent: "answer" | "guide" | "build";
+  icon: string;
+  label: string;
+  description: string;
+  followup_prompt: string;
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -92,6 +100,7 @@ interface ChatMessage {
   documentAction?: DocumentAction;
   attachedPdfAction?: AttachedPdfAction;
   guidanceOffer?: GuidanceOffer | null;
+  intentOptions?: IntentOption[] | null;
 }
 
 interface Step {
