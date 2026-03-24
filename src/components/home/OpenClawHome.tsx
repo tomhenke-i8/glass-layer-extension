@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import {
   Terminal, Activity, Cpu, Zap, ChevronRight, Clock,
   Shield, AlertTriangle, Server, Code2, Play, Eye,
-  Cog, Database, Globe, Lock, Paintbrush
+  Cog, Database, Globe, Lock, Paintbrush, RefreshCw
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useNavigate } from "react-router-dom";
@@ -14,8 +14,9 @@ import { useGlobalChat } from "@/contexts/GlobalChatContext";
 
 function useSystemStatus() {
   const { user } = useAuth();
+  const freshOpts = { staleTime: 0, refetchOnMount: "always" as const };
 
-  const { data: latestRun } = useQuery({
+  const { data: latestRun, dataUpdatedAt, refetch: r1 } = useQuery({
     queryKey: ["oc-latest-run", user?.id],
     queryFn: async () => {
       const { data } = await supabase
@@ -28,9 +29,10 @@ function useSystemStatus() {
       return data;
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: templateCount } = useQuery({
+  const { data: templateCount, refetch: r2 } = useQuery({
     queryKey: ["oc-skills"],
     queryFn: async () => {
       const { count } = await supabase
@@ -39,9 +41,10 @@ function useSystemStatus() {
         .eq("is_active", true);
       return count || 0;
     },
+    ...freshOpts,
   });
 
-  const { data: memoryCount } = useQuery({
+  const { data: memoryCount, refetch: r3 } = useQuery({
     queryKey: ["oc-memory", user?.id],
     queryFn: async () => {
       const { count } = await supabase
@@ -51,9 +54,10 @@ function useSystemStatus() {
       return count || 0;
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: recentRuns } = useQuery({
+  const { data: recentRuns, refetch: r4 } = useQuery({
     queryKey: ["oc-recent-runs", user?.id],
     queryFn: async () => {
       const { data } = await supabase
@@ -65,6 +69,7 @@ function useSystemStatus() {
       return data || [];
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
   const agentStatus = latestRun
@@ -74,6 +79,8 @@ function useSystemStatus() {
   const heartbeat = latestRun
     ? formatTimeAgo(latestRun.updated_at)
     : "—";
+
+  const refetchAll = () => { r1(); r2(); r3(); r4(); };
 
   return {
     status: [
@@ -89,6 +96,8 @@ function useSystemStatus() {
           goal: r.goal,
         }))
       : [{ status: "No agent runs yet", time: "—", goal: "Run your first agent task to see history here" }],
+    lastUpdatedAt: dataUpdatedAt || Date.now(),
+    refetchAll,
   };
 }
 
@@ -110,7 +119,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
   const [modernTheme, setModernTheme] = useState(() => 
     localStorage.getItem("oc-modern-theme") === "true"
   );
-  const { status: SYSTEM_STATUS, recentRuns: RECENT_RUNS } = useSystemStatus();
+  const { status: SYSTEM_STATUS, recentRuns: RECENT_RUNS, lastUpdatedAt, refetchAll } = useSystemStatus();
 
   const toggleTheme = () => {
     const next = !modernTheme;
@@ -205,14 +214,27 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-2 lg:grid-cols-4 gap-2"
       >
+        <div className="flex items-center justify-end gap-2 mb-1">
+          <span className={`text-[10px] ${cx.muted}`}>
+            Updated {formatTimeAgo(new Date(lastUpdatedAt).toISOString())}
+          </span>
+          <button
+            onClick={refetchAll}
+            className={`p-0.5 rounded transition-colors ${cx.muted} hover:${cx.teal}`}
+            title="Refresh stats"
+          >
+            <RefreshCw className="h-3 w-3" />
+          </button>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         {SYSTEM_STATUS.map((s) => (
           <div key={s.label} className={cx.statusBg}>
             <span className={`text-[10px] uppercase tracking-widest block mb-1 ${cx.font} ${cx.muted}`}>{s.label}</span>
             <span className={`text-sm font-bold ${cx.font} ${s.ok ? cx.teal : cx.accentDim}`}>{s.value}</span>
           </div>
         ))}
+        </div>
       </motion.div>
 
       {/* ── Quick Start terminal ── */}

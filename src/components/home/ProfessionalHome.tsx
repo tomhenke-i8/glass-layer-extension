@@ -110,8 +110,9 @@ const QUICK_NAV = [
 
 function useKpiData() {
   const { user } = useAuth();
+  const freshOpts = { staleTime: 0, refetchOnMount: "always" as const };
 
-  const { data: deals } = useQuery({
+  const { data: deals, dataUpdatedAt: dealsUpdated, refetch: refetchDeals } = useQuery({
     queryKey: ["kpi-deals", user?.id],
     queryFn: async () => {
       const { data } = await supabase
@@ -122,9 +123,10 @@ function useKpiData() {
       return data || [];
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: bookings } = useQuery({
+  const { data: bookings, refetch: refetchBookings } = useQuery({
     queryKey: ["kpi-bookings-week", user?.id],
     queryFn: async () => {
       const now = new Date();
@@ -140,9 +142,10 @@ function useKpiData() {
       return data || [];
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: emailsSent } = useQuery({
+  const { data: emailsSent, refetch: refetchEmails } = useQuery({
     queryKey: ["kpi-emails", user?.id],
     queryFn: async () => {
       const { count } = await supabase
@@ -152,9 +155,10 @@ function useKpiData() {
       return count || 0;
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: contactCount } = useQuery({
+  const { data: contactCount, refetch: refetchContacts } = useQuery({
     queryKey: ["kpi-contacts", user?.id],
     queryFn: async () => {
       const { count } = await supabase
@@ -164,11 +168,19 @@ function useKpiData() {
       return count || 0;
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
   const pipelineValue = (deals || []).reduce((sum, d) => sum + (d.value_cents || 0), 0);
   const activeDeals = (deals || []).length;
   const meetingsThisWeek = (bookings || []).length;
+
+  const refetchAll = () => {
+    refetchDeals();
+    refetchBookings();
+    refetchEmails();
+    refetchContacts();
+  };
 
   return {
     pipeline: pipelineValue > 0 ? `$${(pipelineValue / 100).toLocaleString()}` : "$0",
@@ -179,7 +191,19 @@ function useKpiData() {
     emailsSub: "emails sent",
     contacts: String(contactCount || 0),
     contactsSub: "in your CRM",
+    lastUpdatedAt: dealsUpdated || Date.now(),
+    refetchAll,
   };
+}
+
+function formatKpiTime(ts: number) {
+  const diff = Date.now() - ts;
+  if (diff < 5000) return "just now";
+  const secs = Math.floor(diff / 1000);
+  if (secs < 60) return `${secs}s ago`;
+  const mins = Math.floor(secs / 60);
+  if (mins < 60) return `${mins}m ago`;
+  return `${Math.floor(mins / 60)}h ago`;
 }
 
 export default function ProfessionalHome({ displayName }: { displayName?: string }) {
@@ -251,8 +275,20 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-2 lg:grid-cols-4 gap-3"
       >
+        <div className="flex items-center justify-end gap-2 mb-2">
+          <span className="text-[10px] text-muted-foreground">
+            Updated {formatKpiTime(kpi.lastUpdatedAt)}
+          </span>
+          <button
+            onClick={kpi.refetchAll}
+            className="text-muted-foreground hover:text-primary transition-colors p-0.5 rounded"
+            title="Refresh stats"
+          >
+            <RefreshCw className="h-3 w-3" />
+          </button>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {KPI_CARDS.map((kpi) => (
           <Card key={kpi.label} className="border-border bg-card/80 backdrop-blur-sm">
             <CardContent className="p-4">
@@ -265,6 +301,7 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
             </CardContent>
           </Card>
         ))}
+        </div>
       </motion.div>
 
       {/* Search */}
