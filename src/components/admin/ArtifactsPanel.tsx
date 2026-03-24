@@ -171,6 +171,14 @@ export default function ArtifactsPanel() {
           );
         })
       )}
+      {viewerDoc && (
+        <DocViewer
+          url={viewerDoc.url}
+          title={viewerDoc.title}
+          open={!!viewerDoc}
+          onOpenChange={(open) => { if (!open) setViewerDoc(null); }}
+        />
+      )}
     </div>
   );
 }
