@@ -150,11 +150,18 @@ export default function ArtifactsPanel() {
                         </div>
                       </div>
                       {item.url && (
-                        <Button variant="ghost" size="sm" asChild className="shrink-0">
-                          <a href={item.url} target="_blank" rel="noopener noreferrer">
-                            {item.type === "repo" ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
-                          </a>
-                        </Button>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {item.url.toLowerCase().endsWith(".pdf") && (
+                            <Button variant="ghost" size="sm" onClick={() => setViewerDoc({ url: item.url!, title: item.name })}>
+                              <Eye className="h-3.5 w-3.5" />
+                            </Button>
+                          )}
+                          <Button variant="ghost" size="sm" asChild>
+                            <a href={item.url} target="_blank" rel="noopener noreferrer">
+                              {item.type === "repo" ? <ExternalLink className="h-3.5 w-3.5" /> : <Download className="h-3.5 w-3.5" />}
+                            </a>
+                          </Button>
+                        </div>
                       )}
                     </div>
                   ))}
