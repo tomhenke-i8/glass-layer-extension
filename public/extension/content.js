@@ -6534,14 +6534,9 @@
         composeType: compose.closest('[data-testid*="reply"]') || compose.closest('[role="dialog"]') ? "reply" : "post",
       };
 
-      // Close existing panel to reset to Reply Mode
-      if (chatPanel) {
-        closePanel(chatPanel);
-        chatPanel = null;
-      }
-
-      // Open panel in Reply Mode (no prefill — user picks intent or types)
-      createChatPanel({ selectedText: postContext });
+      // Silently store context — do NOT steal focus or auto-open panel.
+      // The user can open the panel via the FAB when ready.
+      // This prevents interference with WhisperTyping and other input tools.
     }, true);
   }
 
