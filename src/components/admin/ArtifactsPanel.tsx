@@ -11,7 +11,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { toast } from "sonner";
 import { format } from "date-fns";
-import DocViewer from "@/components/DocViewer";
+import DocViewer, { downloadBlob } from "@/components/DocViewer";
 
 interface ArtifactItem {
   id: string;
