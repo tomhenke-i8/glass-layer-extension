@@ -672,6 +672,35 @@ ${memoryContext}`;
             additionalProperties: false
           }
         }
+      },
+      {
+        type: "function",
+        function: {
+          name: "offer_intent_options",
+          description: "When the user's intent is ambiguous (could be answered, guided, or built), present 2-3 alternative approaches as clickable options. Use this ALONGSIDE your default response — pick the best default and offer alternatives. Each option should have a distinct icon emoji, a short label, and a one-line description.",
+          parameters: {
+            type: "object",
+            properties: {
+              options: {
+                type: "array",
+                items: {
+                  type: "object",
+                  properties: {
+                    intent: { type: "string", enum: ["answer", "guide", "build"], description: "The intent type this option represents" },
+                    icon: { type: "string", description: "A single emoji icon for this option (e.g., ✨, 🧭, 💬)" },
+                    label: { type: "string", description: "Short label (2-5 words) like 'Build it in Glass' or 'Just give me the list'" },
+                    description: { type: "string", description: "One-line description of what this option does" },
+                    followup_prompt: { type: "string", description: "The prompt to send back to the AI if the user clicks this option" }
+                  },
+                  required: ["intent", "icon", "label", "description", "followup_prompt"],
+                  additionalProperties: false
+                }
+              }
+            },
+            required: ["options"],
+            additionalProperties: false
+          }
+        }
       }
     ];
 
