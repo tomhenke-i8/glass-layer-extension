@@ -265,8 +265,20 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-2 lg:grid-cols-4 gap-3"
       >
+        <div className="flex items-center justify-end gap-2 mb-2">
+          <span className="text-[10px] text-muted-foreground">
+            Updated {formatKpiTime(kpi.lastUpdatedAt)}
+          </span>
+          <button
+            onClick={kpi.refetchAll}
+            className="text-muted-foreground hover:text-primary transition-colors p-0.5 rounded"
+            title="Refresh stats"
+          >
+            <RefreshCw className="h-3 w-3" />
+          </button>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {KPI_CARDS.map((kpi) => (
           <Card key={kpi.label} className="border-border bg-card/80 backdrop-blur-sm">
             <CardContent className="p-4">
