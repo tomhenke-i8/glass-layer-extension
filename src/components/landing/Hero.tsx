@@ -164,7 +164,7 @@ const Hero = () => {
               transition={{ duration: 0.7, delay: 0.3 }}
             >
               <button
-                onClick={() => navigate('/auth')}
+                onClick={() => navigate('/dashboard')}
                 className="group px-7 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base hover:scale-[1.03] transition-all flex items-center gap-2 shadow-lg"
                 style={{ boxShadow: "0 8px 32px hsl(174 72% 50% / 0.3)" }}
               >
