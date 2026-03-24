@@ -71,6 +71,62 @@ export default function ChatPage() {
   const { trackQuery } = useQueryTracker();
   const { triggerCascade } = useCascade();
   const isBrowsing = useIsBrowsing();
+  const tour = useTourEngine();
+
+  // Inject a tour stop as a chat message
+  const injectTourStop = useCallback((stop: TourStop) => {
+    const msg: ChatMessage = {
+      id: crypto.randomUUID(),
+      role: "assistant",
+      content: stop.message,
+      timestamp: new Date(),
+      tourStop: stop,
+    };
+    setMessages(prev => [...prev, msg]);
+  }, []);
+
+  // Handle tour progression
+  const handleTourAdvance = useCallback(() => {
+    const next = tour.advanceTour();
+    if (next) {
+      if (next.route) navigate(next.route);
+      setTimeout(() => injectTourStop(next), 600);
+    }
+  }, [tour, injectTourStop, navigate]);
+
+  const handleTourChoice = useCallback((label: string) => {
+    // Add user's choice as a message
+    setMessages(prev => [...prev, {
+      id: crypto.randomUUID(),
+      role: "user",
+      content: label,
+      timestamp: new Date(),
+    }]);
+    handleTourAdvance();
+  }, [handleTourAdvance]);
+
+  const handleTourResume = useCallback(() => {
+    const next = tour.resumeFromPause();
+    if (next) {
+      if (next.route) navigate(next.route);
+      setTimeout(() => injectTourStop(next), 600);
+    }
+  }, [tour, injectTourStop, navigate]);
+
+  const handleExtensionChoice = useCallback((hasIt: boolean) => {
+    // Advance to the appropriate style capture stop
+    handleTourAdvance();
+  }, [handleTourAdvance]);
+
+  const handleStyleCaptureUrl = useCallback((url: string) => {
+    tour.setStyleCaptureUrl(url);
+    // Open in new tab for extension users
+    const formatted = url.startsWith("http") ? url : `https://${url}`;
+    window.open(formatted, "_blank");
+    toast.success("Opened — click 2-3 things you love, then come back!");
+    // Advance to closing
+    setTimeout(() => handleTourAdvance(), 1000);
+  }, [tour, handleTourAdvance]);
 
   // Pre-fill from marketplace trending query click
   useEffect(() => {
