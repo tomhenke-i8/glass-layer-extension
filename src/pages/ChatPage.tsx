@@ -305,8 +305,32 @@ export default function ChatPage() {
                   )}
                 >
                   {msg.role === "assistant" ? (
-                    <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-3 [&>p:last-child]:mb-0 [&>ul]:mb-3 [&>ol]:mb-3">
-                      <ReactMarkdown>{msg.content}</ReactMarkdown>
+                    <div>
+                      <div className="prose prose-sm dark:prose-invert max-w-none [&>p]:mb-3 [&>p:last-child]:mb-0 [&>ul]:mb-3 [&>ol]:mb-3">
+                        <ReactMarkdown>{msg.content}</ReactMarkdown>
+                      </div>
+                      {/* Tour stop special UI */}
+                      {msg.tourStop && (
+                        <TourStopCard
+                          stop={msg.tourStop}
+                          hasExtension={tour.tourState.hasExtension}
+                          isPaused={tour.tourState.isPaused}
+                          onChoice={handleTourChoice}
+                          onContinue={tour.tourState.isPaused ? handleTourResume : handleTourAdvance}
+                          onEndTour={tour.endTour}
+                          onExtensionChoice={handleExtensionChoice}
+                          onStyleCaptureUrl={handleStyleCaptureUrl}
+                        />
+                      )}
+                      {/* Auto-advance for normal tour stops (no special type, no pause) */}
+                      {msg.tourStop && !msg.tourStop.type && !msg.tourStop.pauseAfter && msg === messages[messages.length - 1] && tour.tourState.isActive && (
+                        <button
+                          onClick={handleTourAdvance}
+                          className="mt-3 flex items-center gap-1.5 px-4 py-2 rounded-lg bg-primary/10 border border-primary/20 text-xs font-medium text-primary hover:bg-primary/20 transition-colors"
+                        >
+                          Next →
+                        </button>
+                      )}
                     </div>
                   ) : (
                     msg.content
