@@ -326,7 +326,7 @@ export default function FloatingChatPanel({
   }, []);
 
   // Call AI chat backend
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; guidanceOffer?: GuidanceOffer | null }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; guidanceOffer?: GuidanceOffer | null; intentOptions?: IntentOption[] | null }> => {
     try {
       // Build guidance state if active
       const activeStep = steps.find(s => s.status === "active");
