@@ -811,6 +811,16 @@ ${memoryContext}`;
             console.error('Failed to parse offer_visual_guidance tool call:', e);
           }
         }
+        if (tc.function?.name === 'offer_intent_options') {
+          try {
+            const args = typeof tc.function.arguments === 'string'
+              ? JSON.parse(tc.function.arguments)
+              : tc.function.arguments;
+            intentOptions = args.options || [];
+          } catch (e) {
+            console.error('Failed to parse offer_intent_options tool call:', e);
+          }
+        }
       }
 
       // Generate text if model only returned tool calls
