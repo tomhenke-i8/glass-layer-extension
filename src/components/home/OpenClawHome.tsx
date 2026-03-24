@@ -119,7 +119,7 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
   const [modernTheme, setModernTheme] = useState(() => 
     localStorage.getItem("oc-modern-theme") === "true"
   );
-  const { status: SYSTEM_STATUS, recentRuns: RECENT_RUNS } = useSystemStatus();
+  const { status: SYSTEM_STATUS, recentRuns: RECENT_RUNS, lastUpdatedAt, refetchAll } = useSystemStatus();
 
   const toggleTheme = () => {
     const next = !modernTheme;
