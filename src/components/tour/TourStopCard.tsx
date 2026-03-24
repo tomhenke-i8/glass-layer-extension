@@ -113,6 +113,9 @@ export function TourStopCard({
             </button>
           ) : (
             <div className="space-y-2">
+              <p className="text-xs text-muted-foreground mb-2">
+                This needs the browser extension. It takes about 60 seconds to set up — and I'll walk you through it step by step.
+              </p>
               <a
                 href="/extension"
                 target="_blank"
@@ -120,15 +123,14 @@ export function TourStopCard({
                 className="flex items-center gap-2 w-full px-4 py-3 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
               >
                 <Chrome className="w-4 h-4" />
-                Get the Extension — Unlock This
+                Get the Extension (I'll guide you)
                 <Download className="w-4 h-4 ml-auto" />
               </a>
               <button
                 onClick={() => onExtensionChoice?.(false)}
                 className="flex items-center gap-2 w-full px-3 py-2 rounded-lg bg-secondary/60 text-xs font-medium text-muted-foreground hover:bg-secondary hover:text-foreground transition-colors"
               >
-                <ExternalLink className="w-3 h-3" />
-                Show me a demo of what it looks like instead
+                Show me a visual mock instead
               </button>
             </div>
           )}
