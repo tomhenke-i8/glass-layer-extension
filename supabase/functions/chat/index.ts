@@ -748,6 +748,7 @@ ${memoryContext}`;
     let documentAction: any = null;
     let attachedPdfAction: any = null;
     let guidanceOffer: any = null;
+    let intentOptions: any = null;
 
     // Parse tool calls
     if (message?.tool_calls && message.tool_calls.length > 0) {
