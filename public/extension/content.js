@@ -2968,8 +2968,12 @@
       });
     }
 
-    // Focus input
-    setTimeout(() => input.focus(), 100);
+    // Focus input only if no other element is focused (don't steal focus from host page)
+    setTimeout(() => {
+      const active = document.activeElement;
+      const isHostInput = active && (active.tagName === "INPUT" || active.tagName === "TEXTAREA" || active.isContentEditable) && !active.closest("#glassai-shadow-host");
+      if (!isHostInput) input.focus();
+    }, 100);
 
     // P1: Restore session state if available
     loadSessionState().then(state => {
