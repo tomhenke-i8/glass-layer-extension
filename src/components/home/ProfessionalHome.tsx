@@ -110,8 +110,9 @@ const QUICK_NAV = [
 
 function useKpiData() {
   const { user } = useAuth();
+  const freshOpts = { staleTime: 0, refetchOnMount: "always" as const };
 
-  const { data: deals } = useQuery({
+  const { data: deals, dataUpdatedAt: dealsUpdated, refetch: refetchDeals } = useQuery({
     queryKey: ["kpi-deals", user?.id],
     queryFn: async () => {
       const { data } = await supabase
@@ -122,9 +123,10 @@ function useKpiData() {
       return data || [];
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: bookings } = useQuery({
+  const { data: bookings, refetch: refetchBookings } = useQuery({
     queryKey: ["kpi-bookings-week", user?.id],
     queryFn: async () => {
       const now = new Date();
@@ -140,9 +142,10 @@ function useKpiData() {
       return data || [];
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: emailsSent } = useQuery({
+  const { data: emailsSent, refetch: refetchEmails } = useQuery({
     queryKey: ["kpi-emails", user?.id],
     queryFn: async () => {
       const { count } = await supabase
@@ -152,9 +155,10 @@ function useKpiData() {
       return count || 0;
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
-  const { data: contactCount } = useQuery({
+  const { data: contactCount, refetch: refetchContacts } = useQuery({
     queryKey: ["kpi-contacts", user?.id],
     queryFn: async () => {
       const { count } = await supabase
@@ -164,11 +168,19 @@ function useKpiData() {
       return count || 0;
     },
     enabled: !!user,
+    ...freshOpts,
   });
 
   const pipelineValue = (deals || []).reduce((sum, d) => sum + (d.value_cents || 0), 0);
   const activeDeals = (deals || []).length;
   const meetingsThisWeek = (bookings || []).length;
+
+  const refetchAll = () => {
+    refetchDeals();
+    refetchBookings();
+    refetchEmails();
+    refetchContacts();
+  };
 
   return {
     pipeline: pipelineValue > 0 ? `$${(pipelineValue / 100).toLocaleString()}` : "$0",
@@ -179,6 +191,8 @@ function useKpiData() {
     emailsSub: "emails sent",
     contacts: String(contactCount || 0),
     contactsSub: "in your CRM",
+    lastUpdatedAt: dealsUpdated || Date.now(),
+    refetchAll,
   };
 }
 
