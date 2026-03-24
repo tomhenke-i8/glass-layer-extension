@@ -410,6 +410,7 @@ export default function FloatingChatPanel({
             timestamp: new Date(),
             highlights: result.highlights,
             guidanceOffer: result.guidanceOffer,
+            intentOptions: result.intentOptions,
           };
           setMessages((prev) => [...prev, assistantMsg]);
           // Auto-show highlights from initial query
