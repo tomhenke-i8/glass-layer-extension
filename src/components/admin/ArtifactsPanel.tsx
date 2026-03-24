@@ -5,10 +5,11 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { FileText, Download, ExternalLink, FolderOpen, Search } from "lucide-react";
+import { FileText, Download, ExternalLink, FolderOpen, Search, Eye } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
 import { format } from "date-fns";
+import DocViewer from "@/components/DocViewer";
 
 interface SalesDocument {
   id: string;
