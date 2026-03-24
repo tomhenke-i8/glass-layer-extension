@@ -214,8 +214,20 @@ export default function OpenClawHome({ displayName }: { displayName?: string }) 
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.1 }}
-        className="grid grid-cols-2 lg:grid-cols-4 gap-2"
       >
+        <div className="flex items-center justify-end gap-2 mb-1">
+          <span className={`text-[10px] ${cx.muted}`}>
+            Updated {formatTimeAgo(new Date(lastUpdatedAt).toISOString())}
+          </span>
+          <button
+            onClick={refetchAll}
+            className={`p-0.5 rounded transition-colors ${cx.muted} hover:${cx.teal}`}
+            title="Refresh stats"
+          >
+            <RefreshCw className="h-3 w-3" />
+          </button>
+        </div>
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
         {SYSTEM_STATUS.map((s) => (
           <div key={s.label} className={cx.statusBg}>
             <span className={`text-[10px] uppercase tracking-widest block mb-1 ${cx.font} ${cx.muted}`}>{s.label}</span>
