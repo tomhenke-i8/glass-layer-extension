@@ -164,7 +164,7 @@ const Hero = () => {
               transition={{ duration: 0.7, delay: 0.3 }}
             >
               <button
-                onClick={() => navigate('/auth')}
+                onClick={() => navigate('/dashboard')}
                 className="group px-7 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-base hover:scale-[1.03] transition-all flex items-center gap-2 shadow-lg"
                 style={{ boxShadow: "0 8px 32px hsl(174 72% 50% / 0.3)" }}
               >
@@ -179,7 +179,7 @@ const Hero = () => {
                   <Play className="w-4 h-4 text-primary ml-0.5" />
                   <span className="absolute inset-0 rounded-full border-2 border-primary/30 animate-ping" />
                 </div>
-                <span>Watch 60-Second Demo</span>
+                <span>Watch Demo</span>
               </button>
             </motion.div>
 
