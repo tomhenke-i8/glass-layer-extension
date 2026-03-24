@@ -454,7 +454,14 @@ export default function ChatPage() {
             {quickChips.map((chip) => (
               <button
                 key={chip.label}
-                onClick={() => setQuery(chip.goal)}
+                onClick={() => {
+                  if (chip.goal === "__START_TOUR__") {
+                    const firstStop = tour.startTour();
+                    if (firstStop) injectTourStop(firstStop);
+                  } else {
+                    setQuery(chip.goal);
+                  }
+                }}
                 className="px-3 py-1.5 rounded-lg bg-secondary/50 border border-border/50 text-xs text-muted-foreground hover:bg-primary/10 hover:border-primary/30 hover:text-foreground transition-all"
               >
                 {chip.label}
