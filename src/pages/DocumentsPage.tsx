@@ -323,21 +323,28 @@ function ShareButton({ doc }: { doc: any }) {
       toast.error("No file to share");
       return;
     }
-    // Extract storage path from URL
-    const urlParts = doc.file_url.split("/sales-documents/");
-    if (urlParts.length < 2) {
-      toast.error("Cannot generate share link for this file");
-      return;
+
+    let signedUrl: string | null = null;
+
+    if (doc.file_url.startsWith("storage:")) {
+      const rest = doc.file_url.slice("storage:".length);
+      const slashIdx = rest.indexOf("/");
+      if (slashIdx < 0) { toast.error("Invalid storage path"); return; }
+      const bucket = rest.slice(0, slashIdx);
+      const path = rest.slice(slashIdx + 1);
+      const { data, error } = await supabase.storage.from(bucket).createSignedUrl(path, hours * 3600);
+      if (error || !data?.signedUrl) { toast.error("Failed to generate link"); return; }
+      signedUrl = data.signedUrl;
+    } else {
+      const urlParts = doc.file_url.split("/sales-documents/");
+      if (urlParts.length < 2) { toast.error("Cannot generate share link"); return; }
+      const path = decodeURIComponent(urlParts[1]);
+      const { data, error } = await supabase.storage.from("sales-documents").createSignedUrl(path, hours * 3600);
+      if (error || !data?.signedUrl) { toast.error("Failed to generate link"); return; }
+      signedUrl = data.signedUrl;
     }
-    const path = decodeURIComponent(urlParts[1]);
-    const { data, error } = await supabase.storage
-      .from("sales-documents")
-      .createSignedUrl(path, hours * 3600);
-    if (error || !data?.signedUrl) {
-      toast.error("Failed to generate link");
-      return;
-    }
-    await navigator.clipboard.writeText(data.signedUrl);
+
+    await navigator.clipboard.writeText(signedUrl!);
     setCopied(true);
     toast.success(`Link copied — expires in ${hours}h`);
     setTimeout(() => setCopied(false), 2000);
