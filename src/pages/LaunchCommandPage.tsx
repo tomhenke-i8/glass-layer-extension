@@ -373,7 +373,7 @@ export default function LaunchCommandPage() {
                   <div className="flex items-start justify-between">
                     <a.icon className="w-5 h-5 text-primary" />
                     <div className="flex items-center gap-1.5">
-                      {a.protected && <Lock className="w-3.5 h-3.5 text-primary" />}
+                      <Lock className="w-3.5 h-3.5 text-primary" />
                       {statusIcon(a.status)}
                     </div>
                   </div>
@@ -382,32 +382,13 @@ export default function LaunchCommandPage() {
                     <p className="text-sm text-muted-foreground mt-1">{a.description}</p>
                   </div>
                   <div className="flex gap-2">
-                    {a.protected ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="gap-1.5 flex-1"
-                        onClick={() => downloadProtectedFile(a.storagePath!, a.title)}
-                      >
-                        <Lock className="w-3.5 h-3.5" />
-                        Download PDF
-                      </Button>
-                    ) : (
-                      <>
-                        <Button variant="outline" size="sm" className="gap-1.5 flex-1" asChild>
-                          <a href={a.path} target="_blank" rel="noopener noreferrer">
-                            <ExternalLink className="w-3.5 h-3.5" />
-                            View
-                          </a>
-                        </Button>
-                        <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleCopy(a.path, a.title)}>
-                          {copied === a.path ? <Check className="w-3.5 h-3.5 text-success" /> : <Copy className="w-3.5 h-3.5" />}
-                        </Button>
-                        <Button variant="outline" size="sm" className="gap-1.5" onClick={() => downloadPdf(a.path, a.title)}>
-                          <Download className="w-3.5 h-3.5" />
-                        </Button>
-                      </>
-                    )}
+                    <Button variant="outline" size="sm" className="gap-1.5 flex-1" onClick={() => handleView(a)}>
+                      <Eye className="w-3.5 h-3.5" />
+                      View
+                    </Button>
+                    <Button variant="outline" size="sm" className="gap-1.5" onClick={() => handleDownload(a)}>
+                      <Download className="w-3.5 h-3.5" />
+                    </Button>
                   </div>
                 </Card>
               ))}
