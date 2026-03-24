@@ -47,6 +47,10 @@ const REPO_DOCS = [
   { name: "Follow-Up Email (v3)", path: "/docs/Glass-AI-Follow-Up-Email-v3.pdf", category: "Investment" },
   { name: "Investor Intro Email (v3)", path: "/docs/Glass-AI-Investor-Intro-Email-v3.pdf", category: "Investment" },
   { name: "Glass Layer Product Overview (v3)", path: "/docs/Glass-Layer-Product-Overview-v3.pdf", category: "Investment" },
+  { name: "Executive Strategic Brief (v4)", path: "/docs/Glass-AI-Executive-Strategic-Brief-v4.pdf", category: "Investment" },
+  { name: "Follow-Up Email (v4)", path: "/docs/Glass-AI-Follow-Up-Email-v4.pdf", category: "Investment" },
+  { name: "Investor Intro Email (v4)", path: "/docs/Glass-AI-Investor-Intro-Email-v4.pdf", category: "Investment" },
+  { name: "Glass Layer Product Overview (v4)", path: "/docs/Glass-Layer-Product-Overview-v4.pdf", category: "Investment" },
 ];
 
 export default function ArtifactsPanel() {
