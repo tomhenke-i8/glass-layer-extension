@@ -29,6 +29,14 @@ import PageHighlights, {
   type HighlightTarget,
 } from "./PageHighlights";
 
+interface IntentOption {
+  intent: "answer" | "guide" | "build";
+  icon: string;
+  label: string;
+  description: string;
+  followup_prompt: string;
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -36,6 +44,7 @@ interface ChatMessage {
   timestamp: Date;
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
   guidanceOffer?: GuidanceOffer | null;
+  intentOptions?: IntentOption[] | null;
 }
 
 interface GuidanceOffer {
