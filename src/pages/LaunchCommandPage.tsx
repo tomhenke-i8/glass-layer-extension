@@ -481,6 +481,9 @@ export default function LaunchCommandPage() {
         <Clock className="w-3 h-3 inline mr-1" />
         This page is only accessible via direct URL. It is not linked in the sidebar or any navigation.
       </p>
+      {viewerDoc && (
+        <DocViewer url={viewerDoc.url} title={viewerDoc.title} open={!!viewerDoc} onOpenChange={(open) => { if (!open) setViewerDoc(null); }} />
+      )}
     </div>
   );
 }
