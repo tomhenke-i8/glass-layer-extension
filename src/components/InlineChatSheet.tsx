@@ -82,6 +82,14 @@ interface GuidanceOffer {
   prefill_fields?: Array<{ field_name: string; remembered_value: string; step_index?: number }>;
 }
 
+interface IntentOption {
+  intent: "answer" | "guide" | "build";
+  icon: string;
+  label: string;
+  description: string;
+  followup_prompt: string;
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -92,6 +100,7 @@ interface ChatMessage {
   documentAction?: DocumentAction;
   attachedPdfAction?: AttachedPdfAction;
   guidanceOffer?: GuidanceOffer | null;
+  intentOptions?: IntentOption[] | null;
 }
 
 interface Step {
@@ -224,7 +233,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     return { title: document.title, url: window.location.href, navLinks: navLinks.slice(0, 10), buttons: buttons.slice(0, 10) };
   }, []);
 
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null; attachedPdfAction?: AttachedPdfAction | null; guidanceOffer?: GuidanceOffer | null }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; documentAction?: DocumentAction | null; attachedPdfAction?: AttachedPdfAction | null; guidanceOffer?: GuidanceOffer | null; intentOptions?: IntentOption[] | null }> => {
     try {
       const { data, error } = await supabase.functions.invoke("chat", {
         body: {
@@ -261,6 +270,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         documentAction: data.documentAction || null,
         attachedPdfAction: data.attachedPdfAction || null,
         guidanceOffer: data.guidanceOffer || null,
+        intentOptions: data.intentOptions || null,
       };
     } catch (err) {
       console.warn("AI chat error:", err);
@@ -431,7 +441,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
         (async () => {
           try {
             const result = await callAIChat([userMessage]);
-            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined, guidanceOffer: result.guidanceOffer || undefined }]);
+            setMessages((prev) => [...prev, { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined, guidanceOffer: result.guidanceOffer || undefined, intentOptions: result.intentOptions || undefined }]);
             if (result.highlights && result.highlights.length > 0) {
               setTimeout(() => {
                 const found = findPageElements(result.highlights!);
@@ -470,7 +480,7 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
     try {
       const allMessages = [...messages, userMessage];
       const result = await callAIChat(allMessages);
-      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined, guidanceOffer: result.guidanceOffer || undefined };
+      const assistantMsg: ChatMessage = { id: crypto.randomUUID(), role: "assistant", content: result.content, timestamp: new Date(), highlights: result.highlights, documentAction: result.documentAction || undefined, attachedPdfAction: result.attachedPdfAction || undefined, guidanceOffer: result.guidanceOffer || undefined, intentOptions: result.intentOptions || undefined };
       setMessages((prev) => [...prev, assistantMsg]);
       // Auto-show highlights
       if (result.highlights && result.highlights.length > 0) {
@@ -940,6 +950,53 @@ export default function InlineChatSheet({ isOpen, onClose, initialQuery = "", ta
                                       </button>
                                     )}
                                   </div>
+                                </div>
+                              )}
+                              {/* Intent Options — smart alternatives */}
+                              {msg.intentOptions && msg.intentOptions.length > 0 && (
+                                <div className="mt-3 space-y-1.5">
+                                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Or I can:</p>
+                                  {msg.intentOptions.map((opt, idx) => (
+                                    <button
+                                      key={idx}
+                                      onClick={() => {
+                                        // Send the followup prompt as a user message
+                                        const userMsg: ChatMessage = {
+                                          id: crypto.randomUUID(),
+                                          role: "user",
+                                          content: opt.followup_prompt,
+                                          timestamp: new Date(),
+                                        };
+                                        setMessages(prev => [...prev, userMsg]);
+                                        setIsLoading(true);
+                                        callAIChat([...messages, userMsg]).then(result => {
+                                          setMessages(prev => [...prev, {
+                                            id: crypto.randomUUID(),
+                                            role: "assistant",
+                                            content: result.content,
+                                            timestamp: new Date(),
+                                            highlights: result.highlights,
+                                            guidanceOffer: result.guidanceOffer || undefined,
+                                            intentOptions: result.intentOptions || undefined,
+                                          }]);
+                                          if (result.highlights && result.highlights.length > 0) {
+                                            setTimeout(() => {
+                                              const found = findPageElements(result.highlights!);
+                                              setHighlightTargets(found);
+                                            }, 300);
+                                          }
+                                        }).finally(() => setIsLoading(false));
+                                      }}
+                                      className="flex items-center gap-2 w-full px-3 py-2 rounded-lg border border-border/50 bg-card/60 hover:bg-primary/10 hover:border-primary/30 text-left transition-all group"
+                                    >
+                                      <span className="text-base flex-shrink-0">{opt.icon}</span>
+                                      <div className="flex-1 min-w-0">
+                                        <p className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">{opt.label}</p>
+                                        <p className="text-[10px] text-muted-foreground truncate">{opt.description}</p>
+                                      </div>
+                                      <ArrowRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                                    </button>
+                                  ))}
                                 </div>
                               )}
                             </div>

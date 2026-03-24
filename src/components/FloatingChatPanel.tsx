@@ -29,6 +29,14 @@ import PageHighlights, {
   type HighlightTarget,
 } from "./PageHighlights";
 
+interface IntentOption {
+  intent: "answer" | "guide" | "build";
+  icon: string;
+  label: string;
+  description: string;
+  followup_prompt: string;
+}
+
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
@@ -36,6 +44,7 @@ interface ChatMessage {
   timestamp: Date;
   highlights?: Array<{ text?: string; selector?: string; label: string; description?: string }>;
   guidanceOffer?: GuidanceOffer | null;
+  intentOptions?: IntentOption[] | null;
 }
 
 interface GuidanceOffer {
@@ -317,7 +326,7 @@ export default function FloatingChatPanel({
   }, []);
 
   // Call AI chat backend
-  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; guidanceOffer?: GuidanceOffer | null }> => {
+  const callAIChat = useCallback(async (allMessages: ChatMessage[]): Promise<{ content: string; highlights: ChatMessage["highlights"]; guidanceOffer?: GuidanceOffer | null; intentOptions?: IntentOption[] | null }> => {
     try {
       // Build guidance state if active
       const activeStep = steps.find(s => s.status === "active");
@@ -366,12 +375,13 @@ export default function FloatingChatPanel({
         content: data.content || "I'm not sure how to help with that.",
         highlights: data.highlights || [],
         guidanceOffer: data.guidanceOffer || null,
+        intentOptions: data.intentOptions || null,
       };
     } catch (err) {
       console.warn("AI chat error, falling back to local:", err);
       const lastUserMsg = allMessages.filter(m => m.role === "user").pop();
       const result = generatePageAwareResponse(lastUserMsg?.content || "");
-      return { content: result.content, highlights: result.highlights || [], guidanceOffer: null };
+      return { content: result.content, highlights: result.highlights || [], guidanceOffer: null, intentOptions: null };
     }
   }, [getPageContext, steps, guidanceContext]);
 
@@ -401,6 +411,7 @@ export default function FloatingChatPanel({
             timestamp: new Date(),
             highlights: result.highlights,
             guidanceOffer: result.guidanceOffer,
+            intentOptions: result.intentOptions,
           };
           setMessages((prev) => [...prev, assistantMsg]);
           // Auto-show highlights from initial query
@@ -554,6 +565,7 @@ export default function FloatingChatPanel({
         timestamp: new Date(),
         highlights,
         guidanceOffer: result.guidanceOffer,
+        intentOptions: result.intentOptions,
       };
       setMessages((prev) => [...prev, assistantMsg]);
 
@@ -901,6 +913,46 @@ export default function FloatingChatPanel({
                                       </button>
                                     )}
                                   </div>
+                                </div>
+                              )}
+                              {/* Intent Options — smart alternatives */}
+                              {msg.intentOptions && msg.intentOptions.length > 0 && (
+                                <div className="mt-3 space-y-1.5">
+                                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground font-medium">Or I can:</p>
+                                  {msg.intentOptions.map((opt, idx) => (
+                                    <button
+                                      key={idx}
+                                      onClick={() => {
+                                        const userMsg: ChatMessage = {
+                                          id: crypto.randomUUID(),
+                                          role: "user",
+                                          content: opt.followup_prompt,
+                                          timestamp: new Date(),
+                                        };
+                                        setMessages(prev => [...prev, userMsg]);
+                                        setIsLoading(true);
+                                        callAIChat([...messages, userMsg]).then(result => {
+                                          setMessages(prev => [...prev, {
+                                            id: crypto.randomUUID(),
+                                            role: "assistant",
+                                            content: result.content,
+                                            timestamp: new Date(),
+                                            highlights: result.highlights,
+                                            guidanceOffer: result.guidanceOffer,
+                                            intentOptions: result.intentOptions,
+                                          }]);
+                                        }).finally(() => setIsLoading(false));
+                                      }}
+                                      className="flex items-center gap-2 w-full px-3 py-2 rounded-lg border border-border/50 bg-card/60 hover:bg-primary/10 hover:border-primary/30 text-left transition-all group"
+                                    >
+                                      <span className="text-base flex-shrink-0">{opt.icon}</span>
+                                      <div className="flex-1 min-w-0">
+                                        <p className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">{opt.label}</p>
+                                        <p className="text-[10px] text-muted-foreground truncate">{opt.description}</p>
+                                      </div>
+                                      <ArrowRight className="w-3 h-3 text-muted-foreground group-hover:text-primary transition-colors flex-shrink-0" />
+                                    </button>
+                                  ))}
                                 </div>
                               )}
                             </div>
