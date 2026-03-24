@@ -1207,11 +1207,12 @@
         font-size: 20px;
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
         border: none;
-        cursor: pointer;
+        cursor: grab;
         display: flex;
         align-items: center;
         justify-content: center;
         pointer-events: auto;
+        touch-action: none;
         z-index: 2147483646;
         box-shadow: 0 4px 20px rgba(0,0,0,0.35), 0 0 0 2px rgba(255,255,255,0.08);
         transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
@@ -2559,10 +2560,10 @@
       `;
     }
 
-    // Normal page — warm, minimal welcome
+    // Normal page — warm, generic helper
     return `
       <div class="uc-msg uc-msg-assistant" style="font-size:13px;">
-        Where do you want to go?
+        Hey! I can answer questions, guide you through tasks, or build things for you. What do you need?
       </div>
       ${contextChip}
     `;
@@ -6553,14 +6554,58 @@
     btn.className = "uc-fab";
     btn.title = "Glass AI";
     btn.innerHTML = 'G<span class="uc-fab-badge"></span>';
+    // Drag support
+    let isDragging = false;
+    let dragStartY = 0;
+    let fabStartBottom = 24;
+    let currentBottom = 24;
+
+    btn.addEventListener("mousedown", (e) => {
+      isDragging = false;
+      dragStartY = e.clientY;
+      fabStartBottom = currentBottom;
+      const onMove = (ev) => {
+        const dy = dragStartY - ev.clientY;
+        if (Math.abs(dy) > 5) isDragging = true;
+        const newBottom = Math.max(8, Math.min(window.innerHeight - 60, fabStartBottom + dy));
+        currentBottom = newBottom;
+        btn.style.bottom = newBottom + "px";
+      };
+      const onUp = () => {
+        document.removeEventListener("mousemove", onMove);
+        document.removeEventListener("mouseup", onUp);
+      };
+      document.addEventListener("mousemove", onMove);
+      document.addEventListener("mouseup", onUp);
+    });
+
+    // Touch drag support
+    btn.addEventListener("touchstart", (e) => {
+      isDragging = false;
+      dragStartY = e.touches[0].clientY;
+      fabStartBottom = currentBottom;
+      const onMove = (ev) => {
+        const dy = dragStartY - ev.touches[0].clientY;
+        if (Math.abs(dy) > 5) isDragging = true;
+        const newBottom = Math.max(8, Math.min(window.innerHeight - 60, fabStartBottom + dy));
+        currentBottom = newBottom;
+        btn.style.bottom = newBottom + "px";
+      };
+      const onUp = () => {
+        document.removeEventListener("touchmove", onMove);
+        document.removeEventListener("touchend", onUp);
+      };
+      document.addEventListener("touchmove", onMove);
+      document.addEventListener("touchend", onUp);
+    }, { passive: true });
+
     btn.addEventListener("click", (e) => {
       e.stopPropagation();
+      if (isDragging) return; // Don't toggle if user was dragging
       if (chatPanel && chatPanel.style.display !== "none") {
-        // Panel is open — toggle it closed, show fab
         chatPanel.style.display = "none";
       } else {
         createChatPanel({});
-        // Hide fab while panel is open (panel has its own minimize/close)
       }
     });
     root.appendChild(btn);

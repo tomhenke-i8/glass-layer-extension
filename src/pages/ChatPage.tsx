@@ -162,11 +162,9 @@ export default function ChatPage() {
   };
 
   const quickChips = [
-    { label: "🔍 Audit a website", goal: "Run a website audit for my business site" },
-    { label: "📊 Competitor report", goal: "Create a competitor analysis report" },
-    { label: "📧 Draft outreach", goal: "Help me write a cold outreach email sequence" },
-    { label: "🗓️ Book a meeting", goal: "Set up a booking page for client meetings" },
-    { label: "🚀 Launch checklist", goal: "Create a pre-launch checklist for my product" },
+    { label: "🛠️ Build a landing page", goal: "Build me a simple landing page for my new product launch" },
+    { label: "🧭 Walk me through SEO basics", goal: "Guide me through setting up SEO for my website step by step" },
+    { label: "💡 What is a sales funnel?", goal: "What is a sales funnel and how does it work?" },
   ];
 
   const guestRemaining = isBrowsing ? Math.max(0, GUEST_MESSAGE_LIMIT - getGuestMessageCount()) : null;
