@@ -12,7 +12,7 @@ import {
   Pause,
   Play,
   Palette,
-  ExternalLink,
+  
   CheckCircle2,
   Download,
 } from "lucide-react";
