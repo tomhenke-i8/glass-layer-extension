@@ -5506,18 +5506,22 @@
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
       font-size: 14px; font-weight: 600;
       box-shadow: 0 8px 32px rgba(0,0,0,0.3);
-      pointer-events: auto; cursor: default;
+      pointer-events: auto; cursor: pointer;
       animation: uc-slide-in 0.3s ease-out;
       backdrop-filter: blur(12px);
     `;
     toast.textContent = message;
+    toast.title = "Click to dismiss";
     root.appendChild(toast);
-    setTimeout(() => {
+    const duration = variant === "success" ? 2500 : 8000;
+    const dismissToast = () => {
       toast.style.transition = "opacity 0.3s ease, transform 0.3s ease";
       toast.style.opacity = "0";
       toast.style.transform = "translateY(10px)";
       setTimeout(() => toast.remove(), 300);
-    }, 2500);
+    };
+    toast.addEventListener("click", dismissToast, { once: true });
+    setTimeout(dismissToast, duration);
   }
 
   // Auto-start if scribe was previously enabled
