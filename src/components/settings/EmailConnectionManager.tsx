@@ -41,6 +41,21 @@ export default function EmailConnectionManager() {
   const [saving, setSaving] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
 
+  const withTimeout = useCallback(async <T,>(request: PromiseLike<T>, timeoutMs = 12000): Promise<T> => {
+    return await new Promise<T>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error("Request timed out")), timeoutMs);
+      Promise.resolve(request)
+        .then((value) => {
+          window.clearTimeout(timer);
+          resolve(value);
+        })
+        .catch((error) => {
+          window.clearTimeout(timer);
+          reject(error);
+        });
+    });
+  }, []);
+
   // Form state
   const [provider, setProvider] = useState("gmail");
   const [label, setLabel] = useState("");
@@ -53,17 +68,24 @@ export default function EmailConnectionManager() {
   const fetchConnections = useCallback(async () => {
     try {
       setLoadError(false);
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!user) { setLoading(false); return; }
+      const { data: { user } } = await withTimeout(supabase.auth.getUser());
+      if (!user) {
+        setLoading(false);
+        return;
+      }
 
-      const { data, error } = await supabase
-        .from("user_email_connections" as any)
-        .select("*")
-        .eq("user_id", user.id)
-        .order("created_at", { ascending: false });
+      const { data, error } = await withTimeout(
+        supabase
+          .from("user_email_connections" as any)
+          .select("*")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false }),
+      );
 
       if (!error && data) {
         setConnections(data as unknown as EmailConnection[]);
+      } else if (error) {
+        throw error;
       }
     } catch (e) {
       console.error("Failed to fetch email connections:", e);
@@ -71,7 +93,7 @@ export default function EmailConnectionManager() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [withTimeout]);
 
   useEffect(() => {
     fetchConnections();
@@ -100,7 +122,7 @@ export default function EmailConnectionManager() {
   const handleGmailOAuth = async () => {
     setOauthLoading(true);
     try {
-      const { data: { session } } = await supabase.auth.getSession();
+      const { data: { session } } = await withTimeout(supabase.auth.getSession());
       if (!session) {
         toast.error("Please sign in first");
         return;
@@ -108,20 +130,21 @@ export default function EmailConnectionManager() {
 
       const redirectUri = `${window.location.origin}/settings?gmail_callback=true`;
 
-      const { data, error } = await supabase.functions.invoke("gmail-oauth", {
-        body: { action: "authorize", redirect_uri: redirectUri },
-      });
+      const { data, error } = await withTimeout(
+        supabase.functions.invoke("gmail-oauth", {
+          body: { action: "authorize", redirect_uri: redirectUri },
+        }),
+      );
 
       if (error || !data?.auth_url) {
         toast.error(data?.error || "Failed to start Gmail OAuth");
         return;
       }
 
-      // Open Google consent screen
       window.location.href = data.auth_url;
     } catch (err) {
       console.error("Gmail OAuth error:", err);
-      toast.error("Could not connect to Gmail");
+      toast.error("Connection request timed out. Please try again.");
     } finally {
       setOauthLoading(false);
     }
