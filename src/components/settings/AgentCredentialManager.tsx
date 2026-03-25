@@ -129,6 +129,20 @@ export function AgentCredentialManager() {
     );
   }
 
+  if (loadError) {
+    return (
+      <Card>
+        <CardContent className="p-6 text-center space-y-2">
+          <AlertTriangle className="h-6 w-6 text-warning mx-auto" />
+          <p className="text-sm text-muted-foreground">Could not load credential vault.</p>
+          <Button size="sm" variant="outline" onClick={() => { setLoading(true); fetchData(); }}>
+            Retry
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
   const tier = subscription.tier || "free";
   const autonomy = limits?.max_autonomy_level || "draft";
   const servicesUsed = currentUsage.connected_services;

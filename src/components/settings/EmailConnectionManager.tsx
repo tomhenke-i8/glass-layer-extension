@@ -240,6 +240,18 @@ export default function EmailConnectionManager() {
     );
   }
 
+  if (loadError) {
+    return (
+      <div className="flex flex-col items-center justify-center p-8 gap-2">
+        <AlertCircle className="h-6 w-6 text-warning" />
+        <p className="text-sm text-muted-foreground">Could not load email connections.</p>
+        <Button size="sm" variant="outline" onClick={() => { setLoading(true); fetchConnections(); }}>
+          Retry
+        </Button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
