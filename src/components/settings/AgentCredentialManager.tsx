@@ -51,6 +51,7 @@ export function AgentCredentialManager() {
   const [limits, setLimits] = useState<TierLimits | null>(null);
   const [currentUsage, setCurrentUsage] = useState({ connected_services: 0, daily_actions_used: 0 });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [newService, setNewService] = useState("");
   const [newLabel, setNewLabel] = useState("");

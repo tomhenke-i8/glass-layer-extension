@@ -36,6 +36,7 @@ const SMTP_PRESETS: Record<string, { host: string; port: number; label: string }
 export default function EmailConnectionManager() {
   const [connections, setConnections] = useState<EmailConnection[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
