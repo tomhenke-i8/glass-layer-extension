@@ -5,6 +5,18 @@ const API_BASE = "https://mmgooizxfzrexioyzqvl.supabase.co/functions/v1";
 const API_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1tZ29vaXp4ZnpyZXhpb3l6cXZsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzM1ODUzMzksImV4cCI6MjA4OTE2MTMzOX0.Wqjwg2aY5TLSkJjguDSpXprn9oyI0PeC4TlzKVaEViE";
 const RAW_APP_URL = "%%DASHBOARD_URL%%";
 const APP_URL = RAW_APP_URL.startsWith("%%") ? "https://glassai.dev" : RAW_APP_URL;
+let refreshInFlight = null;
+let refreshBackoffUntil = 0;
+
+async function clearStoredAuthSession() {
+  await chrome.storage.local.remove([
+    "glassai_access_token",
+    "glassai_refresh_token",
+    "glassai_token_expiry",
+    "glassai_user_email",
+    "glassai_user_id",
+  ]);
+}
 
 // ===== Auth Token Helper =====
 async function getAuthToken(retryCount = 0) {
@@ -39,11 +51,8 @@ async function getAuthToken(retryCount = 0) {
         const refreshed = await doRefreshToken(result.glassai_refresh_token);
         if (refreshed) return refreshed;
       }
-      // Last fallback: return the expired token and let the API decide.
-      // This prevents disruptive auto-reauth when the token might still work
-      // (e.g., clock skew, server-side grace period).
-      console.log("[Glass AI Auth] Returning expired token as fallback");
-      return result.glassai_access_token;
+      console.warn("[Glass AI Auth] Expired token could not be refreshed");
+      return null;
     }
 
     // No token found — service worker may have just woken up; retry once after brief delay
@@ -62,24 +71,55 @@ async function getAuthToken(retryCount = 0) {
 }
 
 async function doRefreshToken(refreshTok) {
-  try {
-    const supaUrl = API_BASE.replace("/functions/v1", "");
-    const resp = await fetch(`${supaUrl}/auth/v1/token?grant_type=refresh_token`, {
-      method: "POST",
-      headers: { "apikey": API_KEY, "Content-Type": "application/json" },
-      body: JSON.stringify({ refresh_token: refreshTok }),
-    });
-    if (!resp.ok) return null;
-    const data = await resp.json();
-    await chrome.storage.local.set({
-      glassai_access_token: data.access_token,
-      glassai_refresh_token: data.refresh_token,
-      glassai_token_expiry: Date.now() + (data.expires_in * 1000) - 60000,
-      glassai_user_email: data.user?.email || "",
-      glassai_user_id: data.user?.id || "",
-    });
-    return data.access_token;
-  } catch { return null; }
+  if (!refreshTok) return null;
+  if (refreshInFlight) return refreshInFlight;
+  if (Date.now() < refreshBackoffUntil) return null;
+
+  refreshInFlight = (async () => {
+    try {
+      const supaUrl = API_BASE.replace("/functions/v1", "");
+      const resp = await fetch(`${supaUrl}/auth/v1/token?grant_type=refresh_token`, {
+        method: "POST",
+        headers: { "apikey": API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({ refresh_token: refreshTok }),
+      });
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        const code = String(err?.error || err?.error_code || "");
+        const terminalRefreshError =
+          resp.status === 400 ||
+          resp.status === 401 ||
+          ["refresh_token_already_used", "invalid_grant", "refresh_token_not_found", "bad_jwt"].includes(code);
+
+        if (terminalRefreshError) {
+          await clearStoredAuthSession();
+        } else if (resp.status === 429 || resp.status >= 500) {
+          refreshBackoffUntil = Date.now() + 30_000;
+        }
+
+        return null;
+      }
+
+      const data = await resp.json();
+      await chrome.storage.local.set({
+        glassai_access_token: data.access_token,
+        glassai_refresh_token: data.refresh_token,
+        glassai_token_expiry: Date.now() + (data.expires_in * 1000) - 60000,
+        glassai_user_email: data.user?.email || "",
+        glassai_user_id: data.user?.id || "",
+      });
+      refreshBackoffUntil = 0;
+      return data.access_token;
+    } catch {
+      refreshBackoffUntil = Date.now() + 15_000;
+      return null;
+    } finally {
+      refreshInFlight = null;
+    }
+  })();
+
+  return refreshInFlight;
 }
 
 // ===== Proactive Token Refresh =====
@@ -616,13 +656,14 @@ chrome.runtime.onMessageExternal.addListener((message, sender, sendResponse) => 
   if (message.type === "EXTENSION_AUTH_TOKENS") {
     chrome.storage.local.set({
       glassai_access_token: message.access_token,
-      glassai_refresh_token: message.refresh_token || "",
+      glassai_refresh_token: "",
       glassai_token_expiry: Date.now() + ((message.expires_in || 3600) * 1000) - 60000,
       glassai_user_email: message.email || "",
       glassai_user_id: message.user_id || "",
+      glassai_auth_source: "oauth_bridge",
     }, () => {
       // Forward to popup if open
-      chrome.runtime.sendMessage({ type: "EXTENSION_AUTH_TOKENS", ...message }).catch(() => {});
+      chrome.runtime.sendMessage({ type: "EXTENSION_AUTH_TOKENS", ...message, refresh_token: "" }).catch(() => {});
       sendResponse({ ok: true });
     });
     return true;

@@ -95,9 +95,12 @@ export default function AuthPage() {
     if (alreadyTriggered) return;
     sessionStorage.setItem("glassai_oauth_triggered", "1");
     const t = setTimeout(() => {
-      lovable.auth.signInWithOAuth("google", {
-        redirect_uri: extensionAuthRedirectUri,
-      });
+      void (async () => {
+        await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+        await lovable.auth.signInWithOAuth("google", {
+          redirect_uri: extensionAuthRedirectUri,
+        });
+      })();
     }, 400);
     return () => clearTimeout(t);
   }, [isExtensionLogin, user, loading]);
@@ -114,7 +117,8 @@ export default function AuthPage() {
     if (user && session && isExtensionLogin) {
       sendTokensToExtension({
         access_token: session.access_token,
-        refresh_token: session.refresh_token,
+        // Avoid sharing rotating refresh tokens between web + extension sessions.
+        refresh_token: undefined,
         expires_in: session.expires_in,
         user: { email: user.email, id: user.id },
       }, extensionIdFromUrl);
@@ -187,6 +191,7 @@ export default function AuthPage() {
   };
 
   const handleGoogle = async () => {
+    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
     const { error } = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : window.location.origin,
     });

@@ -77,21 +77,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const applyAuthState = useCallback((nextSession: Session | null) => {
-    setSession(nextSession);
-    setUser(nextSession?.user ?? null);
-    setLoading(false);
-
-    if (nextSession?.user) {
-      setTimeout(() => {
-        refreshSubscription();
-        mintSsoCookie();
-      }, 0);
-    } else {
-      setSubscription({ ...defaultSub, loading: false });
-    }
-  }, [mintSsoCookie, refreshSubscription]);
-
   const clearBrokenLocalSession = useCallback(async () => {
     try {
       await supabase.auth.signOut({ scope: "local" });
@@ -100,11 +85,37 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const applyAuthState = useCallback((nextSession: Session | null) => {
+    const isExpiredSession =
+      typeof nextSession?.expires_at === "number" &&
+      nextSession.expires_at * 1000 <= Date.now();
+
+    const safeSession = isExpiredSession ? null : nextSession;
+
+    if (isExpiredSession) {
+      void clearBrokenLocalSession();
+    }
+
+    setSession(safeSession);
+    setUser(safeSession?.user ?? null);
+    setLoading(false);
+
+    if (safeSession?.user) {
+      setTimeout(() => {
+        refreshSubscription();
+        mintSsoCookie();
+      }, 0);
+    } else {
+      setSubscription({ ...defaultSub, loading: false });
+    }
+  }, [clearBrokenLocalSession, mintSsoCookie, refreshSubscription]);
+
   useEffect(() => {
     let active = true;
     const initFallback = window.setTimeout(() => {
       if (!active) return;
       console.warn("Auth initialization timeout — allowing UI recovery");
+      void clearBrokenLocalSession();
       applyAuthState(null);
     }, AUTH_INIT_TIMEOUT_MS);
 
