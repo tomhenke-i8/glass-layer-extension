@@ -51,9 +51,20 @@ document.addEventListener("DOMContentLoaded", () => {
       if (result.glassai_token_expiry && Date.now() > result.glassai_token_expiry && result.glassai_refresh_token) {
         const refreshed = await refreshToken(result.glassai_refresh_token);
         if (!refreshed) {
-          console.warn("[Glass AI Popup] Token refresh failed, preserving existing session until explicit 401.");
+          showLogin();
+          return;
         }
+
+        const updated = await chrome.storage.local.get(["glassai_user_email"]);
+        showApp(updated.glassai_user_email || result.glassai_user_email || "User");
+        return;
       }
+
+      if (result.glassai_token_expiry && Date.now() > result.glassai_token_expiry && !result.glassai_refresh_token) {
+        showLogin();
+        return;
+      }
+
       showApp(result.glassai_user_email || "User");
     } else {
       showLogin();
@@ -67,7 +78,23 @@ document.addEventListener("DOMContentLoaded", () => {
         headers: { "apikey": SUPABASE_KEY, "Content-Type": "application/json" },
         body: JSON.stringify({ refresh_token: token }),
       });
-      if (!resp.ok) return false;
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        const code = String(err?.error || err?.error_code || "");
+        const terminalRefreshError =
+          resp.status === 400 ||
+          resp.status === 401 ||
+          ["refresh_token_already_used", "invalid_grant", "refresh_token_not_found", "bad_jwt"].includes(code);
+
+        if (terminalRefreshError) {
+          await chrome.storage.local.remove([
+            "glassai_access_token", "glassai_refresh_token",
+            "glassai_token_expiry", "glassai_user_email", "glassai_user_id"
+          ]);
+        }
+
+        return false;
+      }
       const data = await resp.json();
       await chrome.storage.local.set({
         glassai_access_token: data.access_token,
@@ -168,7 +195,7 @@ document.addEventListener("DOMContentLoaded", () => {
         chrome.runtime.onMessage.removeListener(tokenListener);
         chrome.storage.local.set({
           glassai_access_token: message.access_token,
-          glassai_refresh_token: message.refresh_token || "",
+          glassai_refresh_token: "",
           glassai_token_expiry: Date.now() + ((message.expires_in || 3600) * 1000) - 60000,
           glassai_user_email: message.email || "",
           glassai_user_id: message.user_id || "",
