@@ -50,7 +50,9 @@ document.addEventListener("DOMContentLoaded", () => {
       // Check expiry and refresh if needed
       if (result.glassai_token_expiry && Date.now() > result.glassai_token_expiry && result.glassai_refresh_token) {
         const refreshed = await refreshToken(result.glassai_refresh_token);
-        if (!refreshed) { showLogin(); return; }
+        if (!refreshed) {
+          console.warn("[Glass AI Popup] Token refresh failed, preserving existing session until explicit 401.");
+        }
       }
       showApp(result.glassai_user_email || "User");
     } else {

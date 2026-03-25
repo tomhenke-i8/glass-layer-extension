@@ -48,6 +48,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
   const [subscription, setSubscription] = useState<SubscriptionState>(defaultSub);
+  const AUTH_INIT_TIMEOUT_MS = 10_000;
 
   const mintSsoCookie = useCallback(async () => {
     try {
@@ -76,37 +77,73 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const applyAuthState = useCallback((nextSession: Session | null) => {
+    setSession(nextSession);
+    setUser(nextSession?.user ?? null);
+    setLoading(false);
+
+    if (nextSession?.user) {
+      setTimeout(() => {
+        refreshSubscription();
+        mintSsoCookie();
+      }, 0);
+    } else {
+      setSubscription({ ...defaultSub, loading: false });
+    }
+  }, [mintSsoCookie, refreshSubscription]);
+
+  const clearBrokenLocalSession = useCallback(async () => {
+    try {
+      await supabase.auth.signOut({ scope: "local" });
+    } catch {
+      // no-op: best effort local cleanup only
+    }
+  }, []);
+
   useEffect(() => {
+    let active = true;
+    const initFallback = window.setTimeout(() => {
+      if (!active) return;
+      console.warn("Auth initialization timeout — allowing UI recovery");
+      applyAuthState(null);
+    }, AUTH_INIT_TIMEOUT_MS);
+
     const { data: { subscription: authSub } } = supabase.auth.onAuthStateChange(
       (_event, session) => {
-        setSession(session);
-        setUser(session?.user ?? null);
-        setLoading(false);
-        if (session?.user) {
-          setTimeout(() => {
-            refreshSubscription();
-            mintSsoCookie();
-          }, 0);
-        } else {
-          setSubscription({ ...defaultSub, loading: false });
-        }
+        if (!active) return;
+        applyAuthState(session);
       }
     );
 
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setUser(session?.user ?? null);
-      setLoading(false);
-      if (session?.user) {
-        refreshSubscription();
-        mintSsoCookie();
-      } else {
-        setSubscription({ ...defaultSub, loading: false });
-      }
-    });
+    supabase.auth.getSession()
+      .then(async ({ data: { session }, error }) => {
+        if (!active) return;
 
-    return () => authSub.unsubscribe();
-  }, [refreshSubscription]);
+        if (error) {
+          console.warn("Auth session recovery failed:", error);
+          await clearBrokenLocalSession();
+          applyAuthState(null);
+          return;
+        }
+
+        applyAuthState(session);
+      })
+      .catch(async (err) => {
+        if (!active) return;
+        console.warn("Auth init crashed:", err);
+        await clearBrokenLocalSession();
+        applyAuthState(null);
+      })
+      .finally(() => {
+        window.clearTimeout(initFallback);
+      });
+
+    return () => {
+      active = false;
+      window.clearTimeout(initFallback);
+      authSub.unsubscribe();
+    };
+  }, [AUTH_INIT_TIMEOUT_MS, applyAuthState, clearBrokenLocalSession]);
 
   // Auto-refresh subscription every 60 seconds when logged in
   useEffect(() => {
