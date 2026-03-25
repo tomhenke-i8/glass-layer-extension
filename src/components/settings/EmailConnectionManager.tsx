@@ -51,19 +51,26 @@ export default function EmailConnectionManager() {
   const [smtpPassword, setSmtpPassword] = useState("");
 
   const fetchConnections = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    try {
+      setLoadError(false);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { setLoading(false); return; }
 
-    const { data, error } = await supabase
-      .from("user_email_connections" as any)
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("user_email_connections" as any)
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
 
-    if (!error && data) {
-      setConnections(data as unknown as EmailConnection[]);
+      if (!error && data) {
+        setConnections(data as unknown as EmailConnection[]);
+      }
+    } catch (e) {
+      console.error("Failed to fetch email connections:", e);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   useEffect(() => {

@@ -60,15 +60,20 @@ export function AgentCredentialManager() {
 
   const fetchData = useCallback(async () => {
     try {
+      setLoadError(false);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
       const [credRes, limitRes] = await Promise.all([
         supabase.functions.invoke("credential-vault", { body: { action: "list" } }),
         supabase.functions.invoke("credential-vault", { body: { action: "get_limits" } }),
       ]);
+      clearTimeout(timeout);
       if (credRes.data?.credentials) setCredentials(credRes.data.credentials);
       if (limitRes.data?.limits) setLimits(limitRes.data.limits);
       if (limitRes.data?.current) setCurrentUsage(limitRes.data.current);
     } catch (e) {
       console.error("Failed to fetch credentials:", e);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
