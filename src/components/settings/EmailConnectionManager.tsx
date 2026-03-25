@@ -36,6 +36,7 @@ const SMTP_PRESETS: Record<string, { host: string; port: number; label: string }
 export default function EmailConnectionManager() {
   const [connections, setConnections] = useState<EmailConnection[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [showAdd, setShowAdd] = useState(false);
   const [saving, setSaving] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
@@ -50,19 +51,26 @@ export default function EmailConnectionManager() {
   const [smtpPassword, setSmtpPassword] = useState("");
 
   const fetchConnections = useCallback(async () => {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    try {
+      setLoadError(false);
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) { setLoading(false); return; }
 
-    const { data, error } = await supabase
-      .from("user_email_connections" as any)
-      .select("*")
-      .eq("user_id", user.id)
-      .order("created_at", { ascending: false });
+      const { data, error } = await supabase
+        .from("user_email_connections" as any)
+        .select("*")
+        .eq("user_id", user.id)
+        .order("created_at", { ascending: false });
 
-    if (!error && data) {
-      setConnections(data as unknown as EmailConnection[]);
+      if (!error && data) {
+        setConnections(data as unknown as EmailConnection[]);
+      }
+    } catch (e) {
+      console.error("Failed to fetch email connections:", e);
+      setLoadError(true);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   }, []);
 
   useEffect(() => {
@@ -228,6 +236,18 @@ export default function EmailConnectionManager() {
     return (
       <div className="flex items-center justify-center p-8">
         <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="flex flex-col items-center justify-center p-8 gap-2">
+        <AlertCircle className="h-6 w-6 text-warning" />
+        <p className="text-sm text-muted-foreground">Could not load email connections.</p>
+        <Button size="sm" variant="outline" onClick={() => { setLoading(true); fetchConnections(); }}>
+          Retry
+        </Button>
       </div>
     );
   }

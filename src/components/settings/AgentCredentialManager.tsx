@@ -51,6 +51,7 @@ export function AgentCredentialManager() {
   const [limits, setLimits] = useState<TierLimits | null>(null);
   const [currentUsage, setCurrentUsage] = useState({ connected_services: 0, daily_actions_used: 0 });
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
   const [addOpen, setAddOpen] = useState(false);
   const [newService, setNewService] = useState("");
   const [newLabel, setNewLabel] = useState("");
@@ -59,15 +60,20 @@ export function AgentCredentialManager() {
 
   const fetchData = useCallback(async () => {
     try {
+      setLoadError(false);
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
       const [credRes, limitRes] = await Promise.all([
         supabase.functions.invoke("credential-vault", { body: { action: "list" } }),
         supabase.functions.invoke("credential-vault", { body: { action: "get_limits" } }),
       ]);
+      clearTimeout(timeout);
       if (credRes.data?.credentials) setCredentials(credRes.data.credentials);
       if (limitRes.data?.limits) setLimits(limitRes.data.limits);
       if (limitRes.data?.current) setCurrentUsage(limitRes.data.current);
     } catch (e) {
       console.error("Failed to fetch credentials:", e);
+      setLoadError(true);
     } finally {
       setLoading(false);
     }
@@ -118,6 +124,20 @@ export function AgentCredentialManager() {
       <Card>
         <CardContent className="p-6">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent mx-auto" />
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Card>
+        <CardContent className="p-6 text-center space-y-2">
+          <AlertTriangle className="h-6 w-6 text-warning mx-auto" />
+          <p className="text-sm text-muted-foreground">Could not load credential vault.</p>
+          <Button size="sm" variant="outline" onClick={() => { setLoading(true); fetchData(); }}>
+            Retry
+          </Button>
         </CardContent>
       </Card>
     );
