@@ -58,16 +58,28 @@ export function AgentCredentialManager() {
   const [newToken, setNewToken] = useState("");
   const [saving, setSaving] = useState(false);
 
+  const withTimeout = useCallback(async <T,>(request: PromiseLike<T>, timeoutMs = 10000): Promise<T> => {
+    return await new Promise<T>((resolve, reject) => {
+      const timer = window.setTimeout(() => reject(new Error("Request timed out")), timeoutMs);
+      Promise.resolve(request)
+        .then((value) => {
+          window.clearTimeout(timer);
+          resolve(value);
+        })
+        .catch((error) => {
+          window.clearTimeout(timer);
+          reject(error);
+        });
+    });
+  }, []);
+
   const fetchData = useCallback(async () => {
     try {
       setLoadError(false);
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 8000);
       const [credRes, limitRes] = await Promise.all([
-        supabase.functions.invoke("credential-vault", { body: { action: "list" } }),
-        supabase.functions.invoke("credential-vault", { body: { action: "get_limits" } }),
+        withTimeout(supabase.functions.invoke("credential-vault", { body: { action: "list" } })),
+        withTimeout(supabase.functions.invoke("credential-vault", { body: { action: "get_limits" } })),
       ]);
-      clearTimeout(timeout);
       if (credRes.data?.credentials) setCredentials(credRes.data.credentials);
       if (limitRes.data?.limits) setLimits(limitRes.data.limits);
       if (limitRes.data?.current) setCurrentUsage(limitRes.data.current);
@@ -77,7 +89,7 @@ export function AgentCredentialManager() {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [withTimeout]);
 
   useEffect(() => { fetchData(); }, [fetchData]);
 
