@@ -41,10 +41,10 @@ export default function EmailConnectionManager() {
   const [saving, setSaving] = useState(false);
   const [oauthLoading, setOauthLoading] = useState(false);
 
-  const withTimeout = useCallback(async <T,>(promise: Promise<T>, timeoutMs = 12000): Promise<T> => {
+  const withTimeout = useCallback(async <T,>(request: PromiseLike<T>, timeoutMs = 12000): Promise<T> => {
     return await new Promise<T>((resolve, reject) => {
       const timer = window.setTimeout(() => reject(new Error("Request timed out")), timeoutMs);
-      promise
+      Promise.resolve(request)
         .then((value) => {
           window.clearTimeout(timer);
           resolve(value);
