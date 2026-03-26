@@ -7,8 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Mail, AlertTriangle, ArrowRight, RefreshCw, Loader2,
-  CheckCircle2, Eye, EyeOff, ExternalLink, Inbox
+  Mail, AlertTriangle, RefreshCw, Loader2,
+  CheckCircle2, EyeOff, Inbox, Plus
 } from "lucide-react";
 import { toast } from "sonner";
 import { formatDistanceToNow } from "date-fns";
@@ -25,12 +25,25 @@ interface TriagedEmail {
   action_required: boolean;
   is_dismissed: boolean;
   is_read: boolean;
+  suggested_action: string | null;
+  sync_config_id: string | null;
+}
+
+interface SyncConfig {
+  id: string;
+  provider: string;
+  email_address: string;
+  display_name: string | null;
+  sync_status: string;
+  last_sync_at: string | null;
+  is_default_send: boolean;
+  error_message: string | null;
 }
 
 const PRIORITY_CONFIG: Record<string, { color: string; label: string; icon: typeof AlertTriangle }> = {
-  high: { color: "text-red-500 bg-red-500/10 border-red-500/20", label: "High", icon: AlertTriangle },
-  medium: { color: "text-amber-500 bg-amber-500/10 border-amber-500/20", label: "Medium", icon: Mail },
-  low: { color: "text-muted-foreground bg-muted/50 border-muted", label: "Low", icon: Inbox },
+  high: { color: "text-red-500 bg-red-500/10 border-red-500/20", label: "🔴 Action Required", icon: AlertTriangle },
+  medium: { color: "text-amber-500 bg-amber-500/10 border-amber-500/20", label: "🟡 Worth Reading", icon: Mail },
+  low: { color: "text-muted-foreground bg-muted/50 border-muted", label: "⚪ Noise", icon: Inbox },
 };
 
 export default function EmailTriageWidget() {
@@ -38,20 +51,20 @@ export default function EmailTriageWidget() {
   const queryClient = useQueryClient();
   const [showAll, setShowAll] = useState(false);
 
-  // Check if Outlook is connected
-  const { data: connection, isLoading: connLoading } = useQuery({
-    queryKey: ["outlook-connection"],
+  // Fetch connected accounts
+  const { data: configs = [], isLoading: configsLoading } = useQuery({
+    queryKey: ["email-sync-configs"],
     queryFn: async () => {
-      if (!user) return null;
+      if (!user) return [];
       const { data } = await supabase
-        .from("outlook_connections" as any)
-        .select("*")
+        .from("email_sync_config" as any)
+        .select("id, provider, email_address, display_name, sync_status, last_sync_at, is_default_send, error_message")
         .eq("user_id", user.id)
-        .maybeSingle();
-      return data as any;
+        .order("created_at");
+      return (data || []) as unknown as SyncConfig[];
     },
     enabled: !!user,
-    staleTime: 5 * 60_000, // reduce when live
+    staleTime: 5 * 60_000,
   });
 
   // Fetch triaged emails
@@ -73,21 +86,22 @@ export default function EmailTriageWidget() {
       const { data } = await query.limit(20);
       return (data || []) as unknown as TriagedEmail[];
     },
-    enabled: !!user && !!connection,
-    staleTime: 5 * 60_000, // reduce when live
+    enabled: !!user && configs.length > 0,
+    staleTime: 5 * 60_000,
   });
 
-  // Sync mutation
+  // Sync mutation — syncs a specific account
   const syncMutation = useMutation({
-    mutationFn: async (mode: string = "recent") => {
-      const { data, error } = await supabase.functions.invoke("outlook-triage", {
-        body: { mode, days: mode === "backfill" ? 60 : 1 },
+    mutationFn: async ({ configId, mode = "recent" }: { configId: string; mode?: string }) => {
+      const { data, error } = await supabase.functions.invoke("email-intelligence", {
+        body: { action: "sync", config_id: configId, mode, days: mode === "backfill" ? 60 : 1 },
       });
       if (error) throw error;
       return data;
     },
     onSuccess: (data) => {
       queryClient.invalidateQueries({ queryKey: ["email-triage"] });
+      queryClient.invalidateQueries({ queryKey: ["email-sync-configs"] });
       if (data.triaged > 0) {
         toast.success(`Scanned ${data.triaged} emails: ${data.high_priority} need attention`);
       } else {
@@ -112,7 +126,7 @@ export default function EmailTriageWidget() {
     },
   });
 
-  if (connLoading) {
+  if (configsLoading) {
     return (
       <Card>
         <CardContent className="p-6">
@@ -123,21 +137,21 @@ export default function EmailTriageWidget() {
     );
   }
 
-  // Not connected state
-  if (!connection) {
+  // No accounts connected
+  if (configs.length === 0) {
     return (
       <Card className="border-dashed border-primary/30">
         <CardContent className="p-6 text-center">
           <Mail className="h-10 w-10 mx-auto text-primary/40 mb-3" />
           <h3 className="text-sm font-semibold text-foreground mb-1">Connect Your Email</h3>
           <p className="text-xs text-muted-foreground mb-3">
-            Connect Outlook to get AI-prioritized email alerts so you never miss what matters.
+            Connect Google or Microsoft to get AI-prioritized email intelligence so you never miss what matters.
           </p>
           <Button
             size="sm"
             onClick={() => window.location.href = "/settings?tab=integrations"}
           >
-            <Mail className="h-3.5 w-3.5 mr-1.5" /> Connect Outlook
+            <Plus className="h-3.5 w-3.5 mr-1.5" /> Connect Account
           </Button>
         </CardContent>
       </Card>
@@ -145,7 +159,6 @@ export default function EmailTriageWidget() {
   }
 
   const highPriority = emails.filter(e => e.priority === "high");
-  const medPriority = emails.filter(e => e.priority === "medium");
 
   return (
     <Card>
@@ -161,27 +174,37 @@ export default function EmailTriageWidget() {
             )}
           </CardTitle>
           <div className="flex items-center gap-1">
-            <Button
-              size="icon"
-              variant="ghost"
-              className="h-7 w-7"
-              onClick={() => syncMutation.mutate("recent")}
-              disabled={syncMutation.isPending}
-              title="Sync now"
-            >
-              {syncMutation.isPending ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-              ) : (
-                <RefreshCw className="h-3.5 w-3.5" />
-              )}
-            </Button>
+            {configs.map(c => (
+              <Button
+                key={c.id}
+                size="icon"
+                variant="ghost"
+                className="h-7 w-7"
+                onClick={() => syncMutation.mutate({ configId: c.id })}
+                disabled={syncMutation.isPending}
+                title={`Sync ${c.email_address}`}
+              >
+                {syncMutation.isPending ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-3.5 w-3.5" />
+                )}
+              </Button>
+            ))}
           </div>
         </div>
-        <p className="text-[11px] text-muted-foreground">
-          {connection.email_address} · Last sync {connection.last_sync_at
-            ? formatDistanceToNow(new Date(connection.last_sync_at), { addSuffix: true })
-            : "never"}
-        </p>
+        <div className="flex flex-wrap gap-1 mt-1">
+          {configs.map(c => (
+            <Badge key={c.id} variant="outline" className="text-[10px] h-5 px-1.5 gap-1">
+              {c.provider === "google" ? "G" : "M"} {c.email_address}
+              {c.last_sync_at && (
+                <span className="text-muted-foreground">
+                  · {formatDistanceToNow(new Date(c.last_sync_at), { addSuffix: true })}
+                </span>
+              )}
+            </Badge>
+          ))}
+        </div>
       </CardHeader>
       <CardContent className="space-y-2">
         {emailsLoading ? (
@@ -196,7 +219,7 @@ export default function EmailTriageWidget() {
               size="sm"
               variant="outline"
               className="mt-2"
-              onClick={() => syncMutation.mutate("backfill")}
+              onClick={() => configs[0] && syncMutation.mutate({ configId: configs[0].id, mode: "backfill" })}
               disabled={syncMutation.isPending}
             >
               {syncMutation.isPending ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : null}
@@ -234,6 +257,11 @@ export default function EmailTriageWidget() {
                           {email.ai_summary}
                         </p>
                       )}
+                      {email.suggested_action && (
+                        <p className="text-[11px] text-primary mt-0.5 italic">
+                          → {email.suggested_action}
+                        </p>
+                      )}
                       <div className="flex items-center gap-2 mt-1">
                         <span className="text-[10px] text-muted-foreground">
                           {email.received_at
@@ -268,19 +296,8 @@ export default function EmailTriageWidget() {
                 className="text-xs h-7"
                 onClick={() => setShowAll(!showAll)}
               >
-                {showAll ? "Show priority only" : `Show all (incl. low)`}
+                {showAll ? "Show priority only" : "Show all (incl. low)"}
               </Button>
-              {connection.sync_status === "connected" && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="text-xs h-7"
-                  onClick={() => syncMutation.mutate("backfill")}
-                  disabled={syncMutation.isPending}
-                >
-                  Initial 60-day scan
-                </Button>
-              )}
             </div>
           </>
         )}
