@@ -110,7 +110,9 @@ const QUICK_NAV = [
 
 function useKpiData() {
   const { user } = useAuth();
-  const freshOpts = { staleTime: 0, refetchOnMount: "always" as const };
+  // Cache KPI data for 5 minutes — manual refresh still available via refetchAll
+  // Reduce to staleTime: 0 when live traffic requires real-time freshness
+  const freshOpts = { staleTime: 5 * 60_000, refetchOnMount: true as const };
 
   const { data: deals, dataUpdatedAt: dealsUpdated, refetch: refetchDeals } = useQuery({
     queryKey: ["kpi-deals", user?.id],
