@@ -14,8 +14,11 @@ import { toast } from "sonner";
 import {
   Plus, FileText, Link2, Trash2, ExternalLink, Search,
   Lock, Users, Globe, Shield, Eye, Share2, Clock, Check, Filter,
-  Briefcase, Scale, Lightbulb, FolderOpen, BarChart3, FileCheck
+  Briefcase, Scale, Lightbulb, FolderOpen, BarChart3, FileCheck,
+  Download, Loader2
 } from "lucide-react";
+import JSZip from "jszip";
+import { saveAs } from "file-saver";
 import { format } from "date-fns";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
@@ -50,6 +53,9 @@ export default function DocumentsPage() {
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState<string>("all");
   const [filterVisibility, setFilterVisibility] = useState<string>("all");
+  const [exporting, setExporting] = useState(false);
+
+  
 
   const { data: docs = [], isLoading } = useQuery({
     queryKey: ["sales_documents", user?.id],
@@ -116,6 +122,53 @@ export default function DocumentsPage() {
     return matchSearch && matchCategory && matchVisibility;
   });
 
+
+  const exportAllAsZip = async () => {
+    if (filtered.length === 0) { toast.error("No documents to export"); return; }
+    setExporting(true);
+    const zip = new JSZip();
+    let added = 0;
+
+    for (const doc of filtered) {
+      try {
+        let url: string | null = null;
+        if (doc.file_url) {
+          url = await resolveFileUrl(doc.file_url);
+        }
+        if (url) {
+          const resp = await fetch(url);
+          if (!resp.ok) continue;
+          const blob = await resp.blob();
+          const ext = doc.file_type === "application/pdf" ? ".pdf"
+            : doc.file_type?.includes("word") ? ".docx"
+            : doc.file_type?.includes("markdown") ? ".md"
+            : doc.file_type?.includes("html") ? ".html"
+            : "";
+          const safeName = doc.name.replace(/[^a-zA-Z0-9_\-. ]/g, "_");
+          zip.file(`${safeName}${ext}`, blob);
+          added++;
+        } else if (doc.external_link) {
+          const safeName = doc.name.replace(/[^a-zA-Z0-9_\-. ]/g, "_");
+          zip.file(`${safeName}.url`, `[InternetShortcut]\nURL=${doc.external_link}\n`);
+          added++;
+        }
+      } catch {
+        console.warn(`Skipped: ${doc.name}`);
+      }
+    }
+
+    if (added === 0) {
+      toast.error("No downloadable files found");
+      setExporting(false);
+      return;
+    }
+
+    const content = await zip.generateAsync({ type: "blob" });
+    saveAs(content, `glass-ai-documents-${new Date().toISOString().split("T")[0]}.zip`);
+    toast.success(`Exported ${added} document${added !== 1 ? "s" : ""}`);
+    setExporting(false);
+  };
+
   const categoryCount = (cat: string) => docs.filter((d: any) => d.category === cat).length;
 
   return (
@@ -125,7 +178,13 @@ export default function DocumentsPage() {
           <h1 className="text-3xl font-bold tracking-tight">Documents</h1>
           <p className="text-muted-foreground">Upload, organize, and share documents across your workspace</p>
         </div>
-        <DocFormDialog open={showAdd} onOpenChange={setShowAdd} onSubmit={(v: any) => addDoc.mutate(v)} isPending={addDoc.isPending} />
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={exportAllAsZip} disabled={exporting || filtered.length === 0}>
+            {exporting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Download className="h-4 w-4 mr-1" />}
+            {exporting ? "Exporting..." : `Export All (${filtered.length})`}
+          </Button>
+          <DocFormDialog open={showAdd} onOpenChange={setShowAdd} onSubmit={(v: any) => addDoc.mutate(v)} isPending={addDoc.isPending} />
+        </div>
       </div>
 
       {/* Filters */}
