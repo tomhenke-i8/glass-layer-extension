@@ -1791,6 +1791,71 @@ export type Database = {
           },
         ]
       }
+      email_triage: {
+        Row: {
+          action_required: boolean
+          ai_summary: string | null
+          category: string | null
+          created_at: string
+          id: string
+          is_dismissed: boolean
+          is_read: boolean
+          message_id: string
+          outlook_connection_id: string | null
+          priority: string
+          raw_snippet: string | null
+          received_at: string | null
+          sender_email: string | null
+          sender_name: string | null
+          subject: string | null
+          user_id: string
+        }
+        Insert: {
+          action_required?: boolean
+          ai_summary?: string | null
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_dismissed?: boolean
+          is_read?: boolean
+          message_id: string
+          outlook_connection_id?: string | null
+          priority?: string
+          raw_snippet?: string | null
+          received_at?: string | null
+          sender_email?: string | null
+          sender_name?: string | null
+          subject?: string | null
+          user_id: string
+        }
+        Update: {
+          action_required?: boolean
+          ai_summary?: string | null
+          category?: string | null
+          created_at?: string
+          id?: string
+          is_dismissed?: boolean
+          is_read?: boolean
+          message_id?: string
+          outlook_connection_id?: string | null
+          priority?: string
+          raw_snippet?: string | null
+          received_at?: string | null
+          sender_email?: string | null
+          sender_name?: string | null
+          subject?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "email_triage_outlook_connection_id_fkey"
+            columns: ["outlook_connection_id"]
+            isOneToOne: false
+            referencedRelation: "outlook_connections"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       email_unsubscribe_tokens: {
         Row: {
           created_at: string
@@ -2587,6 +2652,45 @@ export type Database = {
           settings?: Json
           slug?: string
           updated_at?: string
+        }
+        Relationships: []
+      }
+      outlook_connections: {
+        Row: {
+          access_token: string
+          created_at: string
+          email_address: string
+          id: string
+          last_sync_at: string | null
+          refresh_token: string | null
+          sync_status: string
+          token_expires_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          email_address: string
+          id?: string
+          last_sync_at?: string | null
+          refresh_token?: string | null
+          sync_status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          email_address?: string
+          id?: string
+          last_sync_at?: string | null
+          refresh_token?: string | null
+          sync_status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id?: string
         }
         Relationships: []
       }
