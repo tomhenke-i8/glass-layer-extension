@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Mail, Plus, Trash2, Check, AlertCircle, Loader2, Star, Chrome } from "lucide-react";
+import OutlookConnectButton from "@/components/email/OutlookConnectButton";
 
 interface EmailConnection {
   id: string;
@@ -150,14 +151,46 @@ export default function EmailConnectionManager() {
     }
   };
 
-  // Handle OAuth callback
+  // Handle OAuth callback (Gmail or Outlook)
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
     const state = params.get("state");
-    const isGmailCallback = params.get("gmail_callback") === "true" || Boolean(code);
+    const isOutlookCallback = params.get("outlook_callback") === "true" || state === "outlook_connect";
+    const isGmailCallback = params.get("gmail_callback") === "true";
 
-    if (code && isGmailCallback) {
+    if (code && isOutlookCallback) {
+      (async () => {
+        try {
+          const { data, error } = await supabase.functions.invoke("outlook-oauth", {
+            body: {
+              action: "callback",
+              code,
+              state,
+              redirect_uri: `${window.location.origin}/settings?outlook_callback=true`,
+            },
+          });
+
+          if (error || !data?.success) {
+            toast.error(data?.error || "Outlook connection failed");
+          } else {
+            toast.success(`Connected ${data.email} via Microsoft OAuth!`);
+            // Trigger initial backfill
+            supabase.functions.invoke("outlook-triage", {
+              body: { mode: "backfill", days: 60 },
+            }).then(({ data: triageData }) => {
+              if (triageData?.triaged > 0) {
+                toast.info(`Scanned ${triageData.triaged} emails — ${triageData.high_priority || 0} need attention`);
+              }
+            }).catch(() => {});
+          }
+        } catch (err) {
+          console.error("Outlook callback error:", err);
+          toast.error("Failed to complete Outlook connection");
+        }
+        window.history.replaceState({}, "", "/settings");
+      })();
+    } else if (code && (isGmailCallback || (!isOutlookCallback && Boolean(code)))) {
       (async () => {
         try {
           const { data, error } = await supabase.functions.invoke("gmail-oauth", {
@@ -288,6 +321,7 @@ export default function EmailConnectionManager() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <OutlookConnectButton />
           <Button size="sm" onClick={handleGmailOAuth} disabled={oauthLoading} className="gap-1.5">
             {oauthLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Chrome className="h-3 w-3" />}
             Gmail OAuth
