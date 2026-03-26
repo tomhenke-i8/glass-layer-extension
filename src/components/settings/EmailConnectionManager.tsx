@@ -9,6 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Mail, Plus, Trash2, Check, AlertCircle, Loader2, Star, Chrome } from "lucide-react";
+import OutlookConnectButton from "@/components/email/OutlookConnectButton";
 
 interface EmailConnection {
   id: string;
@@ -288,6 +289,7 @@ export default function EmailConnectionManager() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          <OutlookConnectButton />
           <Button size="sm" onClick={handleGmailOAuth} disabled={oauthLoading} className="gap-1.5">
             {oauthLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Chrome className="h-3 w-3" />}
             Gmail OAuth

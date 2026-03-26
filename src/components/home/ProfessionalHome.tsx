@@ -8,6 +8,7 @@ import {
   Paperclip
 } from "lucide-react";
 import ActiveProjectsPanel from "@/components/home/ActiveProjectsPanel";
+import EmailTriageWidget from "@/components/email/EmailTriageWidget";
 import ContextualNudge from "@/components/ContextualNudge";
 import { usePersona } from "@/hooks/usePersona";
 import { Button } from "@/components/ui/button";
@@ -395,6 +396,15 @@ export default function ProfessionalHome({ displayName }: { displayName?: string
           </Button>
         </div>
       </motion.section>
+
+      {/* Email Intelligence */}
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.22 }}
+      >
+        <EmailTriageWidget />
+      </motion.div>
 
       {/* Live Projects */}
       <ActiveProjectsPanel />
