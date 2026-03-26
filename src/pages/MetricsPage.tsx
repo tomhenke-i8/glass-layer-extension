@@ -46,7 +46,7 @@ export default function MetricsPage() {
       if (error) throw error;
       return data || [];
     },
-    refetchInterval: 30000,
+    refetchInterval: 5 * 60_000, // was 30s — reduce when live
   });
 
   // Computed stats

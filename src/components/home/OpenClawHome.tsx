@@ -14,7 +14,9 @@ import { useGlobalChat } from "@/contexts/GlobalChatContext";
 
 function useSystemStatus() {
   const { user } = useAuth();
-  const freshOpts = { staleTime: 0, refetchOnMount: "always" as const };
+  // Cache system status for 5 minutes — manual refresh still available
+  // Reduce to staleTime: 0 when live traffic requires real-time freshness
+  const freshOpts = { staleTime: 5 * 60_000, refetchOnMount: true as const };
 
   const { data: latestRun, dataUpdatedAt, refetch: r1 } = useQuery({
     queryKey: ["oc-latest-run", user?.id],

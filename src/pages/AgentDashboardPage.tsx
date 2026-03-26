@@ -39,7 +39,7 @@ export default function AgentDashboardPage() {
       return data || [];
     },
     enabled: !!user,
-    refetchInterval: 10000,
+    refetchInterval: 60_000, // was 10s — reduce when live
   });
 
   const activeRuns = allRuns.filter(r =>

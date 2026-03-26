@@ -46,8 +46,8 @@ export default function NotificationToast() {
       return latest;
     },
     enabled: !!user,
-    refetchInterval: 60_000, // poll every minute
-    staleTime: 30_000,
+    refetchInterval: 5 * 60_000, // poll every 5 min (was 60s) — reduce when live
+    staleTime: 2 * 60_000,
   });
 
   return null;

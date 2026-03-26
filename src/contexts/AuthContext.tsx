@@ -156,10 +156,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [AUTH_INIT_TIMEOUT_MS, applyAuthState, clearBrokenLocalSession]);
 
-  // Auto-refresh subscription every 60 seconds when logged in
+  // Auto-refresh subscription every 10 minutes when logged in (was 60s — reduced for I/O efficiency)
+  // Scale back to 60s or use realtime when traffic grows
   useEffect(() => {
     if (!user) return;
-    const interval = setInterval(refreshSubscription, 60_000);
+    const interval = setInterval(refreshSubscription, 10 * 60_000);
     return () => clearInterval(interval);
   }, [user, refreshSubscription]);
 
