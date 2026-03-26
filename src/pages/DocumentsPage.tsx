@@ -55,53 +55,7 @@ export default function DocumentsPage() {
   const [filterVisibility, setFilterVisibility] = useState<string>("all");
   const [exporting, setExporting] = useState(false);
 
-  const exportAllAsZip = useCallback(async () => {
-    if (filtered.length === 0) { toast.error("No documents to export"); return; }
-    setExporting(true);
-    const zip = new JSZip();
-    let added = 0;
-
-    for (const doc of filtered) {
-      try {
-        let url: string | null = null;
-        if (doc.file_url) {
-          url = await resolveFileUrl(doc.file_url);
-        }
-        if (url) {
-          const resp = await fetch(url);
-          if (!resp.ok) continue;
-          const blob = await resp.blob();
-          const ext = doc.file_type === "application/pdf" ? ".pdf"
-            : doc.file_type?.includes("word") ? ".docx"
-            : doc.file_type?.includes("markdown") ? ".md"
-            : doc.file_type?.includes("html") ? ".html"
-            : "";
-          const safeName = doc.name.replace(/[^a-zA-Z0-9_\-. ]/g, "_");
-          zip.file(`${safeName}${ext}`, blob);
-          added++;
-        } else if (doc.external_link) {
-          // For external links, create a .url shortcut file
-          const safeName = doc.name.replace(/[^a-zA-Z0-9_\-. ]/g, "_");
-          zip.file(`${safeName}.url`, `[InternetShortcut]\nURL=${doc.external_link}\n`);
-          added++;
-        }
-      } catch {
-        console.warn(`Skipped: ${doc.name}`);
-      }
-    }
-
-    if (added === 0) {
-      toast.error("No downloadable files found");
-      setExporting(false);
-      return;
-    }
-
-    const content = await zip.generateAsync({ type: "blob" });
-    saveAs(content, `glass-ai-documents-${new Date().toISOString().split("T")[0]}.zip`);
-    toast.success(`Exported ${added} document${added !== 1 ? "s" : ""}`);
-    setExporting(false);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // exportAllAsZip is defined after `filtered` below
 
   const { data: docs = [], isLoading } = useQuery({
     queryKey: ["sales_documents", user?.id],
