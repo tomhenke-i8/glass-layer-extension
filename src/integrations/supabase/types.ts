@@ -675,6 +675,77 @@ export type Database = {
         }
         Relationships: []
       }
+      calendar_events: {
+        Row: {
+          all_day: boolean | null
+          attendees: Json | null
+          created_at: string
+          description: string | null
+          end_time: string | null
+          external_id: string
+          id: string
+          location: string | null
+          meeting_url: string | null
+          organizer_email: string | null
+          provider: string
+          raw_data: Json | null
+          start_time: string
+          status: string | null
+          sync_config_id: string | null
+          title: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          all_day?: boolean | null
+          attendees?: Json | null
+          created_at?: string
+          description?: string | null
+          end_time?: string | null
+          external_id: string
+          id?: string
+          location?: string | null
+          meeting_url?: string | null
+          organizer_email?: string | null
+          provider: string
+          raw_data?: Json | null
+          start_time: string
+          status?: string | null
+          sync_config_id?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          all_day?: boolean | null
+          attendees?: Json | null
+          created_at?: string
+          description?: string | null
+          end_time?: string | null
+          external_id?: string
+          id?: string
+          location?: string | null
+          meeting_url?: string | null
+          organizer_email?: string | null
+          provider?: string
+          raw_data?: Json | null
+          start_time?: string
+          status?: string | null
+          sync_config_id?: string | null
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "calendar_events_sync_config_id_fkey"
+            columns: ["sync_config_id"]
+            isOneToOne: false
+            referencedRelation: "email_sync_config"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       campaign_contacts: {
         Row: {
           autonomy_mode: string
@@ -1726,6 +1797,66 @@ export type Database = {
         }
         Relationships: []
       }
+      email_sync_config: {
+        Row: {
+          access_token: string
+          created_at: string
+          display_name: string | null
+          email_address: string
+          error_message: string | null
+          id: string
+          is_default_send: boolean | null
+          last_history_id: string | null
+          last_sync_at: string | null
+          provider: string
+          refresh_token: string | null
+          scopes: string[] | null
+          sync_cursor: string | null
+          sync_status: string
+          token_expires_at: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          access_token: string
+          created_at?: string
+          display_name?: string | null
+          email_address: string
+          error_message?: string | null
+          id?: string
+          is_default_send?: boolean | null
+          last_history_id?: string | null
+          last_sync_at?: string | null
+          provider: string
+          refresh_token?: string | null
+          scopes?: string[] | null
+          sync_cursor?: string | null
+          sync_status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          access_token?: string
+          created_at?: string
+          display_name?: string | null
+          email_address?: string
+          error_message?: string | null
+          id?: string
+          is_default_send?: boolean | null
+          last_history_id?: string | null
+          last_sync_at?: string | null
+          provider?: string
+          refresh_token?: string | null
+          scopes?: string[] | null
+          sync_cursor?: string | null
+          sync_status?: string
+          token_expires_at?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       email_tracking: {
         Row: {
           bounced_at: string | null
@@ -1808,6 +1939,9 @@ export type Database = {
           sender_email: string | null
           sender_name: string | null
           subject: string | null
+          suggested_action: string | null
+          sync_config_id: string | null
+          thread_id: string | null
           user_id: string
         }
         Insert: {
@@ -1826,6 +1960,9 @@ export type Database = {
           sender_email?: string | null
           sender_name?: string | null
           subject?: string | null
+          suggested_action?: string | null
+          sync_config_id?: string | null
+          thread_id?: string | null
           user_id: string
         }
         Update: {
@@ -1844,6 +1981,9 @@ export type Database = {
           sender_email?: string | null
           sender_name?: string | null
           subject?: string | null
+          suggested_action?: string | null
+          sync_config_id?: string | null
+          thread_id?: string | null
           user_id?: string
         }
         Relationships: [
@@ -1852,6 +1992,13 @@ export type Database = {
             columns: ["outlook_connection_id"]
             isOneToOne: false
             referencedRelation: "outlook_connections"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "email_triage_sync_config_id_fkey"
+            columns: ["sync_config_id"]
+            isOneToOne: false
+            referencedRelation: "email_sync_config"
             referencedColumns: ["id"]
           },
         ]
