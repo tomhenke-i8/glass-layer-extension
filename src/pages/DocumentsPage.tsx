@@ -178,7 +178,13 @@ export default function DocumentsPage() {
           <h1 className="text-3xl font-bold tracking-tight">Documents</h1>
           <p className="text-muted-foreground">Upload, organize, and share documents across your workspace</p>
         </div>
-        <DocFormDialog open={showAdd} onOpenChange={setShowAdd} onSubmit={(v: any) => addDoc.mutate(v)} isPending={addDoc.isPending} />
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={exportAllAsZip} disabled={exporting || filtered.length === 0}>
+            {exporting ? <Loader2 className="h-4 w-4 mr-1 animate-spin" /> : <Download className="h-4 w-4 mr-1" />}
+            {exporting ? "Exporting..." : `Export All (${filtered.length})`}
+          </Button>
+          <DocFormDialog open={showAdd} onOpenChange={setShowAdd} onSubmit={(v: any) => addDoc.mutate(v)} isPending={addDoc.isPending} />
+        </div>
       </div>
 
       {/* Filters */}
