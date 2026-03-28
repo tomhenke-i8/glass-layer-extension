@@ -1,0 +1,41 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Glass AI Golden Paths Vault",
+  "type": "object",
+  "required": ["version", "paths"],
+  "properties": {
+    "version": { "type": "string" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "route", "auth", "steps", "status", "fragility"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^GP-\\d{3}$" },
+          "name": { "type": "string" },
+          "route": { "type": "string" },
+          "auth": { "type": "boolean" },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["action"],
+              "properties": {
+                "action": { "type": "string", "enum": ["assert", "click", "fill", "scroll"] },
+                "selector": { "type": "string" },
+                "expect": { "type": "string" },
+                "value": { "type": "string" },
+                "fallback": { "type": "array", "items": { "type": "string" } }
+              }
+            }
+          },
+          "status": { "type": "string", "enum": ["pending", "verified_demo_ready", "healed", "failed"] },
+          "fragility": { "type": "string", "enum": ["low", "medium", "high"] },
+          "last_healed_at": { "type": "string", "format": "date-time" },
+          "heal_log": { "type": "array", "items": { "type": "object" } }
+        }
+      }
+    }
+  }
+}
