@@ -12,8 +12,11 @@
 import { test, expect, type Page } from "@playwright/test";
 import * as fs from "fs";
 import * as path from "path";
+import { fileURLToPath } from "url";
 
 // ── Load vault ──
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 const vaultPath = path.join(__dirname, "glass-paths.json");
 const vault = JSON.parse(fs.readFileSync(vaultPath, "utf-8"));
 

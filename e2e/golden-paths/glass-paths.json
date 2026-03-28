@@ -3,123 +3,1626 @@
   "version": "1.0.0",
   "generated_at": "2026-03-27T00:00:00Z",
   "paths": [
-    { "id": "GP-001", "name": "Landing page loads", "route": "/", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-002", "name": "Auth page loads", "route": "/auth", "auth": false, "steps": [{ "action": "assert", "selector": "input[type='email']", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-003", "name": "Auth — email input works", "route": "/auth", "auth": false, "steps": [{ "action": "fill", "selector": "input[type='email']", "value": "test@example.com" }, { "action": "assert", "selector": "input[type='email']", "expect": "value:test@example.com" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-004", "name": "Auth — password input works", "route": "/auth", "auth": false, "steps": [{ "action": "fill", "selector": "input[type='password']", "value": "testpass123" }, { "action": "assert", "selector": "input[type='password']", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-005", "name": "Auth — submit button exists", "route": "/auth", "auth": false, "steps": [{ "action": "assert", "selector": "button[type='submit']", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-006", "name": "Reset password page loads", "route": "/reset-password", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-007", "name": "Download page loads", "route": "/download", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-008", "name": "Demo page loads", "route": "/demo", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-009", "name": "Privacy policy loads", "route": "/privacy", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-010", "name": "Terms page loads", "route": "/terms", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-011", "name": "Support page loads", "route": "/support", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-012", "name": "Roadmap page loads", "route": "/roadmap", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-013", "name": "Product specs page loads", "route": "/specs", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-014", "name": "Patent download page loads", "route": "/patent-download", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-015", "name": "Try Outreach loads", "route": "/try/outreach", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-016", "name": "Try Agency loads", "route": "/try/agency", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-017", "name": "Try Scheduling loads", "route": "/try/scheduling", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-018", "name": "Try Wellness loads", "route": "/try/wellness", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-019", "name": "Journey Companion loads", "route": "/journey-companion", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-020", "name": "Migrate from Instantly loads", "route": "/migrate/instantly", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-021", "name": "Migrate from GHL loads", "route": "/migrate/ghl", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-022", "name": "Waitlist page loads", "route": "/waitlist/business-in-a-box", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-023", "name": "Tribute signup loads", "route": "/tribute/team-nancy", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-024", "name": "Doc viewer page loads", "route": "/view-doc", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-025", "name": "Features anchor redirect", "route": "/features", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-026", "name": "About anchor redirect", "route": "/about", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-027", "name": "Pricing anchor redirect", "route": "/pricing", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-028", "name": "404 page renders", "route": "/nonexistent-route-xyz", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-
-    { "id": "GP-029", "name": "Landing — Hero CTA visible", "route": "/", "auth": false, "steps": [{ "action": "assert", "selector": "text=Get Started", "expect": "visible", "fallback": ["text=Start Free", "text=Try", "a[href='/auth']"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-030", "name": "Landing — Nav logo visible", "route": "/", "auth": false, "steps": [{ "action": "assert", "selector": "nav", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-031", "name": "Landing — Features section", "route": "/", "auth": false, "steps": [{ "action": "scroll", "selector": "#features", "fallback": ["text=Features", "section >> text=Features"] }, { "action": "assert", "selector": "#features", "expect": "visible", "fallback": ["text=Features"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-032", "name": "Landing — Social proof section", "route": "/", "auth": false, "steps": [{ "action": "scroll", "selector": "text=Trusted", "fallback": ["text=trusted", "text=companies"] }, { "action": "assert", "selector": "text=Trusted", "expect": "visible", "fallback": ["text=trusted"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-033", "name": "Landing — How it Works section", "route": "/", "auth": false, "steps": [{ "action": "scroll", "selector": "text=How it Works", "fallback": ["text=How It Works", "#how-it-works"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-034", "name": "Landing — Theme toggle", "route": "/", "auth": false, "steps": [{ "action": "click", "selector": "button[aria-label='Toggle theme']", "fallback": ["button >> svg.lucide-sun", "button >> svg.lucide-moon"] }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-035", "name": "Auth — toggle to signup", "route": "/auth", "auth": false, "steps": [{ "action": "click", "selector": "text=Sign up", "fallback": ["text=Create account", "text=Register", "button >> text=Sign"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-036", "name": "Auth — forgot password link", "route": "/auth", "auth": false, "steps": [{ "action": "assert", "selector": "text=Forgot", "expect": "visible", "fallback": ["text=Reset password", "a[href='/reset-password']"] }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-037", "name": "Try Outreach — CTA visible", "route": "/try/outreach", "auth": false, "steps": [{ "action": "assert", "selector": "text=outreach", "expect": "visible", "fallback": ["text=Outreach", "h1"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-038", "name": "Try Agency — CTA visible", "route": "/try/agency", "auth": false, "steps": [{ "action": "assert", "selector": "text=agency", "expect": "visible", "fallback": ["text=Agency", "h1"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-039", "name": "Try Scheduling — CTA visible", "route": "/try/scheduling", "auth": false, "steps": [{ "action": "assert", "selector": "text=scheduling", "expect": "visible", "fallback": ["text=Scheduling", "h1"] }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-040", "name": "Dashboard loads (auth)", "route": "/dashboard", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-041", "name": "Dashboard — sidebar visible", "route": "/dashboard", "auth": true, "steps": [{ "action": "assert", "selector": "nav, aside, [data-sidebar]", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-042", "name": "Dashboard — stats cards visible", "route": "/dashboard", "auth": true, "steps": [{ "action": "assert", "selector": "[class*='card'], [class*='Card']", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-043", "name": "Chat page loads (auth)", "route": "/chat", "auth": true, "steps": [{ "action": "assert", "selector": "textarea, input[placeholder*='message'], input[placeholder*='chat']", "expect": "visible", "fallback": ["textarea", "[contenteditable]"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-044", "name": "Chat — send message button", "route": "/chat", "auth": true, "steps": [{ "action": "assert", "selector": "button[type='submit'], button >> svg.lucide-send", "expect": "visible", "fallback": ["button >> text=Send"] }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-045", "name": "Settings page loads (auth)", "route": "/settings", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-046", "name": "Settings — tabs visible", "route": "/settings", "auth": true, "steps": [{ "action": "assert", "selector": "[role='tablist'], button[role='tab']", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-047", "name": "Sessions page loads (auth)", "route": "/sessions", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-048", "name": "Reports page loads (auth)", "route": "/reports", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-049", "name": "Reports config page loads (auth)", "route": "/reports/config", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-050", "name": "Achievements page loads (auth)", "route": "/achievements", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-
-    { "id": "GP-051", "name": "Sharing page loads (auth)", "route": "/sharing", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-052", "name": "Extension page loads (auth)", "route": "/extension", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-053", "name": "Follow-ups page loads (auth)", "route": "/followups", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-054", "name": "Billing page loads (auth)", "route": "/billing", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-055", "name": "Analytics page loads (auth)", "route": "/analytics", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-056", "name": "Org management page loads (auth)", "route": "/org", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-057", "name": "Agent page loads (auth)", "route": "/agent", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-058", "name": "Agent ops page loads (auth)", "route": "/agent/ops", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-059", "name": "Creations page loads (auth)", "route": "/creations", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-060", "name": "Product studio loads (auth)", "route": "/products", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-
-    { "id": "GP-061", "name": "Templates page loads", "route": "/templates", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-062", "name": "Marketplace page loads", "route": "/marketplace", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-063", "name": "Career page loads", "route": "/career", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-064", "name": "Career resume updater loads", "route": "/career/resume-updater", "auth": false, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-
-    { "id": "GP-065", "name": "Campaigns page loads (auth)", "route": "/campaigns", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-066", "name": "Scheduling page loads (auth)", "route": "/scheduling", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-067", "name": "Contacts page loads (auth)", "route": "/contacts", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-068", "name": "Deals page loads (auth)", "route": "/deals", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-069", "name": "Documents page loads (auth)", "route": "/documents", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-070", "name": "Launch command loads (auth)", "route": "/launch-command", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-071", "name": "Plans page loads (auth)", "route": "/plans", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-072", "name": "Session archives loads (auth)", "route": "/session-archives", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-073", "name": "Task workspace loads (auth)", "route": "/task-workspace", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-074", "name": "Social copilot loads (auth)", "route": "/social-copilot", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-075", "name": "Metrics page loads (auth)", "route": "/metrics", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-076", "name": "Reviews page loads (auth)", "route": "/reviews", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-077", "name": "Projects page loads (auth)", "route": "/projects", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-078", "name": "Coach page loads (auth)", "route": "/coach", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-079", "name": "Admin task review loads (auth)", "route": "/admin/task-review", "auth": true, "steps": [{ "action": "assert", "selector": "body", "expect": "visible" }], "status": "pending", "fragility": "low" },
-
-    { "id": "GP-080", "name": "Landing — CTA navigates to auth", "route": "/", "auth": false, "steps": [{ "action": "click", "selector": "a[href='/auth']", "fallback": ["text=Get Started", "text=Start Free"] }, { "action": "assert", "selector": "input[type='email']", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-081", "name": "Landing — footer links present", "route": "/", "auth": false, "steps": [{ "action": "scroll", "selector": "footer" }, { "action": "assert", "selector": "footer a", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-082", "name": "Privacy — content has text", "route": "/privacy", "auth": false, "steps": [{ "action": "assert", "selector": "text=Privacy", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-083", "name": "Terms — content has text", "route": "/terms", "auth": false, "steps": [{ "action": "assert", "selector": "text=Terms", "expect": "visible" }], "status": "pending", "fragility": "low" },
-
-    { "id": "GP-084", "name": "Dashboard — nav to chat", "route": "/dashboard", "auth": true, "steps": [{ "action": "click", "selector": "a[href='/chat']", "fallback": ["text=Chat", "nav >> text=Chat"] }, { "action": "assert", "selector": "textarea, input[placeholder*='message']", "expect": "visible" }], "status": "pending", "fragility": "high" },
-    { "id": "GP-085", "name": "Dashboard — nav to settings", "route": "/dashboard", "auth": true, "steps": [{ "action": "click", "selector": "a[href='/settings']", "fallback": ["text=Settings", "nav >> text=Settings"] }, { "action": "assert", "selector": "[role='tablist']", "expect": "visible" }], "status": "pending", "fragility": "high" },
-    { "id": "GP-086", "name": "Dashboard — nav to contacts", "route": "/dashboard", "auth": true, "steps": [{ "action": "click", "selector": "a[href='/contacts']", "fallback": ["text=Contacts", "nav >> text=Contacts"] }], "status": "pending", "fragility": "high" },
-    { "id": "GP-087", "name": "Dashboard — nav to campaigns", "route": "/dashboard", "auth": true, "steps": [{ "action": "click", "selector": "a[href='/campaigns']", "fallback": ["text=Campaigns", "nav >> text=Campaigns"] }], "status": "pending", "fragility": "high" },
-    { "id": "GP-088", "name": "Dashboard — nav to agent", "route": "/dashboard", "auth": true, "steps": [{ "action": "click", "selector": "a[href='/agent']", "fallback": ["text=Agent", "nav >> text=Agent"] }], "status": "pending", "fragility": "high" },
-
-    { "id": "GP-089", "name": "Settings — General tab", "route": "/settings", "auth": true, "steps": [{ "action": "click", "selector": "button[role='tab']:has-text('General')", "fallback": ["text=General"] }], "status": "pending", "fragility": "high" },
-    { "id": "GP-090", "name": "Settings — Connectors tab", "route": "/settings", "auth": true, "steps": [{ "action": "click", "selector": "button[role='tab']:has-text('Connectors')", "fallback": ["text=Connectors", "text=Integrations"] }], "status": "pending", "fragility": "high" },
-    { "id": "GP-091", "name": "Settings — Memory tab", "route": "/settings", "auth": true, "steps": [{ "action": "click", "selector": "button[role='tab']:has-text('Memory')", "fallback": ["text=Memory", "text=Data"] }], "status": "pending", "fragility": "high" },
-
-    { "id": "GP-092", "name": "Contacts — search input", "route": "/contacts", "auth": true, "steps": [{ "action": "assert", "selector": "input[placeholder*='search'], input[placeholder*='Search']", "expect": "visible", "fallback": ["input[type='search']"] }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-093", "name": "Contacts — add contact button", "route": "/contacts", "auth": true, "steps": [{ "action": "assert", "selector": "button:has-text('Add'), button:has-text('New')", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-094", "name": "Campaigns — create button", "route": "/campaigns", "auth": true, "steps": [{ "action": "assert", "selector": "button:has-text('Create'), button:has-text('New')", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-095", "name": "Agent — workflow composer", "route": "/agent", "auth": true, "steps": [{ "action": "assert", "selector": "text=Workflow, text=workflow, text=Agent", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-096", "name": "Templates — search/filter", "route": "/templates", "auth": false, "steps": [{ "action": "assert", "selector": "input[placeholder*='search'], input[placeholder*='Search'], input[type='search']", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-097", "name": "Templates — category tabs", "route": "/templates", "auth": false, "steps": [{ "action": "assert", "selector": "[role='tablist'], button[role='tab']", "expect": "visible", "fallback": ["button:has-text('All')"] }], "status": "pending", "fragility": "medium" },
-
-    { "id": "GP-098", "name": "Career — discovery chat loads", "route": "/career", "auth": false, "steps": [{ "action": "assert", "selector": "text=Career, text=career", "expect": "visible" }], "status": "pending", "fragility": "low" },
-    { "id": "GP-099", "name": "Marketplace — agent cards visible", "route": "/marketplace", "auth": false, "steps": [{ "action": "assert", "selector": "[class*='card'], [class*='Card']", "expect": "visible" }], "status": "pending", "fragility": "medium" },
-    { "id": "GP-100", "name": "Demo — walkthrough starts", "route": "/demo", "auth": false, "steps": [{ "action": "assert", "selector": "text=Demo, text=demo, text=Try", "expect": "visible" }], "status": "pending", "fragility": "medium" }
+    {
+      "id": "GP-001",
+      "name": "Landing page loads",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-002",
+      "name": "Auth page loads",
+      "route": "/auth",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "input[type='email']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-003",
+      "name": "Auth — email input works",
+      "route": "/auth",
+      "auth": false,
+      "steps": [
+        {
+          "action": "fill",
+          "selector": "input[type='email']",
+          "value": "test@example.com"
+        },
+        {
+          "action": "assert",
+          "selector": "input[type='email']",
+          "expect": "value:test@example.com"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-004",
+      "name": "Auth — password input works",
+      "route": "/auth",
+      "auth": false,
+      "steps": [
+        {
+          "action": "fill",
+          "selector": "input[type='password']",
+          "value": "testpass123"
+        },
+        {
+          "action": "assert",
+          "selector": "input[type='password']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-005",
+      "name": "Auth — submit button exists",
+      "route": "/auth",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "button[type='submit']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-006",
+      "name": "Reset password page loads",
+      "route": "/reset-password",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-007",
+      "name": "Download page loads",
+      "route": "/download",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-008",
+      "name": "Demo page loads",
+      "route": "/demo",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-009",
+      "name": "Privacy policy loads",
+      "route": "/privacy",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-010",
+      "name": "Terms page loads",
+      "route": "/terms",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-011",
+      "name": "Support page loads",
+      "route": "/support",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-012",
+      "name": "Roadmap page loads",
+      "route": "/roadmap",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-013",
+      "name": "Product specs page loads",
+      "route": "/specs",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-014",
+      "name": "Patent download page loads",
+      "route": "/patent-download",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-015",
+      "name": "Try Outreach loads",
+      "route": "/try/outreach",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-016",
+      "name": "Try Agency loads",
+      "route": "/try/agency",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-017",
+      "name": "Try Scheduling loads",
+      "route": "/try/scheduling",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-018",
+      "name": "Try Wellness loads",
+      "route": "/try/wellness",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-019",
+      "name": "Journey Companion loads",
+      "route": "/journey-companion",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-020",
+      "name": "Migrate from Instantly loads",
+      "route": "/migrate/instantly",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-021",
+      "name": "Migrate from GHL loads",
+      "route": "/migrate/ghl",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-022",
+      "name": "Waitlist page loads",
+      "route": "/waitlist/business-in-a-box",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-023",
+      "name": "Tribute signup loads",
+      "route": "/tribute/team-nancy",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-024",
+      "name": "Doc viewer page loads",
+      "route": "/view-doc",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-025",
+      "name": "Features anchor redirect",
+      "route": "/features",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-026",
+      "name": "About anchor redirect",
+      "route": "/about",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-027",
+      "name": "Pricing anchor redirect",
+      "route": "/pricing",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-028",
+      "name": "404 page renders",
+      "route": "/nonexistent-route-xyz",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-029",
+      "name": "Landing — Hero CTA visible",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=Get Started",
+          "expect": "visible",
+          "fallback": [
+            "text=Start Free",
+            "text=Try",
+            "a[href='/auth']"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-030",
+      "name": "Landing — Nav logo visible",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "nav",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-031",
+      "name": "Landing — Features section",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "#features",
+          "fallback": [
+            "text=Features",
+            "section >> text=Features"
+          ]
+        },
+        {
+          "action": "assert",
+          "selector": "#features",
+          "expect": "visible",
+          "fallback": [
+            "text=Features"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-032",
+      "name": "Landing — Social proof section",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "text=Trusted",
+          "fallback": [
+            "text=trusted",
+            "text=companies"
+          ]
+        },
+        {
+          "action": "assert",
+          "selector": "text=Trusted",
+          "expect": "visible",
+          "fallback": [
+            "text=trusted"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-033",
+      "name": "Landing — How it Works section",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "text=How it Works",
+          "fallback": [
+            "text=How It Works",
+            "#how-it-works"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-034",
+      "name": "Landing — Theme toggle",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "button[aria-label='Toggle theme']",
+          "fallback": [
+            "button >> svg.lucide-sun",
+            "button >> svg.lucide-moon"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-035",
+      "name": "Auth — toggle to signup",
+      "route": "/auth",
+      "auth": false,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "text=Sign up",
+          "fallback": [
+            "text=Create account",
+            "text=Register",
+            "button >> text=Sign"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-036",
+      "name": "Auth — forgot password link",
+      "route": "/auth",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=Forgot",
+          "expect": "visible",
+          "fallback": [
+            "text=Reset password",
+            "a[href='/reset-password']"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-037",
+      "name": "Try Outreach — CTA visible",
+      "route": "/try/outreach",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=outreach",
+          "expect": "visible",
+          "fallback": [
+            "text=Outreach",
+            "h1"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-038",
+      "name": "Try Agency — CTA visible",
+      "route": "/try/agency",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=agency",
+          "expect": "visible",
+          "fallback": [
+            "text=Agency",
+            "h1"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-039",
+      "name": "Try Scheduling — CTA visible",
+      "route": "/try/scheduling",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=scheduling",
+          "expect": "visible",
+          "fallback": [
+            "text=Scheduling",
+            "h1"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-040",
+      "name": "Dashboard loads (auth)",
+      "route": "/dashboard",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-041",
+      "name": "Dashboard — sidebar visible",
+      "route": "/dashboard",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "nav, aside, [data-sidebar]",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-042",
+      "name": "Dashboard — stats cards visible",
+      "route": "/dashboard",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "[class*='card'], [class*='Card']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-043",
+      "name": "Chat page loads (auth)",
+      "route": "/chat",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "textarea, input[placeholder*='message'], input[placeholder*='chat']",
+          "expect": "visible",
+          "fallback": [
+            "textarea",
+            "[contenteditable]"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-044",
+      "name": "Chat — send message button",
+      "route": "/chat",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "button[type='submit'], button >> svg.lucide-send",
+          "expect": "visible",
+          "fallback": [
+            "button >> text=Send"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-045",
+      "name": "Settings page loads (auth)",
+      "route": "/settings",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-046",
+      "name": "Settings — tabs visible",
+      "route": "/settings",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "[role='tablist'], button[role='tab']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-047",
+      "name": "Sessions page loads (auth)",
+      "route": "/sessions",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-048",
+      "name": "Reports page loads (auth)",
+      "route": "/reports",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-049",
+      "name": "Reports config page loads (auth)",
+      "route": "/reports/config",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-050",
+      "name": "Achievements page loads (auth)",
+      "route": "/achievements",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-051",
+      "name": "Sharing page loads (auth)",
+      "route": "/sharing",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-052",
+      "name": "Extension page loads (auth)",
+      "route": "/extension",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-053",
+      "name": "Follow-ups page loads (auth)",
+      "route": "/followups",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-054",
+      "name": "Billing page loads (auth)",
+      "route": "/billing",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-055",
+      "name": "Analytics page loads (auth)",
+      "route": "/analytics",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-056",
+      "name": "Org management page loads (auth)",
+      "route": "/org",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-057",
+      "name": "Agent page loads (auth)",
+      "route": "/agent",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-058",
+      "name": "Agent ops page loads (auth)",
+      "route": "/agent/ops",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-059",
+      "name": "Creations page loads (auth)",
+      "route": "/creations",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-060",
+      "name": "Product studio loads (auth)",
+      "route": "/products",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-061",
+      "name": "Templates page loads",
+      "route": "/templates",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-062",
+      "name": "Marketplace page loads",
+      "route": "/marketplace",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-063",
+      "name": "Career page loads",
+      "route": "/career",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-064",
+      "name": "Career resume updater loads",
+      "route": "/career/resume-updater",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-065",
+      "name": "Campaigns page loads (auth)",
+      "route": "/campaigns",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-066",
+      "name": "Scheduling page loads (auth)",
+      "route": "/scheduling",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-067",
+      "name": "Contacts page loads (auth)",
+      "route": "/contacts",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-068",
+      "name": "Deals page loads (auth)",
+      "route": "/deals",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-069",
+      "name": "Documents page loads (auth)",
+      "route": "/documents",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-070",
+      "name": "Launch command loads (auth)",
+      "route": "/launch-command",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-071",
+      "name": "Plans page loads (auth)",
+      "route": "/plans",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-072",
+      "name": "Session archives loads (auth)",
+      "route": "/session-archives",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-073",
+      "name": "Task workspace loads (auth)",
+      "route": "/task-workspace",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-074",
+      "name": "Social copilot loads (auth)",
+      "route": "/social-copilot",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-075",
+      "name": "Metrics page loads (auth)",
+      "route": "/metrics",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-076",
+      "name": "Reviews page loads (auth)",
+      "route": "/reviews",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-077",
+      "name": "Projects page loads (auth)",
+      "route": "/projects",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-078",
+      "name": "Coach page loads (auth)",
+      "route": "/coach",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-079",
+      "name": "Admin task review loads (auth)",
+      "route": "/admin/task-review",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-080",
+      "name": "Landing — CTA navigates to auth",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "a[href='/auth']",
+          "fallback": [
+            "text=Get Started",
+            "text=Start Free"
+          ]
+        },
+        {
+          "action": "assert",
+          "selector": "input[type='email']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-081",
+      "name": "Landing — footer links present",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "scroll",
+          "selector": "footer"
+        },
+        {
+          "action": "assert",
+          "selector": "footer a",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-082",
+      "name": "Privacy — content has text",
+      "route": "/privacy",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=Privacy",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-083",
+      "name": "Terms — content has text",
+      "route": "/terms",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=Terms",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-084",
+      "name": "Dashboard — nav to chat",
+      "route": "/dashboard",
+      "auth": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "a[href='/chat']",
+          "fallback": [
+            "text=Chat",
+            "nav >> text=Chat"
+          ]
+        },
+        {
+          "action": "assert",
+          "selector": "textarea, input[placeholder*='message']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "high"
+    },
+    {
+      "id": "GP-085",
+      "name": "Dashboard — nav to settings",
+      "route": "/dashboard",
+      "auth": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "a[href='/settings']",
+          "fallback": [
+            "text=Settings",
+            "nav >> text=Settings"
+          ]
+        },
+        {
+          "action": "assert",
+          "selector": "[role='tablist']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "high"
+    },
+    {
+      "id": "GP-086",
+      "name": "Dashboard — nav to contacts",
+      "route": "/dashboard",
+      "auth": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "a[href='/contacts']",
+          "fallback": [
+            "text=Contacts",
+            "nav >> text=Contacts"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "high"
+    },
+    {
+      "id": "GP-087",
+      "name": "Dashboard — nav to campaigns",
+      "route": "/dashboard",
+      "auth": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "a[href='/campaigns']",
+          "fallback": [
+            "text=Campaigns",
+            "nav >> text=Campaigns"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "high"
+    },
+    {
+      "id": "GP-088",
+      "name": "Dashboard — nav to agent",
+      "route": "/dashboard",
+      "auth": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "a[href='/agent']",
+          "fallback": [
+            "text=Agent",
+            "nav >> text=Agent"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "high"
+    },
+    {
+      "id": "GP-089",
+      "name": "Settings — General tab",
+      "route": "/settings",
+      "auth": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "button[role='tab']:has-text('General')",
+          "fallback": [
+            "text=General"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "high"
+    },
+    {
+      "id": "GP-090",
+      "name": "Settings — Connectors tab",
+      "route": "/settings",
+      "auth": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "button[role='tab']:has-text('Connectors')",
+          "fallback": [
+            "text=Connectors",
+            "text=Integrations"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "high"
+    },
+    {
+      "id": "GP-091",
+      "name": "Settings — Memory tab",
+      "route": "/settings",
+      "auth": true,
+      "steps": [
+        {
+          "action": "click",
+          "selector": "button[role='tab']:has-text('Memory')",
+          "fallback": [
+            "text=Memory",
+            "text=Data"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "high"
+    },
+    {
+      "id": "GP-092",
+      "name": "Contacts — search input",
+      "route": "/contacts",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "input[placeholder*='search'], input[placeholder*='Search']",
+          "expect": "visible",
+          "fallback": [
+            "input[type='search']"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-093",
+      "name": "Contacts — add contact button",
+      "route": "/contacts",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "button:has-text('Add'), button:has-text('New')",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-094",
+      "name": "Campaigns — create button",
+      "route": "/campaigns",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "button:has-text('Create'), button:has-text('New')",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-095",
+      "name": "Agent — workflow composer",
+      "route": "/agent",
+      "auth": true,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=Workflow, text=workflow, text=Agent",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-096",
+      "name": "Templates — search/filter",
+      "route": "/templates",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "input[placeholder*='search'], input[placeholder*='Search'], input[type='search']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-097",
+      "name": "Templates — category tabs",
+      "route": "/templates",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "[role='tablist'], button[role='tab']",
+          "expect": "visible",
+          "fallback": [
+            "button:has-text('All')"
+          ]
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-098",
+      "name": "Career — discovery chat loads",
+      "route": "/career",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=Career, text=career",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "low"
+    },
+    {
+      "id": "GP-099",
+      "name": "Marketplace — agent cards visible",
+      "route": "/marketplace",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "[class*='card'], [class*='Card']",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-100",
+      "name": "Demo — walkthrough starts",
+      "route": "/demo",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "text=Demo, text=demo, text=Try",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    }
   ]
 }
