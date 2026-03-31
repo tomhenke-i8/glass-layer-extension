@@ -11,6 +11,7 @@ import AppShell from "@/components/AppShell";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CommandPalette from "@/components/CommandPalette";
 import QaCaptureButton from "@/components/qa/QaCaptureButton";
+import PublicViewToggle from "@/components/PublicViewToggle";
 
 // Public pages
 const PublicHome = lazy(() => import("@/pages/PublicHome"));
