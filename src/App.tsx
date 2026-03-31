@@ -7,17 +7,26 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import ProtectedRoute from "@/components/ProtectedRoute";
-import BrowsableRoute from "@/components/BrowsableRoute";
 import AppShell from "@/components/AppShell";
-import DesktopRedirect from "@/components/DesktopRedirect";
-import AnchorRedirect from "@/components/AnchorRedirect";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import CommandPalette from "@/components/CommandPalette";
 import QaCaptureButton from "@/components/qa/QaCaptureButton";
+import PublicViewToggle from "@/components/PublicViewToggle";
 
-// Lazy-loaded pages — each becomes its own chunk
+// Public pages
+const PublicHome = lazy(() => import("@/pages/PublicHome"));
+const DeckPage = lazy(() => import("@/pages/DeckPage"));
 const AuthPage = lazy(() => import("@/pages/AuthPage"));
 const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
+const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
+const TermsPage = lazy(() => import("@/pages/TermsPage"));
+const SupportPage = lazy(() => import("@/pages/SupportPage"));
+const PublicBookingPage = lazy(() => import("@/pages/PublicBookingPage"));
+const SharedPageView = lazy(() => import("@/pages/SharedPageView"));
+const NotFound = lazy(() => import("@/pages/NotFound"));
+const TributeSignupPage = lazy(() => import("@/pages/TributeSignupPage"));
+
+// Protected pages (all app functionality behind auth)
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const SessionsPage = lazy(() => import("@/pages/SessionsPage"));
 const ReportsPage = lazy(() => import("@/pages/ReportsPage"));
@@ -32,14 +41,11 @@ const ChatPage = lazy(() => import("@/pages/ChatPage"));
 const DemoPage = lazy(() => import("@/pages/DemoPage"));
 const FollowUpQueue = lazy(() => import("@/pages/FollowUpQueue"));
 const SessionDetailPage = lazy(() => import("@/pages/SessionDetailPage"));
-const NotFound = lazy(() => import("@/pages/NotFound"));
-const SharedPageView = lazy(() => import("@/pages/SharedPageView"));
 const MigrateFromInstantlyPage = lazy(() => import("@/pages/MigrateFromInstantlyPage"));
 const MigrateFromGHLPage = lazy(() => import("@/pages/MigrateFromGHLPage"));
 const BillingPage = lazy(() => import("@/pages/BillingPage"));
 const AdminAnalyticsPage = lazy(() => import("@/pages/AdminAnalyticsPage"));
 const OrgManagementPage = lazy(() => import("@/pages/OrgManagementPage"));
-const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
 const AgentPage = lazy(() => import("@/pages/AgentPage"));
 const AgentDashboardPage = lazy(() => import("@/pages/AgentDashboardPage"));
 const CreationsPage = lazy(() => import("@/pages/CreationsPage"));
@@ -48,14 +54,11 @@ const TaskTemplatesPage = lazy(() => import("@/pages/TaskTemplatesPage"));
 const MarketplacePage = lazy(() => import("@/pages/MarketplacePage"));
 const CampaignsPage = lazy(() => import("@/pages/CampaignsPage"));
 const BookingManagementPage = lazy(() => import("@/pages/BookingManagementPage"));
-const PublicBookingPage = lazy(() => import("@/pages/PublicBookingPage"));
 const ContactsPage = lazy(() => import("@/pages/ContactsPage"));
 const DealsPage = lazy(() => import("@/pages/DealsPage"));
 const DocumentsPage = lazy(() => import("@/pages/DocumentsPage"));
 const LaunchCommandPage = lazy(() => import("@/pages/LaunchCommandPage"));
-const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const RoadmapPage = lazy(() => import("@/pages/RoadmapPage"));
-const TermsPage = lazy(() => import("@/pages/TermsPage"));
 const ProductSpecsPage = lazy(() => import("@/pages/ProductSpecsPage"));
 const PlansPage = lazy(() => import("@/pages/PlansPage"));
 const PatentDownloadPage = lazy(() => import("@/pages/PatentDownloadPage"));
@@ -71,14 +74,9 @@ const ReviewSessionsPage = lazy(() => import("@/pages/ReviewSessionsPage"));
 const ProjectsPage = lazy(() => import("@/pages/ProjectsPage"));
 const ProjectDetailPage = lazy(() => import("@/pages/ProjectDetailPage"));
 const TributeOwnerDashboard = lazy(() => import("@/pages/TributeOwnerDashboard"));
-const TryOutreachPage = lazy(() => import("@/pages/TryOutreachPage"));
-const TryAgencyPage = lazy(() => import("@/pages/TryAgencyPage"));
-const TrySchedulingPage = lazy(() => import("@/pages/TrySchedulingPage"));
 const WellnessPage = lazy(() => import("@/pages/WellnessPage"));
-const WaitlistPage = lazy(() => import("@/pages/WaitlistPage"));
-const TributeSignupPage = lazy(() => import("@/pages/TributeSignupPage"));
-const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const DocViewerPage = lazy(() => import("@/pages/DocViewerPage"));
+const LandingPage = lazy(() => import("@/pages/LandingPage"));
 
 const queryClient = new QueryClient();
 
@@ -98,43 +96,25 @@ const App = () => (
           <AuthProvider>
             <CommandPalette />
             <QaCaptureButton />
+            <PublicViewToggle />
             <Suspense fallback={<PageLoader />}>
               <Routes>
-                {/* Public pages */}
-                <Route path="/" element={<DesktopRedirect />} />
+                {/* ── Public pages ── */}
+                <Route path="/" element={<PublicHome />} />
+                <Route path="/deck" element={<DeckPage />} />
                 <Route path="/auth" element={<AuthPage />} />
                 <Route path="/reset-password" element={<ResetPasswordPage />} />
-                <Route path="/download" element={<DownloadExtension />} />
-                <Route path="/demo" element={<DemoPage />} />
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
                 <Route path="/terms" element={<TermsPage />} />
                 <Route path="/support" element={<SupportPage />} />
-                <Route path="/roadmap" element={<RoadmapPage />} />
                 <Route path="/book/:slug" element={<PublicBookingPage />} />
-                <Route path="/specs" element={<ProductSpecsPage />} />
                 <Route path="/s/:slug" element={<SharedPageView />} />
-                <Route path="/patent-download" element={<PatentDownloadPage />} />
-                <Route path="/view-doc" element={<DocViewerPage />} />
-                <Route path="/purchase-success" element={<PurchaseSuccessPage />} />
-                <Route path="/try/outreach" element={<TryOutreachPage />} />
-                <Route path="/try/agency" element={<TryAgencyPage />} />
-                <Route path="/try/wellness" element={<WellnessPage />} />
-                <Route path="/journey-companion" element={<WellnessPage />} />
-                <Route path="/try/scheduling" element={<TrySchedulingPage />} />
-                <Route path="/migrate/instantly" element={<MigrateFromInstantlyPage />} />
-                <Route path="/migrate/ghl" element={<MigrateFromGHLPage />} />
-                <Route path="/waitlist/business-in-a-box" element={<WaitlistPage />} />
                 <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
 
-                {/* Anchor redirects — prevent 404s for marketing links */}
-                <Route path="/features" element={<AnchorRedirect hash="#features" />} />
-                <Route path="/about" element={<AnchorRedirect hash="#about" />} />
-                <Route path="/pricing" element={<AnchorRedirect hash="#pricing" />} />
-
-                {/* Protected pages */}
+                {/* ── Protected — all app functionality behind auth ── */}
                 <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/coach" element={<ProtectedRoute><AppShell><ErrorBoundary><CoachingPanel /></ErrorBoundary></AppShell></ProtectedRoute>} />
-                <Route path="/chat" element={<BrowsableRoute><AppShell><ErrorBoundary><ChatPage /></ErrorBoundary></AppShell></BrowsableRoute>} />
+                <Route path="/chat" element={<ProtectedRoute><AppShell><ErrorBoundary><ChatPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/sessions" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/sessions/:id" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionDetailPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/reports" element={<ProtectedRoute><AppShell><ErrorBoundary><ReportsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
@@ -143,6 +123,8 @@ const App = () => (
                 <Route path="/achievements" element={<ProtectedRoute><AppShell><ErrorBoundary><AchievementsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/sharing" element={<ProtectedRoute><AppShell><ErrorBoundary><SharingPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/extension" element={<ProtectedRoute><AppShell><ErrorBoundary><ExtensionPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/download" element={<ProtectedRoute><AppShell><ErrorBoundary><DownloadExtension /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/demo" element={<ProtectedRoute><AppShell><ErrorBoundary><DemoPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/followups" element={<ProtectedRoute><AppShell><ErrorBoundary><FollowUpQueue /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/billing" element={<ProtectedRoute><AppShell><ErrorBoundary><BillingPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/analytics" element={<ProtectedRoute><AppShell><ErrorBoundary><AdminAnalyticsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
@@ -151,8 +133,8 @@ const App = () => (
                 <Route path="/agent/ops" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentDashboardPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/creations" element={<ProtectedRoute><AppShell><ErrorBoundary><CreationsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/products" element={<ProtectedRoute><AppShell><ErrorBoundary><ProductStudioPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
-                <Route path="/templates" element={<BrowsableRoute><AppShell><ErrorBoundary><TaskTemplatesPage /></ErrorBoundary></AppShell></BrowsableRoute>} />
-                <Route path="/marketplace" element={<BrowsableRoute><AppShell><ErrorBoundary><MarketplacePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
+                <Route path="/templates" element={<ProtectedRoute><AppShell><ErrorBoundary><TaskTemplatesPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/marketplace" element={<ProtectedRoute><AppShell><ErrorBoundary><MarketplacePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/campaigns" element={<ProtectedRoute><AppShell><ErrorBoundary><CampaignsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/scheduling" element={<ProtectedRoute><AppShell><ErrorBoundary><BookingManagementPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/contacts" element={<ProtectedRoute><AppShell><ErrorBoundary><ContactsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
@@ -163,14 +145,24 @@ const App = () => (
                 <Route path="/session-archives" element={<ProtectedRoute><AppShell><ErrorBoundary><SessionArchivePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/admin/task-review" element={<ProtectedRoute><ErrorBoundary><AdminTaskReviewPage /></ErrorBoundary></ProtectedRoute>} />
                 <Route path="/task-workspace" element={<ProtectedRoute><AppShell><ErrorBoundary><TaskWorkspacePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
-                <Route path="/career" element={<BrowsableRoute><AppShell><ErrorBoundary><CareerIntelligencePage /></ErrorBoundary></AppShell></BrowsableRoute>} />
-                <Route path="/career/resume-updater" element={<BrowsableRoute><AppShell><ErrorBoundary><CareerResumeUpdater /></ErrorBoundary></AppShell></BrowsableRoute>} />
+                <Route path="/career" element={<ProtectedRoute><AppShell><ErrorBoundary><CareerIntelligencePage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/career/resume-updater" element={<ProtectedRoute><AppShell><ErrorBoundary><CareerResumeUpdater /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/social-copilot" element={<ProtectedRoute><AppShell><ErrorBoundary><SocialCopilotPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/metrics" element={<ProtectedRoute><AppShell><ErrorBoundary><MetricsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/reviews" element={<ProtectedRoute><AppShell><ErrorBoundary><ReviewSessionsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/projects" element={<ProtectedRoute><AppShell><ErrorBoundary><ProjectsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/projects/:id" element={<ProtectedRoute><AppShell><ErrorBoundary><ProjectDetailPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
                 <Route path="/projects/tribute/:slug" element={<ProtectedRoute><AppShell><ErrorBoundary><TributeOwnerDashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/roadmap" element={<ProtectedRoute><AppShell><ErrorBoundary><RoadmapPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/specs" element={<ProtectedRoute><AppShell><ErrorBoundary><ProductSpecsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/patent-download" element={<ProtectedRoute><ErrorBoundary><PatentDownloadPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/view-doc" element={<ProtectedRoute><ErrorBoundary><DocViewerPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/purchase-success" element={<ProtectedRoute><ErrorBoundary><PurchaseSuccessPage /></ErrorBoundary></ProtectedRoute>} />
+                <Route path="/migrate/instantly" element={<ProtectedRoute><AppShell><ErrorBoundary><MigrateFromInstantlyPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/migrate/ghl" element={<ProtectedRoute><AppShell><ErrorBoundary><MigrateFromGHLPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/try/wellness" element={<ProtectedRoute><AppShell><ErrorBoundary><WellnessPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/journey-companion" element={<ProtectedRoute><AppShell><ErrorBoundary><WellnessPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+                <Route path="/landing" element={<LandingPage />} />
 
                 <Route path="*" element={<NotFound />} />
               </Routes>

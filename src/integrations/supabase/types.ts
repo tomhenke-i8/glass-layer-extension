@@ -2308,6 +2308,51 @@ export type Database = {
         }
         Relationships: []
       }
+      glass_paths: {
+        Row: {
+          created_at: string
+          domain: string
+          id: string
+          intent_name: string
+          labels: string[]
+          metadata: Json | null
+          plan_text: string | null
+          selectors: Json | null
+          steps: Json
+          updated_at: string
+          url_patterns: string[]
+          verified_status: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          id?: string
+          intent_name: string
+          labels?: string[]
+          metadata?: Json | null
+          plan_text?: string | null
+          selectors?: Json | null
+          steps?: Json
+          updated_at?: string
+          url_patterns?: string[]
+          verified_status?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          id?: string
+          intent_name?: string
+          labels?: string[]
+          metadata?: Json | null
+          plan_text?: string | null
+          selectors?: Json | null
+          steps?: Json
+          updated_at?: string
+          url_patterns?: string[]
+          verified_status?: string
+        }
+        Relationships: []
+      }
       launch_tasks: {
         Row: {
           category: string

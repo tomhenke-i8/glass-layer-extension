@@ -14,5 +14,10 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
 
   if (!user) return <Navigate to="/auth" replace />;
 
+  // Public view mode — logged in but previewing as visitor
+  if (sessionStorage.getItem("glass_public_view") === "1") {
+    return <Navigate to="/" replace />;
+  }
+
   return <>{children}</>;
 }
