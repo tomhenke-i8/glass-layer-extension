@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
   Brain, Shield, Layers, Globe, Zap, Eye, Lock, Users,
-  Workflow, MessageSquare, BarChart3, Globe, Monitor, Smartphone,
+  Workflow, MessageSquare, BarChart3, Monitor, Smartphone,
   ArrowRight, CheckCircle2, ExternalLink
 } from "lucide-react";
 import { Button } from "@/components/ui/button";

@@ -4,7 +4,7 @@ import {
   Eye, EyeOff, Clock, Shield, Zap, FileText, Brain, 
   ChevronRight, ChevronLeft, Check, Sparkles, Globe,
   Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route, Bot,
-  Monitor, Globe, Layout, ExternalLink, Download
+  Monitor, Layout, ExternalLink, Download
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserPreferences } from "@/hooks/useUserPreferences";
