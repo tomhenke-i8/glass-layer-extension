@@ -1758,7 +1758,7 @@ async function buildShadowDOM() {
   }
   shadowRoot.appendChild(islandNode);
   await applyGlassUnboundIslandFromHints(hints);
-  /* Spotlight after island so it stacks above the panel (same z-index would paint under #gl-chat-island). */
+  /* Spotlight after island in DOM; styles: #gl-spotlight 2147483647 vs #gl-chat-island 2147483646. */
   const spotlight = document.createElement('div');
   spotlight.id = 'gl-spotlight';
   spotlight.classList.add('gl-hidden');

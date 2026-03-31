@@ -27,7 +27,7 @@
   overflow: hidden;
 }
 
-/* ── Surgical pulse ring — above #gl-chat-island (2147483647); host is last in shadow tree ── */
+/* ── Surgical pulse ring — z-index above #gl-chat-island (2147483646); browsers cap at 2^31-1 ── */
 #gl-spotlight {
   position: fixed;
   z-index: 2147483647 !important;
@@ -289,7 +289,7 @@
   position: fixed !important;
   right: 28px;
   bottom: 28px;
-  z-index: 2147483647 !important;
+  z-index: 2147483646 !important;
   isolation: isolate;
   width: 380px;
   height: 500px;

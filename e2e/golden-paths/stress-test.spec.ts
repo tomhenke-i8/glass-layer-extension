@@ -221,7 +221,7 @@ test.afterAll(async () => {
   const firstTryPasses = results.filter(r => r.passed && r.firstTry).length;
   const score = totalRan > 0 ? ((firstTryPasses / totalRan) * 100).toFixed(1) : '0.0';
 
-  // Update vault with healed selectors
+  // Apply healed selectors (when any step auto-healed during the run)
   if (healLog.length > 0) {
     for (const heal of healLog) {
       const path = vault.paths.find((p: GoldenPath) => p.id === heal.pathId);
@@ -229,17 +229,17 @@ test.afterAll(async () => {
         path.steps[heal.stepIndex].selector = heal.newSelector;
       }
     }
-    // Update statuses
-    for (const r of results) {
-      const path = vault.paths.find((p: GoldenPath) => p.id === r.id);
-      if (path) {
-        path.status = r.passed ? 'verified_demo_ready' : 'failed';
-      }
-    }
-    try {
-      writeFileSync(VAULT_PATH, JSON.stringify(vault, null, 2));
-    } catch { /* CI may not allow writes */ }
   }
+  // Always record path outcomes — not only when healing occurred
+  for (const r of results) {
+    const path = vault.paths.find((p: GoldenPath) => p.id === r.id);
+    if (path) {
+      path.status = r.passed ? 'verified_demo_ready' : 'failed';
+    }
+  }
+  try {
+    writeFileSync(VAULT_PATH, JSON.stringify(vault, null, 2));
+  } catch { /* CI may not allow writes */ }
 
   // Write report
   const report = {
