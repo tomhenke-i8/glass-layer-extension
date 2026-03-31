@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 import type { TourStop } from "@/lib/tour-definitions";
 import {
   Sparkles,
-  Chrome,
+  Globe,
   ArrowRight,
   Pause,
   Play,
@@ -122,7 +122,7 @@ export function TourStopCard({
                 rel="noopener noreferrer"
                 className="flex items-center gap-2 w-full px-4 py-3 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
               >
-                <Chrome className="w-4 h-4" />
+                <Globe className="w-4 h-4" />
                 Get the Extension (I'll guide you)
                 <Download className="w-4 h-4 ml-auto" />
               </a>
@@ -184,7 +184,7 @@ export function TourStopCard({
             rel="noopener noreferrer"
             className="flex items-center gap-2 w-full px-4 py-3 rounded-lg bg-primary text-primary-foreground text-sm font-semibold hover:bg-primary/90 transition-colors"
           >
-            <Chrome className="w-4 h-4" />
+            <Globe className="w-4 h-4" />
             Get the Extension & Try It Live
             <Download className="w-4 h-4 ml-auto" />
           </a>

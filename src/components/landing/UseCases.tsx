@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Mail, Calendar, Linkedin, Car, DollarSign } from "lucide-react";
+import { Mail, Calendar, Briefcase, Car, DollarSign } from "lucide-react";
 
 const useCases = [
   {
@@ -15,7 +15,7 @@ const useCases = [
     story: "Find open slots and send invites automatically",
   },
   {
-    icon: Linkedin,
+    icon: Briefcase,
     title: "LinkedIn outreach",
     site: "LinkedIn",
     story: "Connection requests, messages, and follow-ups at scale",

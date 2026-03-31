@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { marked } from "marked";
 import { parseResumeFile } from "@/lib/resume-parser";
 import {
-  Upload, FileText, Loader2, Linkedin, MessageSquare,
+  Upload, FileText, Loader2, Briefcase, MessageSquare,
   ArrowRight, ArrowLeft, Globe, ClipboardPaste, Send, Download, FileDown
 } from "lucide-react";
 
@@ -231,7 +231,7 @@ export default function CareerResumeUpdater() {
   // ── Steps indicator ──
   const steps = [
     { key: "upload", label: "Resume", icon: <FileText className="w-3.5 h-3.5" /> },
-    { key: "linkedin", label: "LinkedIn", icon: <Linkedin className="w-3.5 h-3.5" /> },
+    { key: "linkedin", label: "LinkedIn", icon: <Briefcase className="w-3.5 h-3.5" /> },
     { key: "refine", label: "Refine", icon: <MessageSquare className="w-3.5 h-3.5" /> },
   ];
 
@@ -355,7 +355,7 @@ export default function CareerResumeUpdater() {
                 </Button>
                 {linkedInData && (
                   <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs text-primary flex items-center gap-2">
-                    <Linkedin className="w-4 h-4 flex-shrink-0" /> LinkedIn content saved
+                    <Briefcase className="w-4 h-4 flex-shrink-0" /> LinkedIn content saved
                   </div>
                 )}
               </div>
@@ -376,7 +376,7 @@ export default function CareerResumeUpdater() {
                 </div>
                 {linkedInData && (
                   <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 text-xs text-primary flex items-center gap-2">
-                    <Linkedin className="w-4 h-4 flex-shrink-0" /> LinkedIn profile loaded successfully
+                    <Briefcase className="w-4 h-4 flex-shrink-0" /> LinkedIn profile loaded successfully
                   </div>
                 )}
               </div>

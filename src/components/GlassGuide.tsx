@@ -8,7 +8,7 @@ import {
   Download, Megaphone, Settings, Users, BarChart3,
   MessageCircle, Briefcase, Terminal, Package,
   Kanban, FileText, LayoutTemplate, CreditCard,
-  Brain, Trophy, Monitor, Chrome, Layout, CalendarDays,
+  Brain, Trophy, Monitor, Globe, Layout, CalendarDays,
   Share2, Play, Map, Puzzle, FolderOpen, GripHorizontal,
   Minimize2, Maximize2, HelpCircle, Lightbulb, Send,
 } from "lucide-react";
@@ -79,14 +79,14 @@ const WALKTHROUGHS: Walkthrough[] = [
     steps: [
       { instruction: "Make sure Advanced mode is enabled (bottom of sidebar)", sidebarText: "Simple" },
       { instruction: "Scroll down to the 'Account' section in the sidebar" },
-      { instruction: "Click 'Get the App'", sidebarText: "Get the App", route: "/download", description: "Download the Chrome extension and desktop apps." },
+      { instruction: "Click 'Get the App'", sidebarText: "Get the App", route: "/download", description: "Download the Globe extension and desktop apps." },
     ],
   },
   {
     id: "install-extension",
-    title: "Install the Chrome extension (step by step)",
+    title: "Install the Globe extension (step by step)",
     description: "Visual walkthrough of sideloading the Glass AI extension",
-    icon: Chrome,
+    icon: Globe,
     category: "setup",
     keywords: ["install", "extension", "chrome", "sideload", "load unpacked", "developer mode", "how", "help"],
     relevantRoutes: ["/extension", "/download"],

@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import {
-  Chrome, Bot, Mail, Palette, Check, ArrowRight, X
+  Globe, Bot, Mail, Palette, Check, ArrowRight, X
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useOnboardingProgress } from "@/hooks/useOnboardingProgress";
@@ -20,8 +20,8 @@ export default function SetupChecklist() {
     {
       key: "extension_installed",
       done: progress.extension_installed,
-      icon: Chrome,
-      title: "Install Chrome Extension",
+      icon: Globe,
+      title: "Install Globe Extension",
       desc: "Get proactive AI assistance while browsing",
       action: () => navigate("/download"),
       actionLabel: "Install",

@@ -4,7 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import {
   Brain, Shield, Layers, Globe, Zap, Eye, Lock, Users,
-  Workflow, MessageSquare, BarChart3, Chrome, Monitor, Smartphone,
+  Workflow, MessageSquare, BarChart3, Globe, Monitor, Smartphone,
   ArrowRight, CheckCircle2, ExternalLink
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -57,7 +57,7 @@ const capabilities = [
   },
   {
     icon: Globe,
-    title: "Browser Extension (Chrome)",
+    title: "Browser Extension (Globe)",
     description: "Manifest V3 extension providing real-time guidance overlay on any website. Context-aware task suggestions based on the page you're viewing.",
     details: [
       "DOM-aware page analysis",

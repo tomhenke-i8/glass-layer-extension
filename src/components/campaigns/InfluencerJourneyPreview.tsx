@@ -7,7 +7,7 @@ import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowLeft, ExternalLink, Copy, Check, Send, Play, Pause,
-  Clock, Mail, MessageSquare, Youtube, Globe, Linkedin,
+  Clock, Mail, MessageSquare, Video, Globe, Briefcase,
   BarChart3, Sparkles, Eye, ChevronDown, ChevronUp,
   User, Building2, MapPin, CalendarClock, Zap, Shield,
 } from "lucide-react";
@@ -22,8 +22,8 @@ import { cn } from "@/lib/utils";
 
 const CHANNEL_ICONS: Record<string, React.ReactNode> = {
   x_dm: <MessageSquare className="h-3.5 w-3.5" />,
-  linkedin_message: <Linkedin className="h-3.5 w-3.5" />,
-  youtube_email: <Youtube className="h-3.5 w-3.5" />,
+  linkedin_message: <Briefcase className="h-3.5 w-3.5" />,
+  youtube_email: <Video className="h-3.5 w-3.5" />,
   contact_form: <Globe className="h-3.5 w-3.5" />,
   direct_email: <Mail className="h-3.5 w-3.5" />,
   email: <Mail className="h-3.5 w-3.5" />,
