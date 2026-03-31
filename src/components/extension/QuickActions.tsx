@@ -1,4 +1,4 @@
-import { Linkedin, CreditCard, Mail, Settings, Search, ShoppingCart, DollarSign, GraduationCap } from "lucide-react";
+import { Briefcase, CreditCard, Mail, Settings, Search, ShoppingCart, DollarSign, GraduationCap } from "lucide-react";
 
 interface QuickActionsProps {
   onSelect: (goal: string) => void;
@@ -9,7 +9,7 @@ const actions = [
   { icon: CreditCard, label: "Cancel a subscription", goal: "Find the cancellation page and help me cancel this subscription" },
   { icon: ShoppingCart, label: "Apply coupon codes", goal: "Find and apply available coupon codes at checkout" },
   { icon: Mail, label: "Set up email filters", goal: "Set up a new email filter in Gmail" },
-  { icon: Linkedin, label: "Update LinkedIn profile", goal: "Change my profile picture on LinkedIn" },
+  { icon: Briefcase, label: "Update LinkedIn profile", goal: "Change my profile picture on LinkedIn" },
   { icon: GraduationCap, label: "Find a tutorial", goal: "Help me find the best tutorial or guide for what I'm looking at" },
   { icon: Settings, label: "Optimize privacy settings", goal: "Review and tighten privacy settings on this site" },
   { icon: Search, label: "Navigate to settings", goal: "Navigate to the settings or account page" },

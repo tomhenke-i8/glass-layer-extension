@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Sparkles, ChevronRight, ChevronLeft, Check, User, Users, Building2,
-  Chrome, Bot, ArrowRight, Upload, Palette, Image, FileText
+  Globe, Bot, ArrowRight, Upload, Palette, Image, FileText
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useOnboardingProgress, type OnboardingProgress } from "@/hooks/useOnboardingProgress";
@@ -233,7 +233,7 @@ function ExtensionStep() {
   return (
     <div className="space-y-5">
       <div>
-        <h2 className="text-xl font-bold text-foreground">Install the Chrome Extension</h2>
+        <h2 className="text-xl font-bold text-foreground">Install the Globe Extension</h2>
         <p className="text-sm text-muted-foreground mt-1">
           The extension lets Glass AI see your browser context and offer proactive help.
           It's optional — you can always do this later.
@@ -241,15 +241,15 @@ function ExtensionStep() {
       </div>
       <div className="flex flex-col items-center gap-4 py-6">
         <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
-          <Chrome className="w-8 h-8 text-primary" />
+          <Globe className="w-8 h-8 text-primary" />
         </div>
         <Button
           size="lg"
           className="gap-2"
           onClick={() => window.open("https://chromewebstore.google.com", "_blank")}
         >
-          <Chrome className="w-4 h-4" />
-          Add to Chrome
+          <Globe className="w-4 h-4" />
+          Add to Globe
         </Button>
         <p className="text-xs text-muted-foreground text-center max-w-sm">
           The extension captures page context (never passwords or financial data) to help Glass AI

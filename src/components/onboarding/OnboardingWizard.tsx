@@ -4,7 +4,7 @@ import {
   Eye, EyeOff, Clock, Shield, Zap, FileText, Brain, 
   ChevronRight, ChevronLeft, Check, Sparkles, Globe,
   Lock, HeartPulse, Ban, Lightbulb, TrendingUp, Wrench, Route, Bot,
-  Monitor, Chrome, Layout, ExternalLink, Download
+  Monitor, Layout, ExternalLink, Download
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { UserPreferences } from "@/hooks/useUserPreferences";
@@ -195,7 +195,7 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
     },
     {
       id: "browser",
-      icon: Chrome,
+      icon: Globe,
       title: "Browser Extension",
       description: "Your AI co-pilot on every website. Watches, learns, and helps in real-time.",
       benefits: [
@@ -205,10 +205,10 @@ function SurfacesStep({ surfaces, onChange }: { surfaces: string[]; onChange: (v
         "Captures behavioral memory for your Second Brain",
         "Proactive suggestions — tools, shortcuts, savings",
       ],
-      limitations: ["Only works inside Chrome / Chromium browsers", "Can't see non-browser apps (Photoshop, Excel, etc.)", "No screen capture or clipboard monitoring"],
+      limitations: ["Only works inside Globe / Chromium browsers", "Can't see non-browser apps (Photoshop, Excel, etc.)", "No screen capture or clipboard monitoring"],
       always: false,
       tag: null as string | null,
-      cta: { label: "Add to Chrome", href: "/download", icon: ExternalLink },
+      cta: { label: "Add to Globe", href: "/download", icon: ExternalLink },
       note: null as string | null,
     },
     {

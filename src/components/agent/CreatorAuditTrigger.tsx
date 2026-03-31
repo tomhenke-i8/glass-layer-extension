@@ -6,7 +6,7 @@ import { useState } from "react";
 import { getPublicOrigin } from "@/lib/public-url";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  BarChart3, Loader2, ExternalLink, Copy, Check, Sparkles, Youtube, ArrowRight,
+  BarChart3, Loader2, ExternalLink, Copy, Check, Sparkles, Video, ArrowRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -96,7 +96,7 @@ const CreatorAuditTrigger = () => {
       <CardContent className="space-y-4">
         <div className="space-y-3">
           <div className="relative">
-            <Youtube className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+            <Video className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
             <Input
               placeholder="https://youtube.com/@creatorname"
               value={channelUrl}

@@ -15,7 +15,7 @@ import {
   MessageSquare,
   CheckCircle2,
   ArrowRight,
-  Eye, Compass, Chrome, Monitor,
+  Eye, Compass, Globe, Monitor,
 } from "lucide-react";
 import VoiceInputButton from "@/components/VoiceInputButton";
 import { useNavigate } from "react-router-dom";
@@ -150,7 +150,7 @@ function generatePageAwareResponse(
     if (getExtBtn) {
       highlights.push({ text: "Get Extension", label: "Download Extension", description: "Click here to download the Glass AI browser extension. Once installed, it creates a transparent overlay on any webpage so you can get real-time, visual step-by-step guidance." });
     } else if (dlLink) {
-      highlights.push({ text: dlLink.text, label: "Download", description: "This takes you to the extension download page. Install it in Chrome, Edge, or Brave to start getting AI guidance on any website." });
+      highlights.push({ text: dlLink.text, label: "Download", description: "This takes you to the extension download page. Install it in Globe, Edge, or Brave to start getting AI guidance on any website." });
     }
 
     if (highlights.length > 0) {

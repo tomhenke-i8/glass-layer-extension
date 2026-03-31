@@ -1,4 +1,4 @@
-import { Download, Chrome, Puzzle, Zap, Eye, BarChart3, Clock } from "lucide-react";
+import { Download, Globe, Puzzle, Zap, Eye, BarChart3, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate } from "react-router-dom";
@@ -22,10 +22,10 @@ export default function ExtensionPage() {
       <div className="rounded-xl border border-primary/30 bg-gradient-to-r from-primary/10 via-primary/5 to-transparent p-6 flex items-center justify-between gap-4 flex-wrap">
         <div className="flex items-center gap-4">
           <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary/20">
-            <Chrome className="h-6 w-6 text-primary" />
+            <Globe className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h2 className="text-lg font-bold text-foreground">Glass AI Chrome Extension</h2>
+            <h2 className="text-lg font-bold text-foreground">Glass AI Globe Extension</h2>
             <p className="text-sm text-muted-foreground">Get AI-powered guidance on any website as you browse</p>
           </div>
         </div>
@@ -83,7 +83,7 @@ export default function ExtensionPage() {
       {/* Bottom CTA — "Show Me" repeated for users who scroll */}
       <div className="flex items-center justify-center gap-3 py-4">
         <p className="text-xs text-muted-foreground">
-          Works with Chrome, Edge, Brave & Arc
+          Works with Globe, Edge, Brave & Arc
         </p>
       </div>
     </div>

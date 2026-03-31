@@ -6,7 +6,7 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Send, Edit3, Check, Copy, ChevronDown, ChevronUp,
-  MessageSquare, Linkedin, Youtube, Globe, Mail, Star, Sparkles,
+  MessageSquare, Briefcase, Video, Globe, Mail, Star, Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,8 +18,8 @@ import { cn } from "@/lib/utils";
 
 const CHANNEL_ICONS: Record<string, React.ReactNode> = {
   x_dm: <MessageSquare className="h-4 w-4" />,
-  linkedin_message: <Linkedin className="h-4 w-4" />,
-  youtube_email: <Youtube className="h-4 w-4" />,
+  linkedin_message: <Briefcase className="h-4 w-4" />,
+  youtube_email: <Video className="h-4 w-4" />,
   contact_form: <Globe className="h-4 w-4" />,
   direct_email: <Mail className="h-4 w-4" />,
 };

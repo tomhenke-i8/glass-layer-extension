@@ -6,7 +6,7 @@ import { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Loader2, ExternalLink, Check, AlertCircle, Play, Pause,
-  Upload, ListChecks, Youtube, BarChart3,
+  Upload, ListChecks, Video, BarChart3,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -235,7 +235,7 @@ const BatchAuditRunner = () => {
                         <AlertCircle className="w-4 h-4 text-destructive shrink-0" />
                       )}
                       {job.status === "pending" && (
-                        <Youtube className="w-4 h-4 text-muted-foreground shrink-0" />
+                        <Video className="w-4 h-4 text-muted-foreground shrink-0" />
                       )}
                       <div className="min-w-0">
                         <p className="text-xs font-medium truncate">

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { motion } from "framer-motion";
-import { Download, Chrome, ArrowLeft, Monitor, Apple, CheckCircle, RefreshCw, Smartphone } from "lucide-react";
+import { Download, Globe, ArrowLeft, Monitor, Apple, CheckCircle, RefreshCw, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Link, useNavigate } from "react-router-dom";
 import JSZip from "jszip";
@@ -176,26 +176,26 @@ const DownloadExtension = () => {
             </div>
           </div>
 
-          {/* ─── Chrome Extension ─── */}
+          {/* ─── Globe Extension ─── */}
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.1 }}
             className="mb-8"
           >
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Chrome Extension</h2>
+            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">Globe Extension</h2>
 
-            {/* Primary: Chrome Web Store (only when URL is configured) */}
+            {/* Primary: Globe Web Store (only when URL is configured) */}
             {CHROME_STORE_URL && (
               <>
                 <Button size="lg" className="w-full gap-2 py-6 text-base mb-3" asChild>
                   <a href={CHROME_STORE_URL} target="_blank" rel="noopener noreferrer">
-                    <Chrome className="w-5 h-5" />
-                    Add to Chrome — Free
+                    <Globe className="w-5 h-5" />
+                    Add to Globe — Free
                   </a>
                 </Button>
                 <p className="text-[11px] text-muted-foreground text-center mb-6">
-                  One-click install · Works with Chrome, Edge, Brave & Arc
+                  One-click install · Works with Globe, Edge, Brave & Arc
                 </p>
               </>
             )}
@@ -211,7 +211,7 @@ const DownloadExtension = () => {
               </summary>
               <div className="px-4 pb-4 pt-1 border-t border-border">
                 <p className="text-[11px] text-muted-foreground mb-3">
-                  Get the latest build before it hits the Chrome Web Store. For testers and developers.
+                  Get the latest build before it hits the Globe Web Store. For testers and developers.
                 </p>
                 <Button
                   size="sm"
