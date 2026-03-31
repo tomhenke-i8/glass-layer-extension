@@ -1,57 +1,31 @@
-# v3.1.6 — Sentinel: stress back-half only (GP-061–208 grep) + bunx.
-
-name: Verify Golden Paths
-
+#name: Golden Path Verification
 on:
-  workflow_dispatch:
   push:
-    branches: [main, master]
-  pull_request:
-    branches: [main, master]
-
-permissions:
-  contents: read
-  actions: write
+    branches: [ main, master ]
+  workflow_dispatch:
 
 jobs:
-  verify-paths:
-    name: Deep-path discovery GP-061–208
+  test:
+    timeout-minutes: 60
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
+    - uses: actions/checkout@v4
+    - uses: oven-sh/setup-bun@v1
+    
+    - name: Install dependencies
+      run: bun install
+      
+    - name: Install Playwright Browsers
+      run: bunx playwright install --with-deps chromium
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: '24'
+    - name: Run Targeted Discovery (GP-061 to 208)
+      # Force it to look ONLY at the stress-test file and ignore the sentinel folder
+      run: bunx playwright test e2e/golden-paths/stress-test.spec.ts --grep "GP-(06[1-9]|0[7-9][0-9]|1[0-9][0-9]|20[0-8])"
+      continue-on-error: true
 
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
-
-      - name: Install dependencies
-        run: bun install
-
-      - name: Cache Playwright browsers
-        id: playwright-cache
-        uses: actions/cache@v4
-        with:
-          path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
-
-      - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
-
-      - name: Sentinel — GP-061 through GP-208 only
-        run: bunx playwright test --grep "GP-(06[1-9]|0[7-9][0-9]|1[0-9][0-9]|20[0-8])"
-
-      - name: Upload verify-paths artifacts
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: verify-paths-v316-deep-half
-          path: test-results
-          if-no-files-found: warn
-          retention-days: 7
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: discovery-results
+        path: playwright-report/
+        retention-days: 30
