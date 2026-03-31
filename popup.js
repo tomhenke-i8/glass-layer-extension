@@ -159,6 +159,8 @@ async function runNeuralBrain() {
       type: 'GL_GLOBAL_BRAIN',
       intent,
       url: tab.url,
+      bodyText: '',
+      neuralVision: true,
     });
 
     if (bg?.ghostBlocked) {

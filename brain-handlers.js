@@ -203,7 +203,7 @@ function buildFallbackUniversalResult(raw, usedModel, intent) {
   return {
     planText:
       rawTrim ||
-      'The assistant did not return valid JSON. Tap Solve again or shorten your question.',
+      'The assistant did not return valid JSON. Tap Ask Glass again or shorten your question.',
     ghostRail: [],
     intentKind: 'general',
     model: usedModel,
@@ -748,7 +748,7 @@ async function fetchLandingScan(intent, pageUrl, bodyText, rough404) {
     usedModel = out.model;
   } catch {
     return {
-      planText: 'The Brain could not finish this scan. Tap Solve to retry.',
+      planText: 'The Brain could not finish this scan. Tap Ask Glass to retry.',
       ghostRail: [],
       intentKind: 'general',
       cssSelector: null,
@@ -766,7 +766,7 @@ async function fetchLandingScan(intent, pageUrl, bodyText, rough404) {
     return {
       planText:
         String(raw || '').trim().slice(0, 600) ||
-        'The Brain could not finish this scan. Tap Solve to retry.',
+        'The Brain could not finish this scan. Tap Ask Glass to retry.',
       ghostRail: [],
       intentKind: 'general',
       cssSelector: null,

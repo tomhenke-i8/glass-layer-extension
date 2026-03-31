@@ -531,7 +531,7 @@
   margin-bottom: 6px;
 }
 
-/* Instant Vault retrieval — shown after high-confidence atlas Solve */
+/* Instant Vault retrieval — shown after high-confidence atlas match */
 .gl-sentinel-match-badge {
   display: block;
   font-size: 10px;
@@ -791,7 +791,7 @@
   box-shadow: 0 0 12px rgba(0, 180, 216, 0.35);
 }
 
-/* Neural Vision — screenshot sent with Solve (luminous turquoise when ON) */
+/* Advanced: DOM-only Brain (no screenshot) — turquoise when active */
 .gl-neural-vision-btn {
   min-width: 30px;
   height: 28px;
@@ -822,6 +822,42 @@
   background: rgba(0, 180, 216, 0.28);
   border-color: rgba(0, 180, 216, 0.65);
   box-shadow: 0 0 12px rgba(0, 180, 216, 0.35);
+}
+
+.gl-neural-vision-btn.gl-neural-vision-btn--advanced {
+  opacity: 0.88;
+}
+
+.gl-vault-intent-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  margin-top: 4px;
+  margin-bottom: 2px;
+}
+
+.gl-vault-intent-chips.gl-hidden {
+  display: none !important;
+}
+
+.gl-vault-intent-chip {
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 9999px;
+  border: 1px solid rgba(37, 99, 235, 0.35);
+  background: rgba(37, 99, 235, 0.08);
+  color: #1e3a5f;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.25;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+
+.gl-vault-intent-chip:hover {
+  background: rgba(37, 99, 235, 0.14);
+  border-color: rgba(37, 99, 235, 0.55);
 }
 
 .gl-theater-icon {

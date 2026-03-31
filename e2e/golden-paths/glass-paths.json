@@ -1623,6 +1623,36 @@
       ],
       "status": "pending",
       "fragility": "medium"
+    },
+    {
+      "id": "GP-101",
+      "name": "ACA / Healthcare.gov — vault atlas placeholder (Supabase glass_paths)",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
+    },
+    {
+      "id": "GP-102",
+      "name": "HealthSherpa — vault atlas placeholder (domain=healthsherpa.com demo_ready)",
+      "route": "/",
+      "auth": false,
+      "steps": [
+        {
+          "action": "assert",
+          "selector": "body",
+          "expect": "visible"
+        }
+      ],
+      "status": "pending",
+      "fragility": "medium"
     }
   ]
 }

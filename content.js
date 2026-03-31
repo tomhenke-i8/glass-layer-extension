@@ -255,6 +255,11 @@ const GL_HOST_INJECT_DELAY_MS = 500;
 const GL_HOST_INJECT_DELAY_GOV_MS = 100;
 /** Universal Solve — max wait for background brain before local DOM fallback (v3.0.4). */
 const GL_SOLVE_TIMEOUT_MS = 30000;
+/**
+ * Primary universal-intent button — works for open-ended chat (“not sure yet”) and guided flows.
+ * Alternatives: "Guide me", "Get help", "What now?", "Go".
+ */
+const GL_PRIMARY_CTA_LABEL = 'Ask Glass';
 /** Domain atlas fuzzy match — bypass Brain when confidence meets or exceeds this threshold. */
 const GL_SENTINEL_ATLAS_SCORE_MIN = 0.8;
 const GL_USPTO_SLOW_MSG =
@@ -268,7 +273,7 @@ let wazeLandingScanRan = false;
 let glLastUniversalIntentInput = '';
 /** Vault-Sync: full workflow list from glass_paths (e.g. LinkedIn) for fuzzy Intent Snap. */
 let glVaultLibraryWorkflows = [];
-/** Background pre-load: demo_ready paths for the active sentinel domain (LinkedIn / IRS / USPTO). */
+/** Background pre-load: demo_ready paths for the active sentinel domain (LinkedIn / IRS / USPTO / healthcare / HealthSherpa). */
 let glDomainAtlas = {
   vaultKey: '',
   workflows: [],
@@ -360,7 +365,8 @@ function glRoadmapPersistVersionOk(v) {
   return v === 1 || v === 2 || v === GL_ROADMAP_PERSIST_VER;
 }
 const GL_SHELL_PERSIST_VER = 1;
-const GL_NEURAL_VISION_KEY = 'gl_neural_vision_on';
+/** When true, Brain Solve skips tab screenshot (privacy / enterprise). Default false. */
+const GL_BRAIN_DOM_ONLY_KEY = 'gl_brain_dom_only_solve';
 /** `first_run !== false` in storage → show gated-vision onboarding until user reveals. */
 const GL_FIRST_RUN_KEY = 'first_run';
 const GL_GATED_VISION_ACTIVE_KEY = 'gl_gated_vision_active';
@@ -370,7 +376,7 @@ const GL_VISION_DISABLED_BRAIN_MSG =
   '[Vision Disabled] DOM Sniper did not run and no page excerpt was sent. Enable page vision by mentioning this, that, here, or the page, or tap “Reveal the Glass Layer”.';
 /** Deictic / page-reference cues → opt user into page vision (Gated Vision). */
 const GL_VISION_DEIXIS_RE = /\b(this|that|here|page)\b/i;
-const GL_BUILD_VERSION = '3.0.4';
+const GL_BUILD_VERSION = '3.0.6';
 const GL_BUILD_CODENAME = 'Hero Path';
 /** Mandate 2 — measured friction reduction for “minutes saved” ticker (demo / VC line). */
 const GL_MANDATE2_FRICTION_REDUCTION = 0.74;
@@ -394,11 +400,24 @@ function tabShellStorageKey(tabId) {
   return `gl_tab_shell_${tabId}`;
 }
 
-function syncNeuralVisionToggleUi(on) {
+/** DOM-only mode: aria-pressed true = do not send a page screenshot to the Brain. */
+function syncDomOnlyBrainSolveUi(domOnly) {
   const btn = getGlEl('gl-neural-vision-btn');
   if (!btn) return;
-  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  btn.classList.toggle('gl-neural-vision-btn--on', !!on);
+  btn.setAttribute('aria-pressed', domOnly ? 'true' : 'false');
+  btn.classList.toggle('gl-neural-vision-btn--on', !!domOnly);
+}
+
+function brainAttachesPageScreenshotFromUi() {
+  const btn = getGlEl('gl-neural-vision-btn');
+  if (!btn) return true;
+  return btn.getAttribute('aria-pressed') !== 'true';
+}
+
+async function brainPageScreenshotAllowedFromStorage() {
+  const s = await storageLocalGet(GL_BRAIN_DOM_ONLY_KEY);
+  if (s[GL_BRAIN_DOM_ONLY_KEY] === true) return false;
+  return true;
 }
 
 async function persistGlassShellState() {
@@ -406,18 +425,17 @@ async function persistGlassShellState() {
   const tabId = await getGlassTabId();
   const panel = getChatIsland();
   const sidebarOpen = !!panel?.classList.contains('gl-sidebar--active');
-  const nvBtn = getGlEl('gl-neural-vision-btn');
-  const neuralVision = nvBtn?.getAttribute('aria-pressed') === 'true';
+  const domOnlyBrainSolve = getGlEl('gl-neural-vision-btn')?.getAttribute('aria-pressed') === 'true';
   const shell = {
     v: GL_SHELL_PERSIST_VER,
     buildVersion: GL_BUILD_VERSION,
     sidebarOpen,
-    neuralVision,
+    domOnlyBrainSolve,
     ts: Date.now(),
   };
   await storageLocalSet({
     [tabShellStorageKey(tabId)]: shell,
-    [GL_NEURAL_VISION_KEY]: neuralVision,
+    [GL_BRAIN_DOM_ONLY_KEY]: domOnlyBrainSolve,
   });
 }
 
@@ -763,11 +781,16 @@ function isStudentAidHostname() {
   return h === 'studentaid.gov' || h.endsWith('.studentaid.gov');
 }
 
-/** Canonical domain key for Handshake Vault slice (irs.gov / uspto.gov). */
+/**
+ * Canonical domain key for Vault atlas + golden paths (PostgREST `domain=eq.<key>`).
+ * Includes federal portals, Healthcare.gov, and partner surfaces like HealthSherpa.
+ */
 function getGovernmentVaultDomain() {
   const h = (location.hostname || '').toLowerCase();
   if (h === 'irs.gov' || h.endsWith('.irs.gov')) return 'irs.gov';
   if (h === 'uspto.gov' || h.endsWith('.uspto.gov')) return 'uspto.gov';
+  if (h === 'healthcare.gov' || h.endsWith('.healthcare.gov')) return 'healthcare.gov';
+  if (h === 'healthsherpa.com' || h.endsWith('.healthsherpa.com')) return 'healthsherpa.com';
   return null;
 }
 
@@ -781,6 +804,85 @@ function currentPageMatchesAtlasVaultKey(vaultKey) {
   if (vk === 'linkedin') return isLinkedInHostname();
   const g = getGovernmentVaultDomain();
   return g != null && vk === g;
+}
+
+const GL_VAULT_INTENT_CHIP_MAX = 8;
+
+function isVaultSuggestChipsAtlasHost() {
+  const vk = String(glDomainAtlas.vaultKey || '').trim();
+  if (!vk || !Array.isArray(glDomainAtlas.workflows) || !glDomainAtlas.workflows.length) {
+    return false;
+  }
+  return currentPageMatchesAtlasVaultKey(vk);
+}
+
+function workflowIntentChipLabel(wf) {
+  if (!wf) return '';
+  const s = String(
+    wf.intent_name || wf.intentName || wf.name || wf.intent || wf.description || ''
+  )
+    .trim()
+    .replace(/\s+/g, ' ');
+  return s.slice(0, 72) || 'Guide';
+}
+
+function refreshVaultIntentSuggestionChips() {
+  const wrap = getGlEl('gl-vault-intent-chips');
+  if (!wrap) return;
+  if (!isVaultSuggestChipsAtlasHost()) {
+    wrap.classList.add('gl-hidden');
+    wrap.innerHTML = '';
+    wrap.setAttribute('aria-hidden', 'true');
+    return;
+  }
+  const seen = new Set();
+  const chips = [];
+  for (const wf of glDomainAtlas.workflows) {
+    if (chips.length >= GL_VAULT_INTENT_CHIP_MAX) break;
+    const label = workflowIntentChipLabel(wf);
+    const key = label.toLowerCase();
+    if (!label || seen.has(key)) continue;
+    seen.add(key);
+    chips.push(label);
+  }
+  if (!chips.length) {
+    wrap.classList.add('gl-hidden');
+    wrap.innerHTML = '';
+    wrap.setAttribute('aria-hidden', 'true');
+    return;
+  }
+  wrap.classList.remove('gl-hidden');
+  wrap.setAttribute('aria-hidden', 'false');
+  wrap.innerHTML = '';
+  for (const label of chips) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'gl-vault-intent-chip';
+    b.textContent = label;
+    b.title = label;
+    wrap.appendChild(b);
+  }
+  if (wrap.dataset.glChipsBound !== '1') {
+    wrap.dataset.glChipsBound = '1';
+    wrap.addEventListener(
+      'click',
+      (e) => {
+        const t = e.target.closest('.gl-vault-intent-chip');
+        if (!t || !eventTargetIsInsideGlassLayerShadow(e)) return;
+        e.stopPropagation();
+        const label = String(t.textContent || '').trim();
+        if (!label) return;
+        const input = getGlEl('gl-universal-intent-input');
+        if (input) {
+          input.value = label;
+          glLastUniversalIntentInput = label;
+        }
+        hideSentinelMatchBadge();
+        void glGuard(submitUniversalIntentFromBar)();
+      },
+      true
+    );
+  }
 }
 
 function hideSentinelMatchBadge() {
@@ -930,7 +1032,7 @@ async function consumePendingStudentAidHeroDeferFromSession() {
   if (!wf && Array.isArray(list) && list.length === 1) wf = list[0];
   if (!wf) {
     ingestNeuralReasoning(
-      '[Off-site Hero] Vault path not loaded yet — open the panel and tap Solve after the atlas arrives.'
+      `[Off-site Hero] Vault path not loaded yet — open the panel and tap ${GL_PRIMARY_CTA_LABEL} after the atlas arrives.`
     );
     return;
   }
@@ -988,6 +1090,8 @@ function getVaultAverageFrictionMinutes() {
   const d = getGovernmentVaultDomain();
   if (d === 'irs.gov') return 8.2;
   if (d === 'uspto.gov') return 7.2;
+  if (d === 'healthcare.gov') return 11.5;
+  if (d === 'healthsherpa.com') return 10.5;
   return 6.5;
 }
 
@@ -1321,7 +1425,7 @@ function setupUniversalRoadmapFromVaultWorkflow(wf, queryLabel, options = {}) {
   setHint(
     hideUniversalBar
       ? 'Verified Golden Path — follow the roadmap; highlights update as you go.'
-      : 'Roadmap locked — follow highlights or tap Solve to run the full guide.'
+      : `Roadmap locked — follow highlights or tap ${GL_PRIMARY_CTA_LABEL} to run the full guide.`
   );
   logTelemetry('vault_intent_snap_roadmap', {
     id: wf.id,
@@ -1384,6 +1488,7 @@ async function loadWorkflows() {
     if (cached && cached.length > 0) {
       glVaultLibraryWorkflows = cached;
       syncDomainAtlasFromVaultLibraryIfEmpty();
+      refreshVaultIntentSuggestionChips();
       return cached;
     }
 
@@ -1392,8 +1497,10 @@ async function loadWorkflows() {
       glVaultLibraryWorkflows = vault.workflows;
       vaultLinkedInSliceWriteSession(vault.workflows);
       syncDomainAtlasFromVaultLibraryIfEmpty();
+      refreshVaultIntentSuggestionChips();
       return vault.workflows;
     }
+    refreshVaultIntentSuggestionChips();
     return local;
   }
 
@@ -1406,8 +1513,10 @@ async function loadWorkflows() {
         workflows: heroVault.workflows,
         loadedAt: Date.now(),
       };
+      refreshVaultIntentSuggestionChips();
       return heroVault.workflows;
     }
+    refreshVaultIntentSuggestionChips();
     return local;
   }
 
@@ -1417,10 +1526,12 @@ async function loadWorkflows() {
     if (govVault.ok && govVault.workflows.length > 0) {
       glVaultLibraryWorkflows = govVault.workflows;
       syncDomainAtlasFromVaultLibraryIfEmpty();
+      refreshVaultIntentSuggestionChips();
       return govVault.workflows;
     }
   }
 
+  refreshVaultIntentSuggestionChips();
   return local;
 }
 
@@ -1793,7 +1904,7 @@ function buildChatBox() {
           <button type="button" id="gl-font-a-plus" class="gl-font-scale-btn" title="Larger text (18px)">A+</button>
         </div>
         <button type="button" id="gl-theater-btn" class="gl-theater-btn" title="Theater mode — wider panel" aria-pressed="false"><span class="gl-theater-icon" aria-hidden="true">&#91;&#93;</span></button>
-        <button type="button" id="gl-neural-vision-btn" class="gl-neural-vision-btn" title="Neural Vision — send a screenshot with Solve" aria-pressed="false" aria-label="Neural Vision"><span aria-hidden="true">📷</span></button>
+        <button type="button" id="gl-neural-vision-btn" class="gl-neural-vision-btn gl-neural-vision-btn--advanced" title="Advanced: page text only — no screenshot to the Brain (privacy). Leave off for default help." aria-pressed="false" aria-label="DOM only — no screenshot"><span aria-hidden="true">📝</span></button>
         <div id="gl-pause-wrap">
           <button type="button" id="gl-pause-btn" title="Pause Glass — timed pause">Pause ▾</button>
           <div id="gl-pause-menu" class="gl-hidden">
@@ -1829,7 +1940,8 @@ function buildChatBox() {
           <label class="gl-uni-label" for="gl-universal-intent-input">Intent</label>
           <span id="gl-sentinel-match-badge" class="gl-sentinel-match-badge gl-hidden" role="status" aria-live="polite">◈ Sentinel Match</span>
           <input type="text" id="gl-universal-intent-input" class="gl-uni-input" placeholder="Ask a question or describe a task…" maxlength="2000" autocomplete="off" />
-          <button type="button" id="gl-universal-send" class="gl-btn-primary gl-uni-send gl-solve-pill">Solve</button>
+          <button type="button" id="gl-universal-send" class="gl-btn-primary gl-uni-send gl-solve-pill">${GL_PRIMARY_CTA_LABEL}</button>
+          <div id="gl-vault-intent-chips" class="gl-vault-intent-chips gl-hidden" role="group" aria-label="Suggested tasks"></div>
         </div>
       </div>
       <div id="gl-connect-brain" class="gl-hidden" aria-hidden="true">
@@ -2053,7 +2165,7 @@ function onRevealGlassLayerCta() {
   updateGatedVisionOnboardingVisibility(false);
   expandIndustrialMainUi();
   setHint(
-    'Page vision is on — the Brain can use DOM Sniper on this page when you Solve.'
+    `Page vision is on — the Brain can use DOM Sniper on this page when you tap ${GL_PRIMARY_CTA_LABEL}.`
   );
 }
 
@@ -2063,7 +2175,7 @@ function maybeEnableVisionFromIntentDeixis(value) {
   if (!GL_VISION_DEIXIS_RE.test(t)) return;
   setVisionActive(true, { force: true });
   setHint(
-    'Page vision enabled — you referenced the page; the Brain will receive DOM Sniper context on Solve.'
+    `Page vision enabled — you referenced the page; the Brain will receive DOM Sniper context when you tap ${GL_PRIMARY_CTA_LABEL}.`
   );
 }
 
@@ -2376,6 +2488,7 @@ function showUniversalIntentUi(opts = {}) {
   }
   clearActions();
   syncIndustrialMainUiLayout();
+  refreshVaultIntentSuggestionChips();
 }
 
 function syncIndustrialMainUiLayout() {
@@ -5621,11 +5734,7 @@ async function maybePostNavigateContinuity() {
     return;
   }
 
-  const nvSnap = await storageLocalGet(GL_NEURAL_VISION_KEY);
-  const neuralVision =
-    nvSnap[GL_NEURAL_VISION_KEY] === true ||
-    nvSnap[GL_NEURAL_VISION_KEY] === '1' ||
-    nvSnap[GL_NEURAL_VISION_KEY] === 1;
+  const neuralVision = await brainPageScreenshotAllowedFromStorage();
 
   const bg = await new Promise((resolve) => {
     chrome.runtime.sendMessage(
@@ -5684,7 +5793,7 @@ async function maybePostNavigateContinuity() {
     void persistUniversalRoadmapState();
     void persistGlassShellState();
   } else {
-    setHint('Could not refresh the Brain on this page — try Solve.');
+    setHint(`Could not refresh the Brain on this page — try ${GL_PRIMARY_CTA_LABEL} again.`);
   }
   scrollBrainChatToTop();
 }
@@ -5837,7 +5946,7 @@ async function runWazeLandingScanIfPending(opts = {}) {
 
     if (!reply) {
       await storageLocalRemove(GL_PENDING_TASK_KEY);
-      setHint('Landing scan lost connection — tap Solve.');
+      setHint(`Landing scan lost connection — tap ${GL_PRIMARY_CTA_LABEL}.`);
       return;
     }
     if (reply.ghostBlocked) {
@@ -5886,7 +5995,7 @@ async function runWazeLandingScanIfPending(opts = {}) {
       void persistUniversalRoadmapState();
       void persistGlassShellState();
     } else {
-      setHint('Landing scan did not return a plan — tap Solve.');
+      setHint(`Landing scan did not return a plan — tap ${GL_PRIMARY_CTA_LABEL}.`);
     }
   } finally {
     getGlEl('gl-chatbox')?.classList.remove('gl-thinking');
@@ -6563,7 +6672,7 @@ async function submitUniversalIntentFromBar() {
   const intent = String(input?.value ?? glLastUniversalIntentInput ?? '').trim();
   const vaultSnap = glVaultSearchSnapWorkflow;
   if (!intent) {
-    setHint('Add a question or task, then tap Solve.');
+    setHint(`Add a question or task, then tap ${GL_PRIMARY_CTA_LABEL}.`);
     return;
   }
   if (isGhostMode()) {
@@ -6659,7 +6768,7 @@ async function submitUniversalIntentFromBar() {
   resetDebugTrace(intent);
   if (!sendBtn) return;
   if (!sendBtn.dataset.glUniLabelBackup) {
-    sendBtn.dataset.glUniLabelBackup = sendBtn.textContent.trim() || 'Solve';
+    sendBtn.dataset.glUniLabelBackup = sendBtn.textContent.trim() || GL_PRIMARY_CTA_LABEL;
   }
   const labelBackup = sendBtn.dataset.glUniLabelBackup;
   const chatInner = getGlEl('gl-chatbox');
@@ -6670,7 +6779,7 @@ async function submitUniversalIntentFromBar() {
   sendBtn.classList.add('gl-uni-send--loading');
   sendBtn.textContent = '';
 
-  const neuralVision = getGlEl('gl-neural-vision-btn')?.getAttribute('aria-pressed') === 'true';
+  const neuralVision = brainAttachesPageScreenshotFromUi();
 
   const solveDeadline = Date.now() + GL_SOLVE_TIMEOUT_MS;
 
@@ -6908,14 +7017,11 @@ async function mountUniversalGlassLayer(opts = {}) {
   loadGhostAnchorPosition();
 
   const tid = await getGlassTabId();
-  const shellR = await storageLocalGet([tabShellStorageKey(tid), GL_NEURAL_VISION_KEY]);
+  const shellR = await storageLocalGet([tabShellStorageKey(tid), GL_BRAIN_DOM_ONLY_KEY]);
   const tabShell = shellR[tabShellStorageKey(tid)];
-  const neuralOn =
-    tabShell?.neuralVision === true ||
-    shellR[GL_NEURAL_VISION_KEY] === true ||
-    shellR[GL_NEURAL_VISION_KEY] === '1' ||
-    shellR[GL_NEURAL_VISION_KEY] === 1;
-  syncNeuralVisionToggleUi(!!neuralOn);
+  const domOnly =
+    shellR[GL_BRAIN_DOM_ONLY_KEY] === true || tabShell?.domOnlyBrainSolve === true;
+  syncDomOnlyBrainSolveUi(!!domOnly);
 
   const persistedRoadmapLive =
     (await computePersistedUniversalRoadmapActive()) ||
@@ -7141,6 +7247,7 @@ function onGlChromeRuntimeMessage(msg, _sender, sendResponse) {
         } catch (_) {
           /* ignore */
         }
+        refreshVaultIntentSuggestionChips();
       }
     }
     try {
@@ -7708,8 +7815,10 @@ function rebuildBody() {
       <div id="gl-actions"></div>
       <div id="gl-universal-bar" class="gl-hidden" aria-label="Universal intent">
         <label class="gl-uni-label" for="gl-universal-intent-input">Intent</label>
+        <span id="gl-sentinel-match-badge" class="gl-sentinel-match-badge gl-hidden" role="status" aria-live="polite">◈ Sentinel Match</span>
         <input type="text" id="gl-universal-intent-input" class="gl-uni-input" placeholder="Ask a question or describe a task…" maxlength="2000" autocomplete="off" />
-        <button type="button" id="gl-universal-send" class="gl-btn-primary gl-uni-send gl-solve-pill">Solve</button>
+        <button type="button" id="gl-universal-send" class="gl-btn-primary gl-uni-send gl-solve-pill">${GL_PRIMARY_CTA_LABEL}</button>
+        <div id="gl-vault-intent-chips" class="gl-vault-intent-chips gl-hidden" role="group" aria-label="Suggested tasks"></div>
       </div>
     </div>
     <div id="gl-connect-brain" class="gl-hidden" aria-hidden="true">
@@ -7728,6 +7837,7 @@ function rebuildBody() {
   bindGatedVisionUi();
   void loadGatedVisionStateFromStorage();
   syncGlassVersionUi();
+  refreshVaultIntentSuggestionChips();
   showIdleState(currentWorkflow || idleWorkflow);
   if (glActiveRoadmap?.steps?.length) {
     renderRoadmapChecklistDom();
@@ -7993,8 +8103,8 @@ function bindButtons() {
       if (eventTargetIsInsideGlassLayerShadow(e)) e.stopPropagation();
       const btn = getGlEl('gl-neural-vision-btn');
       if (!btn) return;
-      const on = btn.getAttribute('aria-pressed') !== 'true';
-      syncNeuralVisionToggleUi(on);
+      const domOnly = btn.getAttribute('aria-pressed') !== 'true';
+      syncDomOnlyBrainSolveUi(domOnly);
       void persistGlassShellState();
       return;
     }
@@ -8161,7 +8271,7 @@ async function init() {
     if (isGhostMode()) applyPausedChatUi();
     else if (!healed404 && !hadPendingTask) runStep(saved.stepIndex);
     else if (healed404) {
-      setHint('When the correct page loads, the guide resumes — or tap Solve.');
+      setHint(`When the correct page loads, the guide resumes — or tap ${GL_PRIMARY_CTA_LABEL}.`);
     }
   } else {
     idleWorkflow = workflow;
@@ -8174,7 +8284,7 @@ async function init() {
       }
     } else if (healed404) {
       clearActions();
-      setHint('When the correct page loads, tap Start Glass Guide or Solve.');
+      setHint(`When the correct page loads, tap Start Glass Guide or ${GL_PRIMARY_CTA_LABEL}.`);
       addButton('Start Glass Guide ✦', 'gl-btn-primary', () => startWorkflow(workflow));
     }
   }

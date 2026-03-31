@@ -33,7 +33,7 @@ try {
   globalThis.fetchLandingScan = glStubBrain;
 }
 
-const GL_BUILD_VERSION = '3.0.4';
+const GL_BUILD_VERSION = '3.0.6';
 const GL_BUILD_CODENAME = 'Hero Path';
 
 const GL_GHOST_UNTIL_KEY = 'glGhostPauseUntil';
@@ -57,6 +57,8 @@ function tabUrlVaultTargetKey(url) {
     if (h === 'irs.gov' || h.endsWith('.irs.gov')) return 'irs.gov';
     if (h === 'uspto.gov' || h.endsWith('.uspto.gov')) return 'uspto.gov';
     if (h === 'studentaid.gov' || h.endsWith('.studentaid.gov')) return 'studentaid.gov';
+    if (h === 'healthcare.gov' || h.endsWith('.healthcare.gov')) return 'healthcare.gov';
+    if (h === 'healthsherpa.com' || h.endsWith('.healthsherpa.com')) return 'healthsherpa.com';
   } catch (_) {
     /* ignore */
   }
@@ -288,7 +290,7 @@ function urlIsInjectable(url) {
   return typeof url === 'string' && /^https?:/i.test(url);
 }
 
-/** PNG data URL of the tab's window visible area (for Neural Vision / Claude multimodal). */
+/** PNG data URL of the tab's window visible area (Brain multimodal — default on unless DOM-only). */
 function captureVisibleTabAsDataUrl(tabId) {
   return new Promise((resolve) => {
     if (tabId == null || tabId < 0) {
@@ -421,6 +423,10 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       p = fetchGlassPathsByDomainDemoReady('uspto.gov');
     } else if (raw === 'studentaid.gov' || raw.endsWith('.studentaid.gov')) {
       p = fetchGlassPathsByDomainDemoReady('studentaid.gov');
+    } else if (raw === 'healthcare.gov' || raw.endsWith('.healthcare.gov')) {
+      p = fetchGlassPathsByDomainDemoReady('healthcare.gov');
+    } else if (raw === 'healthsherpa.com' || raw.endsWith('.healthsherpa.com')) {
+      p = fetchGlassPathsByDomainDemoReady('healthsherpa.com');
     } else {
       p = fetchGlassPathsLinkedInDemoSlice();
     }
@@ -533,7 +539,9 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
       const tabId = sender.tab?.id;
       (async () => {
         let screenshotDataUrl = null;
-        if (message.neuralVision && tabId != null) {
+        const attachShot =
+          message.neuralVision !== false && message.skipPageScreenshot !== true;
+        if (attachShot && tabId != null) {
           screenshotDataUrl = await captureVisibleTabAsDataUrl(tabId);
         }
         try {
@@ -591,7 +599,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
           sendResponse({
             ok: true,
             result: {
-              planText: 'Landing scan failed. Tap Solve when you are ready.',
+              planText: 'Landing scan failed. Tap Ask Glass when you are ready.',
               ghostRail: [],
               intentKind: 'general',
               cssSelector: null,
