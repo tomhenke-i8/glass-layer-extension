@@ -3324,6 +3324,33 @@ function trySherpaHeuristicSpotlight(first, intent) {
   return false;
 }
 
+function pickRoadmapStepDisplayText(x) {
+  let t = String(
+    x.stepText ??
+      x.step_text ??
+      x.text ??
+      x.title ??
+      x.label ??
+      x.instruction ??
+      x.description ??
+      x.detail ??
+      x.name ??
+      x.step ??
+      ''
+  )
+    .trim()
+    .slice(0, 280);
+  if (/^\d{1,3}$/.test(t)) t = '';
+  return t;
+}
+
+function syntheticStepTextForCssSelector(cssSelector) {
+  const s = String(cssSelector || '').trim();
+  if (!s) return '';
+  const disp = s.length > 80 ? `${s.slice(0, 77)}…` : s;
+  return `Click the highlighted control (${disp})`;
+}
+
 function normalizeRoadmapStepsFromBrainResult(result) {
   const raw = result?.roadmapSteps ?? result?.roadmap_steps;
   if (!Array.isArray(raw)) return [];
@@ -3331,18 +3358,15 @@ function normalizeRoadmapStepsFromBrainResult(result) {
   for (let i = 0; i < raw.length && out.length < 5; i++) {
     const x = raw[i];
     if (!x || typeof x !== 'object') continue;
-    const text = String(
-      x.stepText ?? x.step_text ?? x.text ?? x.title ?? x.label ?? x.step ?? ''
-    )
-      .trim()
-      .slice(0, 280);
-    if (!text || /^\d{1,3}$/.test(text)) continue;
+    let text = pickRoadmapStepDisplayText(x);
     const cssSelector =
       typeof x.cssSelector === 'string'
         ? x.cssSelector.trim()
         : typeof x.css_selector === 'string'
           ? x.css_selector.trim()
           : '';
+    if (!text && cssSelector) text = syntheticStepTextForCssSelector(cssSelector);
+    if (!text) continue;
     const education = !!(x?.education ?? x?.isEducation);
     out.push({ text, cssSelector, education });
   }
@@ -3360,13 +3384,20 @@ function mergeTopLevelIntoFirstRoadmapStep(steps, result) {
   return s;
 }
 
+function stripInlineMarkdownBold(s) {
+  return String(s || '')
+    .replace(/\*\*([^*]+)\*\*/g, '$1')
+    .replace(/\*([^*]+)\*/g, '$1');
+}
+
 function parseFallbackRoadmapFromPlanText(plan) {
+  const raw = String(plan || '');
   const steps = [];
-  const re = /^(?:\s*[-*•]?\s*)?(?:step\s*)?(\d+)\s*[.):\-–]\s*(.+)$/i;
-  for (const line of String(plan || '').split(/\n/)) {
-    const m = line.trim().match(re);
+  const reNumbered = /^(?:\s*[-*•]?\s*)?(?:step\s*)?(\d+)\s*[.):\-–]\s*(.+)$/i;
+  for (const line of raw.split(/\n/)) {
+    const m = line.trim().match(reNumbered);
     if (m) {
-      const body = m[2].trim().replace(/\*\*/g, '').slice(0, 280);
+      const body = stripInlineMarkdownBold(m[2].trim()).slice(0, 280);
       if (!body || /^\d{1,3}$/.test(body)) continue;
       steps.push({
         text: body,
@@ -3376,7 +3407,34 @@ function parseFallbackRoadmapFromPlanText(plan) {
     }
     if (steps.length >= 5) break;
   }
-  return steps;
+  if (steps.length) return steps.slice(0, 5);
+
+  const bulletRe = /^\s*[-*•]\s+(.+)$/;
+  for (const line of raw.split(/\n/)) {
+    const m = line.match(bulletRe);
+    if (m) {
+      const body = stripInlineMarkdownBold(m[1].trim()).slice(0, 280);
+      if (body.length >= 2 && !/^\d{1,3}$/.test(body)) {
+        steps.push({ text: body, cssSelector: '', education: false });
+      }
+    }
+    if (steps.length >= 5) break;
+  }
+  if (steps.length) return steps.slice(0, 5);
+
+  const paras = raw
+    .split(/\n\s*\n/)
+    .map((p) => stripInlineMarkdownBold(p.replace(/\s*\n\s*/g, ' ').trim()))
+    .filter((p) => p.length >= 8);
+  for (const p of paras) {
+    steps.push({
+      text: p.slice(0, 280),
+      cssSelector: '',
+      education: false,
+    });
+    if (steps.length >= 5) break;
+  }
+  return steps.slice(0, 5);
 }
 
 function setupUniversalRoadmapFromBrainResult(result, plan, intent) {
@@ -3384,6 +3442,21 @@ function setupUniversalRoadmapFromBrainResult(result, plan, intent) {
   let steps = normalizeRoadmapStepsFromBrainResult(result);
   if (!steps.length) steps = parseFallbackRoadmapFromPlanText(plan);
   steps = mergeTopLevelIntoFirstRoadmapStep(steps, result).slice(0, 5);
+  if (!steps.length) {
+    const reasoning = extractBrainReasoning(result);
+    const planTrim = String(plan || '').trim();
+    let snippet = '';
+    if (planTrim) snippet = planTrim.replace(/\s+/g, ' ').trim();
+    else if (reasoning) snippet = reasoning.replace(/\s+/g, ' ').trim();
+    if (snippet) {
+      const cap = 240;
+      if (snippet.length > cap) snippet = `${snippet.slice(0, cap - 1)}…`;
+      steps = mergeTopLevelIntoFirstRoadmapStep(
+        [{ text: snippet, cssSelector: '', education: false }],
+        result
+      ).slice(0, 5);
+    }
+  }
   if (!steps.length) {
     clearUniversalRoadmapState();
     clearSolveLatencyMarkIfPending();
@@ -3399,6 +3472,18 @@ function setupUniversalRoadmapFromBrainResult(result, plan, intent) {
   renderRoadmapChecklistDom();
   expandIndustrialMainUi();
   recordSolveToRoadmapLatency('brain_roadmap');
+}
+
+/** Non-empty chat body when planText is blank but roadmap or reasoning exists. */
+function buildSolveChatDisplayPlan(result, planText) {
+  const p = String(planText || '').trim();
+  if (p) return p;
+  if (glActiveRoadmap?.steps?.length) {
+    return glActiveRoadmap.steps.map((s) => s.text).filter(Boolean).join('\n\n');
+  }
+  const rsn = extractBrainReasoning(result);
+  if (rsn) return rsn.length > 900 ? `${rsn.slice(0, 897)}…` : rsn;
+  return '';
 }
 
 function renderRoadmapChecklistDom() {
@@ -5713,7 +5798,9 @@ async function runWazeLandingScanIfPending(opts = {}) {
       appendDebugTraceFromBrainResult(res, intent);
       setupUniversalRoadmapFromBrainResult(res, plan, intent);
       const spotKind = universalApplyFirstSpotlight(res);
-      prependBrainChatMessage(plan || 'Sentinel route on this page.', pickActionLink(res), intent);
+      const wazeDisplayPlan =
+        buildSolveChatDisplayPlan(res, plan) || 'Sentinel route on this page.';
+      prependBrainChatMessage(wazeDisplayPlan, pickActionLink(res), intent);
       setInstruction('');
       setHint(
         spotKind === 'edu'
@@ -5786,7 +5873,9 @@ async function runWazeLandingScanIfPending(opts = {}) {
           attachSpotlightTracking(se2);
         }
       }
-      prependBrainChatMessage(plan || 'Here is what to do on this page.', pickActionLink(res), intent);
+      const landingDisplayPlan =
+        buildSolveChatDisplayPlan(res, plan) || 'Here is what to do on this page.';
+      prependBrainChatMessage(landingDisplayPlan, pickActionLink(res), intent);
       setInstruction('');
       setHint(
         res.intentKind === 'general'
@@ -6600,7 +6689,9 @@ async function submitUniversalIntentFromBar() {
       setInstruction('');
       setupUniversalRoadmapFromBrainResult(sentinel.result, plan, intent);
       const spot = universalApplyFirstSpotlight(sentinel.result);
-      prependBrainChatMessage(plan || 'Sentinel route.', actionLink, intent);
+      const displayPlan =
+        buildSolveChatDisplayPlan(sentinel.result, plan) || 'Sentinel route.';
+      prependBrainChatMessage(displayPlan, actionLink, intent);
       glPrevUniversalIntentNorm = normalizeIntentForPivot(intent);
       void persistUniversalRoadmapState();
       if (spot === 'edu') {
@@ -6692,7 +6783,8 @@ async function submitUniversalIntentFromBar() {
     setInstruction('');
     setupUniversalRoadmapFromBrainResult(bg.result, plan, intent);
     const spot = universalApplyFirstSpotlight(bg.result);
-    prependBrainChatMessage(plan || 'Here you go.', actionLink, intent);
+    const displayPlan = buildSolveChatDisplayPlan(bg.result, plan) || 'Here you go.';
+    prependBrainChatMessage(displayPlan, actionLink, intent);
     glPrevUniversalIntentNorm = normalizeIntentForPivot(intent);
     void persistUniversalRoadmapState();
     if (spot === 'edu') {
@@ -7637,6 +7729,10 @@ function rebuildBody() {
   void loadGatedVisionStateFromStorage();
   syncGlassVersionUi();
   showIdleState(currentWorkflow || idleWorkflow);
+  if (glActiveRoadmap?.steps?.length) {
+    renderRoadmapChecklistDom();
+    updateRoadmapChecklistUi();
+  }
 }
 
 // ─────────────────────────────────────────────

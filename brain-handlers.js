@@ -136,6 +136,33 @@ function pickEducationHighlightSelectorFromParsed(obj) {
   return typeof s === 'string' ? s.trim() : '';
 }
 
+function pickParsedRoadmapStepText(x) {
+  let t = String(
+    x.stepText ??
+      x.step_text ??
+      x.text ??
+      x.title ??
+      x.label ??
+      x.instruction ??
+      x.description ??
+      x.detail ??
+      x.name ??
+      x.step ??
+      ''
+  )
+    .trim()
+    .slice(0, 280);
+  if (/^\d{1,3}$/.test(t)) t = '';
+  return t;
+}
+
+function syntheticParsedStepTextForCssSelector(cssSelector) {
+  const s = String(cssSelector || '').trim();
+  if (!s) return '';
+  const disp = s.length > 80 ? `${s.slice(0, 77)}…` : s;
+  return `Click the highlighted control (${disp})`;
+}
+
 function normalizeRoadmapStepsFromParsed(p) {
   const raw = p?.roadmapSteps ?? p?.roadmap_steps;
   if (!Array.isArray(raw)) return [];
@@ -143,24 +170,15 @@ function normalizeRoadmapStepsFromParsed(p) {
   for (let i = 0; i < raw.length && out.length < 5; i++) {
     const x = raw[i];
     if (!x || typeof x !== 'object') continue;
-    const text = String(
-      x.stepText ??
-        x.step_text ??
-        x.text ??
-        x.title ??
-        x.label ??
-        x.step ??
-        ''
-    )
-      .trim()
-      .slice(0, 280);
-    if (!text || /^\d{1,3}$/.test(text)) continue;
+    let text = pickParsedRoadmapStepText(x);
     const cssSelector =
       typeof x.cssSelector === 'string'
         ? x.cssSelector.trim()
         : typeof x.css_selector === 'string'
           ? x.css_selector.trim()
           : '';
+    if (!text && cssSelector) text = syntheticParsedStepTextForCssSelector(cssSelector);
+    if (!text) continue;
     const education = !!(x?.education ?? x?.isEducation);
     const action = String(x?.action ?? 'click').trim().slice(0, 40) || 'click';
     out.push({ text, cssSelector, education, action });
