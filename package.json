@@ -2,6 +2,7 @@
   "name": "glass-layer-extension",
   "private": true,
   "scripts": {
+    "dev": "vite",
     "build": "vite build",
     "build:artifact": "vite build && node scripts/bundle.js",
     "test:e2e": "playwright test",
