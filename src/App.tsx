@@ -96,6 +96,7 @@ const App = () => (
           <AuthProvider>
             <CommandPalette />
             <QaCaptureButton />
+            <PublicViewToggle />
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 {/* ── Public pages ── */}
