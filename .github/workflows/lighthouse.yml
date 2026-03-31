@@ -1,0 +1,40 @@
+name: Lighthouse CI
+run-name: Lighthouse (${{ github.ref_name }})
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Run monthly on the 1st at 06:00 UTC
+    - cron: '0 6 1 * *'
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  lighthouse:
+    name: Lighthouse Audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Audit published site
+        uses: treosh/lighthouse-ci-action@v12
+        with:
+          urls: |
+            https://glassai.lovable.app/
+            https://glassai.lovable.app/auth
+            https://glassai.lovable.app/privacy
+          budgetPath: .github/lighthouse-budget.json
+          uploadArtifacts: true
+          temporaryPublicStorage: true
+
+      - name: Upload Lighthouse reports
+        uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: lighthouse-reports
+          path: .lighthouseci/
+          retention-days: 14

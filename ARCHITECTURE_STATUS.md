@@ -1,0 +1,198 @@
+# Glass AI — Architecture Status Inventory
+<!-- Auto-update this file after every significant build session -->
+<!-- Last updated: 2026-03-25 -->
+
+## Project Identity
+- **Domain**: glassai.dev
+- **Backend**: Lovable Cloud (Supabase project `mmgooizxfzrexioyzqvl`)
+- **Extension**: Chrome MV3, version 9.26
+- **Desktop**: Tauri v2 (shell only, not shipping)
+- **Ecosystem Role**: Orchestrator / Brain — all satellite apps route through Glass AI for auth, persistence, and monetization
+
+---
+
+## Wired Features (functional backend + UI)
+
+### Authentication & Users
+- ✅ Email/password auth (Supabase Auth)
+- ✅ Google OAuth (extension flow with `extension_login=true` guard)
+- ✅ Auth recovery hardening — stale/expired local sessions now auto-clear before new OAuth attempts
+- ✅ Password reset flow (`/reset-password`)
+- ✅ Profiles table (public.profiles)
+- ✅ User preferences table (public.user_preferences)
+- ✅ Subscription gating (`public.subscriptions`, `check-subscription` edge fn)
+
+### Chat & AI
+- ✅ `chat` edge function — LLM-powered chat with tool dispatch
+- ✅ `plan-steps` — generates step-by-step guidance
+- ✅ `predict-intents` — intent classification
+- ✅ `validate-guidance` — step validation
+- ✅ `text-to-speech` — ElevenLabs TTS
+- ✅ `elevenlabs-conversation-token` — voice agent token provisioning
+- ✅ Chat signals table (`chat_signals`) — demand monitoring
+
+### Memory System (4-tier)
+- ✅ `behavioral_memory` table — field-level value capture
+- ✅ `entities` + `entity_relationships` tables — knowledge graph
+- ✅ `memory_summaries` table — compressed context
+- ✅ `daily_reports` table — synthesis layer
+- ✅ `shared_memory` table — cross-surface sync (extension ↔ web)
+- ✅ Edge functions: `sync-memory`, `summarize-memory`, `bridge-memory`, `extract-entities`, `daily-synthesis`, `daily-report`
+
+### CRM (Contacts, Companies, Deals)
+- ✅ `contacts`, `companies`, `deals`, `contact_activities` tables — full schema with RLS
+- ✅ `/contacts`, `/deals` pages — functional CRUD UI
+- ✅ CSV import dialog, company combobox, smart tags, next-best-action widget
+
+### Email Campaigns & Outreach
+- ✅ `email_campaigns`, `campaign_contacts`, `email_tracking` tables
+- ✅ `email_domains`, `email_identities` — domain/identity management
+- ✅ Edge functions: `campaign-runner`, `outreach-draft`, `send-email` (VTB bridge), `validate-emails`, `process-email-queue`, `warmup-mesh`, `sync-outreach-results`, `test-outreach-pipeline`
+- ✅ `/campaigns` page — campaign builder + analytics
+
+### Booking / Scheduling
+- ✅ `booking_pages`, `booking_availability`, `bookings` tables
+- ✅ `process-booking` edge function
+- ✅ `/scheduling` management + `/book/:slug` public booking page
+- ✅ Auto-create deal on booking
+
+### Creator Reports / Influencer Audit
+- ✅ `creator_reports` table
+- ✅ `creator-audit`, `batch-creator-reports` edge functions
+- ✅ Shared pages (`shared_pages` table, `serve-page` edge fn, `/s/:slug` route)
+
+### Agent System
+- ✅ `agent_runs`, `agent_actions`, `agent_workflows` tables
+- ✅ `agent_credentials`, `agent_credential_usage` — credential vault
+- ✅ `agent_tier_limits` — trust escalation tiers
+- ✅ `agent-run` edge function
+- ✅ `/agent` page — chat interface + run history
+- ✅ `/agent/ops` — operations dashboard
+
+### Career Intelligence
+- ✅ 7 edge functions: `career-analyze-resume`, `career-chat`, `career-discovery-chat`, `career-find-recruiters`, `career-generate-roadmap`, `career-generate-why-me`, `career-interview-prep`
+- ✅ `/career` page — multi-step career flow
+- ✅ Resume upload resilience patch — same-file reselect now re-triggers processing, unsupported binary formats surface explicit guidance instead of silent no-op
+- ✅ Resume parser module — supports `.docx`, `.pdf`, and text files, and detects Google Drive shortcut files (`.gdoc`) with explicit “download as .docx/.pdf” guidance
+- ✅ Discovery chat attachment wiring — paperclip upload now parses resume content into chat context (no longer a no-op), with immediate skip-to-upload after first interaction
+
+### Wellness / Health Journey
+- ✅ 8 tables: `wellness_appointments`, `wellness_contacts`, `wellness_dose_logs`, `wellness_family_comments`, `wellness_family_updates`, `wellness_journal_entries`, `wellness_labs_uploads`, `wellness_medications`, `wellness_people`, `wellness_support_calendar`
+- ✅ `/try/wellness` page — full journey companion
+
+### Marketplace
+- ✅ `marketplace_agents`, `marketplace_installs` tables
+- ✅ `/marketplace` page — browse + install agents
+- ✅ Publish agent wizard component
+
+### Product Studio / Storefront
+- ✅ `product_listings`, `product_purchases` tables
+- ✅ `create-product-checkout`, `fulfill-product-purchase`, `seller-onboarding` edge functions
+- ✅ `/products` page
+
+### Social Copilot
+- ✅ `social_drafts`, `social_posts`, `social_knowledge_base` tables
+- ✅ `social-draft` edge function
+- ✅ `/social-copilot` page
+
+### Admin / Governance
+- ✅ `/admin/task-review` — 8-tab command center (submissions, pipeline, archives, artifacts, audits, workflows, signals, wedges)
+- ✅ `/analytics` — admin analytics
+- ✅ `audit_logs`, `task_audit_results`, `task_submissions`, `task_trust_scores` tables
+- ✅ `review_items`, `review_sessions` tables
+- ✅ `launch_tasks` table + `/launch-command` page
+
+### Extension (Chrome MV3)
+- ✅ Content script (5400+ lines) — Shadow DOM overlay, chat panel, step execution engine, Scribe mode
+- ✅ Navigation-sticky guidance companion — popup auto-restores and stays visible while navigation guidance is active
+- ✅ Session continuity hardening — guidance now restores from goal/steps/chat context (not goal-only) across redirects and tab navigations
+- ✅ Auth token bridge hardening — extension now appends `ext_id` during extension login/reauth so Smart Fill recovers auth reliably across redirected sign-in flows
+- ✅ Extension token-collision guard — bridged OAuth sessions store access token only (no refresh token reuse across web + extension)
+- ✅ Background service worker — session management, context menus, alarms
+- ✅ Popup UI (React-rendered via `ExtensionPopup` component)
+- ✅ `ingest-scribe` edge function — passive DOM capture to `shared_memory`
+- ✅ `analyze-page`, `analyze-screenshot` edge functions
+
+### Browser Task Profiles
+- ✅ `browser_task_profiles` table — domain-triggered automation profiles
+
+---
+
+## Stub / UI-Only Features (no backend wiring)
+
+### Coaching Panel
+- ⚠️ `/coach` route exists, `CoachingPanel` component renders — but `generate-tour` edge fn may not be fully integrated
+- ⚠️ `tour_definitions` table exists but unclear if populated
+
+### Documents Page
+- ⚠️ `/documents` — `sales_documents` table exists but page may be lightly wired
+
+### Session Archive
+- ⚠️ `/session-archives` — `session_archives` table + `session-archive` edge fn exist but depth of integration unclear
+
+### Projects Page
+- ⚠️ `/projects` — UI shell; no dedicated `projects` table in schema
+
+### Metrics Page  
+- ⚠️ `/metrics` — `user_metrics`, `usage_events` tables exist; wiring depth unclear
+
+### Organization Management
+- ⚠️ `/org` — `organizations`, `org_members` tables exist; basic CRUD likely wired
+
+### Creation Studio
+- ⚠️ `/creations` — `user_creations` table exists; `generate-micro-site` edge fn available
+
+### MCP Server
+- ⚠️ `mcp-server` edge function exists — Model Context Protocol endpoint; integration status unclear
+
+---
+
+## Database Schema Summary (87 tables)
+
+| Domain | Tables | Key Columns |
+|--------|--------|-------------|
+| **Agent** | agent_runs, agent_actions, agent_workflows, agent_credentials, agent_credential_usage, agent_tier_limits | goal, status, plan_json, execution_mode |
+| **Memory** | behavioral_memory, entities, entity_relationships, memory_entities, memory_summaries, shared_memory | user_id, type, value, embedding_text |
+| **CRM** | contacts, companies, deals, contact_activities | lead_score, tags, stage, value_cents |
+| **Email** | email_campaigns, campaign_contacts, email_tracking, email_domains, email_identities, email_send_log, email_send_state, email_unsubscribes, email_unsubscribe_tokens | status, warming_score, autonomy_mode |
+| **Booking** | booking_pages, booking_availability, bookings, meeting_recordings | slug, scheduled_time, duration_minutes |
+| **Wellness** | wellness_* (10 tables) | user_id, various health/support fields |
+| **Social** | social_drafts, social_posts, social_knowledge_base | platform, content, scheduled_at |
+| **Commerce** | product_listings, product_purchases, referral_commissions, subscriptions | price_cents, stripe_* |
+| **Governance** | audit_logs, task_audit_results, task_submissions, task_trust_scores, launch_tasks, feature_requests, feature_request_votes | action, resource_type, priority |
+| **Content** | creator_reports, shared_pages, report_configs, report_feedback | report_markdown, shared_page_slug |
+| **User** | profiles, user_preferences, engagement_streaks, pinned_tasks, user_creations, user_email_connections, user_metrics, usage_events | persona, theme, streak |
+| **Browser** | browser_task_profiles, coaching_sessions, daily_reports, popular_queries, chat_signals | domain_patterns, trigger_type |
+| **Marketplace** | marketplace_agents, marketplace_installs, task_templates, template_activity, task_outputs | template_json, install_count |
+| **Org** | organizations, org_members, waitlist | role, status |
+| **Infra** | widget_analytics, nudge_notifications, suppressed_emails, mesh_warming_messages, mesh_warming_pairs, client_email_configs, sales_documents, session_archives, tour_definitions, review_items, review_sessions | various |
+
+## Edge Functions (73 total)
+See `supabase/functions/` directory. Key clusters:
+- **AI/Chat**: chat, plan-steps, predict-intents, validate-guidance, validate-output
+- **Career**: career-* (7 functions)
+- **Email**: campaign-runner, outreach-draft, send-email (VTB bridge), validate-emails, process-email-queue, warmup-mesh, ingest-email, provision-email-domain, mailcow-admin, sync-outreach-results, test-outreach-pipeline
+- **Memory**: sync-memory, summarize-memory, bridge-memory, extract-entities, daily-synthesis, daily-report, contextual-search, semantic-search, index-files
+- **Agent**: agent-run, batch-task-audit, planning-context
+- **Commerce**: create-checkout, create-product-checkout, fulfill-product-purchase, seller-onboarding, customer-portal, check-subscription
+- **Extension**: analyze-page, analyze-screenshot, ingest-scribe, populate-form, glass-widget
+- **Social**: social-draft
+- **Ecosystem**: ecosystem-sync, generate-ecosystem-summary, hub-handoff-check, heartbeat-nudge
+
+## External Integrations
+- **Stripe**: Checkout + customer portal (create-checkout, customer-portal edge fns)
+- **ElevenLabs**: Voice agent (elevenlabs-conversation-token)
+- **Google**: Calendar sync (google-calendar-sync, gmail-oauth)
+- **Resend/InfraMail**: Email sending (via VTB delegation)
+
+## Satellite Projects
+| Project | Role | Integration |
+|---------|------|-------------|
+| **Glass AI Tools** (tools.glassai.dev) | Task DevShop | Stateless iframe tools, postMessage bridge |
+| **Virtual Team Builder** (VTB) | Execution Hands | Email/SMS/Voice via VTB_API_KEY |
+| **SiteElev8** | Website Audit Tool | Stateless task, results → task_outputs |
+| **Greatest Gift** (greatestgift.glassai.dev) | Tribute/Memory Book | Complex task served by Glass AI |
+
+---
+
+*This file is the ecosystem's source of truth for "what exists." Each satellite project should maintain its own `ARCHITECTURE_STATUS.md` following this format.*
