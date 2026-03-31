@@ -79,6 +79,7 @@ const WaitlistPage = lazy(() => import("@/pages/WaitlistPage"));
 const TributeSignupPage = lazy(() => import("@/pages/TributeSignupPage"));
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const DocViewerPage = lazy(() => import("@/pages/DocViewerPage"));
+const DeckPage = lazy(() => import("@/pages/DeckPage"));
 
 const queryClient = new QueryClient();
 
