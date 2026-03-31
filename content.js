@@ -1730,13 +1730,15 @@ async function buildShadowDOM() {
     '#gl-chat-island{opacity:0!important;pointer-events:none!important;visibility:hidden!important;}' +
     '#gl-chat-island:not(.gl-sidebar--active) *{pointer-events:none!important;}' +
     '#gl-chat-island.gl-sidebar--active{opacity:1!important;pointer-events:auto!important;visibility:visible!important;}' +
-    '#gl-ghost-anchor:not(.gl-hidden){pointer-events:auto!important;}';
+    '#gl-ghost-anchor:not(.gl-hidden){pointer-events:auto!important;}' +
+    /* Spotlight must not depend on async <link styles.css>; otherwise ring is invisible until load. */
+    '#gl-spotlight{position:fixed!important;z-index:2147483647!important;pointer-events:none!important;box-sizing:border-box!important;' +
+    'border:3px solid #00b4d8!important;border-radius:8px!important;' +
+    'box-shadow:0 0 0 4px rgba(0,180,216,0.35),0 0 22px rgba(0,180,216,0.55)!important;opacity:1!important;}' +
+    '#gl-spotlight.gl-hidden{opacity:0!important;}' +
+    '#gl-spotlight.gl-spotlight--education{border-color:#8A2BE2!important;' +
+    'box-shadow:0 0 0 5px rgba(138,43,226,0.22),0 0 28px rgba(138,43,226,0.45)!important;}';
   shadowRoot.appendChild(critIsland);
-
-  const spotlight = document.createElement('div');
-  spotlight.id = 'gl-spotlight';
-  spotlight.classList.add('gl-hidden');
-  shadowRoot.appendChild(spotlight);
 
   const anchor = document.createElement('button');
   anchor.type = 'button';
@@ -1756,6 +1758,11 @@ async function buildShadowDOM() {
   }
   shadowRoot.appendChild(islandNode);
   await applyGlassUnboundIslandFromHints(hints);
+  /* Spotlight after island so it stacks above the panel (same z-index would paint under #gl-chat-island). */
+  const spotlight = document.createElement('div');
+  spotlight.id = 'gl-spotlight';
+  spotlight.classList.add('gl-hidden');
+  shadowRoot.appendChild(spotlight);
   bindGlassLayerShadowKeyIsolation(shadowRoot);
   syncGlassVersionUi();
   syncGatedVisionRimClass();
@@ -2417,17 +2424,179 @@ function collapseIndustrialMainUiForDiamondOpen() {
 const SPOTLIGHT_PADDING = 6;
 const GL_TAKE_ME_THERE_ID = 'gl-take-me-there-btn';
 
-function isElementMostlyOnScreen(el) {
-  if (!el) return true;
-  const r = el.getBoundingClientRect();
-  const vw = window.innerWidth;
-  const vh = window.innerHeight;
-  const pad = 36;
-  const visibleH = Math.min(r.bottom, vh - pad) - Math.max(r.top, pad);
-  const visibleW = Math.min(r.right, vw - pad) - Math.max(r.left, pad);
-  const needH = Math.min(Math.max(r.height * 0.3, 40), r.height);
-  const needW = Math.min(Math.max(r.width * 0.25, 32), r.width);
-  return visibleH >= needH && visibleW >= needW;
+/**
+ * Bounding rect in the top-level browser viewport (for spotlight positioning).
+ * Walks iframe offsets when the element lives in a nested frame (same-origin chain).
+ */
+function getViewportClientRectForSpotlight(el) {
+  if (!(el instanceof Element)) return new DOMRect(0, 0, 0, 0);
+  const doc = el.ownerDocument;
+  const win = doc && doc.defaultView;
+  if (!win) {
+    try {
+      return el.getBoundingClientRect();
+    } catch (_) {
+      return new DOMRect(0, 0, 0, 0);
+    }
+  }
+  let r = el.getBoundingClientRect();
+  let w = win;
+  try {
+    while (w && w !== w.top) {
+      const fe = w.frameElement;
+      if (!fe || !(fe instanceof Element)) break;
+      const fr = fe.getBoundingClientRect();
+      r = new DOMRect(r.left + fr.left, r.top + fr.top, r.width, r.height);
+      w = w.parent;
+    }
+  } catch (_) {
+    try {
+      return el.getBoundingClientRect();
+    } catch (_) {
+      return new DOMRect(0, 0, 0, 0);
+    }
+  }
+  return r;
+}
+
+/** Union of viewport rects for multi-surface spotlight (trigger + open dropdown). */
+function unionViewportRectsForSpotlight(elements) {
+  const rects = [];
+  for (const el of elements) {
+    if (!(el instanceof Element)) continue;
+    const r = getViewportClientRectForSpotlight(el);
+    if (r.width >= 2 && r.height >= 2) rects.push(r);
+  }
+  if (!rects.length) return new DOMRect(0, 0, 0, 0);
+  let minL = Infinity;
+  let minT = Infinity;
+  let maxR = -Infinity;
+  let maxB = -Infinity;
+  for (const r of rects) {
+    minL = Math.min(minL, r.left);
+    minT = Math.min(minT, r.top);
+    maxR = Math.max(maxR, r.right);
+    maxB = Math.max(maxB, r.bottom);
+  }
+  const w = maxR - minL;
+  const h = maxB - minT;
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 0;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 0;
+  if (vw > 0 && vh > 0 && w * h > vw * vh * 0.9) {
+    return rects[0];
+  }
+  return new DOMRect(minL, minT, w, h);
+}
+
+function surfaceVisibleForSpotlightUnion(el) {
+  if (!(el instanceof Element)) return false;
+  try {
+    const st = getComputedStyle(el);
+    if (st.display === 'none' || st.visibility === 'hidden') return false;
+    const op = parseFloat(st.opacity);
+    if (!Number.isNaN(op) && op < 0.04) return false;
+  } catch (_) {
+    return false;
+  }
+  return true;
+}
+
+/**
+ * Surfaces to include with the spotlight trigger — open menus, aria-controls targets,
+ * popovers, LinkedIn-style dropdown content (so the ring wraps Me + the open panel).
+ */
+function collectOpenDropdownSurfacesForSpotlight(triggerEl) {
+  if (!(triggerEl instanceof Element) || !document.body) return [];
+  const tr = getViewportClientRectForSpotlight(triggerEl);
+  const seen = new Set();
+  const out = [];
+
+  const add = (node) => {
+    if (!(node instanceof Element) || seen.has(node) || isInsideGlassHost(node)) return;
+    if (!surfaceVisibleForSpotlightUnion(node)) return;
+    const r = getViewportClientRectForSpotlight(node);
+    if (r.width < 20 || r.height < 20) return;
+    seen.add(node);
+    out.push(node);
+  };
+
+  for (const attr of ['aria-controls', 'aria-owns']) {
+    const raw = triggerEl.getAttribute(attr);
+    if (!raw) continue;
+    for (const id of raw.trim().split(/\s+/)) {
+      if (!id) continue;
+      try {
+        const t = document.getElementById(id);
+        if (t) add(t);
+      } catch (_) {
+        /* ignore */
+      }
+    }
+  }
+
+  const triggerOnRight = tr.right > (typeof window !== 'undefined' ? window.innerWidth : 1200) * 0.5;
+
+  const anchoredToTrigger = (r) => {
+    const hNear =
+      r.right > tr.left - 140 &&
+      r.left < tr.right + 140 &&
+      r.bottom > tr.top - 40 &&
+      r.top < tr.bottom + 560;
+    if (!hNear) return false;
+    if (triggerOnRight) {
+      return (
+        r.left >= tr.left - 420 &&
+        r.width >= 72 &&
+        r.height >= 44 &&
+        r.top >= tr.top - 24
+      );
+    }
+    return r.height >= 40 && r.width >= 72 && r.top >= tr.top - 32;
+  };
+
+  const runRoleScan = () => {
+    try {
+      document.querySelectorAll('[role="menu"],[role="listbox"]').forEach((node) => {
+        const r = getViewportClientRectForSpotlight(node);
+        if (r.width < 28 || r.height < 32) return;
+        if (anchoredToTrigger(r)) add(node);
+      });
+    } catch (_) {
+      /* ignore */
+    }
+  };
+
+  runRoleScan();
+
+  try {
+    document.querySelectorAll('[popover]').forEach((node) => {
+      try {
+        if (!node.matches(':popover-open')) return;
+      } catch (_) {
+        return;
+      }
+      const r = getViewportClientRectForSpotlight(node);
+      if (anchoredToTrigger(r)) add(node);
+    });
+  } catch (_) {
+    /* ignore */
+  }
+
+  try {
+    document
+      .querySelectorAll(
+        '.artdeco-dropdown__content-inner, .artdeco-dropdown__content, [data-test-global-nav-menu]'
+      )
+      .forEach((node) => {
+        const r = getViewportClientRectForSpotlight(node);
+        if (r.width < 64 || r.height < 72) return;
+        if (anchoredToTrigger(r)) add(node);
+      });
+  } catch (_) {
+    /* ignore */
+  }
+
+  return out;
 }
 
 function removeTakeMeThereButton() {
@@ -2436,7 +2605,7 @@ function removeTakeMeThereButton() {
 
 function maybeShowTakeMeThereButton(el) {
   removeTakeMeThereButton();
-  if (!el || isElementMostlyOnScreen(el)) return;
+  if (!el) return;
   const wrap = getGlEl('gl-actions');
   if (!wrap) return;
   const btn = document.createElement('button');
@@ -2448,11 +2617,19 @@ function maybeShowTakeMeThereButton(el) {
     try {
       el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
     } catch (_) {}
+    try {
+      if (typeof el.focus === 'function') {
+        const t = /** @type {HTMLElement} */ (el);
+        if (t.matches('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])')) {
+          t.focus({ preventScroll: true });
+        }
+      }
+    } catch (_) {}
     setTimeout(() => {
       try {
-        positionSpotlight(el, { bounce: true, notifyTakeMe: true });
+        positionSpotlight(el, { bounce: true, notifyTakeMe: false, skipScroll: true });
       } catch (_) {}
-    }, 450);
+    }, 600);
   });
   wrap.appendChild(btn);
 }
@@ -2696,16 +2873,17 @@ function trySherpaSnapFromAttemptedSelectorsAndRoadmap() {
   }
   const step = glActiveRoadmap?.steps?.[glActiveRoadmap.currentIndex];
   if (step) {
-    const label = extractSherpaActionLabelFromStep(step);
-    const hit = fuzzyFindInteractiveForSherpaAction(label);
-    if (hit) {
-      pushDebugAttemptedSelector(`[fuzzy-action:${label.slice(0, 56)}]`);
-      positionSpotlight(hit, {
+    const ri = String(glActiveRoadmap?.intent || '').slice(0, 500);
+    if (trySherpaHeuristicSpotlight(step, ri)) return true;
+    const fuzzy = fuzzyFindInteractiveForSherpaStep(step);
+    if (fuzzy) {
+      pushDebugAttemptedSelector(`[fuzzy-action:${fuzzy.label.slice(0, 56)}]`);
+      positionSpotlight(fuzzy.hit, {
         bounce: true,
         education: !!step.education,
         notifyTakeMe: true,
       });
-      attachSpotlightTracking(hit);
+      attachSpotlightTracking(fuzzy.hit);
       return true;
     }
   }
@@ -2727,7 +2905,9 @@ function positionSpotlight(el, options) {
       /* ignore */
     }
   }
-  const r = el.getBoundingClientRect();
+  const extras =
+    options?.dropdownUnion === false ? [] : collectOpenDropdownSurfacesForSpotlight(el);
+  const r = unionViewportRectsForSpotlight([el, ...extras]);
   if (r.width === 0 && r.height === 0) {
     s.classList.add('gl-hidden');
     s.classList.remove('gl-spotlight--education');
@@ -2776,15 +2956,35 @@ function hideSpotlight() {
 
 function trySpotlightCssSelector(sel, options = {}) {
   if (!sel || !document.body) return false;
+  const s = String(sel).trim();
+  const preferBestAmongMany =
+    /a\[href\*=/i.test(s) ||
+    /a\[href\^=/i.test(s) ||
+    /\[aria-label\*=/i.test(s) ||
+    /\[aria-label\^=/i.test(s);
+  if (preferBestAmongMany) {
+    try {
+      const many = collectDeepMatchingElements(s);
+      if (many.length > 1) {
+        const best = pickBestVisibleHeuristicTarget(s);
+        if (best && trySpotlightResolvedHeuristicElement(best, !!options.education, s.slice(0, 120))) {
+          return true;
+        }
+      }
+    } catch (_) {
+      /* fall through */
+    }
+  }
+
   let el;
   try {
-    el = deepQuerySelector(sel);
+    el = deepQuerySelector(s);
   } catch (_) {
     return false;
   }
   if (!el || !(el instanceof Element)) {
     try {
-      el = portalScanQuerySelector(sel);
+      el = portalScanQuerySelector(s);
       if (el) applyPortalPierceForElement(el);
     } catch (_) {
       return false;
@@ -2890,6 +3090,29 @@ function applyBrainSpotlightFromResult(result) {
 const GL_SHERPA_INTERACTIVE_SELECTORS =
   'a[href], button, input:not([type="hidden"]), [role="button"], [role="tab"], [role="link"], select, textarea, summary';
 
+const GL_SHERPA_SIGNAL_TOKENS = new Set([
+  'donate',
+  'giving',
+  'subscribe',
+  'subscription',
+  'membership',
+  'member',
+  'support',
+  'sign',
+  'login',
+  'log',
+  'register',
+  'account',
+  'search',
+  'menu',
+  'cart',
+  'checkout',
+  'apply',
+  'continue',
+  'submit',
+  'newsletter',
+]);
+
 function normSherpaFuzzyLabel(s) {
   return String(s || '')
     .toLowerCase()
@@ -2897,14 +3120,45 @@ function normSherpaFuzzyLabel(s) {
     .trim();
 }
 
-function extractSherpaActionLabelFromStep(step) {
-  if (!step?.text) return '';
+/**
+ * Ordered labels for fuzzy DOM match (phrases first, then signal tokens like "donate").
+ */
+function collectSherpaFuzzyLabelsFromStep(step) {
+  if (!step?.text) return [];
   const t = String(step.text);
-  const m =
-    t.match(/\*\*Action:\*\*\s*([^\n]+)/i) ||
-    t.match(/\bAction:\s*([^\n]+)/i);
-  if (m) return m[1].trim().replace(/\*\*/g, '').slice(0, 200);
+  const out = [];
+  const add = (s) => {
+    const x = String(s || '').trim();
+    if (x.length >= 2 && !out.includes(x)) out.push(x);
+  };
+  const actionM = t.match(/\*\*Action:\*\*\s*([^\n]+)/i) || t.match(/\bAction:\s*([^\n]+)/i);
+  if (actionM) add(actionM[1].replace(/\*\*/g, ''));
+  const qm = t.match(/"([^"]{2,80})"/) || t.match(/'([^']{2,80})'/);
+  if (qm) add(qm[1]);
+  const clickM = t.match(/\bclick\s+(?:on\s+)?(?:the\s+)?([^.!?\n]+)/i);
+  if (clickM) {
+    let c = clickM[1].trim().replace(/\*\*/g, '').replace(/\s+/g, ' ');
+    c = c.replace(/\s+(button|link|tab)\s*$/i, ' $1').trim();
+    add(c.slice(0, 120));
+  }
   const lines = t
+    .replace(/\*\*/g, '')
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean);
+  if (lines[0]) add(lines[0].replace(/^\d+\.\s*/, '').slice(0, 200));
+  const norm = normSherpaFuzzyLabel(t);
+  for (const w of norm.split(' ')) {
+    if (w.length > 2 && GL_SHERPA_SIGNAL_TOKENS.has(w)) add(w);
+  }
+  return out;
+}
+
+function extractSherpaActionLabelFromStep(step) {
+  const labels = collectSherpaFuzzyLabelsFromStep(step);
+  if (labels.length) return labels[0];
+  if (!step?.text) return '';
+  const lines = String(step.text)
     .replace(/\*\*/g, '')
     .split('\n')
     .map((x) => x.trim())
@@ -2953,7 +3207,12 @@ function fuzzyFindInteractiveForSherpaAction(actionLabel) {
     } else if (wantWords.length) {
       const hits = wantWords.filter((w) => lab.includes(w)).length;
       if (hits === wantWords.length) score = 70 + hits * 8;
-      else if (hits > 0) score = hits * 12;
+      else if (hits > 0) {
+        score = hits * 12;
+        const hitSig = wantWords.some((w) => lab.includes(w) && GL_SHERPA_SIGNAL_TOKENS.has(w));
+        if (lab.length <= 32 && hitSig) score = Math.max(score, 78);
+        else if (lab.length <= 28 && hits >= 2 && wantWords.length >= 4) score = Math.max(score, 58);
+      }
     }
     if (score > bestScore) {
       bestScore = score;
@@ -2963,21 +3222,129 @@ function fuzzyFindInteractiveForSherpaAction(actionLabel) {
   return bestScore >= 55 ? best : null;
 }
 
+function fuzzyFindInteractiveForSherpaStep(step) {
+  for (const label of collectSherpaFuzzyLabelsFromStep(step)) {
+    const hit = fuzzyFindInteractiveForSherpaAction(label);
+    if (hit) return { hit, label };
+  }
+  return null;
+}
+
+/**
+ * Among all deep-DOM matches for a selector, pick a visible node — prefer top chrome (header/nav)
+ * so we do not spotlight the first random "support" or "donate" link in the article/footer.
+ */
+function pickBestVisibleHeuristicTarget(selector) {
+  if (!selector || !document.body) return null;
+  let nodes = [];
+  try {
+    nodes = collectDeepMatchingElements(selector);
+  } catch (_) {
+    return null;
+  }
+  const vh = window.innerHeight;
+  const vw = window.innerWidth;
+  const headerBand = 220;
+  let best = null;
+  let bestScore = -1;
+  for (const el of nodes) {
+    if (!(el instanceof Element) || isInsideGlassHost(el)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 3 || r.height < 3) continue;
+    const onScreen = r.bottom > 12 && r.top < vh - 12 && r.right > 12 && r.left < vw - 12;
+    if (!onScreen) continue;
+    let score = Math.min(r.width * r.height, 120000);
+    if (r.top >= 0 && r.top < headerBand) score += 200000;
+    if (r.top < -2) score -= 8000;
+    if (score > bestScore) {
+      bestScore = score;
+      best = el;
+    }
+  }
+  return best;
+}
+
+function trySpotlightResolvedHeuristicElement(el, education, debugTag) {
+  if (!el || !(el instanceof Element) || isInsideGlassHost(el)) return false;
+  const r = el.getBoundingClientRect();
+  if (r.width === 0 && r.height === 0) return false;
+  pushDebugAttemptedSelector(debugTag);
+  positionSpotlight(el, { bounce: true, education: !!education, notifyTakeMe: true });
+  attachSpotlightTracking(el);
+  return true;
+}
+
+/**
+ * Keyword-gated CSS heuristics when the model selector misses (e.g. news Donate in header).
+ * Uses multi-match scoring — avoids wrong first hit from deepQuerySelector (e.g. footer "support").
+ */
+function trySherpaHeuristicSpotlight(first, intent) {
+  if (!first || !document.body) return false;
+  const blob = normSherpaFuzzyLabel(`${first.text || ''} ${intent || ''}`);
+  const patterns = [];
+  if (/\bdonate\b/.test(blob) || /\bgiving\b/.test(blob) || /\bcontribute\b/.test(blob)) {
+    patterns.push(
+      'header a[href*="donate" i]',
+      'nav a[href*="donate" i]',
+      '[role="banner"] a[href*="donate" i]',
+      'a[href*="donate" i]',
+      '[aria-label*="donate" i]',
+      'button[aria-label*="donate" i]',
+      'a[href*="donate"]',
+      'a[href*="Donate"]',
+      'a[href*="giving" i]'
+    );
+  }
+  if (/\bsubscribe\b/.test(blob) || /\bmembership\b/.test(blob) || /\bnewsletter\b/.test(blob)) {
+    patterns.push(
+      'header a[href*="subscribe" i]',
+      'nav a[href*="subscribe" i]',
+      'a[href*="subscribe" i]',
+      'a[href*="membership" i]',
+      '[aria-label*="subscribe" i]',
+      'a[href*="subscribe"]'
+    );
+  }
+  if (/\bsearch\b/.test(blob)) {
+    patterns.push('input[type="search"]', '[aria-label*="search" i]');
+  }
+  const seen = new Set();
+  for (const sel of patterns) {
+    if (seen.has(sel)) continue;
+    seen.add(sel);
+    try {
+      const el = pickBestVisibleHeuristicTarget(sel);
+      if (el && trySpotlightResolvedHeuristicElement(el, !!first.education, `[heuristic:${sel.slice(0, 100)}]`)) {
+        return true;
+      }
+    } catch (_) {
+      /* continue */
+    }
+  }
+  return false;
+}
+
 function normalizeRoadmapStepsFromBrainResult(result) {
   const raw = result?.roadmapSteps ?? result?.roadmap_steps;
   if (!Array.isArray(raw)) return [];
   const out = [];
   for (let i = 0; i < raw.length && out.length < 5; i++) {
     const x = raw[i];
-    const text = String(x?.text ?? x?.title ?? x?.label ?? x?.step ?? '').trim().slice(0, 280);
+    if (!x || typeof x !== 'object') continue;
+    const text = String(
+      x.stepText ?? x.step_text ?? x.text ?? x.title ?? x.label ?? x.step ?? ''
+    )
+      .trim()
+      .slice(0, 280);
+    if (!text || /^\d{1,3}$/.test(text)) continue;
     const cssSelector =
-      typeof x?.cssSelector === 'string'
+      typeof x.cssSelector === 'string'
         ? x.cssSelector.trim()
-        : typeof x?.css_selector === 'string'
+        : typeof x.css_selector === 'string'
           ? x.css_selector.trim()
           : '';
     const education = !!(x?.education ?? x?.isEducation);
-    if (text) out.push({ text, cssSelector, education });
+    out.push({ text, cssSelector, education });
   }
   return out;
 }
@@ -2999,8 +3366,10 @@ function parseFallbackRoadmapFromPlanText(plan) {
   for (const line of String(plan || '').split(/\n/)) {
     const m = line.trim().match(re);
     if (m) {
+      const body = m[2].trim().replace(/\*\*/g, '').slice(0, 280);
+      if (!body || /^\d{1,3}$/.test(body)) continue;
       steps.push({
-        text: m[2].trim().replace(/\*\*/g, '').slice(0, 280),
+        text: body,
         cssSelector: '',
         education: false,
       });
@@ -3085,26 +3454,41 @@ function universalApplyFirstSpotlight(result) {
     return applyBrainSpotlightFromResultWithTrace(result);
   }
   const first = glActiveRoadmap.steps[0];
+  const roadmapIntent = String(glActiveRoadmap.intent || '').slice(0, 500);
+  const attemptedSel = [];
+
   if (first.cssSelector) {
     pushDebugAttemptedSelector(first.cssSelector);
+    attemptedSel.push(first.cssSelector.slice(0, 160));
     if (trySpotlightCssSelector(first.cssSelector, { education: !!first.education })) {
       return first.education ? 'edu' : 'ctl';
     }
   }
+
+  if (trySherpaHeuristicSpotlight(first, roadmapIntent)) {
+    return first.education ? 'edu' : 'ctl';
+  }
+
   let kind = applyBrainSpotlightFromResultWithTrace(result);
   if (!kind && result && result.intentKind !== 'general') {
-    const label = extractSherpaActionLabelFromStep(first);
-    const hit = fuzzyFindInteractiveForSherpaAction(label);
-    if (hit) {
-      pushDebugAttemptedSelector(`[fuzzy-action:${label.slice(0, 56)}]`);
-      positionSpotlight(hit, {
+    const fuzzy = fuzzyFindInteractiveForSherpaStep(first);
+    if (fuzzy) {
+      pushDebugAttemptedSelector(`[fuzzy-action:${fuzzy.label.slice(0, 56)}]`);
+      positionSpotlight(fuzzy.hit, {
         bounce: true,
         education: !!first.education,
         notifyTakeMe: true,
       });
-      attachSpotlightTracking(hit);
+      attachSpotlightTracking(fuzzy.hit);
       kind = first.education ? 'edu' : 'ctl';
     }
+  }
+
+  if (!kind && result && result.intentKind !== 'general') {
+    const labels = collectSherpaFuzzyLabelsFromStep(first);
+    ingestNeuralReasoning(
+      `[Spotlight miss] step0 css="${(first.cssSelector || '').slice(0, 120)}"; tried=${attemptedSel.join(' | ') || 'none'}; fuzzyLabels=${labels.length}`
+    );
   }
   return kind;
 }
@@ -3181,7 +3565,7 @@ function runUniversalLocalStrategyScan() {
 // and dynamic layout shifts without any scroll/resize event lag.
 function attachSpotlightTracking(el) {
   detachSpotlightTracking();
-  if (!el) return;
+  if (!el || !hostEl) return;
 
   let active = true;
   let lastT = NaN;
@@ -3190,14 +3574,15 @@ function attachSpotlightTracking(el) {
   let lastH = NaN;
 
   function rafLoop() {
-    if (!active) return;
-    const r = el.getBoundingClientRect();
+    if (!active || !hostEl) return;
+    const extras = collectOpenDropdownSurfacesForSpotlight(el);
+    const r = unionViewportRectsForSpotlight([el, ...extras]);
     if (r.top !== lastT || r.left !== lastL || r.width !== lastW || r.height !== lastH) {
       lastT = r.top;
       lastL = r.left;
       lastW = r.width;
       lastH = r.height;
-      positionSpotlight(el, { skipScroll: true });
+      positionSpotlight(el, { skipScroll: true, notifyTakeMe: false });
     }
     hostEl._glRafId = requestAnimationFrame(rafLoop);
   }
@@ -7829,16 +8214,20 @@ function processSpaUrlNavigation() {
         lit = trySpotlightCssSelector(next.cssSelector, { education: !!next.education });
       }
       if (!lit && next) {
-        const label = extractSherpaActionLabelFromStep(next);
-        const hit = fuzzyFindInteractiveForSherpaAction(label);
-        if (hit) {
-          pushDebugAttemptedSelector(`[fuzzy-action:${label.slice(0, 56)}]`);
-          positionSpotlight(hit, {
+        const ri = String(glActiveRoadmap.intent || '').slice(0, 500);
+        lit = trySherpaHeuristicSpotlight(next, ri);
+      }
+      if (!lit && next) {
+        const fuzzy = fuzzyFindInteractiveForSherpaStep(next);
+        if (fuzzy) {
+          pushDebugAttemptedSelector(`[fuzzy-action:${fuzzy.label.slice(0, 56)}]`);
+          positionSpotlight(fuzzy.hit, {
             bounce: true,
             education: !!next.education,
             notifyTakeMe: true,
           });
-          attachSpotlightTracking(hit);
+          attachSpotlightTracking(fuzzy.hit);
+          lit = true;
         }
       }
     }

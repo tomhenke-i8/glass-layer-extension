@@ -27,10 +27,10 @@
   overflow: hidden;
 }
 
-/* ── Surgical pulse ring — max z-index (V3.0.0 Sentinel Foundation) ── */
+/* ── Surgical pulse ring — above #gl-chat-island (2147483647); host is last in shadow tree ── */
 #gl-spotlight {
   position: fixed;
-  z-index: 4 !important;
+  z-index: 2147483647 !important;
   pointer-events: none;
   border: 3px solid #00b4d8;
   border-radius: 8px;

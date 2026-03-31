@@ -29,19 +29,90 @@ function getOpenRouterApiKey() {
   });
 }
 
+/**
+ * Remove markdown code fences; repeat in case of nested fences.
+ */
+function stripMarkdownCodeFences(text) {
+  if (!text || typeof text !== 'string') return '';
+  let s = text;
+  for (let pass = 0; pass < 8; pass++) {
+    const next = s
+      .replace(/```(?:json|JSON)?\s*([\s\S]*?)```/gi, '$1')
+      .replace(/```\s*([\s\S]*?)```/g, '$1');
+    if (next === s) break;
+    s = next;
+  }
+  return s.trim();
+}
+
+/**
+ * First top-level balanced `{ ... }` (respects strings). More reliable than lastIndexOf('}').
+ */
+function extractBalancedJsonObject(s) {
+  if (!s || typeof s !== 'string') return null;
+  const start = s.indexOf('{');
+  if (start === -1) return null;
+  let depth = 0;
+  let inStr = false;
+  let esc = false;
+  let q = '';
+  for (let i = start; i < s.length; i++) {
+    const c = s[i];
+    if (inStr) {
+      if (esc) {
+        esc = false;
+        continue;
+      }
+      if (c === '\\') {
+        esc = true;
+        continue;
+      }
+      if (c === q) inStr = false;
+      continue;
+    }
+    if (c === '"') {
+      inStr = true;
+      q = c;
+      continue;
+    }
+    if (c === '{') depth++;
+    else if (c === '}') {
+      depth--;
+      if (depth === 0) return s.slice(start, i + 1);
+    }
+  }
+  return null;
+}
+
 function stripJsonFromAssistant(text) {
   if (!text || typeof text !== 'string') return null;
-  let s = text.trim();
-  const fence = s.match(/```(?:json)?\s*([\s\S]*?)```/i);
-  if (fence) s = fence[1].trim();
-  const start = s.indexOf('{');
-  const end = s.lastIndexOf('}');
-  if (start === -1 || end <= start) return null;
-  try {
-    return JSON.parse(s.slice(start, end + 1));
-  } catch (_) {
-    return null;
-  }
+  let s = stripMarkdownCodeFences(text);
+  s = s.replace(
+    /^\s*(?:here(?:'s|\s+is)|the\s+json|output|response|answer)\s*[:.\-–]\s*/i,
+    ''
+  );
+  const balanced = extractBalancedJsonObject(s);
+  const slice =
+    balanced ||
+    (() => {
+      const a = s.indexOf('{');
+      const b = s.lastIndexOf('}');
+      if (a === -1 || b <= a) return null;
+      return s.slice(a, b + 1);
+    })();
+  if (!slice) return null;
+  const tryParse = (raw) => {
+    try {
+      return JSON.parse(raw);
+    } catch (_) {
+      try {
+        return JSON.parse(raw.replace(/,\s*([}\]])/g, '$1'));
+      } catch (_) {
+        return null;
+      }
+    }
+  };
+  return tryParse(slice);
 }
 
 function pickActionLinkFromParsed(obj) {
@@ -71,17 +142,66 @@ function normalizeRoadmapStepsFromParsed(p) {
   const out = [];
   for (let i = 0; i < raw.length && out.length < 5; i++) {
     const x = raw[i];
-    const text = String(x?.text ?? x?.title ?? x?.label ?? x?.step ?? '').trim().slice(0, 280);
+    if (!x || typeof x !== 'object') continue;
+    const text = String(
+      x.stepText ??
+        x.step_text ??
+        x.text ??
+        x.title ??
+        x.label ??
+        x.step ??
+        ''
+    )
+      .trim()
+      .slice(0, 280);
+    if (!text || /^\d{1,3}$/.test(text)) continue;
     const cssSelector =
-      typeof x?.cssSelector === 'string'
+      typeof x.cssSelector === 'string'
         ? x.cssSelector.trim()
-        : typeof x?.css_selector === 'string'
+        : typeof x.css_selector === 'string'
           ? x.css_selector.trim()
           : '';
     const education = !!(x?.education ?? x?.isEducation);
-    if (text) out.push({ text, cssSelector, education });
+    const action = String(x?.action ?? 'click').trim().slice(0, 40) || 'click';
+    out.push({ text, cssSelector, education, action });
   }
   return out;
+}
+
+function buildFallbackRoadmapSteps(intent) {
+  const safe = String(intent || 'your goal').trim().slice(0, 120) || 'your goal';
+  return [
+    {
+      text: `Work toward: ${safe}. Follow the on-page guide; if the ring is wrong, say what you see in chat.`,
+      cssSelector: '',
+      education: false,
+      action: 'click',
+    },
+  ];
+}
+
+function buildFallbackUniversalResult(raw, usedModel, intent) {
+  const rawTrim = String(raw || '').trim().slice(0, 2000);
+  return {
+    planText:
+      rawTrim ||
+      'The assistant did not return valid JSON. Tap Solve again or shorten your question.',
+    ghostRail: [],
+    intentKind: 'general',
+    model: usedModel,
+    action_link: '',
+    action_url: '',
+    reasoning: 'Parse fallback: output was not valid JSON or was wrapped in prose.',
+    cssSelector: '',
+    educationHighlightSelector: '',
+    roadmapSteps: buildFallbackRoadmapSteps(intent),
+  };
+}
+
+function ensureRoadmapStepsFromParsed(parsed, intent) {
+  let steps = normalizeRoadmapStepsFromParsed(parsed);
+  if (!steps.length) steps = buildFallbackRoadmapSteps(intent);
+  return steps;
 }
 
 /** If the model put the next-step selector only in roadmapSteps[0], copy it to top-level cssSelector (fixes empty-selector bug). */
@@ -211,21 +331,38 @@ async function openRouterChatWithFallback(
 }
 
 const UNIVERSAL_SYSTEM_PROMPT =
-  'You are a Directive Sherpa for Glass Layer. The user is in a live browser tab.\n' +
-  'SELECTOR_MANDATE: Every response that involves the CURRENT page MUST include a non-empty top-level "cssSelector" for the next actionable control (and mirror it in roadmapSteps[0].cssSelector when step 1 is that action). Pure off-topic Q&A with no on-page action may use intentKind "general" and null selectors only when there is truly nothing to click.\n' +
-  'IMMEDIATE_NEXT_STEP: For "How do I …?", "Where is …?", navigation, or tasks on this site, intentKind "page" and a concrete cssSelector for the very next click are mandatory when any matching UI exists in the text excerpt OR visible in an attached screenshot.\n' +
-  'VISION: If a screenshot image is attached, use it for charts, diagrams, photos, math, handwriting, and controls missing from the text. Still output ONLY the JSON schema below — no markdown fences.\n' +
-  'NO_EMPTY_SELECTOR: Prefer nav, tabs, [aria-label], a[href*="…"], button. roadmapSteps (1–5) should each include cssSelector when that step\'s control is inferable.\n' +
-  'ROADMAP_RULE: Up to 5 steps with **Bold Headings** and **Goal:** / **Action:** lines; checklist text must align with roadmapSteps.\n' +
-  'ORDER_RULE: Steps 1–5 first in "response"; external https CTAs last if needed.\n' +
-  'RECOVERY_RULE: If a link might 404, add backup steps with selectors when possible.\n' +
-  'EDUCATION: Read/learn: educationHighlightSelector when appropriate.\n' +
-  'Reply with ONLY valid JSON (no markdown fences), exact shape:\n' +
-  '{"intentKind":"general"|"page","response":"...","action_link":null,"cssSelector":null,"educationHighlightSelector":null,"roadmapSteps":[],"reasoning":"..."}\n' +
-  '- reasoning: 1–4 short sentences for the developer log.\n' +
-  '- action_link: Full https URL only when they must leave this page; else null.\n' +
-  '- "general": ONLY for pure conceptual Q&A with no current-page action.\n' +
-  '- "page": cssSelector required for the next click whenever the page (text or screenshot) shows a relevant control.';
+  'You are a Directive Sherpa for Glass Layer. The user is in a live browser tab.\n\n' +
+  '=== OUTPUT CONTRACT (NON-NEGOTIABLE) ===\n' +
+  '- Respond with ONE JSON object ONLY. No prose before or after. No markdown. No ``` fences. No "Here is the JSON".\n' +
+  '- If you output any conversational text outside the JSON object, the UI will break (e.g. duplicate step numbers with no real labels).\n' +
+  '- The first character of your message MUST be { and the last MUST be }.\n\n' +
+  '=== REQUIRED JSON TEMPLATE (copy structure; replace values) ===\n' +
+  '{\n' +
+  '  "reasoning": "Brief internal explanation (1–4 sentences) for the developer log.",\n' +
+  '  "intentKind": "page",\n' +
+  '  "response": "User-facing text only: for each step use a **Bold Heading** plus **Goal:** and **Action:** lines. Must describe the SAME steps as roadmapSteps in order.",\n' +
+  '  "action_link": null,\n' +
+  '  "cssSelector": "a[href*=\\"example\\"]",\n' +
+  '  "educationHighlightSelector": null,\n' +
+  '  "roadmapSteps": [\n' +
+  '    {\n' +
+  '      "stepText": "Click the Donate button in the header",\n' +
+  '      "cssSelector": "a[href*=\\"donate\\"]",\n' +
+  '      "action": "click",\n' +
+  '      "education": false\n' +
+  '    }\n' +
+  '  ]\n' +
+  '}\n\n' +
+  '=== FIELD RULES ===\n' +
+  'intentKind: "page" for any on-site task, navigation, or "how do I / where is" on this site. "general" ONLY for pure Q&A with zero on-page action.\n' +
+  'roadmapSteps: 1–5 objects. Each MUST have meaningful stepText (full instruction — NEVER just "1", "2", or a lone number).\n' +
+  'Each step: cssSelector when the control is inferable from excerpt or screenshot; action usually "click" or "read"; education true for read-only highlights.\n' +
+  'Top-level cssSelector: REQUIRED for intentKind "page" when any matching control exists — must match roadmapSteps[0].cssSelector when step 1 is that click.\n' +
+  'action_link: full https URL only when they must leave this page; else null.\n' +
+  'educationHighlightSelector: main content block for read/learn steps when applicable; else null.\n' +
+  'VISION: If a screenshot is attached, use it for UI not in the text. Still output ONLY this JSON — no other text.\n' +
+  'SELECTORS: Prefer a[href*="…"], [aria-label*="…"], button, [role="button"], nav links — avoid fragile hashed class names.\n' +
+  'NEWS / NONPROFIT SITES: For donate, subscribe, or membership goals, use stable selectors such as a[href*="donate"], a[href*="subscribe"], or [aria-label*="Donate" i] on the visible header CTA — verify the control exists in the excerpt when possible.';
 
 /**
  * Universal consult — classifies general vs page intent; never exposes HTTP codes to callers on total failure.
@@ -247,7 +384,7 @@ async function fetchUniversalNeuralConsult(intent, pageUrl, bodyText, options = 
       : '';
   const selectorContract =
     safeBody.length > 0
-      ? '\n\nSELECTOR_CONTRACT: With the excerpt above, "How do I …?" and "Where is …?" require intentKind "page" and a non-empty top-level "cssSelector" identical to roadmapSteps[0].cssSelector for the immediate next click. Do not return an empty string for cssSelector when any matching control exists in the excerpt.'
+      ? '\n\nSELECTOR_CONTRACT: With the excerpt above, "How do I …?" and "Where is …?" require intentKind "page" and a non-empty top-level "cssSelector" identical to roadmapSteps[0].cssSelector for the immediate next click. Do not return an empty string for cssSelector when any matching control exists in the excerpt.\nREMINDER: Your entire reply must be ONE raw JSON object only (see system template). No markdown fences or conversational wrapper.'
       : '';
   const shot =
     typeof options.screenshotDataUrl === 'string' && /^data:image\/(png|jpeg);base64,/i.test(options.screenshotDataUrl)
@@ -290,42 +427,34 @@ async function fetchUniversalNeuralConsult(intent, pageUrl, bodyText, options = 
       reasoning: '',
       cssSelector: '',
       educationHighlightSelector: '',
-      roadmapSteps: [],
+      roadmapSteps: buildFallbackRoadmapSteps(safeIntent),
     };
   }
 
   const parsed = stripJsonFromAssistant(raw);
+  if (parsed == null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return buildFallbackUniversalResult(raw, usedModel, safeIntent);
+  }
+  if (parsed.intentKind !== 'general' && parsed.intentKind !== 'page') {
+    parsed.intentKind = pickBrainCssSelectorFromParsed(parsed) ? 'page' : 'general';
+  }
+
   const pickReasoning = (p) => String(p?.reasoning || p?.thought || '').trim();
   const pickSel = (p) => pickBrainCssSelectorFromParsed(p);
   const pickEdu = (p) => pickEducationHighlightSelectorFromParsed(p);
-  const pickRoadmap = (p) => normalizeRoadmapStepsFromParsed(p);
 
-  if (parsed && (parsed.intentKind === 'general' || parsed.intentKind === 'page')) {
-    const responseText = String(parsed.response || '').trim();
-    const link = pickActionLinkFromParsed(parsed);
-    const reasoning = pickReasoning(parsed);
-    const cssSelector = pickSel(parsed);
-    const educationHighlightSelector = pickEdu(parsed);
-    let roadmapSteps = pickRoadmap(parsed);
-    if (parsed.intentKind === 'general') {
-      return {
-        planText: responseText || raw.trim(),
-        ghostRail: [],
-        intentKind: 'general',
-        model: usedModel,
-        action_link: link,
-        action_url: link,
-        reasoning,
-        cssSelector,
-        educationHighlightSelector,
-        roadmapSteps,
-      };
-    }
-    const ghostRail = parseGhostRailFromStepText(responseText);
-    return finalizeUniversalPageResult({
+  const responseText = String(parsed.response || '').trim();
+  const link = pickActionLinkFromParsed(parsed);
+  const reasoning = pickReasoning(parsed);
+  const cssSelector = pickSel(parsed);
+  const educationHighlightSelector = pickEdu(parsed);
+  const roadmapSteps = ensureRoadmapStepsFromParsed(parsed, safeIntent);
+
+  if (parsed.intentKind === 'general') {
+    return {
       planText: responseText || raw.trim(),
-      ghostRail,
-      intentKind: 'page',
+      ghostRail: [],
+      intentKind: 'general',
       model: usedModel,
       action_link: link,
       action_url: link,
@@ -333,28 +462,33 @@ async function fetchUniversalNeuralConsult(intent, pageUrl, bodyText, options = 
       cssSelector,
       educationHighlightSelector,
       roadmapSteps,
-    });
+    };
   }
 
-  const ghostRail = parseGhostRailFromStepText(raw);
-  const link = pickActionLinkFromParsed(parsed) || '';
+  const ghostRail = parseGhostRailFromStepText(responseText || raw);
   return finalizeUniversalPageResult({
-    planText: raw,
+    planText: responseText || raw.trim(),
     ghostRail,
     intentKind: 'page',
     model: usedModel,
     action_link: link,
     action_url: link,
-    reasoning: pickReasoning(parsed),
-    cssSelector: pickSel(parsed),
-    educationHighlightSelector: pickEdu(parsed),
-    roadmapSteps: pickRoadmap(parsed),
+    reasoning,
+    cssSelector,
+    educationHighlightSelector,
+    roadmapSteps,
   });
 }
 
 /**
  * Ghost Rail — concise plan for workflow preflight (same socket, model fallback).
  */
+const PREFLIGHT_SYSTEM_PROMPT =
+  'You are the Glass AI Strategist for browser navigation preflight.\n' +
+  'Output PLAIN TEXT ONLY (this endpoint is not JSON). No markdown code fences. No preamble or closing pleasantries.\n' +
+  'Exactly 3 lines starting with "Step 1:", "Step 2:", "Step 3:". Each step: one line with a **Bold Heading** and short **Goal:** / **Action:** where useful.\n' +
+  'Each step line must contain real action words — never output "Step 1: 1" or placeholder numbers alone.';
+
 async function fetchPreFlightIntel(intent, pageUrl) {
   const apiKey = await getOpenRouterApiKey();
   if (!apiKey) {
@@ -366,15 +500,17 @@ async function fetchPreFlightIntel(intent, pageUrl) {
 
   const userPrompt =
     `User Intent: ${safeIntent} on ${safeUrl}. ` +
-    'You are the Glass AI Strategist: give a concise 3-step navigation plan with **Bold Headings** per step and **Goal:** / **Action:** lines where useful. ' +
-    'Format: Step 1: [Action], Step 2: [Action], etc.';
+    'Give the 3-step plan in the required Step 1/2/3 format only.';
 
   let raw;
   let usedModel = PRIMARY_MODEL;
   try {
     const out = await openRouterChatWithFallback(
       apiKey,
-      [{ role: 'user', content: userPrompt }],
+      [
+        { role: 'system', content: PREFLIGHT_SYSTEM_PROMPT },
+        { role: 'user', content: userPrompt },
+      ],
       0.3
     );
     raw = out.content;
@@ -412,8 +548,9 @@ async function fetchRecoverySelector(payload) {
   }
 
   const systemPrompt =
-    'You pick ONE CSS selector for the next user click toward their goal. ' +
-    'Reply with JSON only: {"cssSelector":"..."} or {"cssSelector":null}. ' +
+    'You pick ONE CSS selector for the next user click toward their goal.\n' +
+    'Reply with ONE raw JSON object only. First character {, last }. No markdown fences, no ``` blocks, no text before or after.\n' +
+    'Shape: {"cssSelector":"..."} or {"cssSelector":null}. ' +
     'Selector must be simple (prefer a[href*="..."], button, [aria-label*="..." ]). No commentary.';
 
   const userPrompt =
@@ -476,9 +613,10 @@ async function fetchContextualPivot(payload) {
     'Find the single best interactive element (button, link, or input) that moves the user toward their Goal.\n' +
     'If a cookie, privacy, or consent dialog blocks progress, prefer Accept / Agree / OK / Allow.\n' +
     fragBlock +
-    'Reply with ONLY valid JSON (no markdown): {"cssSelector":"..."} or {"cssSelector":null}.\n' +
-    'Optional: "roadmapPatches": [ {"stepIndex":0,"cssSelector":"..."} ] — use 0-based indices for other Golden Path steps whose selectors are clearly wrong on this page (max 4 patches).\n' +
-    'Selectors must be simple: a[href*="..."], button, [aria-label*="..."], [role="button"], input[type=search]. No commentary outside JSON.';
+    'OUTPUT: ONE JSON object ONLY. First character {, last }. No markdown, no ``` fences, no conversational wrapper.\n' +
+    'Shape: {"cssSelector":"..."} or {"cssSelector":null}.\n' +
+    'Optional: "roadmapPatches": [ {"stepIndex":0,"cssSelector":"..."} ] — 0-based indices for other Golden Path steps whose selectors are clearly wrong on this page (max 4 patches).\n' +
+    'Selectors must be simple: a[href*="..."], button, [aria-label*="..."], [role="button"], input[type=search]. No keys or text outside the JSON object.';
 
   const userPrompt =
     `Goal intent: ${goal_intent}\n` +
@@ -537,26 +675,36 @@ async function fetchLandingScan(intent, pageUrl, bodyText, rough404) {
   const siteHint = /^https?:\/\//i.test(pageUrl || '') ? onSiteButtonPriorityHint(pageUrl) : '';
 
   const systemPrompt =
-    'You are a Directive Sherpa — Glass Layer Waze, landing recalibration after navigation.\n' +
-    'IMMEDIATE_NEXT_STEP: For "How do I …?", "Where is …?", or any on-site navigation goal, you MUST output cssSelector for the immediate next click and duplicate it in roadmapSteps[0].cssSelector when step 1 is that click.\n' +
-    'NO_EMPTY_SELECTOR: You MUST find a physical CSS selector on this page for the user\'s current goal when the excerpt contains a matching control or nav label. ' +
-    'Roadmap-only answers without a highlightable selector when the target is visible in the excerpt are a failure. ' +
-    'For goals like "Patents", "Chat", "Trademarks", or "take me to X", prioritize the nav/menu/tab link in the excerpt and set cssSelector (and roadmapSteps[0].cssSelector) to that element.\n' +
-    'Always scan the excerpt for the Next Step control; put its selector in cssSelector. If read/learn, use educationHighlightSelector for the main text block when clear.\n' +
-    'planText must use **Bold Headings** and **Goal:** / **Action:** where helpful (up to 5 steps).\n' +
-    'Include "roadmapSteps": up to 5 of { "text", "cssSelector", "education" }; fill cssSelector whenever the excerpt supports it.\n' +
-    'Reply with ONLY valid JSON (no markdown fences), exact shape:\n' +
-    '{"planText":"string","intentKind":"page"|"general","action_link":null,"cssSelector":null,"educationHighlightSelector":null,"roadmapSteps":[],"reasoning":"..."}\n' +
-    '- reasoning: brief internal thought (1–4 sentences) for a developer log.\n' +
-    '- planText: On 404/wrong page, prioritize **Site search**, **Home**, **Main navigation** with selectors from the excerpt. Otherwise roadmap the next click with selectors.\n' +
-    '- cssSelector: ONE simple selector (nav a, a[href*="…"], [aria-label*="…"], button, input[type=search]). On 404, prefer site search. Null only if excerpt is empty or truly no match.\n' +
-    '- educationHighlightSelector: main article/paragraph for read-only steps when applicable; else null.\n' +
-    '- action_link: full https URL if they must open another page; else null.\n' +
-    '- intentKind: "page" whenever the user wants a place or action on this site and the excerpt supports it; "general" only for pure Q&A with no on-page target.';
+    'You are a Directive Sherpa — Glass Layer Waze, landing recalibration after navigation.\n\n' +
+    '=== OUTPUT CONTRACT ===\n' +
+    '- Respond with ONE JSON object ONLY. No prose, markdown, or ``` fences before/after. First character {, last }.\n' +
+    '- roadmapSteps[].stepText must be a real instruction (never a lone number like "1" or "2").\n\n' +
+    '=== JSON TEMPLATE ===\n' +
+    '{\n' +
+    '  "reasoning": "Brief internal note (1–4 sentences) for developer log.",\n' +
+    '  "intentKind": "page",\n' +
+    '  "planText": "**Bold Heading** per step with **Goal:** / **Action:** — same order and meaning as roadmapSteps.",\n' +
+    '  "action_link": null,\n' +
+    '  "cssSelector": "a[href*=\\"example\\"]",\n' +
+    '  "educationHighlightSelector": null,\n' +
+    '  "roadmapSteps": [\n' +
+    '    {\n' +
+    '      "stepText": "Click the main navigation link toward your goal",\n' +
+    '      "cssSelector": "a[href*=\\"path\\"]",\n' +
+    '      "action": "click",\n' +
+    '      "education": false\n' +
+    '    }\n' +
+    '  ]\n' +
+    '}\n\n' +
+    'RULES:\n' +
+    '- IMMEDIATE_NEXT_STEP: cssSelector for the next click; duplicate in roadmapSteps[0].cssSelector when step 1 is that click.\n' +
+    '- When excerpt shows a matching control, do not leave cssSelector null. On 404 signals, prefer site search / home / main nav with concrete selectors.\n' +
+    '- Up to 5 roadmapSteps; include cssSelector whenever the excerpt supports it. educationHighlightSelector for read/learn blocks when clear.\n' +
+    '- intentKind "general" only for pure Q&A with no on-page target.';
 
   const landingContract =
     safeBody.length > 0
-      ? '\nSELECTOR_CONTRACT: With the excerpt, procedural or "where" goals require a non-null cssSelector for the immediate next step; use the same selector in roadmapSteps[0] when that is step 1.'
+      ? '\nSELECTOR_CONTRACT: With the excerpt, procedural or "where" goals require a non-null cssSelector for the immediate next step; use the same selector in roadmapSteps[0] when that is step 1.\nREMINDER: Entire reply = one raw JSON object only (see template).'
       : '';
 
   const userPrompt =
@@ -591,18 +739,35 @@ async function fetchLandingScan(intent, pageUrl, bodyText, rough404) {
       action_url: '',
       model: FALLBACK_MODEL,
       reasoning: '',
-      roadmapSteps: [],
+      roadmapSteps: buildFallbackRoadmapSteps(safeIntent),
     };
   }
 
   const parsed = stripJsonFromAssistant(raw);
+  if (parsed == null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return {
+      planText:
+        String(raw || '').trim().slice(0, 600) ||
+        'The Brain could not finish this scan. Tap Solve to retry.',
+      ghostRail: [],
+      intentKind: 'general',
+      cssSelector: null,
+      educationHighlightSelector: null,
+      action_link: '',
+      action_url: '',
+      model: usedModel,
+      reasoning: 'Parse fallback: model returned non-JSON or invalid structure.',
+      roadmapSteps: buildFallbackRoadmapSteps(safeIntent),
+    };
+  }
+
   const planText = String(parsed?.planText || parsed?.response || raw || '').trim();
   const cssSel =
     typeof parsed?.cssSelector === 'string' ? parsed.cssSelector.trim() : null;
   const eduSel = pickEducationHighlightSelectorFromParsed(parsed) || null;
   const link = pickActionLinkFromParsed(parsed) || '';
   const intentKind = parsed?.intentKind === 'general' ? 'general' : 'page';
-  const roadmapSteps = normalizeRoadmapStepsFromParsed(parsed);
+  const roadmapSteps = ensureRoadmapStepsFromParsed(parsed, safeIntent);
 
   return finalizeLandingScanResult({
     planText: planText || raw.trim(),
