@@ -27,5 +27,6 @@ jobs:
       if: always()
       with:
         name: discovery-results
-        path: playwright-report/
+        # Changed this path to grab ALL test results, not just the success report
+        path: test-results/
         retention-days: 30
