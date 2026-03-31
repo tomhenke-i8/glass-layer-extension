@@ -1,4 +1,4 @@
-#name: Golden Path Verification
+name: Golden Path Verification
 on:
   push:
     branches: [ main, master ]
@@ -18,9 +18,9 @@ jobs:
     - name: Install Playwright Browsers
       run: bunx playwright install --with-deps chromium
 
-    - name: Run Targeted Discovery (GP-061 to 208)
-      # Force it to look ONLY at the stress-test file and ignore the sentinel folder
-      run: bunx playwright test e2e/golden-paths/stress-test.spec.ts --grep "GP-(06[1-9]|0[7-9][0-9]|1[0-9][0-9]|20[0-8])"
+    - name: Run Sentinel Diagnostic (GP-098)
+      # This points the robot directly at the Career Trap to test our new Super-Selector
+      run: bunx playwright test tests/sentinel/gp-098-portal-diagnostic.spec.ts
       continue-on-error: true
 
     - uses: actions/upload-artifact@v4
