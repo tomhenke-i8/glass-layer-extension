@@ -1,0 +1,17 @@
+{
+  "name": "glass-layer-extension",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "build:artifact": "vite build && node scripts/bundle.js",
+    "test:e2e": "playwright test",
+    "version:bump": "node scripts/bump-manifest-patch.js",
+    "watch:version": "node scripts/watch-bump-version.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2",
+    "adm-zip": "^0.5.16",
+    "vite": "^5.4.11",
+    "vite-plugin-static-copy": "^2.2.0"
+  }
+}

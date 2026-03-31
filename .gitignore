@@ -1,0 +1,8 @@
+node_modules/
+dist/
+artifacts/
+blob-report/
+playwright-report/
+test-results/
+playwright/.cache/
+report.json

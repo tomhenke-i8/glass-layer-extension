@@ -1,0 +1,58 @@
+# v3.1.6 — Sentinel: stress back-half only (GP-061–208 grep) + bunx.
+
+name: Verify Golden Paths
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+permissions:
+  contents: read
+  actions: write
+
+jobs:
+  verify-paths:
+    name: Deep-path discovery GP-061–208
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-${{ hashFiles('package-lock.json') }}
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Sentinel — GP-061 through GP-208 only
+        run: bunx playwright test e2e/golden-paths/stress-test.spec.ts --grep "GP-(06[1-9]|0[7-9][0-9]|1[0-9][0-9]|20[0-8])" --project=e2e-golden --trace on
+
+      - name: Upload verify-paths artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verify-paths-v316-deep-half
+          path: test-results
+          if-no-files-found: warn
+          retention-days: 7

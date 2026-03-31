@@ -1,0 +1,1746 @@
+/* ============================================================
+   GLASS LAYER — Shadow DOM Styles (Layer Piercer v3.1.2)
+   All styles live inside the Shadow Root; they cannot leak
+   out to the host page and the host page cannot override them.
+   Light-DOM #glass-layer-host z-index is forced in content.js (#glass-layer-host-stack).
+   ============================================================ */
+
+/* ── Reset for everything inside our shadow root ── */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+/* ============================================================
+   SPOTLIGHT OVERLAY
+   A full-screen transparent div that sits on top of the page.
+   pointer-events: none means all clicks pass through to the site.
+   ============================================================ */
+#gl-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483646;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* ── Surgical pulse ring — max z-index (V3.0.0 Sentinel Foundation) ── */
+#gl-spotlight {
+  position: fixed;
+  z-index: 4 !important;
+  pointer-events: none;
+  border: 3px solid #00b4d8;
+  border-radius: 8px;
+  box-shadow:
+    0 0 0 4px rgba(0, 180, 216, 0.35),
+    0 0 22px rgba(0, 180, 216, 0.55),
+    inset 0 0 18px rgba(0, 180, 216, 0.08);
+  transition: top 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              left 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              width 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              height 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+              opacity 0.25s ease,
+              transform 0.35s ease;
+  animation: gl-pulse-turquoise 1.35s ease-in-out infinite;
+  transform-origin: center center;
+}
+
+#gl-spotlight.gl-spotlight-bounce {
+  animation: gl-spot-bounce-ring 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1,
+    gl-pulse-turquoise 1.35s ease-in-out infinite 0.55s;
+}
+
+@keyframes gl-spot-bounce-ring {
+  0%   { transform: scale(0.9); }
+  65%  { transform: scale(1.045); }
+  100% { transform: scale(1); }
+}
+
+#gl-spotlight.gl-hidden {
+  opacity: 0;
+}
+
+@keyframes gl-pulse-turquoise {
+  0%, 100% {
+    border-color: #00b4d8;
+    box-shadow:
+      0 0 0 5px rgba(0, 180, 216, 0.28),
+      0 0 24px rgba(0, 180, 216, 0.5),
+      inset 0 0 16px rgba(0, 180, 216, 0.06);
+  }
+  50% {
+    border-color: #48cae4;
+    box-shadow:
+      0 0 0 12px rgba(0, 180, 216, 0.2),
+      0 0 48px rgba(0, 180, 216, 0.72),
+      inset 0 0 26px rgba(0, 180, 216, 0.12);
+  }
+}
+
+/* Education / Read steps — blue-violet aura (V2.5.1) */
+#gl-spotlight.gl-spotlight--education {
+  border-color: #8A2BE2;
+  border-width: 3px;
+  animation: gl-pulse-edu 2.4s ease-in-out infinite;
+  box-shadow:
+    0 0 0 5px rgba(138, 43, 226, 0.22),
+    0 0 28px rgba(138, 43, 226, 0.45),
+    inset 0 0 22px rgba(138, 43, 226, 0.08);
+}
+
+#gl-spotlight.gl-spotlight--education.gl-spotlight-bounce {
+  animation: gl-spot-bounce-ring 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 1,
+    gl-pulse-edu 2.4s ease-in-out infinite 0.55s;
+}
+
+@keyframes gl-pulse-edu {
+  0%, 100% {
+    box-shadow:
+      0 0 0 5px rgba(138, 43, 226, 0.2),
+      0 0 24px rgba(138, 43, 226, 0.38),
+      inset 0 0 18px rgba(138, 43, 226, 0.06);
+  }
+  50% {
+    box-shadow:
+      0 0 0 12px rgba(138, 43, 226, 0.12),
+      0 0 48px rgba(138, 43, 226, 0.55),
+      inset 0 0 28px rgba(138, 43, 226, 0.12);
+  }
+}
+
+/* ============================================================
+   VIEWPORT RIM — fixed frame (pinned to viewport via shadow host)
+   ============================================================ */
+#gl-viewport-rim {
+  display: block !important;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  box-sizing: border-box;
+  border: 2px solid rgba(0, 180, 216, 0.7) !important;
+  pointer-events: none;
+  z-index: 1 !important;
+  box-shadow:
+    0 0 12px rgba(0, 180, 216, 0.45),
+    0 0 28px rgba(0, 180, 216, 0.22);
+  animation: gl-viewport-rim-breathe 2.8s ease-in-out infinite;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+/* Gated Vision — rim visible only when page vision is active (or transient intent / solve pulse). */
+#gl-viewport-rim.gl-rim-active {
+  opacity: 1;
+}
+
+#gl-viewport-rim.gl-viewport-rim--intent {
+  opacity: 1;
+  animation: gl-viewport-rim-intent-pulse 0.85s ease-in-out infinite;
+}
+
+#gl-viewport-rim.gl-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#gl-viewport-rim.gl-viewport-rim--paused {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  border: none !important;
+  box-shadow: none !important;
+  animation: none !important;
+}
+
+@keyframes gl-viewport-rim-breathe {
+  0%, 100% {
+    border-color: rgba(0, 180, 216, 0.55);
+    box-shadow:
+      0 0 8px rgba(0, 180, 216, 0.32),
+      0 0 20px rgba(0, 180, 216, 0.14);
+  }
+  50% {
+    border-color: rgba(0, 180, 216, 0.88);
+    box-shadow:
+      0 0 16px rgba(0, 180, 216, 0.5),
+      0 0 32px rgba(0, 180, 216, 0.24);
+  }
+}
+
+@keyframes gl-viewport-rim-intent-pulse {
+  0%, 100% {
+    border-color: rgba(0, 180, 216, 0.85);
+    box-shadow:
+      0 0 14px rgba(0, 180, 216, 0.45),
+      inset 0 0 0 0 rgba(0, 180, 216, 0.2);
+  }
+  50% {
+    border-color: #00b4d8;
+    box-shadow:
+      0 0 22px rgba(0, 180, 216, 0.58),
+      inset 0 0 18px 2px rgba(0, 180, 216, 0.12);
+  }
+}
+
+/* Brighter premium aura only while Solve / brain consult is active (Gated Vision on). */
+#gl-viewport-rim.gl-rim-active:not(.gl-viewport-rim--paused):has(~ #gl-chat-island #gl-chatbox.gl-thinking) {
+  animation: gl-viewport-rim-solving-aura 1.55s ease-in-out infinite;
+}
+
+@keyframes gl-viewport-rim-solving-aura {
+  0%, 100% {
+    border-color: rgba(0, 180, 216, 0.75);
+    box-shadow:
+      0 0 18px rgba(0, 180, 216, 0.5),
+      0 0 30px rgba(0, 180, 216, 0.22),
+      inset 0 0 12px rgba(0, 180, 216, 0.08);
+  }
+  50% {
+    border-color: #00b4d8;
+    box-shadow:
+      0 0 28px rgba(0, 180, 216, 0.65),
+      0 0 48px rgba(0, 180, 216, 0.28),
+      inset 0 0 16px rgba(0, 180, 216, 0.12);
+  }
+}
+
+/* ============================================================
+   GHOST ANCHOR — draggable reopen control (chat closed)
+   ============================================================ */
+#gl-ghost-anchor {
+  position: fixed;
+  right: 28px;
+  bottom: 120px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 1px solid rgba(0, 180, 216, 0.55);
+  border-radius: 50%;
+  z-index: 2147483647 !important;
+  isolation: isolate;
+  opacity: 0.78;
+  background: rgba(0, 180, 216, 0.18) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(180%);
+  backdrop-filter: blur(10px) saturate(180%);
+  cursor: pointer;
+  pointer-events: auto !important;
+  font-size: 0;
+  line-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: transparent;
+  box-shadow:
+    0 0 0 2px rgba(0, 180, 216, 0.35),
+    0 8px 28px rgba(0, 180, 216, 0.45);
+  transition: opacity 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+#gl-ghost-anchor .gl-ghost-anchor-diamond {
+  font-size: 18px;
+  line-height: 1;
+  color: #48cae4;
+  filter: drop-shadow(0 0 10px rgba(0, 180, 216, 0.95));
+  animation: gl-neural-heart-glow 2s ease-in-out infinite;
+}
+
+#gl-ghost-anchor:hover {
+  opacity: 0.95;
+  box-shadow:
+    0 0 0 3px rgba(0, 180, 216, 0.5),
+    0 10px 36px rgba(0, 180, 216, 0.55);
+}
+
+#gl-ghost-anchor.gl-hidden {
+  display: none !important;
+}
+
+/* ============================================================
+   CONNECT GATE — full-viewport setup (no Neural Link)
+   ============================================================ */
+#gl-connect-gate-only {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+  pointer-events: auto;
+  background: rgba(15, 23, 42, 0.35);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.gl-connect-gate-card {
+  max-width: 400px;
+  width: 100%;
+}
+
+/* ============================================================
+   CHAT ISLAND — floating command center (resize here; rim stays fullscreen)
+   ============================================================ */
+#gl-chat-island {
+  position: fixed !important;
+  right: 28px;
+  bottom: 28px;
+  z-index: 2147483647 !important;
+  isolation: isolate;
+  width: 380px;
+  height: 500px;
+  min-width: 350px;
+  min-height: 450px;
+  max-width: min(100vw - 16px, 920px);
+  max-height: min(100vh - 16px, 900px);
+  resize: both !important;
+  overflow: auto !important;
+  box-sizing: border-box;
+  display: flex !important;
+  flex-direction: column !important;
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  user-select: none;
+  border-radius: 24px;
+  border: 1px solid rgba(255, 255, 255, 0.45) !important;
+  /* V3.0.0 Iridescent sea glass — teal frost + depth */
+  background: rgba(0, 148, 168, 0.42) !important;
+  background-image: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(0, 180, 216, 0.12) 42%,
+    rgba(0, 40, 60, 0.14) 100%
+  ) !important;
+  -webkit-backdrop-filter: blur(44px) saturate(260%) contrast(118%) !important;
+  backdrop-filter: blur(44px) saturate(260%) contrast(118%) !important;
+  box-shadow: 0 10px 40px 0 rgba(0, 180, 216, 0.42) !important;
+  transition: opacity 0.45s ease, box-shadow 0.25s ease, width 0.35s ease;
+}
+
+#gl-chat-island.gl-sidebar--active {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  visibility: visible !important;
+}
+
+#gl-chat-island.gl-sidebar--active.gl-chat-island--teleport-wait {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+#gl-chat-island.gl-chat-island--theater {
+  width: 850px !important;
+  max-width: min(100vw - 16px, 980px) !important;
+}
+
+/* Neural debugger — white eye on teal (top-right) */
+.gl-neural-debug-toggle {
+  position: absolute !important;
+  top: 10px !important;
+  right: 12px !important;
+  z-index: 80 !important;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  margin: 0;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 8px;
+  cursor: pointer;
+  line-height: 0;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: rgba(0, 48, 73, 0.35) !important;
+  color: #ffffff;
+  box-shadow: 0 2px 10px rgba(0, 119, 182, 0.35);
+  pointer-events: auto !important;
+}
+
+/* Simple eye — #ffffff strokes for contrast on sea glass */
+.gl-neural-debug-toggle .gl-neural-eye-mark {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24' fill='none'%3E%3Cpath stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' d='M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z'/%3E%3Ccircle cx='12' cy='12' r='3' stroke='%23ffffff' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: 16px 16px;
+}
+
+.gl-neural-debug-toggle:hover {
+  background: rgba(0, 48, 73, 0.55) !important;
+  border-color: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 4px 14px rgba(0, 119, 182, 0.45);
+}
+
+.gl-neural-debug-panel {
+  flex-shrink: 0;
+  max-height: min(200px, 32vh);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.gl-neural-debug-toolbar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 4px 12px;
+}
+
+.gl-copy-trace-btn {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 8px;
+  border: 1px solid rgba(0, 180, 216, 0.55);
+  background: rgba(255, 255, 255, 0.35);
+  color: #0c4a6e;
+  cursor: pointer;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace !important;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gl-copy-trace-btn:hover {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 10px rgba(0, 180, 216, 0.35);
+}
+
+.gl-neural-debug-panel.gl-hidden {
+  display: none !important;
+}
+
+.gl-neural-debug-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0f172a;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace !important;
+}
+
+.gl-reasoning-log {
+  flex: 1 1 auto;
+  min-height: 72px;
+  max-height: 160px;
+  margin: 0 8px 8px;
+  padding: 8px 10px;
+  overflow: auto;
+  font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace !important;
+  font-size: 11px !important;
+  line-height: 1.45;
+  color: #0c1222 !important;
+  -webkit-text-fill-color: #0c1222 !important;
+  background: rgba(255, 255, 255, 0.28) !important;
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  border-radius: 8px;
+  white-space: pre-wrap;
+  word-break: break-word;
+  outline: none;
+}
+
+.gl-reasoning-log:focus {
+  box-shadow: 0 0 0 2px rgba(0, 180, 216, 0.45);
+}
+
+#gl-chatbox {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  color: #111827;
+  pointer-events: auto;
+  user-select: none;
+  overflow: hidden;
+}
+
+#gl-chatbox.gl-neural-severed #gl-instruction {
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.45;
+}
+
+/* Luminous turquoise triangle — resize affordance (bottom-right corner) */
+.gl-resize-corner-hint {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  width: 0;
+  height: 0;
+  z-index: 75;
+  pointer-events: none;
+  border-style: solid;
+  border-width: 0;
+  border-left: 18px solid transparent;
+  border-top: 18px solid transparent;
+  border-bottom: 18px solid rgba(0, 180, 216, 0.92);
+  border-right: 18px solid rgba(0, 180, 216, 0.92);
+  filter: drop-shadow(0 0 8px rgba(0, 180, 216, 0.85));
+  opacity: 1;
+}
+
+/* ── Universal intent bar (Neural handshake — no workflow on page) ── */
+#gl-universal-bar {
+  flex-shrink: 0;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  pointer-events: auto;
+}
+
+#gl-universal-bar.gl-hidden {
+  display: none !important;
+}
+
+.gl-uni-label {
+  display: block;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #000000;
+  margin-bottom: 6px;
+}
+
+/* Instant Vault retrieval — shown after high-confidence atlas Solve */
+.gl-sentinel-match-badge {
+  display: block;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: rgba(37, 99, 235, 0.95);
+  margin: -2px 0 8px 0;
+}
+
+.gl-sentinel-match-badge.gl-hidden {
+  display: none !important;
+}
+
+#gl-chat-island input,
+#gl-chat-island textarea,
+#gl-chat-island select,
+#gl-chat-island .gl-uni-input {
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+#gl-chat-island input::placeholder,
+#gl-chat-island textarea::placeholder {
+  color: #64748b;
+  opacity: 1;
+  -webkit-text-fill-color: #64748b !important;
+}
+
+.gl-uni-input {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  font-size: 13px;
+  font-family: inherit;
+  margin-bottom: 10px;
+  color: #000000 !important;
+  background-color: #ffffff !important;
+  caret-color: #39ff14 !important;
+  -webkit-text-fill-color: #000000 !important;
+}
+
+.gl-uni-send {
+  width: 100%;
+  position: relative;
+  min-height: 44px;
+}
+
+.gl-solve-pill {
+  border-radius: 9999px !important;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  border: none;
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+}
+
+.gl-solve-pill:hover {
+  filter: brightness(1.06);
+}
+
+.gl-uni-send.gl-uni-send--loading {
+  color: transparent !important;
+  pointer-events: none;
+}
+
+.gl-uni-send.gl-uni-send--loading::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  margin: -10px 0 0 -10px;
+  border: 2px solid rgba(255, 255, 255, 0.25);
+  border-top-color: rgba(255, 255, 255, 0.95);
+  border-radius: 50%;
+  animation: gl-uni-spin 0.65s linear infinite;
+}
+
+@keyframes gl-uni-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Command center toolbar (drag handle — no header bar chrome) ── */
+.gl-cc-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  padding: 10px 78px 8px 14px;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+  border: none;
+  border-radius: 0;
+  position: relative;
+  z-index: 2;
+  isolation: isolate;
+}
+
+.gl-cc-toolbar:active {
+  cursor: grabbing;
+}
+
+.gl-cc-toolbar-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Waze / Dynamic Navigator — self-healing intelligence strip */
+.gl-waze-recalc-status {
+  display: block;
+  margin: 6px 0 10px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  color: rgba(240, 253, 255, 0.95);
+  background: linear-gradient(
+    135deg,
+    rgba(0, 180, 216, 0.28) 0%,
+    rgba(72, 202, 228, 0.18) 50%,
+    rgba(15, 23, 42, 0.35) 100%
+  );
+  border: 1px solid rgba(0, 180, 216, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+    0 4px 24px rgba(0, 180, 216, 0.25);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: gl-waze-recalc-pulse 1.6s ease-in-out infinite;
+}
+
+.gl-waze-recalc-status.gl-hidden {
+  display: none !important;
+}
+
+@keyframes gl-waze-recalc-pulse {
+  0%,
+  100% {
+    opacity: 0.82;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.08) inset,
+      0 4px 20px rgba(0, 180, 216, 0.2);
+  }
+  50% {
+    opacity: 1;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.12) inset,
+      0 6px 32px rgba(0, 180, 216, 0.45);
+  }
+}
+
+@keyframes gl-site-shift-pulse {
+  0%,
+  100% {
+    opacity: 0.78;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+      0 3px 18px rgba(16, 185, 129, 0.18);
+  }
+  50% {
+    opacity: 0.97;
+    box-shadow:
+      0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+      0 5px 28px rgba(52, 211, 153, 0.32);
+  }
+}
+
+/* Outcome analytics — Sea Glass celebration toast */
+.gl-miracle-toast {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 60;
+  padding: 14px 16px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: #f0fdfa;
+  background: linear-gradient(
+    145deg,
+    rgba(0, 148, 168, 0.55) 0%,
+    rgba(72, 202, 228, 0.35) 45%,
+    rgba(15, 23, 42, 0.65) 100%
+  );
+  border: 1px solid rgba(144, 224, 239, 0.55);
+  box-shadow:
+    0 8px 32px rgba(0, 180, 216, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset;
+  backdrop-filter: blur(16px) saturate(180%);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  pointer-events: none;
+}
+
+.gl-miracle-toast.gl-hidden {
+  display: none !important;
+}
+
+/* Groups the ↺ reset and ✕ close buttons together */
+#gl-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  position: relative;
+  z-index: 6;
+}
+
+.gl-font-scale-toggle {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 4px;
+}
+
+/* Theater mode — pop-out width [ ] */
+.gl-theater-btn {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
+  margin-right: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #0f172a;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gl-theater-btn:hover {
+  background: rgba(255, 255, 255, 0.4);
+  border-color: rgba(0, 180, 216, 0.55);
+  box-shadow: 0 0 10px rgba(0, 180, 216, 0.25);
+}
+
+.gl-theater-btn[aria-pressed='true'] {
+  background: rgba(0, 180, 216, 0.28);
+  border-color: rgba(0, 180, 216, 0.65);
+  box-shadow: 0 0 12px rgba(0, 180, 216, 0.35);
+}
+
+/* Neural Vision — screenshot sent with Solve (luminous turquoise when ON) */
+.gl-neural-vision-btn {
+  min-width: 30px;
+  height: 28px;
+  padding: 0 6px;
+  margin-right: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.2);
+  color: #0f172a;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  transition: background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.gl-neural-vision-btn:hover {
+  background: rgba(255, 255, 255, 0.4);
+  border-color: rgba(0, 180, 216, 0.55);
+  box-shadow: 0 0 10px rgba(0, 180, 216, 0.25);
+}
+
+.gl-neural-vision-btn[aria-pressed='true'],
+.gl-neural-vision-btn.gl-neural-vision-btn--on {
+  background: rgba(0, 180, 216, 0.28);
+  border-color: rgba(0, 180, 216, 0.65);
+  box-shadow: 0 0 12px rgba(0, 180, 216, 0.35);
+}
+
+.gl-theater-icon {
+  font-family: ui-monospace, monospace;
+  transform: translateY(-0.5px);
+}
+
+.gl-font-scale-btn {
+  min-width: 28px;
+  height: 24px;
+  padding: 0 6px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #1e293b;
+  background: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  pointer-events: auto;
+  font-family: inherit;
+}
+
+.gl-font-scale-btn:hover {
+  background: rgba(255, 255, 255, 0.85);
+  border-color: rgba(15, 23, 42, 0.18);
+}
+
+.gl-font-scale-btn--active {
+  background: rgba(37, 99, 235, 0.15);
+  border-color: rgba(37, 99, 235, 0.35);
+  color: #1d4ed8;
+}
+
+/* Luminous Heart — neural center: frosted disc + turquoise ◈ */
+#gl-logo-dot.gl-neural-center-badge {
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  min-height: 28px;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.15) !important;
+  -webkit-backdrop-filter: blur(5px);
+  backdrop-filter: blur(5px);
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 2px 12px rgba(0, 180, 216, 0.2);
+}
+
+#gl-logo-dot .gl-neural-center-diamond {
+  font-size: 15px;
+  line-height: 1;
+  color: #00b4d8;
+  filter: drop-shadow(0 0 8px rgba(0, 180, 216, 0.8));
+  animation: gl-neural-heart-glow 2s ease-in-out infinite;
+}
+
+@keyframes gl-neural-heart-glow {
+  0%,
+  100% {
+    filter: drop-shadow(0 0 8px rgba(0, 180, 216, 0.8));
+  }
+  50% {
+    filter:
+      drop-shadow(0 0 12px rgba(0, 180, 216, 1))
+      drop-shadow(0 0 22px rgba(0, 180, 216, 0.48));
+  }
+}
+
+#gl-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 0.02em;
+}
+
+/* Shared style for both icon buttons (reset + close) */
+#gl-reset-btn,
+#gl-close-btn {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 8px;
+  color: #334155;
+  cursor: pointer;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  line-height: 1;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  pointer-events: auto;
+}
+
+#gl-reset-btn:hover {
+  background: rgba(251, 191, 36, 0.2);
+  border-color: rgba(251, 191, 36, 0.45);
+  color: #b45309;
+}
+
+#gl-close-btn {
+  position: relative !important;
+  z-index: 2147483000 !important;
+  pointer-events: auto !important;
+}
+
+#gl-close-btn:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.25);
+  color: #b91c1c;
+}
+
+/* ── Body ── */
+#gl-body {
+  position: relative;
+  padding: 18px 16px 26px;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  pointer-events: auto;
+}
+
+/* Build label — v3.1.2 Layer Piercer verification */
+.gl-version-pill {
+  position: absolute;
+  right: 10px;
+  bottom: 6px;
+  z-index: 3;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  color: rgba(15, 23, 42, 0.42);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+}
+
+#gl-main-ui {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  max-height: 0;
+  visibility: hidden;
+  transition: max-height 0.3s ease-out, visibility 0.2s ease;
+}
+
+#gl-main-ui.gl-main-ui--panel-expanded,
+#gl-main-ui.gl-main-ui--roadmap-expanded,
+#gl-main-ui.gl-main-ui--void {
+  visibility: visible;
+}
+
+#gl-main-ui.gl-main-ui--panel-expanded,
+#gl-main-ui.gl-main-ui--roadmap-expanded {
+  max-height: 80vh !important;
+}
+
+/* Obsidian / Industrial — void until intent / roadmap: only universal bar visible (Diamond humble open). */
+#gl-main-ui.gl-main-ui--void {
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+#gl-main-ui.gl-main-ui--void:not(.gl-main-ui--roadmap-expanded) {
+  max-height: min(240px, 40vh) !important;
+}
+
+#gl-main-ui.gl-main-ui--void > *:not(#gl-universal-bar) {
+  display: none !important;
+}
+
+#gl-main-ui.gl-main-ui--void #gl-universal-bar {
+  margin-top: 0;
+  padding-top: 0;
+  border-top: none;
+}
+
+/* Gated Vision — first-run onboarding */
+.gl-gated-vision-onboarding {
+  flex-shrink: 0;
+  margin: 0 0 12px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(0, 180, 216, 0.45);
+  box-shadow: 0 0 16px rgba(0, 180, 216, 0.12);
+}
+
+.gl-gated-vision-onboarding.gl-hidden {
+  display: none !important;
+}
+
+.gl-gvo-lead {
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  line-height: 1.45;
+  margin: 0 0 10px;
+}
+
+.gl-gvo-reveal {
+  width: 100%;
+  margin-bottom: 10px;
+}
+
+.gl-gvo-tos-wrap {
+  margin: 0;
+  font-size: 12px;
+  text-align: center;
+}
+
+.gl-gvo-tos {
+  color: #0369a1;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.gl-gvo-tos:hover {
+  color: #0c4a6e;
+}
+
+/* ── Step counter ── */
+#gl-step-counter {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.gl-step-pip {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #E5E7EB;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.gl-step-pip.active {
+  background: #3B82F6;
+  transform: scale(1.25);
+}
+
+.gl-step-pip.done {
+  background: #10B981;
+}
+
+/* ── Strategic roadmap checklist (universal Solve / Waze) ── */
+.gl-roadmap-panel {
+  flex-shrink: 0;
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(0, 180, 216, 0.35);
+  box-shadow: 0 0 14px rgba(0, 180, 216, 0.12);
+}
+
+.gl-roadmap-panel.gl-hidden {
+  display: none !important;
+}
+
+.gl-roadmap-checklist {
+  margin: 0;
+  padding-left: 1.5em;
+  list-style-type: decimal;
+  list-style-position: outside;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.gl-roadmap-item {
+  display: list-item;
+  margin: 0.35em 0;
+  padding-left: 0.15em;
+  transition: color 0.2s ease, opacity 0.2s ease;
+}
+
+.gl-roadmap-item--done {
+  text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+  text-decoration-color: rgba(15, 23, 42, 0.45);
+  color: #64748b;
+  font-weight: 500;
+}
+
+.gl-roadmap-item--active {
+  color: #0c4a6e;
+  text-shadow: 0 0 12px rgba(0, 180, 216, 0.35);
+}
+
+/* ── Chat history (Neural replies — scroll from top, no jump to bottom) ── */
+.gl-chat-history {
+  flex: 1 1 auto;
+  min-height: 72px;
+  max-height: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  align-items: stretch;
+  margin-bottom: 10px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.1) !important;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.gl-chat-messages {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  padding: 4px 0;
+}
+
+#gl-chatbox .gl-chat-history,
+#gl-chatbox .gl-chat-msg {
+  user-select: text;
+}
+
+.gl-chat-msg {
+  flex-shrink: 0;
+  white-space: normal;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  padding: 12px;
+  margin: 0 8px 8px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1) !important;
+  border: 1px solid rgba(255, 255, 255, 0.32);
+  box-shadow: 0 2px 10px rgba(0, 48, 73, 0.08);
+  color: #1f2937;
+}
+
+.gl-chat-msg:last-child {
+  margin-bottom: 8px;
+}
+
+.gl-chat-msg-body {
+  white-space: normal;
+  font-family: inherit;
+  line-height: 1.55;
+  font-size: 14px;
+}
+
+.gl-chat-msg-body .gl-chat-msg-line,
+.gl-chat-msg-body .gl-chat-msg-step {
+  margin: 0 0 0.45em 0;
+}
+
+.gl-chat-msg-body .gl-chat-msg-step {
+  margin-top: 0.55em;
+  margin-bottom: 0.35em;
+}
+
+.gl-chat-msg-body .gl-chat-msg-step:first-child {
+  margin-top: 0;
+}
+
+.gl-chat-msg-body .gl-chat-msg-gap {
+  height: 0.4em;
+  margin: 0;
+  padding: 0;
+}
+
+#gl-chatbox.gl-fontscale--large .gl-chat-msg,
+#gl-chatbox.gl-fontscale--large .gl-chat-msg-body,
+#gl-chatbox.gl-fontscale--large .gl-chat-msg-body .gl-chat-msg-line,
+#gl-chatbox.gl-fontscale--large .gl-chat-msg-body .gl-chat-msg-step,
+#gl-chatbox.gl-fontscale--large #gl-instruction,
+#gl-chatbox.gl-fontscale--large #gl-hint {
+  font-size: 18px !important;
+}
+
+.gl-chat-action-go {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+  padding: 16px 18px;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  border-radius: 14px;
+  border: 2px solid #003049;
+  background: #003049 !important;
+  color: #ffffff !important;
+  cursor: pointer;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  box-shadow: 0 6px 20px rgba(0, 48, 73, 0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  pointer-events: auto;
+}
+
+.gl-chat-action-go:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 8px 26px rgba(0, 48, 73, 0.5);
+}
+
+.gl-chat-action-go:active {
+  transform: translateY(0);
+}
+
+/* ── Instruction text (workflow / live step copy) ── */
+#gl-instruction {
+  font-size: 14px;
+  line-height: 1.5;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  min-height: 44px;
+  white-space: pre-wrap;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ── Start / action buttons ── */
+#gl-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#gl-take-me-there-btn.gl-take-me-there,
+.gl-btn-primary.gl-take-me-there {
+  background: linear-gradient(135deg, rgba(0, 180, 216, 0.98), rgba(0, 119, 182, 0.9)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  color: #ffffff !important;
+  font-weight: 700;
+  box-shadow: 0 4px 18px rgba(0, 180, 216, 0.42);
+}
+
+.gl-btn-primary {
+  width: 100%;
+  padding: 10px 16px;
+  background: #003049 !important;
+  border: none;
+  border-radius: 10px;
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.02em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+  pointer-events: auto;
+}
+
+.gl-btn-primary.gl-solve-pill {
+  border-radius: 9999px !important;
+  padding: 12px 18px;
+}
+
+.gl-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 6px 18px rgba(0, 48, 73, 0.45);
+}
+
+.gl-btn-primary:active {
+  transform: translateY(0);
+}
+
+.gl-btn-secondary {
+  width: 100%;
+  padding: 9px 16px;
+  background: transparent;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 10px;
+  color: #6B7280;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+  pointer-events: auto;
+}
+
+.gl-btn-secondary:hover {
+  border-color: #D1D5DB;
+  color: #374151;
+}
+
+/* ── Explorer Mode — searching yellow pulse during semantic / humble recovery ──
+   Distinct from the blue gl-thinking pulse so the user can see visually that
+   the guide is in "Best Guess" mode rather than its normal confident state. ── */
+#gl-chatbox.gl-searching {
+  animation: gl-searching-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes gl-searching-pulse {
+  0%, 100% {
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.07),
+      0 10px 40px -4px rgba(0, 0, 0, 0.14),
+      0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  50% {
+    box-shadow:
+      0 4px 6px -1px rgba(245, 158, 11, 0.15),
+      0 10px 40px -4px rgba(245, 158, 11, 0.28),
+      0 0 0 2px rgba(245, 158, 11, 0.45),
+      0 0 28px rgba(245, 158, 11, 0.2);
+  }
+}
+
+/* ── Thinking / Simulated Reasoning state ──
+   Applied to #gl-chatbox while the scout is actively cycling messages.
+   A slow blue-glow pulse signals "working" without looking like an error. ── */
+#gl-chatbox.gl-thinking {
+  animation: gl-thinking-pulse 1.8s ease-in-out infinite;
+}
+
+@keyframes gl-thinking-pulse {
+  0%, 100% {
+    box-shadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.07),
+      0 10px 40px -4px rgba(0, 0, 0, 0.14),
+      0 0 0 1px rgba(0, 0, 0, 0.06);
+  }
+  50% {
+    box-shadow:
+      0 4px 6px -1px rgba(59, 130, 246, 0.12),
+      0 10px 40px -4px rgba(59, 130, 246, 0.22),
+      0 0 0 2px rgba(59, 130, 246, 0.35),
+      0 0 24px rgba(59, 130, 246, 0.18);
+  }
+}
+
+/* ── Suggested Path button — amber, distinct from primary blue ── */
+.gl-btn-suggested {
+  width: 100%;
+  padding: 10px 14px;
+  background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+  border: none;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  pointer-events: auto;
+}
+
+.gl-btn-suggested:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(245, 158, 11, 0.45);
+}
+
+.gl-btn-suggested:active {
+  transform: translateY(0);
+}
+
+/* ── Re-Navigation Watchdog Banner ── */
+#gl-rerouting {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0 4px;
+  text-align: center;
+}
+
+#gl-rerouting-icon {
+  font-size: 26px;
+  line-height: 1;
+  animation: gl-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+#gl-rerouting-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #D97706;
+}
+
+#gl-rerouting-msg {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #374151;
+}
+
+#gl-rerouting-link {
+  display: inline-block;
+  padding: 9px 16px;
+  background: linear-gradient(135deg, #D97706 0%, #F59E0B 100%);
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+  pointer-events: auto;
+}
+
+#gl-rerouting-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgba(217, 119, 6, 0.4);
+}
+
+#gl-rerouting-fallback {
+  margin-top: 4px;
+  border-top: 1px solid #F3F4F6;
+  padding-top: 10px;
+  width: 100%;
+}
+
+#gl-rerouting-fallback-text {
+  font-size: 12px;
+  color: #9CA3AF;
+  margin-bottom: 4px;
+}
+
+#gl-help-link {
+  font-size: 12px;
+  color: #6B7280;
+  text-decoration: underline;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#gl-help-link:hover {
+  color: #374151;
+}
+
+/* ── "Done" state ── */
+#gl-done-check {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0 4px;
+  text-align: center;
+}
+
+#gl-done-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #10B981, #34D399);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  animation: gl-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes gl-pop {
+  0%   { transform: scale(0); opacity: 0; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+#gl-done-text {
+  font-size: 13px;
+  color: #374151;
+  line-height: 1.5;
+}
+
+.gl-done-ticker {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: rgba(15, 118, 110, 0.92);
+  max-width: 100%;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: linear-gradient(
+    135deg,
+    rgba(167, 243, 208, 0.35) 0%,
+    rgba(204, 251, 241, 0.28) 50%,
+    rgba(236, 253, 245, 0.2) 100%
+  );
+  border: 1px solid rgba(45, 212, 191, 0.35);
+  box-shadow: 0 2px 12px rgba(16, 185, 129, 0.12);
+}
+
+/* ── Hint below the instruction (pure black default; green when active) ── */
+#gl-hint {
+  font-size: 12px;
+  color: #000000 !important;
+  -webkit-text-fill-color: #000000 !important;
+  line-height: 1.5;
+  min-height: 18px;
+  transition: color 0.3s ease;
+}
+
+#gl-hint.gl-hint--active {
+  color: #10B981 !important;
+  -webkit-text-fill-color: #10B981 !important;
+  font-weight: 500;
+}
+
+/* ── "Element not found" warning ── */
+#gl-warning {
+  margin-top: 10px;
+  padding: 8px 10px;
+  background: #FFFBEB;
+  border: 1px solid #FDE68A;
+  border-radius: 8px;
+  font-size: 12px;
+  color: #92400E;
+  display: none;
+}
+
+#gl-warning.visible {
+  display: block;
+}
+
+/* ── Pause Glass dropdown (header) ── */
+#gl-pause-wrap {
+  position: relative;
+  pointer-events: auto;
+}
+
+#gl-pause-btn {
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 8px;
+  color: #334155;
+  cursor: pointer;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.2;
+  max-width: 118px;
+  text-align: left;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+#gl-pause-btn:hover {
+  background: rgba(255, 255, 255, 0.88);
+  border-color: rgba(15, 23, 42, 0.16);
+}
+
+#gl-pause-btn.active {
+  background: rgba(100, 116, 139, 0.2);
+  border-color: rgba(100, 116, 139, 0.35);
+  color: #1e293b;
+}
+
+#gl-pause-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  min-width: 148px;
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  z-index: 10;
+  padding: 4px;
+}
+
+#gl-pause-menu.gl-hidden {
+  display: none !important;
+}
+
+.gl-pause-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 8px 12px;
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  color: #111827;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.gl-pause-option:hover {
+  background: #F3F4F6;
+}
+
+/* ── Paused state (Ghost Mode) — island dims, no header bar ── */
+#gl-chat-island:has(#gl-chatbox.gl-chatbox--paused) {
+  background: rgba(245, 245, 246, 0.58);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border-color: rgba(180, 180, 188, 0.55);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.08);
+}
+
+/* ── Main UI vs Connect Brain swap ── */
+#gl-main-ui.gl-hidden {
+  display: none !important;
+}
+
+/* ── Connect Your Brain (Neural Link) ── */
+#gl-connect-brain {
+  padding: 20px 18px 22px;
+  text-align: center;
+}
+
+#gl-connect-brain.gl-hidden {
+  display: none !important;
+}
+
+.gl-connect-card {
+  position: relative;
+  padding: 22px 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.95) 0%, rgba(241, 245, 255, 0.9) 100%);
+  border: 1px solid rgba(99, 102, 241, 0.2);
+  box-shadow: 0 8px 32px rgba(79, 70, 229, 0.12);
+  overflow: hidden;
+}
+
+.gl-connect-glow {
+  position: absolute;
+  top: -40%;
+  left: 50%;
+  width: 120%;
+  height: 80%;
+  transform: translateX(-50%);
+  background: radial-gradient(ellipse, rgba(99, 102, 241, 0.25) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+.gl-connect-icon {
+  font-size: 36px;
+  line-height: 1;
+  margin-bottom: 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.gl-connect-title {
+  font-size: 18px;
+  font-weight: 800;
+  color: #1e1b4b;
+  margin-bottom: 10px;
+  letter-spacing: -0.02em;
+  position: relative;
+  z-index: 1;
+}
+
+.gl-connect-lead {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4338ca;
+  margin-bottom: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.gl-connect-steps {
+  font-size: 12px;
+  color: #64748b;
+  line-height: 1.45;
+  margin-bottom: 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.gl-connect-cta {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 10px 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #4f46e5, #6366f1);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 4px 14px rgba(79, 70, 229, 0.35);
+}
+
+.gl-connect-cta:hover {
+  filter: brightness(1.06);
+}
+
+.gl-resume-btn {
+  font-weight: 700 !important;
+  font-size: 14px !important;
+  padding: 10px 16px !important;
+}
+
+/* ── Back button: compact, left-aligned, secondary feel ── */
+.gl-btn-back {
+  width: auto;
+  padding: 7px 14px;
+  background: transparent;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 10px;
+  color: #6B7280;
+  font-size: 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease;
+  pointer-events: auto;
+}
+
+.gl-btn-back:hover {
+  border-color: #D1D5DB;
+  color: #374151;
+}
+
