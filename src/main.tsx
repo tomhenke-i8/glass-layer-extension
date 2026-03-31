@@ -1,18 +1,19 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
+import { safeLocalStorageGet } from "./lib/browser-storage";
 import { installErrorTelemetry } from "./lib/error-telemetry";
 
 // Install global error telemetry (catches unhandled errors + promise rejections)
 installErrorTelemetry();
 
 // Apply saved font preferences on load
-const savedFontSize = localStorage.getItem("glass-font-size");
+const savedFontSize = safeLocalStorageGet("glass-font-size");
 if (savedFontSize === "small") document.documentElement.classList.add("font-small");
 if (savedFontSize === "large") document.documentElement.classList.add("font-large");
 if (savedFontSize === "xl") document.documentElement.classList.add("font-xl");
 
-const savedFontFamily = localStorage.getItem("glass-font-family");
+const savedFontFamily = safeLocalStorageGet("glass-font-family");
 if (savedFontFamily && savedFontFamily !== "default") {
   document.documentElement.classList.add(`font-${savedFontFamily}`);
 }

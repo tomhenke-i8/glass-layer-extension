@@ -1,5 +1,6 @@
 import { Navigate } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
+import { safeSessionStorageGet } from "@/lib/browser-storage";
 
 export default function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -15,7 +16,7 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
   if (!user) return <Navigate to="/auth" replace />;
 
   // Public view mode — logged in but previewing as visitor
-  if (sessionStorage.getItem("glass_public_view") === "1") {
+  if (safeSessionStorageGet("glass_public_view") === "1") {
     return <Navigate to="/" replace />;
   }
 

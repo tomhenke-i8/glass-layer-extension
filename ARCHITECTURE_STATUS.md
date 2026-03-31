@@ -1,6 +1,6 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
-<!-- Last updated: 2026-03-25 -->
+<!-- Last updated: 2026-03-31 -->
 
 ## Project Identity
 - **Domain**: glassai.dev
@@ -17,6 +17,7 @@
 - ✅ Email/password auth (Supabase Auth)
 - ✅ Google OAuth (extension flow with `extension_login=true` guard)
 - ✅ Auth recovery hardening — stale/expired local sessions now auto-clear before new OAuth attempts
+- ✅ Startup storage hardening — safe local/session storage access prevents blank-screen crashes when browser storage is unavailable
 - ✅ Password reset flow (`/reset-password`)
 - ✅ Profiles table (public.profiles)
 - ✅ User preferences table (public.user_preferences)

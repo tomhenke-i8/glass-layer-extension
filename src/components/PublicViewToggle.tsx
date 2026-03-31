@@ -1,7 +1,12 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import {
+  safeSessionStorageGet,
+  safeSessionStorageRemove,
+  safeSessionStorageSet,
+} from "@/lib/browser-storage";
 
 /**
  * Floating toggle (only visible to logged-in users) that lets you
@@ -11,9 +16,8 @@ import { useNavigate, useLocation } from "react-router-dom";
 export default function PublicViewToggle() {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
   const [publicMode, setPublicMode] = useState(
-    () => sessionStorage.getItem("glass_public_view") === "1"
+    () => safeSessionStorageGet("glass_public_view") === "1"
   );
 
   // Don't render for unauthenticated users
@@ -23,11 +27,11 @@ export default function PublicViewToggle() {
     const next = !publicMode;
     setPublicMode(next);
     if (next) {
-      sessionStorage.setItem("glass_public_view", "1");
+      safeSessionStorageSet("glass_public_view", "1");
       // Send them to root so they see the public landing
       navigate("/");
     } else {
-      sessionStorage.removeItem("glass_public_view");
+      safeSessionStorageRemove("glass_public_view");
       navigate("/dashboard");
     }
   };
