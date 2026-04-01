@@ -462,8 +462,16 @@ export default function DeckPage() {
             </span>
           </div>
 
-          {/* Grid + Fullscreen */}
+          {/* Grid + Fullscreen + Download */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={(e) => { e.stopPropagation(); handleDownloadPDF(); }}
+              className="p-2 rounded-lg bg-card/60 backdrop-blur border border-border/40 text-muted-foreground hover:text-foreground transition-all"
+              aria-label="Download PDF"
+              title="Download PDF"
+            >
+              <Download className="w-4 h-4" />
+            </button>
             <button
               onClick={(e) => { e.stopPropagation(); setShowGrid((p) => !p); }}
               className="p-2 rounded-lg bg-card/60 backdrop-blur border border-border/40 text-muted-foreground hover:text-foreground transition-all"
