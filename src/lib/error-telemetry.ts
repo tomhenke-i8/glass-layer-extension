@@ -1,5 +1,10 @@
-import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+
+/** Lazy-load the Supabase client to avoid crashing when env vars are missing at import time */
+async function getSupabase() {
+  const { supabase } = await import("@/integrations/supabase/client");
+  return supabase;
+}
 
 /** Known error patterns with coaching suggestions */
 const COACHING_MAP: Record<string, { message: string; suggestion?: string }> = {
@@ -71,8 +76,9 @@ export async function reportError(report: ErrorReport, options?: { silent?: bool
 
   // Always log to backend
   try {
-    const { data: { user } } = await supabase.auth.getUser();
-    await (supabase as any).from("error_reports").insert({
+    const sb = await getSupabase();
+    const { data: { user } } = await sb.auth.getUser();
+    await (sb as any).from("error_reports").insert({
       user_id: user?.id || null,
       error_type: report.error_type,
       error_message: report.error_message?.slice(0, 2000),
@@ -120,7 +126,8 @@ export async function invokeWithTelemetry(
   fnName: string,
   options: { body: Record<string, unknown> },
 ) {
-  const { data, error } = await supabase.functions.invoke(fnName, options);
+  const sb = await getSupabase();
+  const { data, error } = await sb.functions.invoke(fnName, options);
 
   if (error) {
     const status = (error as any)?.status || 500;
