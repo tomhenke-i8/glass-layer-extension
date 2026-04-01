@@ -2,6 +2,17 @@ import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { ChevronLeft, ChevronRight, Maximize, Minimize, Grid3x3, Download } from "lucide-react";
 
+import slideProblem from "@/assets/deck-v2/slide-problem.jpg";
+import slideAiFails from "@/assets/deck-v2/slide-ai-fails.jpg";
+import slideProduct from "@/assets/deck-v2/slide-product.jpg";
+import slideSpeed from "@/assets/deck-v2/slide-speed.jpg";
+import slideHitl from "@/assets/deck-v2/slide-hitl.jpg";
+import slideDistribution from "@/assets/deck-v2/slide-distribution.jpg";
+import slideEvidence from "@/assets/deck-v2/slide-evidence.jpg";
+import slideMoat from "@/assets/deck-v2/slide-moat.jpg";
+import slideModel from "@/assets/deck-v2/slide-model.jpg";
+import slideRisks from "@/assets/deck-v2/slide-risks.jpg";
+
 const CONTACT_EMAIL = "tom@glassai.dev";
 
 interface SlideData {
@@ -12,6 +23,7 @@ interface SlideData {
   body?: string;
   cta?: { label: string; href: string };
   isHero?: boolean;
+  image?: string;
 }
 
 const SLIDES: SlideData[] = [
@@ -29,6 +41,7 @@ const SLIDES: SlideData[] = [
       "High-stakes work still happens in the browser: benefits, carriers, portals, internal tools.",
       "Users search, tab-hop, and quit; staff burn time on 'where do I click?' across different sites and rule sets.",
     ],
+    image: slideProblem,
   },
   {
     label: "Why AI Fails",
@@ -38,6 +51,7 @@ const SLIDES: SlideData[] = [
       "Answers can be wrong or outdated for live UIs.",
       "Screenshot agents optimize for autonomy, not shared accountability.",
     ],
+    image: slideAiFails,
   },
   {
     label: "Product",
@@ -46,6 +60,7 @@ const SLIDES: SlideData[] = [
       "Reads live DOM and guides — spotlight, steps, memory — on whatever site.",
       "No new tab, no separate tool. Guidance appears where the work happens.",
     ],
+    image: slideProduct,
   },
   {
     label: "Speed",
@@ -54,6 +69,7 @@ const SLIDES: SlideData[] = [
       "No 15–30s LLM loop to reinvent known paths.",
       "Mapped = sub-second. Unmapped = deeper reasoning, same grounding.",
     ],
+    image: slideSpeed,
   },
   {
     label: "HITL",
@@ -62,6 +78,7 @@ const SLIDES: SlideData[] = [
       "Accountability stays visible: user acts, system guides.",
       "No black-box execution. Every action is human-confirmed.",
     ],
+    image: slideHitl,
   },
   {
     label: "Distribution",
@@ -70,6 +87,7 @@ const SLIDES: SlideData[] = [
       "Primary — issued links (broker / agent / CS): B2B2C self-help on the member's carrier and situation.",
       "No app install required for end users.",
     ],
+    image: slideDistribution,
   },
   {
     label: "Evidence",
@@ -78,6 +96,7 @@ const SLIDES: SlideData[] = [
       "Directional reduction in common help-ticket patterns under guided models.",
       "Hypothesis: largest handle-time / deflection lift on complex multi-step journeys.",
     ],
+    image: slideEvidence,
   },
   {
     label: "Founder",
@@ -94,6 +113,7 @@ const SLIDES: SlideData[] = [
       "Compounding playbook library + reliability telemetry.",
       "Patents as strategic friction — 230+ claims across three provisionals.",
     ],
+    image: slideMoat,
   },
   {
     label: "Model",
@@ -102,6 +122,7 @@ const SLIDES: SlideData[] = [
       "B2B2C / org licenses: links, seats, campaigns.",
       "Enterprise: admin, audit, SSO.",
     ],
+    image: slideModel,
   },
   {
     label: "Risks",
@@ -110,6 +131,7 @@ const SLIDES: SlideData[] = [
       "DOM drift — mitigate with self-healing selectors + versioned packs.",
       "Extension policy — multi-channel (issued link + embed).",
     ],
+    image: slideRisks,
   },
   {
     label: "Ask",
@@ -156,41 +178,63 @@ function SlideContent({ slide, index }: { slide: SlideData; index: number }) {
   }
 
   return (
-    <div className="flex flex-col justify-center h-full px-8 md:px-20 lg:px-28 max-w-5xl mx-auto">
-      <div className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-primary/60">
-        {String(index + 1).padStart(2, "0")} — {slide.label}
-      </div>
-      <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-8 leading-[1.15] font-display">
-        {slide.headline}
-      </h2>
-      {slide.bullets && (
-        <ul className="space-y-4 mb-6">
-          {slide.bullets.map((t, i) => (
-            <motion.li
-              key={i}
-              initial={{ opacity: 0, x: -16 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.4, delay: 0.15 + i * 0.1 }}
-              className="flex gap-4 items-start text-base md:text-lg text-muted-foreground leading-relaxed"
-            >
-              <span className="mt-2.5 w-2 h-2 rounded-full bg-primary shrink-0" />
-              <span>{t}</span>
-            </motion.li>
-          ))}
-        </ul>
-      )}
-      {slide.body && (
-        <p className="text-lg md:text-xl text-muted-foreground leading-relaxed mb-6">{slide.body}</p>
-      )}
-      {slide.sub && (
-        <p className="text-sm text-muted-foreground/60 italic">{slide.sub}</p>
-      )}
-      {slide.cta && (
-        <div className="mt-8">
-          <a href={slide.cta.href} className="inline-block px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity">
-            {slide.cta.label}
-          </a>
+    <div className="flex items-center h-full px-8 md:px-12 lg:px-20 gap-8 lg:gap-12 max-w-7xl mx-auto w-full">
+      {/* Text column */}
+      <div className={`flex flex-col justify-center ${slide.image ? "flex-1 min-w-0" : "flex-1 max-w-5xl mx-auto"}`}>
+        <div className="mb-2 text-xs font-semibold uppercase tracking-[0.25em] text-primary/60">
+          {String(index + 1).padStart(2, "0")} — {slide.label}
         </div>
+        <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-foreground mb-8 leading-[1.15] font-display">
+          {slide.headline}
+        </h2>
+        {slide.bullets && (
+          <ul className="space-y-4 mb-6">
+            {slide.bullets.map((t, i) => (
+              <motion.li
+                key={i}
+                initial={{ opacity: 0, x: -16 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.4, delay: 0.15 + i * 0.1 }}
+                className="flex gap-4 items-start text-base md:text-lg text-muted-foreground leading-relaxed"
+              >
+                <span className="mt-2.5 w-2 h-2 rounded-full bg-primary shrink-0" />
+                <span>{t}</span>
+              </motion.li>
+            ))}
+          </ul>
+        )}
+        {slide.body && (
+          <p className="text-lg md:text-xl text-muted-foreground leading-relaxed mb-6">{slide.body}</p>
+        )}
+        {slide.sub && (
+          <p className="text-sm text-muted-foreground/60 italic">{slide.sub}</p>
+        )}
+        {slide.cta && (
+          <div className="mt-8">
+            <a href={slide.cta.href} className="inline-block px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:opacity-90 transition-opacity">
+              {slide.cta.label}
+            </a>
+          </div>
+        )}
+      </div>
+
+      {/* Image column */}
+      {slide.image && (
+        <motion.div
+          initial={{ opacity: 0, scale: 0.9 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, delay: 0.2 }}
+          className="hidden md:flex flex-1 items-center justify-center min-w-0"
+        >
+          <img
+            src={slide.image}
+            alt={slide.headline}
+            loading="lazy"
+            width={1024}
+            height={576}
+            className="w-full max-w-lg rounded-xl shadow-2xl shadow-primary/10 border border-border/20"
+          />
+        </motion.div>
       )}
     </div>
   );
@@ -282,12 +326,14 @@ export default function DeckV2Page() {
       const body = s.body ? s.body.split("\n").map((l) => `<p style="font-size:20px;color:#a0a0a0;line-height:1.6;margin:4px 0;">${l}</p>`).join("") : "";
       const sub = s.sub ? `<p style="font-size:14px;color:#666;font-style:italic;margin-top:8px;">${s.sub}</p>` : "";
       const cta = s.cta ? `<div style="margin-top:24px;"><span style="display:inline-block;padding:12px 28px;border-radius:12px;background:#7c3aed;color:#fff;font-size:14px;font-weight:600;">${s.cta.label}</span></div>` : "";
+      const img = s.image ? `<img src="${s.image}" style="max-width:380px;border-radius:12px;margin-top:16px;" />` : "";
       return `<div style="page-break-after:always;width:100%;height:100vh;display:flex;${s.isHero ? "align-items:center;justify-content:center;text-align:center;" : "align-items:center;"}padding:60px 80px;box-sizing:border-box;background:#0a0a0a;">
-        <div style="${s.isHero ? "" : "max-width:900px;"}">
+        <div style="${s.isHero ? "" : "max-width:520px;"}">
           <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.25em;color:#7c3aed99;margin-bottom:8px;">${label}</div>
           <h2 style="font-size:${s.isHero ? "64px" : "42px"};font-weight:700;color:#f0f0f0;margin:0 0 28px 0;line-height:1.15;letter-spacing:-0.02em;">${s.headline}</h2>
           ${body}${bullets}${sub}${cta}
         </div>
+        ${img ? `<div style="flex:1;display:flex;align-items:center;justify-content:center;">${img}</div>` : ""}
       </div>`;
     }).join("");
     printWindow.document.write(`<!DOCTYPE html><html><head><title>Glass Layer — Executive Deck</title><style>@page{size:landscape;margin:0;}*{margin:0;padding:0;box-sizing:border-box;}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#0a0a0a;}@media print{body{-webkit-print-color-adjust:exact;print-color-adjust:exact;}}</style></head><body>${slidesHTML}</body></html>`);
