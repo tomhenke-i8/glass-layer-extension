@@ -9,6 +9,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 // Public marketing pages that should never require backend bootstrap
 const PublicHome = lazy(() => import("@/pages/PublicHome"));
 const DeckPage = lazy(() => import("@/pages/DeckPage"));
+const DeckV2Page = lazy(() => import("@/pages/DeckV2Page"));
 const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));
 const TermsPage = lazy(() => import("@/pages/TermsPage"));
 const SupportPage = lazy(() => import("@/pages/SupportPage"));
