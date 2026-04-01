@@ -1,6 +1,6 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
-<!-- Last updated: 2026-03-31 -->
+<!-- Last updated: 2026-04-01 -->
 
 ## Project Identity
 - **Domain**: glassai.dev
@@ -18,6 +18,7 @@
 - ✅ Google OAuth (extension flow with `extension_login=true` guard)
 - ✅ Auth recovery hardening — stale/expired local sessions now auto-clear before new OAuth attempts
 - ✅ Startup storage hardening — safe local/session storage access prevents blank-screen crashes when browser storage is unavailable
+- ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles
 - ✅ Password reset flow (`/reset-password`)
 - ✅ Profiles table (public.profiles)
 - ✅ User preferences table (public.user_preferences)
@@ -109,6 +110,7 @@
 - ✅ Session continuity hardening — guidance now restores from goal/steps/chat context (not goal-only) across redirects and tab navigations
 - ✅ Auth token bridge hardening — extension now appends `ext_id` during extension login/reauth so Smart Fill recovers auth reliably across redirected sign-in flows
 - ✅ Extension token-collision guard — bridged OAuth sessions store access token only (no refresh token reuse across web + extension)
+- ✅ PWA registration hardening — production now relies on plugin-managed service-worker updates only, reducing stale cached bundle issues after publish
 - ✅ Background service worker — session management, context menus, alarms
 - ✅ Popup UI (React-rendered via `ExtensionPopup` component)
 - ✅ `ingest-scribe` edge function — passive DOM capture to `shared_memory`

@@ -20,24 +20,18 @@ if (savedFontFamily && savedFontFamily !== "default") {
 
 createRoot(document.getElementById("root")!).render(<App />);
 
-// Service worker: only register in production.
+// Production service worker registration is handled by vite-plugin-pwa.
 // In development, aggressively clear stale workers/caches to avoid mixed bundles.
-if ("serviceWorker" in navigator) {
-  if (import.meta.env.PROD) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/sw.js").catch(() => {});
-    });
-  } else {
-    navigator.serviceWorker
-      .getRegistrations()
-      .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
-      .catch(() => {});
+if ("serviceWorker" in navigator && !import.meta.env.PROD) {
+  navigator.serviceWorker
+    .getRegistrations()
+    .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+    .catch(() => {});
 
-    if ("caches" in window) {
-      caches
-        .keys()
-        .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
-        .catch(() => {});
-    }
+  if ("caches" in window) {
+    caches
+      .keys()
+      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
+      .catch(() => {});
   }
 }
