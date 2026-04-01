@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Maximize, Minimize, Grid3x3 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize, Minimize, Grid3x3, Download } from "lucide-react";
 
 const CONTACT_EMAIL = "tom@glassai.dev";
 
@@ -392,6 +392,45 @@ export default function DeckPage() {
     else next();
   };
 
+  /* Download PDF via print */
+  const handleDownloadPDF = useCallback(() => {
+    const printWindow = window.open("", "_blank");
+    if (!printWindow) return;
+
+    const slidesHTML = SLIDES.map((s, i) => {
+      const label = s.isHero ? "Investor Deck" : `${String(i + 1).padStart(2, "0")} — ${s.label}`;
+      const bullets = s.bullets
+        ? `<ul style="margin:0;padding:0;list-style:none;">${s.bullets
+            .map((b) => `<li style="display:flex;gap:12px;align-items:flex-start;margin-bottom:14px;font-size:18px;color:#a0a0a0;line-height:1.6;"><span style="margin-top:8px;width:8px;height:8px;border-radius:50%;background:#7c3aed;flex-shrink:0;"></span><span>${b}</span></li>`)
+            .join("")}</ul>`
+        : "";
+      const body = s.body
+        ? s.body.split("\n").map((l) => `<p style="font-size:20px;color:#a0a0a0;line-height:1.6;margin:4px 0;">${l}</p>`).join("")
+        : "";
+      const sub = s.sub ? `<p style="font-size:14px;color:#666;font-style:italic;margin-top:8px;">${s.sub}</p>` : "";
+      const cta = s.cta ? `<div style="margin-top:24px;"><span style="display:inline-block;padding:12px 28px;border-radius:12px;background:#7c3aed;color:#fff;font-size:14px;font-weight:600;">${s.cta.label}</span></div>` : "";
+
+      return `<div style="page-break-after:always;width:100%;height:100vh;display:flex;${s.isHero ? "align-items:center;justify-content:center;text-align:center;" : "align-items:center;"}padding:60px 80px;box-sizing:border-box;background:#0a0a0a;">
+        <div style="${s.isHero ? "" : "max-width:900px;"}">
+          <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.25em;color:#7c3aed99;margin-bottom:8px;">${label}</div>
+          <h2 style="font-size:${s.isHero ? "64px" : "42px"};font-weight:700;color:#f0f0f0;margin:0 0 28px 0;line-height:1.15;letter-spacing:-0.02em;">${s.headline}</h2>
+          ${body}${bullets}${sub}${cta}
+        </div>
+      </div>`;
+    }).join("");
+
+    printWindow.document.write(`<!DOCTYPE html><html><head><title>Glass Layer — Investor Deck</title><style>
+      @page { size: landscape; margin: 0; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0a0a0a; }
+      @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+    </style></head><body>${slidesHTML}</body></html>`);
+    printWindow.document.close();
+    setTimeout(() => {
+      printWindow.print();
+    }, 300);
+  }, []);
+
   useEffect(() => {
     document.title = "Glass Layer — Investor Deck";
   }, []);
@@ -462,8 +501,16 @@ export default function DeckPage() {
             </span>
           </div>
 
-          {/* Grid + Fullscreen */}
+          {/* Grid + Fullscreen + Download */}
           <div className="flex items-center gap-2">
+            <button
+              onClick={(e) => { e.stopPropagation(); handleDownloadPDF(); }}
+              className="p-2 rounded-lg bg-card/60 backdrop-blur border border-border/40 text-muted-foreground hover:text-foreground transition-all"
+              aria-label="Download PDF"
+              title="Download PDF"
+            >
+              <Download className="w-4 h-4" />
+            </button>
             <button
               onClick={(e) => { e.stopPropagation(); setShowGrid((p) => !p); }}
               className="p-2 rounded-lg bg-card/60 backdrop-blur border border-border/40 text-muted-foreground hover:text-foreground transition-all"
