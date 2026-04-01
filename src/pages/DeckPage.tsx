@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ChevronLeft, ChevronRight, Maximize, Minimize, Grid3x3 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Maximize, Minimize, Grid3x3, Download } from "lucide-react";
 
 const CONTACT_EMAIL = "tom@glassai.dev";
 
