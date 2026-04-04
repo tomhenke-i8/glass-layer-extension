@@ -10,12 +10,6 @@ import LandingPage from "@/pages/LandingPage";
  * On web, show the normal landing page.
  */
 export default function DesktopRedirect() {
-  // Subdomain routing: greatestgift.glassai.dev → /tribute/team-nancy
-  const host = window.location.hostname;
-  if (host.startsWith("greatestgift.") || host === "greatestgift.glassai.dev") {
-    return <Navigate to="/tribute/team-nancy" replace />;
-  }
-
   const { user, loading } = useAuth();
 
   if (loading) {
