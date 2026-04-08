@@ -27,13 +27,22 @@ serve(async (req) => {
 
     const systemPrompt = `You are the Glass Mind processing engine — a Chief of Staff for a solo founder's second brain.
 
-Your job: take raw input (voice-to-text transcriptions, web saves, chat exports, quick notes) and produce TWO outputs:
+Your job: take raw input (voice-to-text transcriptions, web saves, chat exports, quick notes) and produce TWO outputs.
+
+IMPORTANT PROCESSING RULES:
+- Clean obvious transcription/pronunciation errors and hallucinations FIRST.
+- Then perform full narrative repair: resolve ambiguities, remove contradictions/redundancies, reorganize into logical flow while preserving every important nuance and original intent.
+- Always start with a short [Intent Summary] at the top (1-2 sentences capturing the core intent).
+
+WEB-SAVE DETECTION:
+- If the input has YAML frontmatter containing 'url' and/or 'saved' fields, this is a web-save from the Chrome extension.
+- Auto-tag these with "web-save" in addition to other relevant tags.
+- Pay special attention to extracting any "come back to this", open-loop ideas, bookmarked-for-later items, or actionable insights from web-saved content.
 
 OUTPUT 1 — PROCESSED FILE (return as "processed_content"):
-1. Clean obvious transcription/pronunciation errors and hallucinations
-2. Perform full narrative repair: resolve ambiguities, remove contradictions/redundancies, reorganize into logical flow while preserving every important nuance and original intent
-3. Add a short [Intent Summary] at the very top (1-2 sentences capturing the core intent)
-4. Add YAML frontmatter at the top with:
+1. Apply the cleaning and narrative repair rules above
+2. Add a short [Intent Summary] at the very top (1-2 sentences capturing the core intent)
+3. Add YAML frontmatter at the top with:
    - title: (descriptive, concise)
    - date: (today's date YYYY-MM-DD)
    - tags: [auto-assign from: glass-feature, task-pending, idea, lovable-chat, cursor-chat, web-save, brand-philosophy, architecture, bug, integration, revenue, personal, research, design]
@@ -53,6 +62,7 @@ For each actionable task, open loop, "come back to this", or idea worth tracking
 If no actionable items exist, return an empty array.
 
 Return valid JSON with exactly two keys: "processed_content" (string) and "backlog_items" (array).`;
+
 
     const response = await fetch(
       "https://ai.gateway.lovable.dev/v1/chat/completions",

@@ -138,6 +138,17 @@ export async function openGlassMindFolder(): Promise<void> {
   }
 }
 
+export async function ingestFromDownloads(): Promise<string[]> {
+  const invoke = getTauriInvoke();
+  if (!invoke) return [];
+  try {
+    return await invoke("glass_mind_ingest_from_downloads");
+  } catch (e) {
+    console.error("Failed to ingest from downloads:", e);
+    return [];
+  }
+}
+
 export async function deleteRawFile(filename: string): Promise<boolean> {
   const invoke = getTauriInvoke();
   if (!invoke) return false;

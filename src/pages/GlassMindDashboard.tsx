@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
+import { toast } from "sonner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import {
   Settings,
   RefreshCw,
   Inbox,
+  Download,
 } from "lucide-react";
 import { isDesktopApp } from "@/lib/desktop-bridge";
 import {
@@ -17,6 +19,7 @@ import {
   listRawFiles,
   openGlassMindFolder,
   ensureGlassMindDirs,
+  ingestFromDownloads,
   type BacklogItem,
   type WikiFile,
   type RawFile,
@@ -106,8 +109,29 @@ export default function GlassMindDashboard() {
         </div>
       </div>
 
-      {/* Process Inbox */}
-      <ProcessInboxButton onComplete={refresh} />
+      {/* Inbox Actions */}
+      <div className="flex items-center gap-2">
+        <ProcessInboxButton onComplete={refresh} />
+        <Button
+          variant="outline"
+          size="sm"
+          className="gap-2"
+          onClick={async () => {
+            const ingested = await ingestFromDownloads();
+            if (ingested.length === 0) {
+              toast.info("No files found", { description: "Nothing in Downloads/glass-mind/raw/ to ingest." });
+            } else {
+              toast.success(`Ingested ${ingested.length} file(s)`, {
+                description: ingested.join(", "),
+              });
+              refresh();
+            }
+          }}
+        >
+          <Download className="h-4 w-4" />
+          Ingest from Downloads
+        </Button>
+      </div>
 
       <Tabs defaultValue="backlog" className="space-y-4">
         <TabsList>

@@ -368,6 +368,7 @@ fn main() {
             glass_mind::glass_mind_write_index,
             glass_mind::glass_mind_read_index,
             glass_mind::glass_mind_open_folder,
+            glass_mind::glass_mind_ingest_from_downloads,
             glass_mind::glass_mind_delete_raw_file,
         ])
         .run(tauri::generate_context!())
