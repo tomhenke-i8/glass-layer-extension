@@ -183,3 +183,25 @@ export async function readIndex(): Promise<any[]> {
     return [];
   }
 }
+
+export async function gatherContext(maxChars?: number): Promise<string> {
+  const invoke = getTauriInvoke();
+  if (!invoke) return "";
+  try {
+    return await invoke("glass_mind_gather_context", { maxChars: maxChars ?? 30000 });
+  } catch (e) {
+    console.error("Failed to gather context:", e);
+    return "";
+  }
+}
+
+export async function saveQuickThought(thought: string): Promise<string | null> {
+  const invoke = getTauriInvoke();
+  if (!invoke) return null;
+  try {
+    return await invoke("glass_mind_save_quick_thought", { thought });
+  } catch (e) {
+    console.error("Failed to save quick thought:", e);
+    return null;
+  }
+}

@@ -4,6 +4,8 @@
 use serde::{Deserialize, Serialize};
 use std::fs;
 use std::path::{Path, PathBuf};
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::Arc;
 
 const CONFIG_FILE: &str = ".glass-config.json";
 
@@ -358,4 +360,213 @@ pub fn glass_mind_delete_raw_file(filename: String) -> Result<(), String> {
     } else {
         Ok(())
     }
+}
+
+// ── File Watcher ──
+
+static WATCHER_RUNNING: AtomicBool = AtomicBool::new(false);
+
+#[tauri::command]
+pub fn glass_mind_start_watcher(app: tauri::AppHandle) -> Result<bool, String> {
+    if WATCHER_RUNNING.load(Ordering::SeqCst) {
+        return Ok(false); // already running
+    }
+
+    let config = glass_mind_get_config()?;
+    let raw_dir = PathBuf::from(&config.root_path).join("raw");
+    if !raw_dir.is_dir() {
+        fs::create_dir_all(&raw_dir).map_err(|e| e.to_string())?;
+    }
+
+    WATCHER_RUNNING.store(true, Ordering::SeqCst);
+
+    std::thread::spawn(move || {
+        use notify::{Config, RecommendedWatcher, RecursiveMode, Watcher, EventKind};
+
+        let (tx, rx) = std::sync::mpsc::channel();
+        let mut watcher = match RecommendedWatcher::new(
+            move |res: Result<notify::Event, notify::Error>| {
+                if let Ok(event) = res {
+                    let _ = tx.send(event);
+                }
+            },
+            Config::default(),
+        ) {
+            Ok(w) => w,
+            Err(e) => {
+                eprintln!("[Glass Mind] Watcher init failed: {}", e);
+                WATCHER_RUNNING.store(false, Ordering::SeqCst);
+                return;
+            }
+        };
+
+        if let Err(e) = watcher.watch(&raw_dir, RecursiveMode::NonRecursive) {
+            eprintln!("[Glass Mind] Watch failed: {}", e);
+            WATCHER_RUNNING.store(false, Ordering::SeqCst);
+            return;
+        }
+
+        println!("[Glass Mind] Watching {:?} for new files", raw_dir);
+
+        while WATCHER_RUNNING.load(Ordering::SeqCst) {
+            match rx.recv_timeout(std::time::Duration::from_secs(2)) {
+                Ok(event) => {
+                    if matches!(event.kind, EventKind::Create(_) | EventKind::Modify(_)) {
+                        for path in &event.paths {
+                            if path.is_file() {
+                                let fname = path.file_name()
+                                    .unwrap_or_default()
+                                    .to_string_lossy()
+                                    .to_string();
+                                println!("[Glass Mind] New file detected: {}", fname);
+                                use tauri::Emitter;
+                                let _ = app.emit("glass-mind-new-file", &fname);
+                            }
+                        }
+                    }
+                }
+                Err(std::sync::mpsc::RecvTimeoutError::Timeout) => continue,
+                Err(_) => break,
+            }
+        }
+
+        println!("[Glass Mind] Watcher stopped");
+        WATCHER_RUNNING.store(false, Ordering::SeqCst);
+    });
+
+    Ok(true)
+}
+
+#[tauri::command]
+pub fn glass_mind_stop_watcher() -> Result<(), String> {
+    WATCHER_RUNNING.store(false, Ordering::SeqCst);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn glass_mind_is_watching() -> bool {
+    WATCHER_RUNNING.load(Ordering::SeqCst)
+}
+
+// ── Quick Thought ──
+
+#[tauri::command]
+pub fn glass_mind_save_quick_thought(thought: String) -> Result<String, String> {
+    let config = glass_mind_get_config()?;
+    let raw_dir = Path::new(&config.root_path).join("raw");
+    if !raw_dir.is_dir() {
+        fs::create_dir_all(&raw_dir).map_err(|e| e.to_string())?;
+    }
+
+    let now = chrono_lite_timestamp();
+    let filename = format!("{}-quick-thought.md", now);
+    let content = format!(
+        "---\ntitle: Quick Thought\ndate: {}\ntags: [quick-thought]\nsource: hotkey\n---\n\n{}",
+        &now[..10],
+        thought
+    );
+    let path = raw_dir.join(&filename);
+    fs::write(&path, content).map_err(|e| e.to_string())?;
+    Ok(filename)
+}
+
+fn chrono_lite_timestamp() -> String {
+    let d = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    // Simple UTC timestamp: YYYY-MM-DD-HHmmss
+    let secs_per_day = 86400u64;
+    let days = d / secs_per_day;
+    let time_of_day = d % secs_per_day;
+    let hours = time_of_day / 3600;
+    let mins = (time_of_day % 3600) / 60;
+    let secs_rem = time_of_day % 60;
+    // Approximate date from epoch days (good enough for filenames)
+    let (y, m, day) = days_to_date(days);
+    format!("{:04}-{:02}-{:02}-{:02}{:02}{:02}", y, m, day, hours, mins, secs_rem)
+}
+
+fn days_to_date(days: u64) -> (u64, u64, u64) {
+    // Algorithm from http://howardhinnant.github.io/date_algorithms.html
+    let z = days + 719468;
+    let era = z / 146097;
+    let doe = z - era * 146097;
+    let yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
+    let y = yoe + era * 400;
+    let doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
+    let mp = (5 * doy + 2) / 153;
+    let d = doy - (153 * mp + 2) / 5 + 1;
+    let m = if mp < 10 { mp + 3 } else { mp - 9 };
+    let y = if m <= 2 { y + 1 } else { y };
+    (y, m, d)
+}
+
+// ── Gather wiki context for BrainChat ──
+
+#[tauri::command]
+pub fn glass_mind_gather_context(max_chars: Option<usize>) -> Result<String, String> {
+    let config = glass_mind_get_config()?;
+    let wiki_dir = Path::new(&config.root_path).join("wiki");
+    let backlog_dir = wiki_dir.join("backlog");
+    let max = max_chars.unwrap_or(30000);
+    let mut context = String::new();
+
+    // Recent wiki files
+    context.push_str("## Recent Processed Notes\n\n");
+    if let Ok(mut files) = collect_md_files(&wiki_dir, &backlog_dir) {
+        files.sort_by(|a, b| b.1.cmp(&a.1)); // by modified desc
+        for (path, _) in files.iter().take(10) {
+            if context.len() >= max { break; }
+            if let Ok(content) = fs::read_to_string(path) {
+                let fname = path.file_name().unwrap_or_default().to_string_lossy();
+                context.push_str(&format!("### {}\n{}\n\n", fname, content));
+            }
+        }
+    }
+
+    // Backlog items
+    context.push_str("## Current Backlog\n\n");
+    if let Ok(entries) = fs::read_dir(&backlog_dir) {
+        for entry in entries.flatten() {
+            if context.len() >= max { break; }
+            let path = entry.path();
+            if path.extension().and_then(|e| e.to_str()) == Some("md") {
+                if let Ok(content) = fs::read_to_string(&path) {
+                    let fname = path.file_name().unwrap_or_default().to_string_lossy();
+                    context.push_str(&format!("- **{}**: {}\n", fname, content.lines().take(5).collect::<Vec<_>>().join(" ")));
+                }
+            }
+        }
+    }
+
+    // Truncate if needed
+    if context.len() > max {
+        context.truncate(max);
+        context.push_str("\n\n[...context truncated]");
+    }
+
+    Ok(context)
+}
+
+fn collect_md_files(dir: &Path, exclude: &Path) -> Result<Vec<(PathBuf, u64)>, std::io::Error> {
+    let mut results = Vec::new();
+    if !dir.is_dir() { return Ok(results); }
+    for entry in fs::read_dir(dir)?.flatten() {
+        let path = entry.path();
+        if path.is_dir() {
+            if path == exclude { continue; }
+            if let Ok(mut sub) = collect_md_files(&path, exclude) {
+                results.append(&mut sub);
+            }
+        } else if path.extension().and_then(|e| e.to_str()) == Some("md") {
+            let modified = fs::metadata(&path).ok()
+                .and_then(|m| m.modified().ok())
+                .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+                .map(|d| d.as_secs())
+                .unwrap_or(0);
+            results.push((path, modified));
+        }
+    }
+    Ok(results)
 }
