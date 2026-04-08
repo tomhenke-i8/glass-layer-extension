@@ -9,6 +9,7 @@ import {
   Settings,
   RefreshCw,
   Inbox,
+  Download,
 } from "lucide-react";
 import { isDesktopApp } from "@/lib/desktop-bridge";
 import {
@@ -17,6 +18,7 @@ import {
   listRawFiles,
   openGlassMindFolder,
   ensureGlassMindDirs,
+  ingestFromDownloads,
   type BacklogItem,
   type WikiFile,
   type RawFile,

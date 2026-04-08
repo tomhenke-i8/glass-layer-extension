@@ -312,7 +312,53 @@ pub fn glass_mind_open_folder() -> Result<(), String> {
 }
 
 #[tauri::command]
+pub fn glass_mind_ingest_from_downloads() -> Result<Vec<String>, String> {
+    let config = glass_mind_get_config()?;
+    let target_raw = Path::new(&config.root_path).join("raw");
+    if !target_raw.is_dir() {
+        fs::create_dir_all(&target_raw).map_err(|e| e.to_string())?;
+    }
+
+    // Check common Downloads/glass-mind/raw/ paths
+    let home = dirs::home_dir().unwrap_or_default();
+    let download_candidates = vec![
+        home.join("Downloads").join("glass-mind").join("raw"),
+        home.join("OneDrive").join("Downloads").join("glass-mind").join("raw"),
+    ];
+
+    let mut ingested = Vec::new();
+    for source_dir in &download_candidates {
+        if !source_dir.is_dir() {
+            continue;
+        }
+        if let Ok(entries) = fs::read_dir(source_dir) {
+            for entry in entries.flatten() {
+                let src = entry.path();
+                if !src.is_file() {
+                    continue;
+                }
+                let fname = src.file_name().unwrap_or_default().to_string_lossy().to_string();
+                let dest = target_raw.join(&fname);
+                // Copy then remove source
+                fs::copy(&src, &dest).map_err(|e| format!("Copy {} failed: {}", fname, e))?;
+                let _ = fs::remove_file(&src); // best-effort remove
+                ingested.push(fname);
+            }
+        }
+    }
+    Ok(ingested)
+}
+
+#[tauri::command]
 pub fn glass_mind_delete_raw_file(filename: String) -> Result<(), String> {
+    let config = glass_mind_get_config()?;
+    let path = Path::new(&config.root_path).join("raw").join(&filename);
+    if path.exists() {
+        fs::remove_file(&path).map_err(|e| e.to_string())
+    } else {
+        Ok(())
+    }
+}
     let config = glass_mind_get_config()?;
     let path = Path::new(&config.root_path).join("raw").join(&filename);
     if path.exists() {
