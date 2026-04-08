@@ -359,11 +359,3 @@ pub fn glass_mind_delete_raw_file(filename: String) -> Result<(), String> {
         Ok(())
     }
 }
-    let config = glass_mind_get_config()?;
-    let path = Path::new(&config.root_path).join("raw").join(&filename);
-    if path.exists() {
-        fs::remove_file(&path).map_err(|e| e.to_string())
-    } else {
-        Ok(())
-    }
-}
