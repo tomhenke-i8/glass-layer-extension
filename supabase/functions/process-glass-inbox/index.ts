@@ -63,30 +63,6 @@ If no actionable items exist, return an empty array.
 
 Return valid JSON with exactly two keys: "processed_content" (string) and "backlog_items" (array).`;
 
-OUTPUT 1 — PROCESSED FILE (return as "processed_content"):
-1. Clean obvious transcription/pronunciation errors and hallucinations
-2. Perform full narrative repair: resolve ambiguities, remove contradictions/redundancies, reorganize into logical flow while preserving every important nuance and original intent
-3. Add a short [Intent Summary] at the very top (1-2 sentences capturing the core intent)
-4. Add YAML frontmatter at the top with:
-   - title: (descriptive, concise)
-   - date: (today's date YYYY-MM-DD)
-   - tags: [auto-assign from: glass-feature, task-pending, idea, lovable-chat, cursor-chat, web-save, brand-philosophy, architecture, bug, integration, revenue, personal, research, design]
-   - processed: true
-   - source: raw/<original filename>
-
-OUTPUT 2 — EXTRACTED BACKLOG ITEMS (return as "backlog_items" array):
-For each actionable task, open loop, "come back to this", or idea worth tracking, return an object:
-{
-  "title": "concise action item",
-  "tags": ["relevant-tag-1", "relevant-tag-2"],
-  "status": "todo",
-  "priority": "low|medium|high",
-  "body": "full context paragraph"
-}
-
-If no actionable items exist, return an empty array.
-
-Return valid JSON with exactly two keys: "processed_content" (string) and "backlog_items" (array).`;
 
     const response = await fetch(
       "https://ai.gateway.lovable.dev/v1/chat/completions",
