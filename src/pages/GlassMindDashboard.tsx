@@ -11,6 +11,8 @@ import {
   RefreshCw,
   Inbox,
   Download,
+  MessageSquare,
+  Sunrise,
 } from "lucide-react";
 import { isDesktopApp } from "@/lib/desktop-bridge";
 import {
@@ -20,6 +22,7 @@ import {
   openGlassMindFolder,
   ensureGlassMindDirs,
   ingestFromDownloads,
+  gatherContext,
   type BacklogItem,
   type WikiFile,
   type RawFile,
@@ -29,6 +32,10 @@ import { RecentFeed } from "@/components/glass-mind/RecentFeed";
 import { TagFilter } from "@/components/glass-mind/TagFilter";
 import { ProcessInboxButton } from "@/components/glass-mind/ProcessInboxButton";
 import { GlassMindConfigPanel } from "@/components/glass-mind/GlassMindConfig";
+import { BrainChat } from "@/components/glass-mind/BrainChat";
+import { DailyBrief } from "@/components/glass-mind/DailyBrief";
+import { QuickThought } from "@/components/glass-mind/QuickThought";
+import { FileWatcherToggle } from "@/components/glass-mind/FileWatcherToggle";
 
 export default function GlassMindDashboard() {
   const [backlog, setBacklog] = useState<BacklogItem[]>([]);
@@ -56,6 +63,10 @@ export default function GlassMindDashboard() {
     } finally {
       setIsLoading(false);
     }
+  }, []);
+
+  const getContextForAI = useCallback(async () => {
+    return await gatherContext(30000);
   }, []);
 
   useEffect(() => {
@@ -96,6 +107,7 @@ export default function GlassMindDashboard() {
           </div>
         </div>
         <div className="flex items-center gap-2">
+          <FileWatcherToggle onNewFile={refresh} />
           <Badge variant="secondary" className="gap-1">
             <Inbox className="h-3 w-3" />
             {rawFiles.length} in inbox
@@ -109,8 +121,9 @@ export default function GlassMindDashboard() {
         </div>
       </div>
 
-      {/* Inbox Actions */}
-      <div className="flex items-center gap-2">
+      {/* Quick Thought + Inbox Actions */}
+      <div className="flex flex-wrap items-start gap-3">
+        <QuickThought onSaved={refresh} />
         <ProcessInboxButton onComplete={refresh} />
         <Button
           variant="outline"
@@ -133,15 +146,27 @@ export default function GlassMindDashboard() {
         </Button>
       </div>
 
-      <Tabs defaultValue="backlog" className="space-y-4">
+      <Tabs defaultValue="brief" className="space-y-4">
         <TabsList>
+          <TabsTrigger value="brief" className="gap-1">
+            <Sunrise className="h-3.5 w-3.5" />
+            Brief
+          </TabsTrigger>
           <TabsTrigger value="backlog">Backlog</TabsTrigger>
           <TabsTrigger value="recent">Recent</TabsTrigger>
+          <TabsTrigger value="brain" className="gap-1">
+            <MessageSquare className="h-3.5 w-3.5" />
+            BrainChat
+          </TabsTrigger>
           <TabsTrigger value="settings">
             <Settings className="h-3.5 w-3.5 mr-1" />
             Settings
           </TabsTrigger>
         </TabsList>
+
+        <TabsContent value="brief">
+          <DailyBrief getContext={getContextForAI} />
+        </TabsContent>
 
         <TabsContent value="backlog" className="space-y-4">
           <TagFilter items={backlog} activeTag={activeTag} onTagClick={setActiveTag} />
@@ -185,6 +210,10 @@ export default function GlassMindDashboard() {
 
         <TabsContent value="recent">
           <RecentFeed files={wikiFiles} onFileClick={(f) => console.log("Open:", f.relative_path)} />
+        </TabsContent>
+
+        <TabsContent value="brain">
+          <BrainChat getContext={getContextForAI} />
         </TabsContent>
 
         <TabsContent value="settings">
