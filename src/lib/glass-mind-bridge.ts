@@ -160,16 +160,6 @@ export async function deleteRawFile(filename: string): Promise<boolean> {
     return false;
   }
 }
-  const invoke = getTauriInvoke();
-  if (!invoke) return false;
-  try {
-    await invoke("glass_mind_delete_raw_file", { filename });
-    return true;
-  } catch (e) {
-    console.error("Failed to delete raw file:", e);
-    return false;
-  }
-}
 
 export async function writeIndex(indexData: any[]): Promise<boolean> {
   const invoke = getTauriInvoke();
