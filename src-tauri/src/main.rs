@@ -370,6 +370,11 @@ fn main() {
             glass_mind::glass_mind_open_folder,
             glass_mind::glass_mind_ingest_from_downloads,
             glass_mind::glass_mind_delete_raw_file,
+            glass_mind::glass_mind_start_watcher,
+            glass_mind::glass_mind_stop_watcher,
+            glass_mind::glass_mind_is_watching,
+            glass_mind::glass_mind_save_quick_thought,
+            glass_mind::glass_mind_gather_context,
         ])
         .run(tauri::generate_context!())
         .expect("Failed to launch Glass AI Desktop");
