@@ -4,6 +4,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod tray;
+mod glass_mind;
 
 use tauri::{Emitter, Manager};
 use tauri_plugin_clipboard_manager::ClipboardExt;
@@ -356,6 +357,18 @@ fn main() {
             show_overlay,
             hide_overlay,
             position_overlay,
+            glass_mind::glass_mind_get_config,
+            glass_mind::glass_mind_set_config,
+            glass_mind::glass_mind_ensure_dirs,
+            glass_mind::glass_mind_list_raw,
+            glass_mind::glass_mind_read_file,
+            glass_mind::glass_mind_write_file,
+            glass_mind::glass_mind_list_backlog,
+            glass_mind::glass_mind_list_wiki,
+            glass_mind::glass_mind_write_index,
+            glass_mind::glass_mind_read_index,
+            glass_mind::glass_mind_open_folder,
+            glass_mind::glass_mind_delete_raw_file,
         ])
         .run(tauri::generate_context!())
         .expect("Failed to launch Glass AI Desktop");
