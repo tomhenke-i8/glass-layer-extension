@@ -33,22 +33,24 @@ const App = () => (
       <TooltipProvider>
         <Toaster />
         <Sonner />
-        <BrowserRouter>
-          <Suspense fallback={<PageLoader />}>
-            <Routes>
-              <Route path="/" element={<PublicHome />} />
-              <Route path="/deck" element={<DeckPage />} />
-              <Route path="/deck-v2" element={<DeckV2Page />} />
-              <Route path="/privacy" element={<PrivacyPolicyPage />} />
-              <Route path="/terms" element={<TermsPage />} />
-              <Route path="/support" element={<SupportPage />} />
-              <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
-              <Route path="/landing" element={<LandingPage />} />
-              <Route path="/glass-mind" element={<GlassMindDashboard />} />
-              <Route path="*" element={<AuthenticatedRoutes />} />
-            </Routes>
-          </Suspense>
-        </BrowserRouter>
+        <BrandingProvider>
+          <BrowserRouter>
+            <Suspense fallback={<PageLoader />}>
+              <Routes>
+                <Route path="/" element={<PublicHome />} />
+                <Route path="/deck" element={<DeckPage />} />
+                <Route path="/deck-v2" element={<DeckV2Page />} />
+                <Route path="/privacy" element={<PrivacyPolicyPage />} />
+                <Route path="/terms" element={<TermsPage />} />
+                <Route path="/support" element={<SupportPage />} />
+                <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
+                <Route path="/landing" element={<LandingPage />} />
+                <Route path="/glass-mind" element={<GlassMindDashboard />} />
+                <Route path="*" element={<AuthenticatedRoutes />} />
+              </Routes>
+            </Suspense>
+          </BrowserRouter>
+        </BrandingProvider>
       </TooltipProvider>
     </QueryClientProvider>
   </ThemeProvider>
