@@ -276,8 +276,13 @@ export default function ClientBrandingManager() {
                       <div className="flex items-center gap-2 mt-0.5">
                         <span className="text-xs text-muted-foreground flex items-center gap-1">
                           <Globe className="h-3 w-3" />
-                          {c.subdomain || c.client_slug}.glassai.dev
+                          {c.custom_domain || `${c.subdomain || c.client_slug}.glassai.dev`}
                         </span>
+                        {c.custom_domain && (
+                          <span className="text-[10px] text-muted-foreground/60">
+                            + {c.subdomain || c.client_slug}.glassai.dev
+                          </span>
+                        )}
                         <Badge variant="outline" className="text-[10px]">
                           {c.source === "firecrawl" ? "Auto-detected" : "Manual"}
                         </Badge>
