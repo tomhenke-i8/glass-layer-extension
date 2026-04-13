@@ -119,6 +119,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "agent_credential_usage_credential_id_fkey"
+            columns: ["credential_id"]
+            isOneToOne: false
+            referencedRelation: "agent_credentials_safe"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "agent_credential_usage_run_id_fkey"
             columns: ["run_id"]
             isOneToOne: false
@@ -5500,7 +5507,48 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      agent_credentials_safe: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          is_active: boolean | null
+          last_used_at: string | null
+          metadata: Json | null
+          scopes: string[] | null
+          service_label: string | null
+          service_name: string | null
+          token_expires_at: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          last_used_at?: string | null
+          metadata?: Json | null
+          scopes?: string[] | null
+          service_label?: string | null
+          service_name?: string | null
+          token_expires_at?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          last_used_at?: string | null
+          metadata?: Json | null
+          scopes?: string[] | null
+          service_label?: string | null
+          service_name?: string | null
+          token_expires_at?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       delete_email: {
