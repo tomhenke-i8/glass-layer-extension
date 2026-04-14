@@ -113,7 +113,7 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
         className="w-full mb-4 gap-2"
         onClick={handleGoogle}
       >
-        <Chrome className="w-4 h-4" />
+        <Globe className="w-4 h-4" />
         Continue with Google
       </Button>
 
@@ -170,7 +170,7 @@ function StepConnectEmail({ onComplete, onSkip }: { onComplete: () => void; onSk
 
       <div className="space-y-3 mb-6">
         <Button variant="outline" className="w-full gap-2" onClick={connectGoogle} disabled={connecting}>
-          <Chrome className="w-4 h-4" />
+          <Globe className="w-4 h-4" />
           Connect Google Workspace
         </Button>
         <Button variant="outline" className="w-full gap-2" onClick={connectOutlook} disabled={connecting}>
