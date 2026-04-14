@@ -74,7 +74,7 @@ const BROKER_TASKS: BrokerTask[] = [
 ];
 
 // ── View modes ──
-type ViewMode = "landing" | "onboarding" | "campaign-builder" | "benefit-setup" | "dashboard";
+type ViewMode = "landing" | "onboarding" | "campaign-builder" | "benefit-setup" | "scheduling" | "dashboard";
 
 export default function InsuranceHome() {
   const { brand } = useBranding();
@@ -111,6 +111,9 @@ export default function InsuranceHome() {
         break;
       case "benefit-companion":
         setView("benefit-setup");
+        break;
+      case "scheduling":
+        setView("scheduling");
         break;
       default:
         setView("dashboard");
