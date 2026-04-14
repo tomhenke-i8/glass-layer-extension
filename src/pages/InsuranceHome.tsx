@@ -45,6 +45,15 @@ const BROKER_TASKS: BrokerTask[] = [
     action: "Set Up Client",
   },
   {
+    id: "scheduling",
+    title: "Scheduling & Booking",
+    description: "Create a booking page so prospects and clients can schedule meetings on your calendar — like Calendly, built in.",
+    icon: CalendarCheck,
+    color: "text-violet-400",
+    tag: "Built-In",
+    action: "Manage Booking Pages",
+  },
+  {
     id: "onboarding-renewals",
     title: "Client Onboarding & Renewals",
     description: "Automate enrollment workflows, document collection, and renewal reminders for your book of business.",
@@ -56,7 +65,7 @@ const BROKER_TASKS: BrokerTask[] = [
   {
     id: "outreach",
     title: "Launch a Campaign",
-    description: "Your agent drafts personalized outreach campaigns. Review, edit, and launch — all from one place.",
+    description: "Your agent drafts personalized outreach campaigns with optional booking links. Review, edit, and launch.",
     icon: Rocket,
     color: "text-amber-400",
     tag: "VTB Agent",
