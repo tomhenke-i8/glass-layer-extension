@@ -48,16 +48,20 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   async function detectBrand() {
     const host = window.location.hostname;
+    const path = window.location.pathname;
     const params = new URLSearchParams(window.location.search);
     const brandParam = params.get("brand");
+    const pathMatch = path.match(/^\/b\/([^/]+)\/?$/i);
+    const pathBrand = pathMatch?.[1] ? decodeURIComponent(pathMatch[1]) : null;
+    const requestedBrand = brandParam || pathBrand;
 
-    // 1. Check for ?brand=slug param (works on any domain)
-    if (brandParam) {
+    // 1. Check for ?brand=slug or /b/slug (works on any domain)
+    if (requestedBrand) {
       try {
         const { data } = await supabase
           .from("client_branding")
           .select("*")
-          .eq("client_slug", brandParam)
+          .eq("client_slug", requestedBrand)
           .eq("is_active", true)
           .maybeSingle();
 
@@ -66,7 +70,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
           applyBrandTheme(data as ClientBrand);
         }
       } catch (e) {
-        console.warn("Brand param detection failed:", e);
+        console.warn("Brand route/param detection failed:", e);
       } finally {
         setLoading(false);
       }
