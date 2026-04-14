@@ -34,8 +34,13 @@ const BrandingContext = createContext<BrandingContextValue>({
 export const useBranding = () => useContext(BrandingContext);
 
 async function getSupabaseClient() {
-  const { supabase } = await import("@/integrations/supabase/client");
-  return supabase;
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    return supabase;
+  } catch (e) {
+    console.warn("Supabase client init failed (env vars may be missing):", e);
+    return null;
+  }
 }
 
 /**
