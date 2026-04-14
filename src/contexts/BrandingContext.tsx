@@ -48,8 +48,32 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
   async function detectBrand() {
     const host = window.location.hostname;
+    const params = new URLSearchParams(window.location.search);
+    const brandParam = params.get("brand");
 
-    // Skip detection on internal/preview domains unless it's a *.glassai.dev subdomain
+    // 1. Check for ?brand=slug param (works on any domain)
+    if (brandParam) {
+      try {
+        const { data } = await supabase
+          .from("client_branding")
+          .select("*")
+          .eq("client_slug", brandParam)
+          .eq("is_active", true)
+          .maybeSingle();
+
+        if (data) {
+          setBrand(data as ClientBrand);
+          applyBrandTheme(data as ClientBrand);
+        }
+      } catch (e) {
+        console.warn("Brand param detection failed:", e);
+      } finally {
+        setLoading(false);
+      }
+      return;
+    }
+
+    // 2. Skip hostname detection on internal/preview domains
     const isInternal = ["lovable.app", "lovableproject.com", "localhost", "127.0.0.1"]
       .some(p => host.includes(p));
 
