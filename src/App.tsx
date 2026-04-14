@@ -47,7 +47,7 @@ const App = () => (
                 <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
                 <Route path="/landing" element={<LandingPage />} />
                 <Route path="/glass-mind" element={<GlassMindDashboard />} />
-                <Route path="/b/:slug" element={<PublicHome />} />
+                <Route path="/b/:slug" element={<BrandedHome />} />
                 <Route path="*" element={<AuthenticatedRoutes />} />
               </Routes>
             </Suspense>
