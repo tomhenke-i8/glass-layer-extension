@@ -2,8 +2,9 @@
  * Campaign Draft Review
  * 
  * Shows VTB agent-drafted campaigns for broker review, editing, and launch.
+ * Includes optional booking link insertion for meeting scheduling.
  */
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
@@ -12,9 +13,11 @@ import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Switch } from "@/components/ui/switch";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { toast } from "sonner";
 import {
-  Sparkles, Send, Edit3, CheckCircle2, ArrowRight, Loader2, Users, Mail,
+  Sparkles, Send, Edit3, CheckCircle2, ArrowRight, Loader2, Users, Mail, CalendarCheck,
 } from "lucide-react";
 
 interface CampaignDraft {
@@ -25,10 +28,21 @@ interface CampaignDraft {
   targetCount: number;
   channel: string;
   status: "draft" | "reviewed" | "launched";
+  includeBookingLink: boolean;
+  bookingPageSlug: string;
 }
 
+interface BookingPageOption {
+  id: string;
+  slug: string;
+  title: string;
+  duration_minutes: number;
+}
+
+const BOOKING_PLACEHOLDER = `\n\n📅 Book a time that works for you:\n{{booking_link}}\n`;
+
 // Starter template that the agent would generate
-const STARTER_DRAFTS: CampaignDraft[] = [
+const STARTER_DRAFTS: Omit<CampaignDraft, "targetCount">[] = [
   {
     id: "starter-1",
     name: "Open Enrollment Outreach",
@@ -43,9 +57,10 @@ Would you have 15 minutes this week for a quick benefits check-up? No strings at
 
 Best,
 {{sender_name}}`,
-    targetCount: 0,
     channel: "email",
     status: "draft",
+    includeBookingLink: true,
+    bookingPageSlug: "",
   },
   {
     id: "starter-2",
@@ -60,9 +75,10 @@ I put together a free Benefits Companion portal for my clients that makes plan c
 Worth a quick chat?
 
 {{sender_name}}`,
-    targetCount: 0,
     channel: "email",
     status: "draft",
+    includeBookingLink: true,
+    bookingPageSlug: "",
   },
 ];
 
@@ -78,9 +94,45 @@ export default function CampaignDraftReview({ prospectCount = 0, onLaunch }: Cam
   );
   const [editingId, setEditingId] = useState<string | null>(null);
   const [launching, setLaunching] = useState<string | null>(null);
+  const [bookingPages, setBookingPages] = useState<BookingPageOption[]>([]);
+
+  // Fetch the broker's booking pages
+  useEffect(() => {
+    if (!user) return;
+    const fetchPages = async () => {
+      const { data } = await supabase
+        .from("booking_pages")
+        .select("id, slug, title, duration_minutes")
+        .eq("user_id", user.id)
+        .eq("is_active", true);
+      if (data && data.length > 0) {
+        setBookingPages(data);
+        // Auto-select the first booking page for drafts that don't have one
+        setDrafts(prev => prev.map(d => d.bookingPageSlug ? d : { ...d, bookingPageSlug: data[0].slug }));
+      }
+    };
+    fetchPages();
+  }, [user]);
 
   const updateDraft = (id: string, updates: Partial<CampaignDraft>) => {
     setDrafts(prev => prev.map(d => d.id === id ? { ...d, ...updates } : d));
+  };
+
+  const getBookingUrl = (slug: string) => {
+    const origin = window.location.origin;
+    return `${origin}/book/${slug}`;
+  };
+
+  const getFinalBody = (draft: CampaignDraft) => {
+    if (draft.includeBookingLink && draft.bookingPageSlug) {
+      const url = getBookingUrl(draft.bookingPageSlug);
+      // Replace placeholder or append
+      if (draft.body.includes("{{booking_link}}")) {
+        return draft.body.replace("{{booking_link}}", url);
+      }
+      return draft.body + `\n\n📅 Book a time that works for you:\n${url}`;
+    }
+    return draft.body;
   };
 
   const handleLaunch = async (draft: CampaignDraft) => {
@@ -92,20 +144,24 @@ export default function CampaignDraftReview({ prospectCount = 0, onLaunch }: Cam
 
     setLaunching(draft.id);
     try {
-      // Create the campaign in the database
+      const finalBody = getFinalBody(draft);
       const { data, error } = await supabase.from("email_campaigns").insert({
         user_id: user.id,
         name: draft.name,
         campaign_type: "outreach",
-        status: "draft", // Stays draft until VTB picks it up
+        status: "draft",
         steps: [{
           step_type: "email",
           subject: draft.subject,
-          body: draft.body,
+          body: finalBody,
           delay_days: 0,
         }],
         total_leads: draft.targetCount,
-        settings: { channel: draft.channel, source: "broker_onboarding" },
+        settings: {
+          channel: draft.channel,
+          source: "broker_onboarding",
+          booking_page_slug: draft.includeBookingLink ? draft.bookingPageSlug : null,
+        },
       }).select("id").single();
 
       if (error) throw error;
@@ -173,6 +229,56 @@ export default function CampaignDraftReview({ prospectCount = 0, onLaunch }: Cam
                     className="text-sm font-mono"
                   />
                 </div>
+
+                {/* Booking Link Toggle */}
+                <div className="flex items-center justify-between rounded-lg border border-border p-3">
+                  <div className="flex items-center gap-2">
+                    <CalendarCheck className="w-4 h-4 text-primary" />
+                    <div>
+                      <p className="text-xs font-medium">Include Booking Link</p>
+                      <p className="text-[10px] text-muted-foreground">
+                        Add your scheduling page so prospects can book directly
+                      </p>
+                    </div>
+                  </div>
+                  <Switch
+                    checked={draft.includeBookingLink}
+                    onCheckedChange={checked => updateDraft(draft.id, { includeBookingLink: checked })}
+                  />
+                </div>
+
+                {draft.includeBookingLink && bookingPages.length > 0 && (
+                  <div>
+                    <Label className="text-xs">Booking Page</Label>
+                    <Select
+                      value={draft.bookingPageSlug}
+                      onValueChange={val => updateDraft(draft.id, { bookingPageSlug: val })}
+                    >
+                      <SelectTrigger className="text-sm">
+                        <SelectValue placeholder="Select a booking page" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {bookingPages.map(p => (
+                          <SelectItem key={p.id} value={p.slug}>
+                            {p.title} ({p.duration_minutes} min)
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <p className="text-[10px] text-muted-foreground mt-1">
+                      Link: {getBookingUrl(draft.bookingPageSlug || "your-page")}
+                    </p>
+                  </div>
+                )}
+
+                {draft.includeBookingLink && bookingPages.length === 0 && (
+                  <div className="rounded-lg bg-muted/50 border border-border p-3">
+                    <p className="text-xs text-muted-foreground">
+                      No booking pages found. Create one from the <strong>Scheduling</strong> card in your Command Center first.
+                    </p>
+                  </div>
+                )}
+
                 <div className="flex gap-2">
                   <Button size="sm" variant="outline" onClick={() => setEditingId(null)}>Done Editing</Button>
                   <Button
@@ -189,6 +295,12 @@ export default function CampaignDraftReview({ prospectCount = 0, onLaunch }: Cam
                 <div className="bg-muted/30 rounded-lg p-3 mb-3">
                   <p className="text-xs font-medium text-muted-foreground mb-1">Subject: {draft.subject}</p>
                   <p className="text-xs text-muted-foreground whitespace-pre-line line-clamp-4">{draft.body}</p>
+                  {draft.includeBookingLink && draft.bookingPageSlug && (
+                    <div className="mt-2 flex items-center gap-1 text-[10px] text-primary">
+                      <CalendarCheck className="w-3 h-3" />
+                      Booking link will be appended
+                    </div>
+                  )}
                 </div>
                 {draft.status !== "launched" && (
                   <div className="flex gap-2">
