@@ -18,7 +18,6 @@ const TributeSignupPage = lazy(() => import("@/pages/TributeSignupPage"));
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const GlassMindDashboard = lazy(() => import("@/pages/GlassMindDashboard"));
 const AuthenticatedRoutes = lazy(() => import("@/components/AuthenticatedRoutes"));
-const BrandRedirect = lazy(() => import("@/components/BrandRedirect"));
 
 const queryClient = new QueryClient();
 
@@ -47,7 +46,7 @@ const App = () => (
                 <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
                 <Route path="/landing" element={<LandingPage />} />
                 <Route path="/glass-mind" element={<GlassMindDashboard />} />
-                <Route path="/b/:slug" element={<BrandRedirect />} />
+                <Route path="/b/:slug" element={<PublicHome />} />
                 <Route path="*" element={<AuthenticatedRoutes />} />
               </Routes>
             </Suspense>
