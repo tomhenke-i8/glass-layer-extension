@@ -22,7 +22,7 @@ interface CampaignTemplate {
   id: string;
   name: string;
   description: string;
-  category: "influencer" | "early_adopter" | "re_engagement";
+  category: "influencer" | "early_adopter" | "re_engagement" | "insurance";
   icon: React.ReactNode;
   steps: EmailStep[];
   tags: string[];
