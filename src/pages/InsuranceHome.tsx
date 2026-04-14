@@ -133,6 +133,27 @@ export default function InsuranceHome() {
     );
   }
 
+  if (view === "scheduling") {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <div className="pt-20 pb-16 px-6">
+          <div className="max-w-2xl mx-auto">
+            <Button variant="ghost" size="sm" onClick={() => setView("landing")} className="mb-4 text-xs text-muted-foreground">
+              ← Back to Command Center
+            </Button>
+            <CalendarCheck className="w-12 h-12 text-violet-400 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold mb-2 text-center">Scheduling & Booking Pages</h2>
+            <p className="text-muted-foreground text-sm mb-8 text-center">
+              Create booking pages so prospects can schedule directly from your campaign emails.
+            </p>
+            <BrokerBookingManager />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (view === "campaign-builder") {
     return (
       <div className="min-h-screen bg-background text-foreground">
