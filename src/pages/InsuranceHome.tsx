@@ -153,7 +153,9 @@ export default function InsuranceHome() {
       <div className="min-h-screen bg-background text-foreground">
         <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
         <div className="pt-20">
-          <BrokerOnboarding onComplete={handleOnboardingComplete} />
+          <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
+            <BrokerOnboarding onComplete={handleOnboardingComplete} />
+          </Suspense>
         </div>
       </div>
     );
@@ -173,7 +175,9 @@ export default function InsuranceHome() {
             <p className="text-muted-foreground text-sm mb-8 text-center">
               Create booking pages so prospects can schedule directly from your campaign emails.
             </p>
-            <BrokerBookingManager />
+            <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
+              <BrokerBookingManager />
+            </Suspense>
           </div>
         </div>
       </div>
@@ -194,10 +198,12 @@ export default function InsuranceHome() {
               Upload your prospects, then review the campaigns your agent has drafted.
             </p>
 
-            <div className="space-y-6">
-              <ProspectUpload onComplete={count => setProspectCount(count)} />
-              <CampaignDraftReview prospectCount={prospectCount} />
-            </div>
+            <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
+              <div className="space-y-6">
+                <ProspectUpload onComplete={count => setProspectCount(count)} />
+                <CampaignDraftReview prospectCount={prospectCount} />
+              </div>
+            </Suspense>
           </div>
         </div>
       </div>
@@ -290,7 +296,9 @@ export default function InsuranceHome() {
         <div className="max-w-4xl mx-auto">
           {user && (
             <div className="mb-6">
-              <BrokerAnalyticsSummary />
+              <Suspense fallback={<div className="p-4 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
+                <BrokerAnalyticsSummary />
+              </Suspense>
             </div>
           )}
 
