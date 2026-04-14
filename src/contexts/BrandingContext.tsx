@@ -66,11 +66,13 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
     // 1. Check for ?brand=slug or /b/slug (works on any domain)
     if (requestedBrand) {
+      try {
         const supabase = await getSupabaseClient();
         if (!supabase) {
           setLoading(false);
           return;
         }
+        const { data } = await supabase
           .from("client_branding")
           .select("*")
           .eq("client_slug", requestedBrand)
