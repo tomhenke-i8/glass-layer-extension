@@ -1,7 +1,30 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, createContext, useContext } from "react";
 import { motion } from "framer-motion";
 import { useBranding } from "@/contexts/BrandingContext";
-import { useAuth } from "@/contexts/AuthContext";
+import type { User } from "@supabase/supabase-js";
+
+// Safe auth hook that won't crash if Supabase env vars are missing
+function useSafeAuth(): { user: User | null; loading: boolean } {
+  const [auth, setAuth] = useState<{ user: User | null; loading: boolean }>({ user: null, loading: true });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { useAuth } = await import("@/contexts/AuthContext");
+        // This is a hook — we can't call it here. Instead, just check session directly.
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { data } = await supabase.auth.getSession();
+        if (!cancelled) setAuth({ user: data.session?.user ?? null, loading: false });
+      } catch {
+        if (!cancelled) setAuth({ user: null, loading: false });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  return auth;
+}
 import {
   Users, Mail, Palette, Rocket, Heart, RefreshCw,
   ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles, CalendarCheck,
