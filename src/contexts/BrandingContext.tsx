@@ -1,5 +1,4 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
 
 export interface ClientBrand {
   client_name: string;
@@ -34,6 +33,11 @@ const BrandingContext = createContext<BrandingContextValue>({
 
 export const useBranding = () => useContext(BrandingContext);
 
+async function getSupabaseClient() {
+  const { supabase } = await import("@/integrations/supabase/client");
+  return supabase;
+}
+
 /**
  * Detects if the current hostname matches a client_branding record
  * (via custom_domain or subdomain.glassai.dev) and provides brand context.
@@ -43,7 +47,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    detectBrand();
+    void detectBrand();
   }, []);
 
   async function detectBrand() {
@@ -58,6 +62,7 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     // 1. Check for ?brand=slug or /b/slug (works on any domain)
     if (requestedBrand) {
       try {
+        const supabase = await getSupabaseClient();
         const { data } = await supabase
           .from("client_branding")
           .select("*")
@@ -87,6 +92,8 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     }
 
     try {
+      const supabase = await getSupabaseClient();
+
       // Try custom_domain match first (e.g. app.innov8.healthcare)
       let { data } = await supabase
         .from("client_branding")

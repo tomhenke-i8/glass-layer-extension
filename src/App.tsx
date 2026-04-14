@@ -6,9 +6,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { BrandingProvider } from "@/contexts/BrandingContext";
+import PublicHome from "@/pages/PublicHome";
 
 // Public marketing pages that should never require backend bootstrap
-const PublicHome = lazy(() => import("@/pages/PublicHome"));
 const DeckPage = lazy(() => import("@/pages/DeckPage"));
 const DeckV2Page = lazy(() => import("@/pages/DeckV2Page"));
 const PrivacyPolicyPage = lazy(() => import("@/pages/PrivacyPolicyPage"));

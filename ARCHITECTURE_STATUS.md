@@ -20,6 +20,7 @@
 - ✅ Startup storage hardening — safe local/session storage access prevents blank-screen crashes when browser storage is unavailable
 - ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles
 - ✅ White-label clean URL routing — `/b/:slug` now loads branded public pages directly, with brand detection from either `?brand=` or clean path segments
+- ✅ Public brand-route hardening — homepage now ships eagerly while brand lookup lazy-loads the backend client, reducing blank loads from stale chunk/cache mismatches
 - ✅ Password reset flow (`/reset-password`)
 - ✅ Profiles table (public.profiles)
 - ✅ User preferences table (public.user_preferences)
