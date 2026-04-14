@@ -1,0 +1,432 @@
+/**
+ * Broker Onboarding Flow
+ * 
+ * Multi-step wizard for insurance brokers:
+ * 1. Account Setup (auth)
+ * 2. Connect Email (Google/Outlook OAuth)
+ * 3. Meet Your Agent (assign dedicated VTB agent)
+ * 4. Add Branding (logo, colors, tagline)
+ * 5. Try It (fork: Benefit Companion vs Campaign)
+ */
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { supabase } from "@/integrations/supabase/client";
+import { useAuth } from "@/contexts/AuthContext";
+import { useBranding } from "@/contexts/BrandingContext";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Textarea } from "@/components/ui/textarea";
+import { toast } from "sonner";
+import {
+  Shield, Mail, Sparkles, Palette, Rocket, ArrowRight, ArrowLeft,
+  CheckCircle2, Upload, Heart, Users, Loader2, Globe,
+} from "lucide-react";
+
+// ── Types ──
+
+export interface BrokerOnboardingState {
+  step: number;
+  emailConnected: boolean;
+  agentAssigned: boolean;
+  brandConfigured: boolean;
+  trialPath: "benefit-companion" | "campaign" | null;
+}
+
+const STEPS = [
+  { key: "account", label: "Create Account", icon: Shield },
+  { key: "email", label: "Connect Email", icon: Mail },
+  { key: "agent", label: "Meet Your Agent", icon: Sparkles },
+  { key: "brand", label: "Add Branding", icon: Palette },
+  { key: "try", label: "Try It", icon: Rocket },
+] as const;
+
+// ── Step Components ──
+
+function StepAccount({ onComplete }: { onComplete: () => void }) {
+  const { user } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSignUp, setIsSignUp] = useState(true);
+  const [loading, setLoading] = useState(false);
+
+  // If already authed, auto-advance
+  if (user) {
+    return (
+      <div className="text-center py-8">
+        <CheckCircle2 className="w-12 h-12 text-primary mx-auto mb-4" />
+        <h3 className="text-lg font-semibold mb-2">Welcome back!</h3>
+        <p className="text-muted-foreground mb-6">Signed in as {user.email}</p>
+        <Button onClick={onComplete} className="bg-primary text-primary-foreground">
+          Continue <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+      </div>
+    );
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    try {
+      if (isSignUp) {
+        const { error } = await supabase.auth.signUp({
+          email, password,
+          options: { emailRedirectTo: window.location.origin },
+        });
+        if (error) throw error;
+        toast.success("Check your email to verify your account!");
+      } else {
+        const { error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        onComplete();
+      }
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Auth error");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleGoogle = async () => {
+    try {
+      const { lovable } = await import("@/integrations/lovable/index");
+      const result = await lovable.auth.signInWithOAuth("google", {
+        redirect_uri: window.location.origin,
+      });
+      if (result.error) toast.error(result.error.message);
+    } catch {
+      toast.error("Google sign-in unavailable");
+    }
+  };
+
+  return (
+    <div className="max-w-sm mx-auto">
+      <div className="text-center mb-6">
+        <h3 className="text-xl font-semibold mb-1">Create Your Broker Account</h3>
+        <p className="text-sm text-muted-foreground">Free to start. No credit card required.</p>
+      </div>
+
+      <Button
+        variant="outline"
+        className="w-full mb-4 gap-2"
+        onClick={handleGoogle}
+      >
+        <Globe className="w-4 h-4" />
+        Continue with Google
+      </Button>
+
+      <div className="relative mb-4">
+        <div className="absolute inset-0 flex items-center"><span className="w-full border-t border-border" /></div>
+        <div className="relative flex justify-center text-xs"><span className="bg-background px-2 text-muted-foreground">or</span></div>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-3">
+        <div>
+          <Label htmlFor="email" className="text-xs">Email</Label>
+          <Input id="email" type="email" value={email} onChange={e => setEmail(e.target.value)} placeholder="broker@agency.com" required />
+        </div>
+        <div>
+          <Label htmlFor="password" className="text-xs">Password</Label>
+          <Input id="password" type="password" value={password} onChange={e => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} />
+        </div>
+        <Button type="submit" className="w-full bg-primary text-primary-foreground" disabled={loading}>
+          {loading && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          {isSignUp ? "Create Account" : "Sign In"}
+        </Button>
+      </form>
+      <button
+        onClick={() => setIsSignUp(!isSignUp)}
+        className="mt-3 text-xs text-muted-foreground hover:text-foreground transition-colors w-full text-center"
+      >
+        {isSignUp ? "Already have an account? Sign in" : "Need an account? Sign up"}
+      </button>
+    </div>
+  );
+}
+
+function StepConnectEmail({ onComplete, onSkip }: { onComplete: () => void; onSkip: () => void }) {
+  const [connecting, setConnecting] = useState(false);
+
+  const connectGoogle = async () => {
+    setConnecting(true);
+    // Redirect to settings page with gmail callback flow
+    window.location.href = "/settings?connect_email=google&onboarding=broker";
+  };
+
+  const connectOutlook = async () => {
+    setConnecting(true);
+    window.location.href = "/settings?connect_email=outlook&onboarding=broker";
+  };
+
+  return (
+    <div className="max-w-md mx-auto text-center">
+      <Mail className="w-12 h-12 text-primary mx-auto mb-4" />
+      <h3 className="text-xl font-semibold mb-2">Connect Your Email</h3>
+      <p className="text-sm text-muted-foreground mb-6">
+        Link your inbox so your agent can draft and send outreach campaigns on your behalf. You always review before anything sends.
+      </p>
+
+      <div className="space-y-3 mb-6">
+        <Button variant="outline" className="w-full gap-2" onClick={connectGoogle} disabled={connecting}>
+          <Globe className="w-4 h-4" />
+          Connect Google Workspace
+        </Button>
+        <Button variant="outline" className="w-full gap-2" onClick={connectOutlook} disabled={connecting}>
+          <Mail className="w-4 h-4" />
+          Connect Microsoft Outlook
+        </Button>
+      </div>
+
+      <button onClick={onSkip} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+        Skip for now — I'll connect later
+      </button>
+    </div>
+  );
+}
+
+function StepMeetAgent({ onComplete }: { onComplete: () => void }) {
+  return (
+    <div className="max-w-md mx-auto text-center">
+      <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
+        <Sparkles className="w-8 h-8 text-primary" />
+      </div>
+      <h3 className="text-xl font-semibold mb-2">Meet Your AI Agent</h3>
+      <p className="text-sm text-muted-foreground mb-6">
+        Your dedicated agent handles prospecting, outreach drafts, CRM updates, and follow-ups.
+        Everything runs through you — nothing sends without your approval.
+      </p>
+
+      <Card className="text-left mb-6 border-primary/20">
+        <CardHeader className="pb-2">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+              <Sparkles className="w-5 h-5 text-primary" />
+            </div>
+            <div>
+              <CardTitle className="text-base">Glass Broker Agent</CardTitle>
+              <CardDescription className="text-xs">Prospecting • Outreach • CRM • Follow-up</CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="pt-2">
+          <div className="flex flex-wrap gap-1.5">
+            {["Draft campaigns", "Find prospects", "Auto-CRM", "Follow-up reminders", "Benefit Companion"].map(s => (
+              <Badge key={s} variant="secondary" className="text-[10px]">{s}</Badge>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <Button onClick={onComplete} className="bg-primary text-primary-foreground">
+        Activate My Agent <ArrowRight className="w-4 h-4 ml-2" />
+      </Button>
+    </div>
+  );
+}
+
+function StepBranding({ onComplete, onSkip }: { onComplete: () => void; onSkip: () => void }) {
+  const { user } = useAuth();
+  const [agencyName, setAgencyName] = useState("");
+  const [tagline, setTagline] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  const handleSave = async () => {
+    if (!user || !agencyName.trim()) {
+      toast.error("Please enter your agency name");
+      return;
+    }
+    setSaving(true);
+    try {
+      const slug = agencyName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      const { error } = await supabase.from("client_branding").insert({
+        user_id: user.id,
+        client_name: agencyName.trim(),
+        client_slug: slug,
+        tagline: tagline.trim() || null,
+        agency_name: agencyName.trim(),
+        source: "broker_onboarding",
+      });
+      if (error && error.code !== "23505") throw error; // ignore duplicate
+      toast.success("Branding saved!");
+      onComplete();
+    } catch (err: unknown) {
+      toast.error(err instanceof Error ? err.message : "Failed to save branding");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="max-w-md mx-auto">
+      <div className="text-center mb-6">
+        <Palette className="w-12 h-12 text-primary mx-auto mb-4" />
+        <h3 className="text-xl font-semibold mb-2">Brand Your Portal</h3>
+        <p className="text-sm text-muted-foreground">
+          Your clients will see your agency name and branding. You can add logo and colors later.
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        <div>
+          <Label htmlFor="agency" className="text-xs">Agency Name</Label>
+          <Input id="agency" value={agencyName} onChange={e => setAgencyName(e.target.value)} placeholder="Acme Benefits Group" />
+        </div>
+        <div>
+          <Label htmlFor="tagline" className="text-xs">Tagline (optional)</Label>
+          <Input id="tagline" value={tagline} onChange={e => setTagline(e.target.value)} placeholder="Your partner in employee benefits" />
+        </div>
+      </div>
+
+      <div className="flex gap-3 mt-6">
+        <Button variant="outline" onClick={onSkip} className="flex-1">Skip for now</Button>
+        <Button onClick={handleSave} disabled={saving} className="flex-1 bg-primary text-primary-foreground">
+          {saving && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}
+          Save & Continue
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+function StepTryIt({ onSelectPath }: { onSelectPath: (path: "benefit-companion" | "campaign") => void }) {
+  return (
+    <div className="max-w-lg mx-auto">
+      <div className="text-center mb-6">
+        <Rocket className="w-12 h-12 text-primary mx-auto mb-4" />
+        <h3 className="text-xl font-semibold mb-2">What would you like to do first?</h3>
+        <p className="text-sm text-muted-foreground">Pick a path — you can always come back to the other.</p>
+      </div>
+
+      <div className="grid gap-4">
+        <Card
+          className="cursor-pointer hover:border-pink-400/30 transition-all group"
+          onClick={() => onSelectPath("benefit-companion")}
+        >
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-pink-500/10 flex items-center justify-center text-pink-400">
+                <Heart className="w-5 h-5" />
+              </div>
+              <div className="flex-1">
+                <CardTitle className="text-base">Set Up Benefit Companion</CardTitle>
+                <CardDescription className="text-xs">Create a client portal — takes 2 minutes</CardDescription>
+              </div>
+              <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-pink-400 transition-colors" />
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <p className="text-xs text-muted-foreground">
+              Give your clients a free benefits portal. They get plan info, you stay top-of-mind year-round.
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card
+          className="cursor-pointer hover:border-amber-400/30 transition-all group"
+          onClick={() => onSelectPath("campaign")}
+        >
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-amber-500/10 flex items-center justify-center text-amber-400">
+                <Users className="w-5 h-5" />
+              </div>
+              <div className="flex-1">
+                <CardTitle className="text-base">Launch a Prospecting Campaign</CardTitle>
+                <CardDescription className="text-xs">Upload prospects & let your agent draft outreach</CardDescription>
+              </div>
+              <ArrowRight className="w-4 h-4 text-muted-foreground group-hover:text-amber-400 transition-colors" />
+            </div>
+          </CardHeader>
+          <CardContent className="pt-0">
+            <p className="text-xs text-muted-foreground">
+              Upload a CSV of prospects. Your agent drafts personalized campaigns. You review and launch.
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+// ── Main Onboarding Component ──
+
+interface BrokerOnboardingProps {
+  onComplete: (path: "benefit-companion" | "campaign") => void;
+  initialStep?: number;
+}
+
+export default function BrokerOnboarding({ onComplete, initialStep = 0 }: BrokerOnboardingProps) {
+  const { user } = useAuth();
+  const [step, setStep] = useState(initialStep);
+  const { brand } = useBranding();
+  const primaryColor = brand?.color_primary || "#00e5ff";
+
+  // Auto-advance past account step if already authenticated
+  const effectiveStep = user && step === 0 ? 1 : step;
+
+  const next = () => setStep(s => Math.min(s + 1, STEPS.length - 1));
+  const back = () => setStep(s => Math.max(s - 1, 0));
+
+  return (
+    <div className="min-h-[60vh] py-8">
+      {/* Progress bar */}
+      <div className="max-w-lg mx-auto mb-8 px-4">
+        <div className="flex items-center justify-between mb-2">
+          {STEPS.map((s, i) => (
+            <div key={s.key} className="flex items-center">
+              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all ${
+                i < effectiveStep
+                  ? "bg-primary text-primary-foreground"
+                  : i === effectiveStep
+                    ? "bg-primary/20 text-primary ring-2 ring-primary/30"
+                    : "bg-muted text-muted-foreground"
+              }`}>
+                {i < effectiveStep ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
+              </div>
+              {i < STEPS.length - 1 && (
+                <div className={`w-8 md:w-16 h-0.5 mx-1 transition-colors ${
+                  i < effectiveStep ? "bg-primary" : "bg-border"
+                }`} />
+              )}
+            </div>
+          ))}
+        </div>
+        <p className="text-xs text-center text-muted-foreground">
+          Step {effectiveStep + 1} of {STEPS.length}: {STEPS[effectiveStep].label}
+        </p>
+      </div>
+
+      {/* Step content */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={effectiveStep}
+          initial={{ opacity: 0, x: 20 }}
+          animate={{ opacity: 1, x: 0 }}
+          exit={{ opacity: 0, x: -20 }}
+          transition={{ duration: 0.25 }}
+          className="px-4"
+        >
+          {effectiveStep === 0 && <StepAccount onComplete={next} />}
+          {effectiveStep === 1 && <StepConnectEmail onComplete={next} onSkip={next} />}
+          {effectiveStep === 2 && <StepMeetAgent onComplete={next} />}
+          {effectiveStep === 3 && <StepBranding onComplete={next} onSkip={next} />}
+          {effectiveStep === 4 && <StepTryIt onSelectPath={onComplete} />}
+        </motion.div>
+      </AnimatePresence>
+
+      {/* Back button */}
+      {effectiveStep > 0 && effectiveStep < STEPS.length - 1 && (
+        <div className="max-w-lg mx-auto mt-6 px-4">
+          <button
+            onClick={back}
+            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="w-3 h-3" /> Back
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

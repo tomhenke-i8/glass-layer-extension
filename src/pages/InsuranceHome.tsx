@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { useBranding } from "@/contexts/BrandingContext";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Users, Mail, Palette, Rocket, Heart, RefreshCw,
   ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles,
@@ -8,16 +9,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-
-// ── Onboarding Steps ──
-
-const ONBOARDING_STEPS = [
-  { key: "setup", label: "Create Account", icon: Shield, description: "Sign up to get started" },
-  { key: "email", label: "Connect Email", icon: Mail, description: "Link your inbox for outreach" },
-  { key: "agent", label: "Meet Your Agent", icon: Sparkles, description: "Your AI-powered prospecting assistant" },
-  { key: "brand", label: "Add Branding", icon: Palette, description: "Logo, colors & tagline" },
-  { key: "try", label: "Try It", icon: Rocket, description: "Run your first task" },
-] as const;
+import BrokerOnboarding from "@/components/broker/BrokerOnboarding";
+import ProspectUpload from "@/components/broker/ProspectUpload";
+import CampaignDraftReview from "@/components/broker/CampaignDraftReview";
 
 // ── Broker Task Cards ──
 
@@ -29,7 +23,6 @@ interface BrokerTask {
   color: string;
   tag: string;
   action: string;
-  route?: string;
 }
 
 const BROKER_TASKS: BrokerTask[] = [
@@ -41,7 +34,6 @@ const BROKER_TASKS: BrokerTask[] = [
     color: "text-cyan-400",
     tag: "Agent-Powered",
     action: "Start Prospecting",
-    route: "/task-workspace?task=prospecting",
   },
   {
     id: "benefit-companion",
@@ -51,7 +43,6 @@ const BROKER_TASKS: BrokerTask[] = [
     color: "text-pink-400",
     tag: "Cornerstone Tool",
     action: "Set Up Client",
-    route: "/task-workspace?task=benefit-companion",
   },
   {
     id: "onboarding-renewals",
@@ -61,7 +52,6 @@ const BROKER_TASKS: BrokerTask[] = [
     color: "text-emerald-400",
     tag: "Workflow",
     action: "Manage Clients",
-    route: "/task-workspace?task=onboarding",
   },
   {
     id: "outreach",
@@ -71,15 +61,17 @@ const BROKER_TASKS: BrokerTask[] = [
     color: "text-amber-400",
     tag: "VTB Agent",
     action: "Build Campaign",
-    route: "/task-workspace?task=outreach-campaign",
   },
 ];
 
-// ── Main Component ──
+// ── View modes ──
+type ViewMode = "landing" | "onboarding" | "campaign-builder" | "benefit-setup" | "dashboard";
 
 export default function InsuranceHome() {
   const { brand } = useBranding();
-  const [completedSteps, setCompletedSteps] = useState<Set<string>>(new Set());
+  const { user } = useAuth();
+  const [view, setView] = useState<ViewMode>("landing");
+  const [prospectCount, setProspectCount] = useState(0);
   const brandName = brand?.client_name || "Innov8 Healthcare";
   const tagline = brand?.tagline || "The Broker Operating System";
   const primaryColor = brand?.color_primary || "#00e5ff";
@@ -88,47 +80,128 @@ export default function InsuranceHome() {
     document.title = `${brandName} — ${tagline}`;
   }, [brandName, tagline]);
 
-  // Simulated step completion (will wire to real auth/onboarding state later)
-  const currentStepIndex = completedSteps.size;
-  const onboardingComplete = currentStepIndex >= ONBOARDING_STEPS.length;
+  // ── Onboarding completion handler ──
+  const handleOnboardingComplete = (path: "benefit-companion" | "campaign") => {
+    if (path === "campaign") {
+      setView("campaign-builder");
+    } else {
+      setView("benefit-setup");
+    }
+  };
 
-  function handleStartOnboarding() {
-    // Navigate to auth with brand context preserved
-    window.location.href = `/auth?brand=${brand?.client_slug || "innov8"}&onboarding=true`;
+  // ── Task card click handler ──
+  const handleTaskClick = (taskId: string) => {
+    if (!user) {
+      setView("onboarding");
+      return;
+    }
+    switch (taskId) {
+      case "prospecting":
+      case "outreach":
+        setView("campaign-builder");
+        break;
+      case "benefit-companion":
+        setView("benefit-setup");
+        break;
+      default:
+        setView("dashboard");
+    }
+  };
+
+  // ── Render views ──
+
+  if (view === "onboarding") {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <div className="pt-20">
+          <BrokerOnboarding onComplete={handleOnboardingComplete} />
+        </div>
+      </div>
+    );
   }
 
+  if (view === "campaign-builder") {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <div className="pt-20 pb-16 px-6">
+          <div className="max-w-3xl mx-auto">
+            <Button variant="ghost" size="sm" onClick={() => setView("landing")} className="mb-4 text-xs text-muted-foreground">
+              ← Back to Command Center
+            </Button>
+            <h2 className="text-2xl font-bold mb-2">Launch Your First Campaign</h2>
+            <p className="text-muted-foreground text-sm mb-8">
+              Upload your prospects, then review the campaigns your agent has drafted.
+            </p>
+
+            <div className="space-y-6">
+              <ProspectUpload onComplete={count => setProspectCount(count)} />
+              <CampaignDraftReview prospectCount={prospectCount} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (view === "benefit-setup") {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <div className="pt-20 pb-16 px-6">
+          <div className="max-w-2xl mx-auto text-center">
+            <Button variant="ghost" size="sm" onClick={() => setView("landing")} className="mb-4 text-xs text-muted-foreground">
+              ← Back to Command Center
+            </Button>
+            <Heart className="w-12 h-12 text-pink-400 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold mb-2">Set Up Benefit Companion</h2>
+            <p className="text-muted-foreground text-sm mb-8">
+              Create a free benefits portal for your client. They get plan info, you stay top-of-mind.
+            </p>
+            <Card className="text-left">
+              <CardHeader>
+                <CardTitle className="text-base">Client Details</CardTitle>
+                <CardDescription className="text-xs">We'll create a branded portal for this client.</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div>
+                  <label className="text-xs font-medium text-foreground">Company Name</label>
+                  <input className="mt-1 w-full px-3 py-2 rounded-md border border-border bg-background text-sm" placeholder="Acme Corp" />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-foreground">Primary Contact Email</label>
+                  <input className="mt-1 w-full px-3 py-2 rounded-md border border-border bg-background text-sm" placeholder="hr@acmecorp.com" />
+                </div>
+                <div>
+                  <label className="text-xs font-medium text-foreground">Number of Employees</label>
+                  <input className="mt-1 w-full px-3 py-2 rounded-md border border-border bg-background text-sm" placeholder="50" type="number" />
+                </div>
+                <Button className="w-full bg-primary text-primary-foreground">
+                  Create Benefit Companion Portal <ArrowRight className="w-4 h-4 ml-2" />
+                </Button>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ── Default: Landing / Command Center ──
   return (
     <div className="min-h-screen bg-background text-foreground">
-      {/* ─── Nav ─── */}
-      <header className="fixed top-0 inset-x-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/50">
-        <div className="max-w-6xl mx-auto flex items-center justify-between px-6 h-14">
-          <div className="flex items-center gap-3">
-            {brand?.logo_url && (
-              <img src={brand.logo_url} alt={brandName} className="h-8 w-auto" />
-            )}
-            <span className="text-lg font-bold tracking-tight" style={{ color: primaryColor }}>
-              {brandName}
-            </span>
-          </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleStartOnboarding}
-            className="border-primary/30 text-primary hover:bg-primary/10"
-          >
-            Sign In
-          </Button>
-        </div>
-      </header>
+      <NavBar
+        brandName={brandName}
+        primaryColor={primaryColor}
+        logoUrl={brand?.logo_url}
+        onSignIn={() => setView("onboarding")}
+      />
 
-      {/* ─── Hero ─── */}
+      {/* Hero */}
       <section className="pt-28 pb-16 px-6">
         <div className="max-w-4xl mx-auto text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
             <Badge variant="outline" className="mb-4 border-primary/30 text-primary">
               <Sparkles className="w-3 h-3 mr-1" />
               AI-Powered Broker Platform
@@ -143,7 +216,7 @@ export default function InsuranceHome() {
             </p>
             <Button
               size="lg"
-              onClick={handleStartOnboarding}
+              onClick={() => setView("onboarding")}
               className="bg-primary text-primary-foreground hover:opacity-90 text-base px-8"
             >
               Get Started Free
@@ -153,64 +226,11 @@ export default function InsuranceHome() {
         </div>
       </section>
 
-      {/* ─── Onboarding Progress ─── */}
-      <section className="px-6 pb-12">
-        <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-4">
-              Setup Progress
-            </h2>
-            <div className="flex items-center gap-2 overflow-x-auto pb-2">
-              {ONBOARDING_STEPS.map((step, i) => {
-                const done = completedSteps.has(step.key);
-                const active = i === currentStepIndex;
-                return (
-                  <div
-                    key={step.key}
-                    className={`flex items-center gap-2 px-4 py-2.5 rounded-lg border transition-all shrink-0 ${
-                      done
-                        ? "border-primary/30 bg-primary/5"
-                        : active
-                          ? "border-primary/50 bg-primary/10 ring-1 ring-primary/20"
-                          : "border-border/50 bg-card/50 opacity-50"
-                    }`}
-                  >
-                    {done ? (
-                      <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
-                    ) : (
-                      <step.icon className={`w-4 h-4 shrink-0 ${active ? "text-primary" : "text-muted-foreground"}`} />
-                    )}
-                    <div className="text-left">
-                      <p className={`text-xs font-medium ${done || active ? "text-foreground" : "text-muted-foreground"}`}>
-                        {step.label}
-                      </p>
-                    </div>
-                    {i < ONBOARDING_STEPS.length - 1 && (
-                      <ChevronRight className="w-3 h-3 text-muted-foreground/30 ml-1" />
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ─── Broker Task Grid ─── */}
+      {/* Task Grid */}
       <section className="px-6 pb-20">
         <div className="max-w-4xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
-            <h2 className="text-2xl font-bold tracking-tight mb-2">
-              Your Command Center
-            </h2>
+          <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
+            <h2 className="text-2xl font-bold tracking-tight mb-2">Your Command Center</h2>
             <p className="text-muted-foreground mb-6">
               Everything you need to grow your book of business — powered by your dedicated AI agent.
             </p>
@@ -222,24 +242,21 @@ export default function InsuranceHome() {
                 key={task.id}
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.35 + i * 0.08 }}
+                transition={{ delay: 0.25 + i * 0.08 }}
               >
-                <Card className="group hover:border-primary/30 transition-all cursor-pointer h-full"
-                  onClick={handleStartOnboarding}
+                <Card
+                  className="group hover:border-primary/30 transition-all cursor-pointer h-full"
+                  onClick={() => handleTaskClick(task.id)}
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-start justify-between">
                       <div className={`w-10 h-10 rounded-lg bg-card border border-border flex items-center justify-center ${task.color}`}>
                         <task.icon className="w-5 h-5" />
                       </div>
-                      <Badge variant="secondary" className="text-[10px] font-medium">
-                        {task.tag}
-                      </Badge>
+                      <Badge variant="secondary" className="text-[10px] font-medium">{task.tag}</Badge>
                     </div>
                     <CardTitle className="text-base mt-3">{task.title}</CardTitle>
-                    <CardDescription className="text-sm leading-relaxed">
-                      {task.description}
-                    </CardDescription>
+                    <CardDescription className="text-sm leading-relaxed">{task.description}</CardDescription>
                   </CardHeader>
                   <CardContent className="pt-0">
                     <Button
@@ -258,31 +275,17 @@ export default function InsuranceHome() {
         </div>
       </section>
 
-      {/* ─── Value Props ─── */}
+      {/* Value Props */}
       <section className="px-6 py-16 border-t border-border/30">
         <div className="max-w-4xl mx-auto">
           <div className="grid md:grid-cols-3 gap-8 text-center">
             {[
-              {
-                stat: "< 5 min",
-                label: "To launch your first campaign",
-                detail: "Your agent drafts it. You review and send.",
-              },
-              {
-                stat: "$0",
-                label: "Benefit Companion for clients",
-                detail: "Free for your clients. Keeps you top-of-mind.",
-              },
-              {
-                stat: "24/7",
-                label: "CRM auto-population",
-                detail: "Every interaction feeds your pipeline automatically.",
-              },
+              { stat: "< 5 min", label: "To launch your first campaign", detail: "Your agent drafts it. You review and send." },
+              { stat: "$0", label: "Benefit Companion for clients", detail: "Free for your clients. Keeps you top-of-mind." },
+              { stat: "24/7", label: "CRM auto-population", detail: "Every interaction feeds your pipeline automatically." },
             ].map((v) => (
               <div key={v.label}>
-                <p className="text-3xl font-bold mb-1" style={{ color: primaryColor }}>
-                  {v.stat}
-                </p>
+                <p className="text-3xl font-bold mb-1" style={{ color: primaryColor }}>{v.stat}</p>
                 <p className="text-sm font-medium text-foreground mb-1">{v.label}</p>
                 <p className="text-xs text-muted-foreground">{v.detail}</p>
               </div>
@@ -291,7 +294,7 @@ export default function InsuranceHome() {
         </div>
       </section>
 
-      {/* ─── Footer ─── */}
+      {/* Footer */}
       <footer className="border-t border-border py-8 px-6">
         <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <span>© {new Date().getFullYear()} {brandName}. Powered by Innov8Health LLC.</span>
@@ -302,5 +305,37 @@ export default function InsuranceHome() {
         </div>
       </footer>
     </div>
+  );
+}
+
+// ── Shared Nav ──
+
+function NavBar({
+  brandName,
+  primaryColor,
+  logoUrl,
+  onLogoClick,
+  onSignIn,
+}: {
+  brandName: string;
+  primaryColor: string;
+  logoUrl?: string | null;
+  onLogoClick?: () => void;
+  onSignIn?: () => void;
+}) {
+  return (
+    <header className="fixed top-0 inset-x-0 z-40 bg-background/80 backdrop-blur-md border-b border-border/50">
+      <div className="max-w-6xl mx-auto flex items-center justify-between px-6 h-14">
+        <button onClick={onLogoClick} className="flex items-center gap-3">
+          {logoUrl && <img src={logoUrl} alt={brandName} className="h-8 w-auto" />}
+          <span className="text-lg font-bold tracking-tight" style={{ color: primaryColor }}>{brandName}</span>
+        </button>
+        {onSignIn && (
+          <Button variant="outline" size="sm" onClick={onSignIn} className="border-primary/30 text-primary hover:bg-primary/10">
+            Sign In
+          </Button>
+        )}
+      </div>
+    </header>
   );
 }
