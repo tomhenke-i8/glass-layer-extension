@@ -66,9 +66,11 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
     // 1. Check for ?brand=slug or /b/slug (works on any domain)
     if (requestedBrand) {
-      try {
         const supabase = await getSupabaseClient();
-        const { data } = await supabase
+        if (!supabase) {
+          setLoading(false);
+          return;
+        }
           .from("client_branding")
           .select("*")
           .eq("client_slug", requestedBrand)
@@ -98,8 +100,10 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
     try {
       const supabase = await getSupabaseClient();
-
-      // Try custom_domain match first (e.g. app.innov8.healthcare)
+      if (!supabase) {
+        setLoading(false);
+        return;
+      }
       let { data } = await supabase
         .from("client_branding")
         .select("*")
