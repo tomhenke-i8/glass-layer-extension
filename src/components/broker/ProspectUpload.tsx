@@ -12,6 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { toast } from "sonner";
 import { Upload, FileSpreadsheet, CheckCircle2, Loader2, Users, AlertCircle } from "lucide-react";
+import { CsvPrivacyNotice } from "./PrivacyNotice";
 
 interface ParsedContact {
   first_name: string;
@@ -243,6 +244,8 @@ export default function ProspectUpload({ onComplete }: ProspectUploadProps) {
                 className="hidden"
               />
             </label>
+
+            <CsvPrivacyNotice />
 
             {parsed.length > 0 && (
               <div className="flex items-center justify-between">

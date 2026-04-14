@@ -13,6 +13,7 @@ import BrokerOnboarding from "@/components/broker/BrokerOnboarding";
 import ProspectUpload from "@/components/broker/ProspectUpload";
 import CampaignDraftReview from "@/components/broker/CampaignDraftReview";
 import BrokerBookingManager from "@/components/broker/BrokerBookingManager";
+import BrokerAnalyticsSummary from "@/components/broker/BrokerAnalyticsSummary";
 
 // ── Broker Task Cards ──
 
@@ -263,6 +264,12 @@ export default function InsuranceHome() {
       {/* Task Grid */}
       <section className="px-6 pb-20">
         <div className="max-w-4xl mx-auto">
+          {user && (
+            <div className="mb-6">
+              <BrokerAnalyticsSummary />
+            </div>
+          )}
+
           <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
             <h2 className="text-2xl font-bold tracking-tight mb-2">Your Command Center</h2>
             <p className="text-muted-foreground mb-6">
