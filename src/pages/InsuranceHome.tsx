@@ -4,7 +4,7 @@ import { useBranding } from "@/contexts/BrandingContext";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Users, Mail, Palette, Rocket, Heart, RefreshCw,
-  ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles,
+  ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles, CalendarCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import BrokerOnboarding from "@/components/broker/BrokerOnboarding";
 import ProspectUpload from "@/components/broker/ProspectUpload";
 import CampaignDraftReview from "@/components/broker/CampaignDraftReview";
+import BrokerBookingManager from "@/components/broker/BrokerBookingManager";
 
 // ── Broker Task Cards ──
 
@@ -45,6 +46,15 @@ const BROKER_TASKS: BrokerTask[] = [
     action: "Set Up Client",
   },
   {
+    id: "scheduling",
+    title: "Scheduling & Booking",
+    description: "Create a booking page so prospects and clients can schedule meetings on your calendar — like Calendly, built in.",
+    icon: CalendarCheck,
+    color: "text-violet-400",
+    tag: "Built-In",
+    action: "Manage Booking Pages",
+  },
+  {
     id: "onboarding-renewals",
     title: "Client Onboarding & Renewals",
     description: "Automate enrollment workflows, document collection, and renewal reminders for your book of business.",
@@ -56,7 +66,7 @@ const BROKER_TASKS: BrokerTask[] = [
   {
     id: "outreach",
     title: "Launch a Campaign",
-    description: "Your agent drafts personalized outreach campaigns. Review, edit, and launch — all from one place.",
+    description: "Your agent drafts personalized outreach campaigns with optional booking links. Review, edit, and launch.",
     icon: Rocket,
     color: "text-amber-400",
     tag: "VTB Agent",
@@ -65,7 +75,7 @@ const BROKER_TASKS: BrokerTask[] = [
 ];
 
 // ── View modes ──
-type ViewMode = "landing" | "onboarding" | "campaign-builder" | "benefit-setup" | "dashboard";
+type ViewMode = "landing" | "onboarding" | "campaign-builder" | "benefit-setup" | "scheduling" | "dashboard";
 
 export default function InsuranceHome() {
   const { brand } = useBranding();
@@ -103,6 +113,9 @@ export default function InsuranceHome() {
       case "benefit-companion":
         setView("benefit-setup");
         break;
+      case "scheduling":
+        setView("scheduling");
+        break;
       default:
         setView("dashboard");
     }
@@ -116,6 +129,27 @@ export default function InsuranceHome() {
         <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
         <div className="pt-20">
           <BrokerOnboarding onComplete={handleOnboardingComplete} />
+        </div>
+      </div>
+    );
+  }
+
+  if (view === "scheduling") {
+    return (
+      <div className="min-h-screen bg-background text-foreground">
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <div className="pt-20 pb-16 px-6">
+          <div className="max-w-2xl mx-auto">
+            <Button variant="ghost" size="sm" onClick={() => setView("landing")} className="mb-4 text-xs text-muted-foreground">
+              ← Back to Command Center
+            </Button>
+            <CalendarCheck className="w-12 h-12 text-violet-400 mx-auto mb-4" />
+            <h2 className="text-2xl font-bold mb-2 text-center">Scheduling & Booking Pages</h2>
+            <p className="text-muted-foreground text-sm mb-8 text-center">
+              Create booking pages so prospects can schedule directly from your campaign emails.
+            </p>
+            <BrokerBookingManager />
+          </div>
         </div>
       </div>
     );
