@@ -1,11 +1,38 @@
 import { createRoot } from "react-dom/client";
 import App from "./App.tsx";
 import "./index.css";
-import { safeLocalStorageGet } from "./lib/browser-storage";
+import { safeLocalStorageGet, safeLocalStorageRemove, safeLocalStorageSet } from "./lib/browser-storage";
 import { installErrorTelemetry } from "./lib/error-telemetry";
 
 // Install global error telemetry (catches unhandled errors + promise rejections)
 installErrorTelemetry();
+
+async function clearStaleBrowserCaches() {
+  if (typeof window === "undefined") return;
+
+  const CACHE_RESET_KEY = "glass-cache-reset-v2";
+  const hasReset = safeLocalStorageGet(CACHE_RESET_KEY) === "1";
+  if (hasReset) return;
+
+  try {
+    if ("serviceWorker" in navigator) {
+      const registrations = await navigator.serviceWorker.getRegistrations();
+      await Promise.all(registrations.map((registration) => registration.unregister()));
+    }
+
+    if ("caches" in window) {
+      const keys = await caches.keys();
+      await Promise.all(keys.map((key) => caches.delete(key)));
+    }
+
+    safeLocalStorageRemove("glass_public_view");
+    safeLocalStorageSet(CACHE_RESET_KEY, "1");
+  } catch {
+    // Ignore cleanup failures so app boot never breaks.
+  }
+}
+
+void clearStaleBrowserCaches();
 
 // Apply saved font preferences on load
 const savedFontSize = safeLocalStorageGet("glass-font-size");
@@ -19,19 +46,3 @@ if (savedFontFamily && savedFontFamily !== "default") {
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
-
-// Production service worker registration is handled by vite-plugin-pwa.
-// In development, aggressively clear stale workers/caches to avoid mixed bundles.
-if ("serviceWorker" in navigator && !import.meta.env.PROD) {
-  navigator.serviceWorker
-    .getRegistrations()
-    .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
-    .catch(() => {});
-
-  if ("caches" in window) {
-    caches
-      .keys()
-      .then((keys) => Promise.all(keys.map((key) => caches.delete(key))))
-      .catch(() => {});
-  }
-}

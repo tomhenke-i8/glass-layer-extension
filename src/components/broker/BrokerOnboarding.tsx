@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
+import { getPublicOrigin } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -52,8 +53,8 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(true);
   const [loading, setLoading] = useState(false);
+  const brokerRedirectUrl = `${getPublicOrigin()}/b/innov8`;
 
-  // If already authed, auto-advance
   if (user) {
     return (
       <div className="text-center py-8">
@@ -73,8 +74,9 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
     try {
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
-          email, password,
-          options: { emailRedirectTo: window.location.origin },
+          email,
+          password,
+          options: { emailRedirectTo: brokerRedirectUrl },
         });
         if (error) throw error;
         toast.success("Check your email to verify your account!");
@@ -94,7 +96,7 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
     try {
       const { lovable } = await import("@/integrations/lovable/index");
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: brokerRedirectUrl,
       });
       if (result.error) toast.error(result.error.message);
     } catch {
@@ -109,11 +111,7 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
         <p className="text-sm text-muted-foreground">Free to start. No credit card required.</p>
       </div>
 
-      <Button
-        variant="outline"
-        className="w-full mb-4 gap-2"
-        onClick={handleGoogle}
-      >
+      <Button variant="outline" className="w-full mb-4 gap-2" onClick={handleGoogle}>
         <Globe className="w-4 h-4" />
         Continue with Google
       </Button>
