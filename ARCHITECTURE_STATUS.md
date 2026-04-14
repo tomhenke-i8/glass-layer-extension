@@ -18,10 +18,12 @@
 - ✅ Google OAuth (extension flow with `extension_login=true` guard)
 - ✅ Auth recovery hardening — stale/expired local sessions now auto-clear before new OAuth attempts
 - ✅ Startup storage hardening — safe local/session storage access prevents blank-screen crashes when browser storage is unavailable
+- ✅ Browser cache/PWA reset hardening — one-time boot cleanup now unregisters stale workers and clears old caches that were serving broken black-screen bundles in regular Chrome/Edge sessions
 - ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles
 - ✅ White-label clean URL routing — `/b/:slug` now loads branded public pages directly, with brand detection from either `?brand=` or clean path segments
 - ✅ Public brand-route hardening — homepage now ships eagerly while brand lookup lazy-loads the backend client, reducing blank loads from stale chunk/cache mismatches
 - ✅ Broker portal bundle isolation — `/b/:slug` now lazy-loads the insurance portal so `/` no longer pulls auth-heavy broker modules into the public startup path
+- ✅ Broker auth redirect hardening — invite and broker onboarding signups now return to `/b/innov8` instead of the generic root/dashboard callback path
 - ✅ Password reset flow (`/reset-password`)
 - ✅ Profiles table (public.profiles)
 - ✅ User preferences table (public.user_preferences)

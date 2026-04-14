@@ -8,6 +8,22 @@ export function safeLocalStorageGet(key: string): string | null {
   }
 }
 
+export function safeLocalStorageSet(key: string, value: string) {
+  try {
+    if (canUseWindow) window.localStorage.setItem(key, value);
+  } catch {
+    // Ignore storage failures so UI never crashes.
+  }
+}
+
+export function safeLocalStorageRemove(key: string) {
+  try {
+    if (canUseWindow) window.localStorage.removeItem(key);
+  } catch {
+    // Ignore storage failures so UI never crashes.
+  }
+}
+
 export function safeSessionStorageGet(key: string): string | null {
   try {
     return canUseWindow ? window.sessionStorage.getItem(key) : null;

@@ -13,6 +13,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
+import { getPublicOrigin } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -25,47 +26,8 @@ import {
   CheckCircle2, Upload, Heart, Users, Loader2, Globe,
 } from "lucide-react";
 import { EmailOAuthPrivacyNotice } from "./PrivacyNotice";
-
-// ── Types ──
-
-export interface BrokerOnboardingState {
-  step: number;
-  emailConnected: boolean;
-  agentAssigned: boolean;
-  brandConfigured: boolean;
-  trialPath: "benefit-companion" | "campaign" | null;
-}
-
-const STEPS = [
-  { key: "account", label: "Create Account", icon: Shield },
-  { key: "email", label: "Connect Email", icon: Mail },
-  { key: "agent", label: "Meet Your Agent", icon: Sparkles },
-  { key: "brand", label: "Add Branding", icon: Palette },
-  { key: "try", label: "Try It", icon: Rocket },
-] as const;
-
-// ── Step Components ──
-
-function StepAccount({ onComplete }: { onComplete: () => void }) {
-  const { user } = useAuth();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [isSignUp, setIsSignUp] = useState(true);
-  const [loading, setLoading] = useState(false);
-
-  // If already authed, auto-advance
-  if (user) {
-    return (
-      <div className="text-center py-8">
-        <CheckCircle2 className="w-12 h-12 text-primary mx-auto mb-4" />
-        <h3 className="text-lg font-semibold mb-2">Welcome back!</h3>
-        <p className="text-muted-foreground mb-6">Signed in as {user.email}</p>
-        <Button onClick={onComplete} className="bg-primary text-primary-foreground">
-          Continue <ArrowRight className="w-4 h-4 ml-2" />
-        </Button>
-      </div>
-    );
-  }
+...
+  const brokerRedirectUrl = `${getPublicOrigin()}/b/innov8`;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +36,7 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
           email, password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: brokerRedirectUrl },
         });
         if (error) throw error;
         toast.success("Check your email to verify your account!");
@@ -94,7 +56,7 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
     try {
       const { lovable } = await import("@/integrations/lovable/index");
       const result = await lovable.auth.signInWithOAuth("google", {
-        redirect_uri: window.location.origin,
+        redirect_uri: brokerRedirectUrl,
       });
       if (result.error) toast.error(result.error.message);
     } catch {

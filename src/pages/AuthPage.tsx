@@ -4,6 +4,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { isDesktopApp } from "@/lib/desktop-bridge";
 import { lovable } from "@/integrations/lovable/index";
+import { getPublicOrigin } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,13 +12,9 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Mail, ArrowLeft, CheckCircle2, RefreshCw } from "lucide-react";
 
-// Known Glass AI extension IDs — add yours after loading in chrome://extensions
 const KNOWN_EXTENSION_IDS = [
-  // Add your extension ID here after first install, e.g.:
-  // "abcdefghijklmnopqrstuvwxyz123456"
 ];
 
-/** Try to send auth tokens to the Glass AI extension */
 function sendTokensToExtension(
   session: { access_token: string; refresh_token?: string; expires_in?: number; user?: { email?: string; id?: string } },
   targetExtensionId?: string,
@@ -46,18 +43,15 @@ function sendTokensToExtension(
           }
         });
       } catch {
-        // ignore
       }
     }
   }
 
-  // Also broadcast via BroadcastChannel as fallback
   try {
     const bc = new BroadcastChannel("glassai_ext_auth");
     bc.postMessage(payload);
     setTimeout(() => bc.close(), 1000);
   } catch {
-    // ignore
   }
 }
 
@@ -70,7 +64,6 @@ export default function AuthPage() {
   const [isForgot, setIsForgot] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // Invite code only used when attached to specific campaigns
   const [inviteCode, setInviteCode] = useState(searchParams.get("invite") || "");
   const [loading, setLoading] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
@@ -79,6 +72,9 @@ export default function AuthPage() {
   const isExtensionLogin = searchParams.get("extension_login") === "true";
   const isAutoReauth = searchParams.get("auto_reauth") === "true";
   const extensionIdFromUrl = searchParams.get("ext_id") || "";
+  const inviteRedirectPath = inviteCode.trim() ? "/b/innov8" : "/dashboard";
+  const authRedirectOrigin = getPublicOrigin();
+  const authRedirectUrl = `${authRedirectOrigin}${inviteRedirectPath}`;
   const extensionAuthRedirectUri = (() => {
     const params = new URLSearchParams({ extension_login: "true" });
     if (isAutoReauth) params.set("auto_reauth", "true");
@@ -86,11 +82,14 @@ export default function AuthPage() {
     return `${window.location.origin}/auth?${params.toString()}`;
   })();
 
-  // Auto-trigger Google OAuth for extension login (skip the double-click)
-  // Use sessionStorage to prevent re-triggering after OAuth callback reload
+  useEffect(() => {
+    if (inviteCode.trim() && !isForgot) {
+      setIsSignUp(true);
+    }
+  }, [inviteCode, isForgot]);
+
   useEffect(() => {
     if (!isExtensionLogin || user || loading) return;
-    // If we already triggered in this browser session, don't trigger again
     const alreadyTriggered = sessionStorage.getItem("glassai_oauth_triggered");
     if (alreadyTriggered) return;
     sessionStorage.setItem("glassai_oauth_triggered", "1");
@@ -103,31 +102,27 @@ export default function AuthPage() {
       })();
     }, 400);
     return () => clearTimeout(t);
-  }, [isExtensionLogin, user, loading]);
+  }, [isExtensionLogin, user, loading, extensionAuthRedirectUri]);
 
-  // Clear the trigger flag once user is authenticated
   useEffect(() => {
     if (user) {
       sessionStorage.removeItem("glassai_oauth_triggered");
     }
   }, [user]);
 
-  // When user is authenticated and this was an extension login, send tokens back
   useEffect(() => {
     if (user && session && isExtensionLogin) {
       sendTokensToExtension({
         access_token: session.access_token,
-        // Avoid sharing rotating refresh tokens between web + extension sessions.
         refresh_token: undefined,
         expires_in: session.expires_in,
         user: { email: user.email, id: user.id },
       }, extensionIdFromUrl);
 
       if (isAutoReauth) {
-        // Silent re-auth: close the tab automatically
         toast.success("Session refreshed! Closing this tab...");
         setTimeout(() => {
-          try { window.close(); } catch { /* fallback: navigate */ navigate("/dashboard", { replace: true }); }
+          try { window.close(); } catch { navigate("/dashboard", { replace: true }); }
         }, 1500);
         return;
       }
@@ -136,9 +131,9 @@ export default function AuthPage() {
       const timer = setTimeout(() => navigate("/dashboard", { replace: true }), 3000);
       return () => clearTimeout(timer);
     } else if (user && !isExtensionLogin) {
-      navigate("/dashboard", { replace: true });
+      navigate(inviteCode.trim() ? "/b/innov8" : "/dashboard", { replace: true });
     }
-  }, [user, session, isExtensionLogin, isAutoReauth, navigate]);
+  }, [user, session, isExtensionLogin, isAutoReauth, navigate, extensionIdFromUrl, inviteCode]);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -153,7 +148,6 @@ export default function AuthPage() {
         toast.success("Check your email for a reset link");
         setIsForgot(false);
       } else if (isSignUp) {
-        // If an invite code was provided (e.g. from a campaign), validate it
         if (inviteCode.trim()) {
           const { data: validateResult, error: valErr } = await supabase.functions.invoke("validate-invite", {
             body: { action: "validate", invite_code: inviteCode.trim().toLowerCase() },
@@ -167,10 +161,9 @@ export default function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: authRedirectUrl },
         });
         if (error) throw error;
-        // Mark invite as used if one was provided
         if (inviteCode.trim()) {
           await supabase.functions.invoke("validate-invite", {
             body: { action: "redeem", invite_code: inviteCode.trim().toLowerCase() },
@@ -181,7 +174,7 @@ export default function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        if (!isExtensionLogin) navigate("/dashboard");
+        if (!isExtensionLogin) navigate(inviteCode.trim() ? "/b/innov8" : "/dashboard");
       }
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Auth error");
@@ -193,7 +186,7 @@ export default function AuthPage() {
   const handleGoogle = async () => {
     await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
     const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : window.location.origin,
+      redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : authRedirectUrl,
     });
     if (error) toast.error(error.message);
   };
@@ -218,13 +211,13 @@ export default function AuthPage() {
               <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div className="text-sm text-muted-foreground">
                 <p className="font-medium text-foreground">Click the link in your email</p>
-                <p className="mt-0.5">This confirms your account and signs you in automatically.</p>
+                <p className="mt-0.5">This confirms your account and returns you to the broker command center automatically.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <RefreshCw className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
               <div className="text-sm text-muted-foreground">
-                <p>Don't see it? Check your <span className="font-medium text-foreground">spam folder</span> or wait a minute.</p>
+                <p>Don&apos;t see it? Check your <span className="font-medium text-foreground">spam folder</span> or wait a minute.</p>
               </div>
             </div>
 
@@ -254,7 +247,6 @@ export default function AuthPage() {
     );
   }
 
-  // Show loading spinner only when returning from an OAuth redirect (hash contains tokens)
   const isOAuthCallback = window.location.hash.includes("access_token") || window.location.hash.includes("refresh_token");
   if (authLoading && isOAuthCallback) {
     return (
@@ -273,7 +265,6 @@ export default function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background bg-grid bg-radial-glow p-4">
       <div className="w-full max-w-md space-y-8">
-        {/* Logo */}
         <div className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 glow-primary">
             <span className="text-2xl font-bold text-primary">G</span>
@@ -295,7 +286,6 @@ export default function AuthPage() {
           )}
         </div>
 
-        {/* Card */}
         <div className="rounded-2xl border border-border bg-card p-8 shadow-lg">
           {!isForgot && !isDesktop && (
             <Button
@@ -340,7 +330,7 @@ export default function AuthPage() {
 
             {isSignUp && !isForgot && inviteCode && (
               <div>
-                <Label htmlFor="invite">Invite Code (optional)</Label>
+                <Label htmlFor="invite">Invite Code</Label>
                 <Input
                   id="invite"
                   type="text"
@@ -351,7 +341,6 @@ export default function AuthPage() {
                 />
               </div>
             )}
-
 
             {!isForgot && (
               <div>
