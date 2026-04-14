@@ -1,4 +1,5 @@
 import { useBranding } from "@/contexts/BrandingContext";
+import { useLocation, useParams } from "react-router-dom";
 import PublicHome from "@/pages/PublicHome";
 import InsuranceHome from "@/pages/InsuranceHome";
 
@@ -8,6 +9,14 @@ import InsuranceHome from "@/pages/InsuranceHome";
  */
 export default function BrandedHome() {
   const { brand, loading } = useBranding();
+  const { slug } = useParams();
+  const location = useLocation();
+
+  const queryBrand = new URLSearchParams(location.search).get("brand");
+  const requestedBrand = (slug || queryBrand || "").toLowerCase();
+  const activeBrandSlug = brand?.client_slug?.toLowerCase();
+
+  const shouldShowInsuranceHome = activeBrandSlug === "innov8" || requestedBrand === "innov8";
 
   if (loading) {
     return (
@@ -18,7 +27,7 @@ export default function BrandedHome() {
   }
 
   // Route to insurance-specific view for innov8 brand
-  if (brand?.client_slug === "innov8") {
+  if (shouldShowInsuranceHome) {
     return <InsuranceHome />;
   }
 

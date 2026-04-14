@@ -202,3 +202,4 @@ See `supabase/functions/` directory. Key clusters:
 ---
 
 *This file is the ecosystem's source of truth for "what exists." Each satellite project should maintain its own `ARCHITECTURE_STATUS.md` following this format.*
+| Innov8 branded entry routing | Wired | `/b/innov8` now resolves directly to the broker command center via route slug fallback even before branding lookup completes. |
