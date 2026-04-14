@@ -708,13 +708,14 @@ export default function CampaignTemplateLibrary({ onTemplateApplied }: CampaignT
           </Button>
         </div>
 
-        <Tabs defaultValue="influencer">
+        <Tabs defaultValue="insurance">
           <TabsList>
+            <TabsTrigger value="insurance">Insurance</TabsTrigger>
             <TabsTrigger value="influencer">Influencer</TabsTrigger>
             <TabsTrigger value="early_adopter">Early Adopter</TabsTrigger>
           </TabsList>
 
-          {(["influencer", "early_adopter"] as const).map((cat) => (
+          {(["insurance", "influencer", "early_adopter"] as const).map((cat) => (
             <TabsContent key={cat} value={cat} className="space-y-3">
               {TEMPLATES.filter((t) => t.category === cat).map((template) => (
                 <Card
