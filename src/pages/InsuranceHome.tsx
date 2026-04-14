@@ -12,6 +12,7 @@ import { Badge } from "@/components/ui/badge";
 import BrokerOnboarding from "@/components/broker/BrokerOnboarding";
 import ProspectUpload from "@/components/broker/ProspectUpload";
 import CampaignDraftReview from "@/components/broker/CampaignDraftReview";
+import BrokerBookingManager from "@/components/broker/BrokerBookingManager";
 
 // ── Broker Task Cards ──
 
