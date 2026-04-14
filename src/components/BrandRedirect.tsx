@@ -1,20 +1,18 @@
 import { useEffect } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams } from "react-router-dom";
 
 /**
- * Redirects /brand/:slug to /?brand=:slug
- * This lets us share clean URLs like glassai.dev/innov8
- * while reusing the existing BrandingProvider param detection.
+ * Redirects /b/:slug to /?brand=:slug using a full page reload
+ * so BrandingProvider (which runs outside the router) picks up the param.
  */
 export default function BrandRedirect() {
   const { slug } = useParams<{ slug: string }>();
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (slug) {
-      navigate(`/?brand=${slug}`, { replace: true });
+      window.location.replace(`/?brand=${encodeURIComponent(slug)}`);
     }
-  }, [slug, navigate]);
+  }, [slug]);
 
   return null;
 }
