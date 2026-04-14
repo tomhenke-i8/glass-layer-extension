@@ -22,7 +22,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import {
   Shield, Mail, Sparkles, Palette, Rocket, ArrowRight, ArrowLeft,
-  CheckCircle2, Upload, Heart, Users, Loader2, Chrome,
+  CheckCircle2, Upload, Heart, Users, Loader2, Globe,
 } from "lucide-react";
 
 // ── Types ──
