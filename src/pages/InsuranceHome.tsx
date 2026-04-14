@@ -103,7 +103,7 @@ type ViewMode = "landing" | "onboarding" | "campaign-builder" | "benefit-setup" 
 
 export default function InsuranceHome() {
   const { brand } = useBranding();
-  const { user } = useAuth();
+  const { user } = useSafeAuth();
   const [view, setView] = useState<ViewMode>("landing");
   const [prospectCount, setProspectCount] = useState(0);
   const brandName = brand?.client_name || "Innov8 Healthcare";
