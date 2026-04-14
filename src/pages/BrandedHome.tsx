@@ -16,7 +16,11 @@ export default function BrandedHome() {
   const requestedBrand = (slug || queryBrand || "").toLowerCase();
   const activeBrandSlug = brand?.client_slug?.toLowerCase();
 
-  const shouldShowInsuranceHome = activeBrandSlug === "innov8" || requestedBrand === "innov8";
+  // Render InsuranceHome immediately for innov8 — don't wait for branding context
+  // This ensures the page works even if Supabase env vars are missing (published site)
+  if (requestedBrand === "innov8" || activeBrandSlug === "innov8") {
+    return <InsuranceHome />;
+  }
 
   if (loading) {
     return (
@@ -24,11 +28,6 @@ export default function BrandedHome() {
         <div className="animate-pulse text-muted-foreground text-sm">Loading…</div>
       </div>
     );
-  }
-
-  // Route to insurance-specific view for innov8 brand
-  if (shouldShowInsuranceHome) {
-    return <InsuranceHome />;
   }
 
   // Default: generic Glass AI public home

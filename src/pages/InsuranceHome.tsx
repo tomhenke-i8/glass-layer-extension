@@ -1,7 +1,7 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import { useBranding } from "@/contexts/BrandingContext";
-import { useAuth } from "@/contexts/AuthContext";
+import type { User } from "@supabase/supabase-js";
 import {
   Users, Mail, Palette, Rocket, Heart, RefreshCw,
   ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles, CalendarCheck,
@@ -9,11 +9,35 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import BrokerOnboarding from "@/components/broker/BrokerOnboarding";
-import ProspectUpload from "@/components/broker/ProspectUpload";
-import CampaignDraftReview from "@/components/broker/CampaignDraftReview";
-import BrokerBookingManager from "@/components/broker/BrokerBookingManager";
-import BrokerAnalyticsSummary from "@/components/broker/BrokerAnalyticsSummary";
+
+// Lazy-load broker components so their top-level Supabase imports
+// don't crash the page if env vars are missing (published custom domain)
+const BrokerOnboarding = lazy(() => import("@/components/broker/BrokerOnboarding"));
+const ProspectUpload = lazy(() => import("@/components/broker/ProspectUpload"));
+const CampaignDraftReview = lazy(() => import("@/components/broker/CampaignDraftReview"));
+const BrokerBookingManager = lazy(() => import("@/components/broker/BrokerBookingManager"));
+const BrokerAnalyticsSummary = lazy(() => import("@/components/broker/BrokerAnalyticsSummary"));
+
+// Safe auth hook that won't crash if Supabase env vars are missing
+function useSafeAuth(): { user: User | null; loading: boolean } {
+  const [auth, setAuth] = useState<{ user: User | null; loading: boolean }>({ user: null, loading: true });
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { supabase } = await import("@/integrations/supabase/client");
+        const { data } = await supabase.auth.getSession();
+        if (!cancelled) setAuth({ user: data.session?.user ?? null, loading: false });
+      } catch {
+        if (!cancelled) setAuth({ user: null, loading: false });
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  return auth;
+}
 
 // ── Broker Task Cards ──
 
@@ -80,7 +104,7 @@ type ViewMode = "landing" | "onboarding" | "campaign-builder" | "benefit-setup" 
 
 export default function InsuranceHome() {
   const { brand } = useBranding();
-  const { user } = useAuth();
+  const { user } = useSafeAuth();
   const [view, setView] = useState<ViewMode>("landing");
   const [prospectCount, setProspectCount] = useState(0);
   const brandName = brand?.client_name || "Innov8 Healthcare";
@@ -129,7 +153,9 @@ export default function InsuranceHome() {
       <div className="min-h-screen bg-background text-foreground">
         <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
         <div className="pt-20">
-          <BrokerOnboarding onComplete={handleOnboardingComplete} />
+          <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
+            <BrokerOnboarding onComplete={handleOnboardingComplete} />
+          </Suspense>
         </div>
       </div>
     );
@@ -149,7 +175,9 @@ export default function InsuranceHome() {
             <p className="text-muted-foreground text-sm mb-8 text-center">
               Create booking pages so prospects can schedule directly from your campaign emails.
             </p>
-            <BrokerBookingManager />
+            <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
+              <BrokerBookingManager />
+            </Suspense>
           </div>
         </div>
       </div>
@@ -170,10 +198,12 @@ export default function InsuranceHome() {
               Upload your prospects, then review the campaigns your agent has drafted.
             </p>
 
-            <div className="space-y-6">
-              <ProspectUpload onComplete={count => setProspectCount(count)} />
-              <CampaignDraftReview prospectCount={prospectCount} />
-            </div>
+            <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
+              <div className="space-y-6">
+                <ProspectUpload onComplete={count => setProspectCount(count)} />
+                <CampaignDraftReview prospectCount={prospectCount} />
+              </div>
+            </Suspense>
           </div>
         </div>
       </div>
@@ -266,7 +296,9 @@ export default function InsuranceHome() {
         <div className="max-w-4xl mx-auto">
           {user && (
             <div className="mb-6">
-              <BrokerAnalyticsSummary />
+              <Suspense fallback={<div className="p-4 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
+                <BrokerAnalyticsSummary />
+              </Suspense>
             </div>
           )}
 

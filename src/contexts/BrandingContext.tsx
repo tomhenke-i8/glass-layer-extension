@@ -34,8 +34,13 @@ const BrandingContext = createContext<BrandingContextValue>({
 export const useBranding = () => useContext(BrandingContext);
 
 async function getSupabaseClient() {
-  const { supabase } = await import("@/integrations/supabase/client");
-  return supabase;
+  try {
+    const { supabase } = await import("@/integrations/supabase/client");
+    return supabase;
+  } catch (e) {
+    console.warn("Supabase client init failed (env vars may be missing):", e);
+    return null;
+  }
 }
 
 /**
@@ -63,6 +68,10 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
     if (requestedBrand) {
       try {
         const supabase = await getSupabaseClient();
+        if (!supabase) {
+          setLoading(false);
+          return;
+        }
         const { data } = await supabase
           .from("client_branding")
           .select("*")
@@ -93,8 +102,10 @@ export function BrandingProvider({ children }: { children: ReactNode }) {
 
     try {
       const supabase = await getSupabaseClient();
-
-      // Try custom_domain match first (e.g. app.innov8.healthcare)
+      if (!supabase) {
+        setLoading(false);
+        return;
+      }
       let { data } = await supabase
         .from("client_branding")
         .select("*")
