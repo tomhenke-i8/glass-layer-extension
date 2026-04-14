@@ -26,8 +26,47 @@ import {
   CheckCircle2, Upload, Heart, Users, Loader2, Globe,
 } from "lucide-react";
 import { EmailOAuthPrivacyNotice } from "./PrivacyNotice";
-...
+
+// ── Types ──
+
+export interface BrokerOnboardingState {
+  step: number;
+  emailConnected: boolean;
+  agentAssigned: boolean;
+  brandConfigured: boolean;
+  trialPath: "benefit-companion" | "campaign" | null;
+}
+
+const STEPS = [
+  { key: "account", label: "Create Account", icon: Shield },
+  { key: "email", label: "Connect Email", icon: Mail },
+  { key: "agent", label: "Meet Your Agent", icon: Sparkles },
+  { key: "brand", label: "Add Branding", icon: Palette },
+  { key: "try", label: "Try It", icon: Rocket },
+] as const;
+
+// ── Step Components ──
+
+function StepAccount({ onComplete }: { onComplete: () => void }) {
+  const { user } = useAuth();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isSignUp, setIsSignUp] = useState(true);
+  const [loading, setLoading] = useState(false);
   const brokerRedirectUrl = `${getPublicOrigin()}/b/innov8`;
+
+  if (user) {
+    return (
+      <div className="text-center py-8">
+        <CheckCircle2 className="w-12 h-12 text-primary mx-auto mb-4" />
+        <h3 className="text-lg font-semibold mb-2">Welcome back!</h3>
+        <p className="text-muted-foreground mb-6">Signed in as {user.email}</p>
+        <Button onClick={onComplete} className="bg-primary text-primary-foreground">
+          Continue <ArrowRight className="w-4 h-4 ml-2" />
+        </Button>
+      </div>
+    );
+  }
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +74,8 @@ import { EmailOAuthPrivacyNotice } from "./PrivacyNotice";
     try {
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
-          email, password,
+          email,
+          password,
           options: { emailRedirectTo: brokerRedirectUrl },
         });
         if (error) throw error;
@@ -71,11 +111,7 @@ import { EmailOAuthPrivacyNotice } from "./PrivacyNotice";
         <p className="text-sm text-muted-foreground">Free to start. No credit card required.</p>
       </div>
 
-      <Button
-        variant="outline"
-        className="w-full mb-4 gap-2"
-        onClick={handleGoogle}
-      >
+      <Button variant="outline" className="w-full mb-4 gap-2" onClick={handleGoogle}>
         <Globe className="w-4 h-4" />
         Continue with Google
       </Button>
