@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { BrandingProvider } from "@/contexts/BrandingContext";
 import PublicHome from "@/pages/PublicHome";
+import BrandedHome from "@/pages/BrandedHome";
 
 // Public marketing pages that should never require backend bootstrap
 const DeckPage = lazy(() => import("@/pages/DeckPage"));
