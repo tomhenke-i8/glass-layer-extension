@@ -7,7 +7,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { BrandingProvider } from "@/contexts/BrandingContext";
 import PublicHome from "@/pages/PublicHome";
-import BrandedHome from "@/pages/BrandedHome";
 
 // Public marketing pages that should never require backend bootstrap
 const DeckPage = lazy(() => import("@/pages/DeckPage"));
@@ -18,6 +17,7 @@ const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const TributeSignupPage = lazy(() => import("@/pages/TributeSignupPage"));
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const GlassMindDashboard = lazy(() => import("@/pages/GlassMindDashboard"));
+const BrandedHome = lazy(() => import("@/pages/BrandedHome"));
 const AuthenticatedRoutes = lazy(() => import("@/components/AuthenticatedRoutes"));
 
 const queryClient = new QueryClient();
