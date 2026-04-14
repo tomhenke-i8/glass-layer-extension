@@ -1,7 +1,22 @@
-import { useState, useEffect, createContext, useContext } from "react";
+import { useState, useEffect, lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import { useBranding } from "@/contexts/BrandingContext";
 import type { User } from "@supabase/supabase-js";
+import {
+  Users, Mail, Palette, Rocket, Heart, RefreshCw,
+  ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles, CalendarCheck,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+
+// Lazy-load broker components so their top-level Supabase imports
+// don't crash the page if env vars are missing (published custom domain)
+const BrokerOnboarding = lazy(() => import("@/components/broker/BrokerOnboarding"));
+const ProspectUpload = lazy(() => import("@/components/broker/ProspectUpload"));
+const CampaignDraftReview = lazy(() => import("@/components/broker/CampaignDraftReview"));
+const BrokerBookingManager = lazy(() => import("@/components/broker/BrokerBookingManager"));
+const BrokerAnalyticsSummary = lazy(() => import("@/components/broker/BrokerAnalyticsSummary"));
 
 // Safe auth hook that won't crash if Supabase env vars are missing
 function useSafeAuth(): { user: User | null; loading: boolean } {
@@ -11,8 +26,6 @@ function useSafeAuth(): { user: User | null; loading: boolean } {
     let cancelled = false;
     (async () => {
       try {
-        const { useAuth } = await import("@/contexts/AuthContext");
-        // This is a hook — we can't call it here. Instead, just check session directly.
         const { supabase } = await import("@/integrations/supabase/client");
         const { data } = await supabase.auth.getSession();
         if (!cancelled) setAuth({ user: data.session?.user ?? null, loading: false });
@@ -25,18 +38,6 @@ function useSafeAuth(): { user: User | null; loading: boolean } {
 
   return auth;
 }
-import {
-  Users, Mail, Palette, Rocket, Heart, RefreshCw,
-  ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles, CalendarCheck,
-} from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import BrokerOnboarding from "@/components/broker/BrokerOnboarding";
-import ProspectUpload from "@/components/broker/ProspectUpload";
-import CampaignDraftReview from "@/components/broker/CampaignDraftReview";
-import BrokerBookingManager from "@/components/broker/BrokerBookingManager";
-import BrokerAnalyticsSummary from "@/components/broker/BrokerAnalyticsSummary";
 
 // ── Broker Task Cards ──
 
