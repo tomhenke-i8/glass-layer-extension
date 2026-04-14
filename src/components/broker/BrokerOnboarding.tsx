@@ -24,6 +24,7 @@ import {
   Shield, Mail, Sparkles, Palette, Rocket, ArrowRight, ArrowLeft,
   CheckCircle2, Upload, Heart, Users, Loader2, Globe,
 } from "lucide-react";
+import { EmailOAuthPrivacyNotice } from "./PrivacyNotice";
 
 // ── Types ──
 
@@ -179,7 +180,9 @@ function StepConnectEmail({ onComplete, onSkip }: { onComplete: () => void; onSk
         </Button>
       </div>
 
-      <button onClick={onSkip} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
+      <EmailOAuthPrivacyNotice />
+
+      <button onClick={onSkip} className="text-xs text-muted-foreground hover:text-foreground transition-colors mt-4">
         Skip for now — I'll connect later
       </button>
     </div>
