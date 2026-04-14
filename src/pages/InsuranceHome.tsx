@@ -4,7 +4,7 @@ import { useBranding } from "@/contexts/BrandingContext";
 import { useAuth } from "@/contexts/AuthContext";
 import {
   Users, Mail, Palette, Rocket, Heart, RefreshCw,
-  ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles,
+  ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles, CalendarCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
