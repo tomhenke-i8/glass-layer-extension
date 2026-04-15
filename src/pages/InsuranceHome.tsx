@@ -1,7 +1,7 @@
 import { useState, useEffect, lazy, Suspense } from "react";
 import { motion } from "framer-motion";
 import { useBranding } from "@/contexts/BrandingContext";
-import type { User } from "@supabase/supabase-js";
+import { useAuth } from "@/contexts/AuthContext";
 import {
   Users, Mail, Palette, Rocket, Heart, RefreshCw,
   ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles, CalendarCheck,
@@ -18,27 +18,6 @@ const ProspectUpload = lazy(() => import("@/components/broker/ProspectUpload"));
 const CampaignDraftReview = lazy(() => import("@/components/broker/CampaignDraftReview"));
 const BrokerBookingManager = lazy(() => import("@/components/broker/BrokerBookingManager"));
 const BrokerAnalyticsSummary = lazy(() => import("@/components/broker/BrokerAnalyticsSummary"));
-
-// Safe auth hook that won't crash if Supabase env vars are missing
-function useSafeAuth(): { user: User | null; loading: boolean } {
-  const [auth, setAuth] = useState<{ user: User | null; loading: boolean }>({ user: null, loading: true });
-
-  useEffect(() => {
-    let cancelled = false;
-    (async () => {
-      try {
-        const { supabase } = await import("@/integrations/supabase/client");
-        const { data } = await supabase.auth.getSession();
-        if (!cancelled) setAuth({ user: data.session?.user ?? null, loading: false });
-      } catch {
-        if (!cancelled) setAuth({ user: null, loading: false });
-      }
-    })();
-    return () => { cancelled = true; };
-  }, []);
-
-  return auth;
-}
 
 // ── Broker Task Cards ──
 
@@ -120,7 +99,7 @@ function SectionFallback({ title, onBack }: { title: string; onBack?: () => void
 
 export default function InsuranceHome() {
   const { brand } = useBranding();
-  const { user } = useSafeAuth();
+  const { user, loading: authLoading } = useAuth();
   const [view, setView] = useState<ViewMode>("landing");
   const [prospectCount, setProspectCount] = useState(0);
   const brandName = brand?.client_name || "Innov8 Healthcare";
@@ -130,6 +109,14 @@ export default function InsuranceHome() {
   useEffect(() => {
     document.title = `${brandName} — ${tagline}`;
   }, [brandName, tagline]);
+
+  if (authLoading) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background text-foreground">
+        <div className="animate-pulse text-sm text-muted-foreground">Loading…</div>
+      </div>
+    );
+  }
 
   // ── Onboarding completion handler ──
   const handleOnboardingComplete = (path: "benefit-companion" | "campaign") => {

@@ -112,16 +112,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let bootstrapped = false;
     const initFallback = window.setTimeout(() => {
       if (!active) return;
       console.warn("Auth initialization timeout — allowing UI recovery");
       void clearBrokenLocalSession();
       applyAuthState(null);
+      bootstrapped = true;
     }, AUTH_INIT_TIMEOUT_MS);
 
     const { data: { subscription: authSub } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
+      (event, session) => {
         if (!active) return;
+
+        // Let getSession() finish restoring from storage before we trust the
+        // initial auth snapshot. This prevents branded routes from rendering
+        // user-bound queries before the access token is actually ready.
+        if (!bootstrapped && event === "INITIAL_SESSION") return;
+
         applyAuthState(session);
       }
     );
@@ -134,16 +142,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           console.warn("Auth session recovery failed:", error);
           await clearBrokenLocalSession();
           applyAuthState(null);
+          bootstrapped = true;
           return;
         }
 
         applyAuthState(session);
+        bootstrapped = true;
       })
       .catch(async (err) => {
         if (!active) return;
         console.warn("Auth init crashed:", err);
         await clearBrokenLocalSession();
         applyAuthState(null);
+        bootstrapped = true;
       })
       .finally(() => {
         window.clearTimeout(initFallback);
