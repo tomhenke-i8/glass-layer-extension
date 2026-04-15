@@ -9,11 +9,11 @@
  * 5. Try It (fork: Benefit Companion vs Campaign)
  */
 import { useEffect, useState } from "react";
-import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
 import { initSafeSupabase } from "@/lib/safe-supabase";
+import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,8 +44,6 @@ const STEPS = [
   { key: "brand", label: "Add Branding", icon: Palette },
   { key: "try", label: "Try It", icon: Rocket },
 ] as const;
-
-const brokerCloudAuth = createLovableAuth();
 
 function getBrokerAuthErrorMessage(err: unknown) {
   const message = err instanceof Error ? err.message : "Authentication failed";
@@ -129,7 +127,7 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
         if (supabase) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
       } catch { /* ignore */ }
 
-      const result = await brokerCloudAuth.signInWithOAuth("google", {
+      const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: brokerRedirectUrl,
       });
 

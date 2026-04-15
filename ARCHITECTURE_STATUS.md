@@ -26,6 +26,7 @@
 - ✅ Broker client lazy bootstrap — onboarding and campaign widgets now request backend access on demand instead of importing it at module load, preventing campaign-tool clicks from collapsing into the fallback card on stale live bundles
 - ✅ Broker Google OAuth hardening — Innov8 onboarding now uses the managed cloud OAuth client directly with safe local session cleanup, avoiding the "Google sign-in unavailable" failure on branded onboarding
 - ✅ Broker login flow hardening — onboarding now syncs step state with live auth status, preserves onboarding intent across OAuth redirects, and keeps branded auth callbacks on the active origin so broker Google sign-in resumes in the onboarding flow
+- ✅ Same-origin Google OAuth redirects — web sign-in now returns to the active host instead of forcing the canonical marketing domain, preventing successful logins from landing in a logged-out session on a different origin
 - ✅ OAuth callback session bootstrap hardening — auth init now preserves the first restored session event during callback hydration instead of dropping back to a logged-out state
 - ✅ Branded host root routing — white-label/custom-domain hosts at `/` now resolve through the branded home shell instead of falling through to the public marketing homepage
 - ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles

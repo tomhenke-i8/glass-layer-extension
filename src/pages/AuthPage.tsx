@@ -4,7 +4,6 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "@/integrations/supabase/client";
 import { isDesktopApp } from "@/lib/desktop-bridge";
 import { lovable } from "@/integrations/lovable/index";
-import { getPublicOrigin } from "@/lib/public-url";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -73,8 +72,7 @@ export default function AuthPage() {
   const isAutoReauth = searchParams.get("auto_reauth") === "true";
   const extensionIdFromUrl = searchParams.get("ext_id") || "";
   const inviteRedirectPath = inviteCode.trim() ? "/b/innov8" : "/dashboard";
-  const authRedirectOrigin = getPublicOrigin();
-  const authRedirectUrl = `${authRedirectOrigin}${inviteRedirectPath}`;
+  const authRedirectUrl = `${window.location.origin}${inviteRedirectPath}`;
   const extensionAuthRedirectUri = (() => {
     const params = new URLSearchParams({ extension_login: "true" });
     if (isAutoReauth) params.set("auto_reauth", "true");
