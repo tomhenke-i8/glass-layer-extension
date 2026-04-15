@@ -6,6 +6,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { BrandingProvider } from "@/contexts/BrandingContext";
+import ErrorBoundary from "@/components/ErrorBoundary";
+import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import PublicHome from "@/pages/PublicHome";
 
 // Public marketing pages that should never require backend bootstrap
@@ -17,7 +19,7 @@ const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const TributeSignupPage = lazy(() => import("@/pages/TributeSignupPage"));
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const GlassMindDashboard = lazy(() => import("@/pages/GlassMindDashboard"));
-const BrandedHome = lazy(() => import("@/pages/BrandedHome"));
+const BrandedHome = lazyWithRetry(() => import("@/pages/BrandedHome"), "route:branded-home");
 const AuthenticatedRoutes = lazy(() => import("@/components/AuthenticatedRoutes"));
 
 const queryClient = new QueryClient();
@@ -47,7 +49,7 @@ const App = () => (
                 <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
                 <Route path="/landing" element={<LandingPage />} />
                 <Route path="/glass-mind" element={<GlassMindDashboard />} />
-                <Route path="/b/:slug" element={<BrandedHome />} />
+                <Route path="/b/:slug" element={<ErrorBoundary><BrandedHome /></ErrorBoundary>} />
                 <Route path="*" element={<AuthenticatedRoutes />} />
               </Routes>
             </Suspense>

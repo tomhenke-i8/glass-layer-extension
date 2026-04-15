@@ -10,7 +10,7 @@ installErrorTelemetry();
 async function clearStaleBrowserCaches() {
   if (typeof window === "undefined") return;
 
-  const CACHE_RESET_KEY = "glass-cache-reset-v3";
+  const CACHE_RESET_KEY = "glass-cache-reset-v4";
   const hasReset = safeLocalStorageGet(CACHE_RESET_KEY) === "1";
   if (hasReset) return;
 
