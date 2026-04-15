@@ -25,6 +25,7 @@
 - ✅ Branded auth bootstrap hardening — Innov8 portal now waits for restored auth state before rendering user-bound broker flows, preventing the post-loader blank screen on fresh reloads
 - ✅ Broker client lazy bootstrap — onboarding and campaign widgets now request backend access on demand instead of importing it at module load, preventing campaign-tool clicks from collapsing into the fallback card on stale live bundles
 - ✅ Broker Google OAuth hardening — Innov8 onboarding now uses the managed cloud OAuth client directly with safe local session cleanup, avoiding the "Google sign-in unavailable" failure on branded onboarding
+- ✅ Broker login flow hardening — onboarding now syncs step state with live auth status and shows explicit verification guidance after email signup, preventing branded login from appearing stuck or non-responsive
 - ✅ Branded host root routing — white-label/custom-domain hosts at `/` now resolve through the branded home shell instead of falling through to the public marketing homepage
 - ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles
 - ✅ White-label clean URL routing — `/b/:slug` now loads branded public pages directly, with brand detection from either `?brand=` or clean path segments
