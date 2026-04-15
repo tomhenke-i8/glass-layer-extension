@@ -9,6 +9,7 @@
  * 5. Try It (fork: Benefit Companion vs Campaign)
  */
 import { useEffect, useState } from "react";
+import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
@@ -44,6 +45,8 @@ const STEPS = [
   { key: "try", label: "Try It", icon: Rocket },
 ] as const;
 
+const brokerCloudAuth = createLovableAuth();
+
 function getBrokerAuthErrorMessage(err: unknown) {
   const message = err instanceof Error ? err.message : "Authentication failed";
 
@@ -71,6 +74,60 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
   const brokerRedirectUrl = typeof window !== "undefined"
     ? `${window.location.origin}${window.location.pathname}`
     : "/b/innov8";
+  const isOAuthCallback = typeof window !== "undefined"
+    && (window.location.hash.includes("access_token") || window.location.hash.includes("refresh_token"));
+
+  useEffect(() => {
+    if (typeof window === "undefined" || user || !isOAuthCallback) return;
+
+    let cancelled = false;
+
+    const finishOAuthCallback = async () => {
+      setLoading(true);
+      try {
+        const supabase = await initSafeSupabase();
+        if (!supabase) {
+          throw new Error("Account services are still loading. Please refresh and try again.");
+        }
+
+        const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
+        const params = new URLSearchParams(hash);
+        const accessToken = params.get("access_token");
+        const refreshToken = params.get("refresh_token");
+
+        if (!accessToken || !refreshToken) {
+          throw new Error("Google sign-in response was incomplete. Please try again.");
+        }
+
+        const { error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+
+        if (error) throw error;
+
+        window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
+        if (!cancelled) {
+          toast.success("Signed in successfully.");
+          onComplete();
+        }
+      } catch (err: unknown) {
+        if (!cancelled) {
+          toast.error(getBrokerAuthErrorMessage(err));
+        }
+      } finally {
+        if (!cancelled) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void finishOAuthCallback();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isOAuthCallback, onComplete, user]);
 
   if (user) {
     return (
@@ -126,9 +183,7 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
         if (supabase) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
       } catch { /* ignore */ }
 
-        const { lovable } = await import("@/integrations/lovable/index");
-
-        const result = await lovable.auth.signInWithOAuth("google", {
+        const result = await brokerCloudAuth.signInWithOAuth("google", {
         redirect_uri: brokerRedirectUrl,
       });
 
@@ -180,6 +235,16 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
         >
           Continue to Sign In
         </Button>
+      </div>
+    );
+  }
+
+  if (loading && isOAuthCallback) {
+    return (
+      <div className="max-w-sm mx-auto text-center py-8">
+        <Loader2 className="w-10 h-10 text-primary mx-auto mb-4 animate-spin" />
+        <h3 className="text-lg font-semibold mb-2">Finishing Google sign-in</h3>
+        <p className="text-sm text-muted-foreground">We&apos;re attaching your session and moving you to the next step.</p>
       </div>
     );
   }
