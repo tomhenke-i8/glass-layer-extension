@@ -12,6 +12,38 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import ErrorBoundary from "@/components/ErrorBoundary";
 
+const BROKER_ONBOARDING_PENDING_KEY = "broker-onboarding-pending";
+
+function getBrokerOnboardingPending(): boolean {
+  if (typeof window === "undefined") return false;
+
+  try {
+    return window.sessionStorage.getItem(BROKER_ONBOARDING_PENDING_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function setBrokerOnboardingPending(): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.sessionStorage.setItem(BROKER_ONBOARDING_PENDING_KEY, "1");
+  } catch {
+    // ignore session storage failures
+  }
+}
+
+function clearBrokerOnboardingPending(): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    window.sessionStorage.removeItem(BROKER_ONBOARDING_PENDING_KEY);
+  } catch {
+    // ignore session storage failures
+  }
+}
+
 // Lazy-load broker components so their top-level Supabase imports
 // don't crash the page if env vars are missing (published custom domain)
 const BrokerOnboarding = lazyWithRetry(() => import("@/components/broker/BrokerOnboarding"), "broker:onboarding");
@@ -101,15 +133,32 @@ function SectionFallback({ title, onBack }: { title: string; onBack?: () => void
 export default function InsuranceHome() {
   const { brand } = useBranding();
   const { user, loading: authLoading } = useAuth();
-  const [view, setView] = useState<ViewMode>("landing");
+  const [view, setView] = useState<ViewMode>(() => getBrokerOnboardingPending() ? "onboarding" : "landing");
   const [prospectCount, setProspectCount] = useState(0);
   const brandName = brand?.client_name || "Innov8 Healthcare";
   const tagline = brand?.tagline || "The Broker Operating System";
   const primaryColor = brand?.color_primary || "#00e5ff";
 
+  const openOnboarding = () => {
+    setBrokerOnboardingPending();
+    setView("onboarding");
+  };
+
+  const returnToLanding = () => {
+    clearBrokerOnboardingPending();
+    setView("landing");
+  };
+
   useEffect(() => {
     document.title = `${brandName} — ${tagline}`;
   }, [brandName, tagline]);
+
+  useEffect(() => {
+    if (user) return;
+    if (view === "landing" && getBrokerOnboardingPending()) {
+      setView("onboarding");
+    }
+  }, [user, view]);
 
   if (authLoading) {
     return (
@@ -121,6 +170,8 @@ export default function InsuranceHome() {
 
   // ── Onboarding completion handler ──
   const handleOnboardingComplete = (path: "benefit-companion" | "campaign") => {
+    clearBrokerOnboardingPending();
+
     if (path === "campaign") {
       setView("campaign-builder");
     } else {
@@ -131,7 +182,7 @@ export default function InsuranceHome() {
   // ── Task card click handler ──
   const handleTaskClick = (taskId: string) => {
     if (!user) {
-      setView("onboarding");
+      openOnboarding();
       return;
     }
     switch (taskId) {
@@ -155,10 +206,10 @@ export default function InsuranceHome() {
   if (view === "onboarding") {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={returnToLanding} />
         <div className="pt-20">
           <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
-            <ErrorBoundary fallback={<SectionFallback title="Onboarding" onBack={() => setView("landing")} />}>
+            <ErrorBoundary fallback={<SectionFallback title="Onboarding" onBack={returnToLanding} />}>
               <BrokerOnboarding onComplete={handleOnboardingComplete} />
             </ErrorBoundary>
           </Suspense>
@@ -170,7 +221,7 @@ export default function InsuranceHome() {
   if (view === "scheduling") {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={returnToLanding} />
         <div className="pt-20 pb-16 px-6">
           <div className="max-w-2xl mx-auto">
             <Button variant="ghost" size="sm" onClick={() => setView("landing")} className="mb-4 text-xs text-muted-foreground">
@@ -195,7 +246,7 @@ export default function InsuranceHome() {
   if (view === "campaign-builder") {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={returnToLanding} />
         <div className="pt-20 pb-16 px-6">
           <div className="max-w-3xl mx-auto">
             <Button variant="ghost" size="sm" onClick={() => setView("landing")} className="mb-4 text-xs text-muted-foreground">
@@ -225,7 +276,7 @@ export default function InsuranceHome() {
   if (view === "benefit-setup") {
     return (
       <div className="min-h-screen bg-background text-foreground">
-        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
+        <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={returnToLanding} />
         <div className="pt-20 pb-16 px-6">
           <div className="max-w-2xl mx-auto text-center">
             <Button variant="ghost" size="sm" onClick={() => setView("landing")} className="mb-4 text-xs text-muted-foreground">
@@ -272,7 +323,7 @@ export default function InsuranceHome() {
         brandName={brandName}
         primaryColor={primaryColor}
         logoUrl={brand?.logo_url}
-        onSignIn={() => setView("onboarding")}
+          onSignIn={openOnboarding}
       />
 
       {/* Hero */}
@@ -293,7 +344,7 @@ export default function InsuranceHome() {
             </p>
             <Button
               size="lg"
-              onClick={() => setView("onboarding")}
+              onClick={openOnboarding}
               className="bg-primary text-primary-foreground hover:opacity-90 text-base px-8"
             >
               Get Started Free
