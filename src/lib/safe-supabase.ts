@@ -18,7 +18,6 @@ export function getSafeSupabase(): SupabaseClient | null {
 /** Async initializer — safe to call multiple times. */
 export async function initSafeSupabase(): Promise<SupabaseClient | null> {
   if (_client) return _client;
-  _initAttempted = true;
   try {
     const { supabase } = await import("@/integrations/supabase/client");
     _client = supabase;
