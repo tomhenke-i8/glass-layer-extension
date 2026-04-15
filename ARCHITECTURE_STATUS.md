@@ -33,6 +33,7 @@
 - ✅ OAuth callback session bootstrap hardening — auth init now preserves the first restored session event during callback hydration instead of dropping back to a logged-out state
 - ✅ Auth route OAuth lazy-init hardening — `/auth` now creates the Google sign-in client only when the flow starts, preventing route-load black screens before the sign-in UI can render
 - ✅ Public auth-route chrome isolation — `/auth`, reset-password, public booking, and shared pages no longer mount global dashboard widgets that eagerly touch backend-heavy hooks before public screens render
+- ✅ Branded route shell lazy-loading — the Innov8 portal is now imported lazily behind Suspense + retry protection so branded bundle-load failures degrade to recovery UI instead of a black screen
 - ✅ Branded host root routing — white-label/custom-domain hosts at `/` now resolve through the branded home shell instead of falling through to the public marketing homepage
 - ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles
 - ✅ White-label clean URL routing — `/b/:slug` now loads branded public pages directly, with brand detection from either `?brand=` or clean path segments

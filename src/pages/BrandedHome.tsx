@@ -1,9 +1,12 @@
+import { Suspense } from "react";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
+import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import { useLocation, useParams } from "react-router-dom";
 import PublicHome from "@/pages/PublicHome";
-import InsuranceHome from "@/pages/InsuranceHome";
+
+const InsuranceHome = lazyWithRetry(() => import("@/pages/InsuranceHome"), "route:insurance-home");
 
 function PageLoader() {
   return (
@@ -67,9 +70,11 @@ export default function BrandedHome() {
   if (requestedBrand === "innov8" || activeBrandSlug === "innov8") {
     return (
       <ErrorBoundary fallback={<BrandedFallback slug={resolvedSlug} />}>
-        <AuthProvider>
-          <InsuranceHome />
-        </AuthProvider>
+        <Suspense fallback={<PageLoader />}>
+          <AuthProvider>
+            <InsuranceHome />
+          </AuthProvider>
+        </Suspense>
       </ErrorBoundary>
     );
   }
