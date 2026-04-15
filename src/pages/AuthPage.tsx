@@ -1,5 +1,4 @@
 import { useState, useEffect, useCallback } from "react";
-import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { initSafeSupabase } from "@/lib/safe-supabase";
@@ -14,7 +13,6 @@ import { Mail, ArrowLeft, CheckCircle2, RefreshCw } from "lucide-react";
 const KNOWN_EXTENSION_IDS = [
 ];
 
-const cloudAuth = createLovableAuth();
 const EXTENSION_OAUTH_TRIGGER_KEY = "glassai_oauth_triggered_ext";
 const WEB_OAUTH_TRIGGER_KEY = "glassai_oauth_triggered_web";
 
@@ -120,8 +118,14 @@ export default function AuthPage() {
     return supabase;
   }, []);
 
+  const getCloudAuthClient = useCallback(async () => {
+    const { createLovableAuth } = await import("@lovable.dev/cloud-auth-js");
+    return createLovableAuth();
+  }, []);
+
   const startGoogleSignIn = useCallback(async () => {
     const supabase = await getAuthClient();
+    const cloudAuth = await getCloudAuthClient();
     await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
 
     const { error } = await cloudAuth.signInWithOAuth("google", {
@@ -131,7 +135,7 @@ export default function AuthPage() {
     if (error) {
       throw error;
     }
-  }, [extensionAuthRedirectUri, getAuthClient, isExtensionLogin, oauthRedirectUrl]);
+  }, [extensionAuthRedirectUri, getAuthClient, getCloudAuthClient, isExtensionLogin, oauthRedirectUrl]);
 
   const handleResendConfirmation = useCallback(async () => {
     try {

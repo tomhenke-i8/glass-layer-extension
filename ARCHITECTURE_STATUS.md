@@ -31,6 +31,7 @@
 - ✅ Broker OAuth route isolation — branded onboarding now starts Google sign-in through `/auth`, and `/auth` owns callback hydration plus redirecting back to `/b/innov8`, removing the last direct OAuth callback path from the branded portal
 - ✅ Same-origin Google OAuth redirects — web sign-in now returns to the active host instead of forcing the canonical marketing domain, preventing successful logins from landing in a logged-out session on a different origin
 - ✅ OAuth callback session bootstrap hardening — auth init now preserves the first restored session event during callback hydration instead of dropping back to a logged-out state
+- ✅ Auth route OAuth lazy-init hardening — `/auth` now creates the Google sign-in client only when the flow starts, preventing route-load black screens before the sign-in UI can render
 - ✅ Branded host root routing — white-label/custom-domain hosts at `/` now resolve through the branded home shell instead of falling through to the public marketing homepage
 - ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles
 - ✅ White-label clean URL routing — `/b/:slug` now loads branded public pages directly, with brand detection from either `?brand=` or clean path segments
