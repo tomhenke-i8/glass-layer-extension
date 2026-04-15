@@ -8,7 +8,7 @@
  * 4. Add Branding (logo, colors, tagline)
  * 5. Try It (fork: Benefit Companion vs Campaign)
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
@@ -48,6 +48,20 @@ const STEPS = [
 
 const brokerCloudAuth = createLovableAuth();
 
+function getBrokerAuthErrorMessage(err: unknown) {
+  const message = err instanceof Error ? err.message : "Authentication failed";
+
+  if (/email.*not confirmed/i.test(message)) {
+    return "Please verify your email from your inbox, then sign in.";
+  }
+
+  if (/invalid login credentials/i.test(message)) {
+    return "Email or password is incorrect.";
+  }
+
+  return message;
+}
+
 // ── Step Components ──
 
 function StepAccount({ onComplete }: { onComplete: () => void }) {
@@ -55,6 +69,8 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isSignUp, setIsSignUp] = useState(true);
+  const [showVerification, setShowVerification] = useState(false);
+  const [signupEmail, setSignupEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const brokerRedirectUrl = `${getPublicOrigin()}/b/innov8`;
 
@@ -87,20 +103,24 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
           options: { emailRedirectTo: brokerRedirectUrl },
         });
         if (error) throw error;
+        setSignupEmail(email);
+        setShowVerification(true);
         toast.success("Check your email to verify your account!");
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        toast.success("Welcome back!");
         onComplete();
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Auth error");
+      toast.error(getBrokerAuthErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
 
   const handleGoogle = async () => {
+    setLoading(true);
     try {
       const supabase = await initSafeSupabase();
       if (!supabase) {
@@ -123,9 +143,42 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
       await supabase.auth.setSession(result.tokens);
       onComplete();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Google sign-in unavailable");
+      toast.error(getBrokerAuthErrorMessage(err));
+    } finally {
+      setLoading(false);
     }
   };
+
+  if (showVerification) {
+    return (
+      <div className="max-w-sm mx-auto text-center">
+        <Mail className="w-12 h-12 text-primary mx-auto mb-4" />
+        <h3 className="text-xl font-semibold mb-2">Check Your Inbox</h3>
+        <p className="text-sm text-muted-foreground">
+          We sent a verification link to
+        </p>
+        <p className="text-sm font-medium text-foreground mt-1 break-all">{signupEmail}</p>
+
+        <Card className="mt-4 text-left border-border">
+          <CardContent className="pt-6 space-y-2 text-sm text-muted-foreground">
+            <p>Open the email and confirm your account.</p>
+            <p>Then come back here and sign in to continue onboarding.</p>
+          </CardContent>
+        </Card>
+
+        <Button
+          variant="outline"
+          className="w-full mt-4"
+          onClick={() => {
+            setShowVerification(false);
+            setIsSignUp(false);
+          }}
+        >
+          Continue to Sign In
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="max-w-sm mx-auto">
@@ -134,7 +187,7 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
         <p className="text-sm text-muted-foreground">Free to start. No credit card required.</p>
       </div>
 
-      <Button variant="outline" className="w-full mb-4 gap-2" onClick={handleGoogle}>
+      <Button variant="outline" className="w-full mb-4 gap-2" onClick={handleGoogle} disabled={loading}>
         <Globe className="w-4 h-4" />
         Continue with Google
       </Button>
@@ -391,12 +444,16 @@ export default function BrokerOnboarding({ onComplete, initialStep = 0 }: Broker
   const [step, setStep] = useState(initialStep);
   const { brand } = useBranding();
   const primaryColor = brand?.color_primary || "#00e5ff";
+  const minStep = user ? 1 : 0;
 
-  // Auto-advance past account step if already authenticated
-  const effectiveStep = user && step === 0 ? 1 : step;
+  useEffect(() => {
+    if (step < minStep) {
+      setStep(minStep);
+    }
+  }, [minStep, step]);
 
   const next = () => setStep(s => Math.min(s + 1, STEPS.length - 1));
-  const back = () => setStep(s => Math.max(s - 1, 0));
+  const back = () => setStep(s => Math.max(s - 1, minStep));
 
   return (
     <div className="min-h-[60vh] py-8">
@@ -406,47 +463,47 @@ export default function BrokerOnboarding({ onComplete, initialStep = 0 }: Broker
           {STEPS.map((s, i) => (
             <div key={s.key} className="flex items-center">
               <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all ${
-                i < effectiveStep
+                i < step
                   ? "bg-primary text-primary-foreground"
-                  : i === effectiveStep
+                  : i === step
                     ? "bg-primary/20 text-primary ring-2 ring-primary/30"
                     : "bg-muted text-muted-foreground"
               }`}>
-                {i < effectiveStep ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
+                {i < step ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
               </div>
               {i < STEPS.length - 1 && (
                 <div className={`w-8 md:w-16 h-0.5 mx-1 transition-colors ${
-                  i < effectiveStep ? "bg-primary" : "bg-border"
+                  i < step ? "bg-primary" : "bg-border"
                 }`} />
               )}
             </div>
           ))}
         </div>
         <p className="text-xs text-center text-muted-foreground">
-          Step {effectiveStep + 1} of {STEPS.length}: {STEPS[effectiveStep].label}
+          Step {step + 1} of {STEPS.length}: {STEPS[step].label}
         </p>
       </div>
 
       {/* Step content */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={effectiveStep}
+          key={step}
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.25 }}
           className="px-4"
         >
-          {effectiveStep === 0 && <StepAccount onComplete={next} />}
-          {effectiveStep === 1 && <StepConnectEmail onComplete={next} onSkip={next} />}
-          {effectiveStep === 2 && <StepMeetAgent onComplete={next} />}
-          {effectiveStep === 3 && <StepBranding onComplete={next} onSkip={next} />}
-          {effectiveStep === 4 && <StepTryIt onSelectPath={onComplete} />}
+          {step === 0 && <StepAccount onComplete={next} />}
+          {step === 1 && <StepConnectEmail onComplete={next} onSkip={next} />}
+          {step === 2 && <StepMeetAgent onComplete={next} />}
+          {step === 3 && <StepBranding onComplete={next} onSkip={next} />}
+          {step === 4 && <StepTryIt onSelectPath={onComplete} />}
         </motion.div>
       </AnimatePresence>
 
       {/* Back button */}
-      {effectiveStep > 0 && effectiveStep < STEPS.length - 1 && (
+      {step > minStep && step < STEPS.length - 1 && (
         <div className="max-w-lg mx-auto mt-6 px-4">
           <button
             onClick={back}
