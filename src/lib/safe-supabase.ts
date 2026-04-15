@@ -9,21 +9,9 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 let _client: SupabaseClient | null = null;
-let _initAttempted = false;
 
 /** Synchronous getter — returns null until initSafeSupabase() succeeds. */
 export function getSafeSupabase(): SupabaseClient | null {
-  if (!_initAttempted) {
-    // Try synchronous import (works when env vars are present at build time)
-    try {
-      // eslint-disable-next-line @typescript-eslint/no-var-requires
-      const mod = require("@/integrations/supabase/client");
-      _client = mod.supabase;
-      _initAttempted = true;
-    } catch {
-      // Will be resolved by async init
-    }
-  }
   return _client;
 }
 
