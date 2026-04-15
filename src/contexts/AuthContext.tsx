@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import type { User, Session } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from "react";
+import type { User, Session, SupabaseClient } from "@supabase/supabase-js";
 import { getTierByProductId, type TierId } from "@/lib/stripe-tiers";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 
 interface SubscriptionState {
   subscribed: boolean;
@@ -49,10 +49,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [subscription, setSubscription] = useState<SubscriptionState>(defaultSub);
   const AUTH_INIT_TIMEOUT_MS = 10_000;
+  const sbRef = useRef<SupabaseClient | null>(null);
 
   const mintSsoCookie = useCallback(async () => {
     try {
-      await supabase.functions.invoke("sso-mint");
+      await sbRef.current?.functions.invoke("sso-mint");
     } catch (e) {
       console.warn("SSO cookie mint failed:", e);
     }
@@ -60,7 +61,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshSubscription = useCallback(async () => {
     try {
-      const { data, error } = await supabase.functions.invoke("check-subscription");
+      if (!sbRef.current) return;
+      const { data, error } = await sbRef.current.functions.invoke("check-subscription");
       if (error) throw error;
       setSubscription({
         subscribed: data.subscribed ?? false,
@@ -79,7 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearBrokenLocalSession = useCallback(async () => {
     try {
-      await supabase.auth.signOut({ scope: "local" });
+      await sbRef.current?.auth.signOut({ scope: "local" });
     } catch {
       // no-op: best effort local cleanup only
     }
@@ -113,6 +115,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     let bootstrapped = false;
+
+    let authUnsub: (() => void) | null = null;
+
     const initFallback = window.setTimeout(() => {
       if (!active) return;
       console.warn("Auth initialization timeout — allowing UI recovery");
@@ -121,49 +126,54 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       bootstrapped = true;
     }, AUTH_INIT_TIMEOUT_MS);
 
-    const { data: { subscription: authSub } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
-        if (!active) return;
+    // Async bootstrap: load Supabase client dynamically so a missing env var
+    // doesn't crash the entire React tree at module-load time.
+    initSafeSupabase().then(async (sb) => {
+      if (!active) return;
 
-        // Let getSession() finish restoring from storage before we trust the
-        // initial auth snapshot. This prevents branded routes from rendering
-        // user-bound queries before the access token is actually ready.
-        if (!bootstrapped && event === "INITIAL_SESSION") return;
-
-        applyAuthState(session);
+      if (!sb) {
+        console.warn("Supabase client unavailable — rendering without auth");
+        applyAuthState(null);
+        window.clearTimeout(initFallback);
+        return;
       }
-    );
 
-    supabase.auth.getSession()
-      .then(async ({ data: { session }, error }) => {
+      sbRef.current = sb;
+
+      const { data: { subscription: sub } } = sb.auth.onAuthStateChange(
+        (event, session) => {
+          if (!active) return;
+          if (!bootstrapped && event === "INITIAL_SESSION") return;
+          applyAuthState(session);
+        }
+      );
+      authUnsub = () => sub.unsubscribe();
+
+      try {
+        const { data: { session }, error } = await sb.auth.getSession();
         if (!active) return;
-
         if (error) {
           console.warn("Auth session recovery failed:", error);
           await clearBrokenLocalSession();
           applyAuthState(null);
-          bootstrapped = true;
-          return;
+        } else {
+          applyAuthState(session);
         }
-
-        applyAuthState(session);
-        bootstrapped = true;
-      })
-      .catch(async (err) => {
+      } catch (err) {
         if (!active) return;
         console.warn("Auth init crashed:", err);
         await clearBrokenLocalSession();
         applyAuthState(null);
-        bootstrapped = true;
-      })
-      .finally(() => {
-        window.clearTimeout(initFallback);
-      });
+      }
+
+      bootstrapped = true;
+      window.clearTimeout(initFallback);
+    });
 
     return () => {
       active = false;
       window.clearTimeout(initFallback);
-      authSub.unsubscribe();
+      authUnsub?.();
     };
   }, [AUTH_INIT_TIMEOUT_MS, applyAuthState, clearBrokenLocalSession]);
 
@@ -176,7 +186,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, refreshSubscription]);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await sbRef.current?.auth.signOut();
   };
 
   return (
