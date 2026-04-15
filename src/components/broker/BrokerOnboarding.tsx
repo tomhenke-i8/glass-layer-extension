@@ -13,7 +13,6 @@ import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
-import { getPublicOrigin } from "@/lib/public-url";
 import { initSafeSupabase } from "@/lib/safe-supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -72,7 +71,9 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
   const [showVerification, setShowVerification] = useState(false);
   const [signupEmail, setSignupEmail] = useState("");
   const [loading, setLoading] = useState(false);
-  const brokerRedirectUrl = `${getPublicOrigin()}/b/innov8`;
+  const brokerRedirectUrl = typeof window !== "undefined"
+    ? `${window.location.origin}${window.location.pathname}`
+    : "/b/innov8";
 
   if (user) {
     return (
