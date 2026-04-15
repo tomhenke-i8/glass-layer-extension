@@ -1,6 +1,6 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
-<!-- Last updated: 2026-04-14 -->
+<!-- Last updated: 2026-04-15 -->
 
 ## Project Identity
 - **Domain**: glassai.dev
@@ -19,9 +19,11 @@
 - ✅ Auth recovery hardening — stale/expired local sessions now auto-clear before new OAuth attempts
 - ✅ Startup storage hardening — safe local/session storage access prevents blank-screen crashes when browser storage is unavailable
 - ✅ Browser cache/PWA reset hardening — one-time boot cleanup now unregisters stale workers and clears old caches that were serving broken black-screen bundles in regular Chrome/Edge sessions
+- ✅ PWA/service-worker shutdown — production no longer ships the plugin-managed worker, and boot now forces a one-time reload after clearing stale worker/caches so branded routes fetch fresh bundles immediately
 - ✅ Branded lazy-chunk recovery — `/b/:slug` and broker portal modules now force a one-time reload on stale dynamic-import failures, which addresses the load-then-black-screen behavior after revisits/back-forward navigation in regular Chrome/Edge
 - ✅ Branded-route auth + error isolation — `/b/:slug` now wraps broker pages in AuthProvider + ErrorBoundary so useAuth() works and render failures show a reload prompt instead of a black screen
 - ✅ Branded auth bootstrap hardening — Innov8 portal now waits for restored auth state before rendering user-bound broker flows, preventing the post-loader blank screen on fresh reloads
+- ✅ Branded host root routing — white-label/custom-domain hosts at `/` now resolve through the branded home shell instead of falling through to the public marketing homepage
 - ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles
 - ✅ White-label clean URL routing — `/b/:slug` now loads branded public pages directly, with brand detection from either `?brand=` or clean path segments
 - ✅ Public brand-route hardening — homepage now ships eagerly while brand lookup lazy-loads the backend client, reducing blank loads from stale chunk/cache mismatches

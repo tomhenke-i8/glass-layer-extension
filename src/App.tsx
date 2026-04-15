@@ -23,12 +23,36 @@ const BrandedHome = lazyWithRetry(() => import("@/pages/BrandedHome"), "route:br
 const AuthenticatedRoutes = lazy(() => import("@/components/AuthenticatedRoutes"));
 
 const queryClient = new QueryClient();
+const INTERNAL_HOST_PATTERNS = ["lovable.app", "lovableproject.com", "localhost", "127.0.0.1"];
+const PRIMARY_PUBLIC_HOSTS = ["glassai.dev", "www.glassai.dev"];
 
 const PageLoader = () => (
   <div className="flex items-center justify-center min-h-screen bg-background">
     <div className="animate-pulse text-muted-foreground text-sm">Loading…</div>
   </div>
 );
+
+const HomeRoute = () => {
+  const { brand, loading } = useBranding();
+
+  if (typeof window === "undefined") {
+    return <PublicHome />;
+  }
+
+  const host = window.location.hostname;
+  const isInternalHost = INTERNAL_HOST_PATTERNS.some((pattern) => host.includes(pattern));
+  const isPrimaryPublicHost = PRIMARY_PUBLIC_HOSTS.includes(host);
+
+  if (brand) {
+    return <ErrorBoundary><BrandedHome /></ErrorBoundary>;
+  }
+
+  if (loading && !isInternalHost && !isPrimaryPublicHost) {
+    return <PageLoader />;
+  }
+
+  return <PublicHome />;
+};
 
 const App = () => (
   <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false}>
@@ -40,7 +64,7 @@ const App = () => (
           <BrowserRouter>
             <Suspense fallback={<PageLoader />}>
               <Routes>
-                <Route path="/" element={<PublicHome />} />
+                <Route path="/" element={<HomeRoute />} />
                 <Route path="/deck" element={<DeckPage />} />
                 <Route path="/deck-v2" element={<DeckV2Page />} />
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
