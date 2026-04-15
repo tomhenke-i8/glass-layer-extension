@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Route, Routes, useLocation } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AppShell from "@/components/AppShell";
@@ -64,11 +64,14 @@ const WellnessPage = lazy(() => import("@/pages/WellnessPage"));
 const DocViewerPage = lazy(() => import("@/pages/DocViewerPage"));
 
 export default function AuthenticatedRoutes() {
+  const location = useLocation();
+  const hideGlobalChrome = location.pathname === "/auth" || location.pathname === "/reset-password" || location.pathname.startsWith("/book/") || location.pathname.startsWith("/s/");
+
   return (
     <AuthProvider>
-      <CommandPalette />
-      <QaCaptureButton />
-      <PublicViewToggle />
+      {!hideGlobalChrome && <CommandPalette />}
+      {!hideGlobalChrome && <QaCaptureButton />}
+      {!hideGlobalChrome && <PublicViewToggle />}
       <Routes>
         <Route path="/auth" element={<AuthPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
