@@ -6,6 +6,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { BrandingProvider } from "@/contexts/BrandingContext";
+import { useBranding } from "@/contexts/BrandingContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import PublicHome from "@/pages/PublicHome";
