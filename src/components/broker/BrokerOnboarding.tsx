@@ -13,7 +13,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
 import { initSafeSupabase } from "@/lib/safe-supabase";
-import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -127,7 +126,9 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
         if (supabase) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
       } catch { /* ignore */ }
 
-      const result = await lovable.auth.signInWithOAuth("google", {
+        const { lovable } = await import("@/integrations/lovable/index");
+
+        const result = await lovable.auth.signInWithOAuth("google", {
         redirect_uri: brokerRedirectUrl,
       });
 
@@ -186,8 +187,8 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
   return (
     <div className="max-w-sm mx-auto">
       <div className="text-center mb-6">
-        <h3 className="text-xl font-semibold mb-1">Create Your Broker Account</h3>
-        <p className="text-sm text-muted-foreground">Free to start. No credit card required.</p>
+        <h3 className="text-xl font-semibold mb-1">Let&apos;s get you into your workspace</h3>
+        <p className="text-sm text-muted-foreground">Start free now, then connect the rest only when it makes sense.</p>
       </div>
 
       <Button variant="outline" className="w-full mb-4 gap-2" onClick={handleGoogle} disabled={loading}>
@@ -241,7 +242,7 @@ function StepConnectEmail({ onComplete, onSkip }: { onComplete: () => void; onSk
   return (
     <div className="max-w-md mx-auto text-center">
       <Mail className="w-12 h-12 text-primary mx-auto mb-4" />
-      <h3 className="text-xl font-semibold mb-2">Connect Your Email</h3>
+      <h3 className="text-xl font-semibold mb-2">Next, connect your work email</h3>
       <p className="text-sm text-muted-foreground mb-6">
         Link your inbox so your agent can draft and send outreach campaigns on your behalf. You always review before anything sends.
       </p>
@@ -272,7 +273,7 @@ function StepMeetAgent({ onComplete }: { onComplete: () => void }) {
       <div className="w-16 h-16 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center mx-auto mb-4">
         <Sparkles className="w-8 h-8 text-primary" />
       </div>
-      <h3 className="text-xl font-semibold mb-2">Meet Your AI Agent</h3>
+      <h3 className="text-xl font-semibold mb-2">Turn on your broker assistant</h3>
       <p className="text-sm text-muted-foreground mb-6">
         Your dedicated agent handles prospecting, outreach drafts, CRM updates, and follow-ups.
         Everything runs through you — nothing sends without your approval.
@@ -300,7 +301,7 @@ function StepMeetAgent({ onComplete }: { onComplete: () => void }) {
       </Card>
 
       <Button onClick={onComplete} className="bg-primary text-primary-foreground">
-        Activate My Agent <ArrowRight className="w-4 h-4 ml-2" />
+        Turn It On <ArrowRight className="w-4 h-4 ml-2" />
       </Button>
     </div>
   );
@@ -347,7 +348,7 @@ function StepBranding({ onComplete, onSkip }: { onComplete: () => void; onSkip: 
     <div className="max-w-md mx-auto">
       <div className="text-center mb-6">
         <Palette className="w-12 h-12 text-primary mx-auto mb-4" />
-        <h3 className="text-xl font-semibold mb-2">Brand Your Portal</h3>
+        <h3 className="text-xl font-semibold mb-2">Add your agency name</h3>
         <p className="text-sm text-muted-foreground">
           Your clients will see your agency name and branding. You can add logo and colors later.
         </p>
@@ -380,8 +381,8 @@ function StepTryIt({ onSelectPath }: { onSelectPath: (path: "benefit-companion" 
     <div className="max-w-lg mx-auto">
       <div className="text-center mb-6">
         <Rocket className="w-12 h-12 text-primary mx-auto mb-4" />
-        <h3 className="text-xl font-semibold mb-2">What would you like to do first?</h3>
-        <p className="text-sm text-muted-foreground">Pick a path — you can always come back to the other.</p>
+        <h3 className="text-xl font-semibold mb-2">Pick your first win</h3>
+        <p className="text-sm text-muted-foreground">Choose the most natural next move — you can come back for the other anytime.</p>
       </div>
 
       <div className="grid gap-4">
@@ -448,71 +449,73 @@ export default function BrokerOnboarding({ onComplete, initialStep = 0 }: Broker
   const { brand } = useBranding();
   const primaryColor = brand?.color_primary || "#00e5ff";
   const minStep = user ? 1 : 0;
+  const activeStep = Math.min(Math.max(step, minStep), STEPS.length - 1);
+  const activeStepMeta = STEPS[activeStep];
+
+  const activeStepDescriptions = [
+    "Create your account or sign in so we know where to save your setup.",
+    "Connect your inbox only when you&apos;re ready to draft and send outreach.",
+    "Enable your broker assistant so it can handle the busywork with your approval.",
+    "Add your agency name now, or skip and brand it later.",
+    "Choose the first workflow you want to launch.",
+  ] as const;
 
   useEffect(() => {
-    if (step < minStep) {
-      setStep(minStep);
+    if (step !== activeStep) {
+      setStep(activeStep);
     }
-  }, [minStep, step]);
+  }, [activeStep, step]);
 
-  const next = () => setStep(s => Math.min(s + 1, STEPS.length - 1));
-  const back = () => setStep(s => Math.max(s - 1, minStep));
+  const next = () => setStep((s) => Math.min(Math.max(s, minStep) + 1, STEPS.length - 1));
+  const back = () => setStep((s) => Math.max(Math.min(s, STEPS.length - 1) - 1, minStep));
 
   return (
     <div className="min-h-[60vh] py-8">
-      {/* Progress bar */}
-      <div className="max-w-lg mx-auto mb-8 px-4">
-        <div className="flex items-center justify-between mb-2">
-          {STEPS.map((s, i) => (
-            <div key={s.key} className="flex items-center">
-              <div className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-medium transition-all ${
-                i < step
-                  ? "bg-primary text-primary-foreground"
-                  : i === step
-                    ? "bg-primary/20 text-primary ring-2 ring-primary/30"
-                    : "bg-muted text-muted-foreground"
-              }`}>
-                {i < step ? <CheckCircle2 className="w-4 h-4" /> : i + 1}
-              </div>
-              {i < STEPS.length - 1 && (
-                <div className={`w-8 md:w-16 h-0.5 mx-1 transition-colors ${
-                  i < step ? "bg-primary" : "bg-border"
-                }`} />
-              )}
+      <div className="max-w-2xl mx-auto mb-8 px-4">
+        <div className="rounded-2xl border border-border bg-card/60 p-4 md:p-5">
+          <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-primary/80">Next recommended step</p>
+          <div className="mt-2 flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
+            <div>
+              <h2 className="text-lg font-semibold text-foreground">{activeStepMeta?.label ?? "Continue"}</h2>
+              <p className="mt-1 text-sm text-muted-foreground">
+                {activeStepDescriptions[activeStep]}
+              </p>
             </div>
-          ))}
+            {activeStep > minStep && activeStep < STEPS.length - 1 && (
+              <Button variant="outline" size="sm" onClick={back} className="gap-1 self-start">
+                <ArrowLeft className="w-3.5 h-3.5" />
+                Previous
+              </Button>
+            )}
+          </div>
         </div>
-        <p className="text-xs text-center text-muted-foreground">
-          Step {step + 1} of {STEPS.length}: {STEPS[step].label}
-        </p>
       </div>
 
       {/* Step content */}
       <AnimatePresence mode="wait">
         <motion.div
-          key={step}
+          key={activeStep}
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
           transition={{ duration: 0.25 }}
           className="px-4"
         >
-          {step === 0 && <StepAccount onComplete={next} />}
-          {step === 1 && <StepConnectEmail onComplete={next} onSkip={next} />}
-          {step === 2 && <StepMeetAgent onComplete={next} />}
-          {step === 3 && <StepBranding onComplete={next} onSkip={next} />}
-          {step === 4 && <StepTryIt onSelectPath={onComplete} />}
+          {activeStep === 0 && <StepAccount onComplete={next} />}
+          {activeStep === 1 && <StepConnectEmail onComplete={next} onSkip={next} />}
+          {activeStep === 2 && <StepMeetAgent onComplete={next} />}
+          {activeStep === 3 && <StepBranding onComplete={next} onSkip={next} />}
+          {activeStep === 4 && <StepTryIt onSelectPath={onComplete} />}
         </motion.div>
       </AnimatePresence>
 
-      {/* Back button */}
-      {step > minStep && step < STEPS.length - 1 && (
+      {activeStep > minStep && activeStep < STEPS.length - 1 && (
         <div className="max-w-lg mx-auto mt-6 px-4">
           <button
             onClick={back}
             className="flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
           >
-            <ArrowLeft className="w-3 h-3" /> Back
+            <ArrowLeft className="w-3 h-3" /> Go back
           </button>
         </div>
       )}
