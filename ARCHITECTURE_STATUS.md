@@ -19,6 +19,7 @@
 - ✅ Auth recovery hardening — stale/expired local sessions now auto-clear before new OAuth attempts
 - ✅ Startup storage hardening — safe local/session storage access prevents blank-screen crashes when browser storage is unavailable
 - ✅ Browser cache/PWA reset hardening — one-time boot cleanup now unregisters stale workers and clears old caches that were serving broken black-screen bundles in regular Chrome/Edge sessions
+- ✅ Branded lazy-chunk recovery — `/b/:slug` and broker portal modules now force a one-time reload on stale dynamic-import failures, which addresses the load-then-black-screen behavior after revisits/back-forward navigation in regular Chrome/Edge
 - ✅ Branded-route auth + error isolation — `/b/:slug` now wraps broker pages in AuthProvider + ErrorBoundary so useAuth() works and render failures show a reload prompt instead of a black screen
 - ✅ Branded auth bootstrap hardening — Innov8 portal now waits for restored auth state before rendering user-bound broker flows, preventing the post-loader blank screen on fresh reloads
 - ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles

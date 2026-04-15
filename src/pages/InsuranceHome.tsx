@@ -1,7 +1,8 @@
-import { useState, useEffect, lazy, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import { motion } from "framer-motion";
 import { useBranding } from "@/contexts/BrandingContext";
 import { useAuth } from "@/contexts/AuthContext";
+import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import {
   Users, Mail, Palette, Rocket, Heart, RefreshCw,
   ArrowRight, CheckCircle2, ChevronRight, Shield, Sparkles, CalendarCheck,
@@ -13,11 +14,11 @@ import ErrorBoundary from "@/components/ErrorBoundary";
 
 // Lazy-load broker components so their top-level Supabase imports
 // don't crash the page if env vars are missing (published custom domain)
-const BrokerOnboarding = lazy(() => import("@/components/broker/BrokerOnboarding"));
-const ProspectUpload = lazy(() => import("@/components/broker/ProspectUpload"));
-const CampaignDraftReview = lazy(() => import("@/components/broker/CampaignDraftReview"));
-const BrokerBookingManager = lazy(() => import("@/components/broker/BrokerBookingManager"));
-const BrokerAnalyticsSummary = lazy(() => import("@/components/broker/BrokerAnalyticsSummary"));
+const BrokerOnboarding = lazyWithRetry(() => import("@/components/broker/BrokerOnboarding"), "broker:onboarding");
+const ProspectUpload = lazyWithRetry(() => import("@/components/broker/ProspectUpload"), "broker:prospect-upload");
+const CampaignDraftReview = lazyWithRetry(() => import("@/components/broker/CampaignDraftReview"), "broker:campaign-draft-review");
+const BrokerBookingManager = lazyWithRetry(() => import("@/components/broker/BrokerBookingManager"), "broker:booking-manager");
+const BrokerAnalyticsSummary = lazyWithRetry(() => import("@/components/broker/BrokerAnalyticsSummary"), "broker:analytics-summary");
 
 // ── Broker Task Cards ──
 
@@ -206,12 +207,14 @@ export default function InsuranceHome() {
             </p>
 
             <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
-              <ErrorBoundary fallback={<SectionFallback title="Campaign builder" onBack={() => setView("landing")} />}>
                 <div className="space-y-6">
-                <ProspectUpload onComplete={count => setProspectCount(count)} />
-                <CampaignDraftReview prospectCount={prospectCount} />
+                  <ErrorBoundary fallback={<SectionFallback title="Prospect upload" onBack={() => setView("landing")} />}>
+                    <ProspectUpload onComplete={count => setProspectCount(count)} />
+                  </ErrorBoundary>
+                  <ErrorBoundary fallback={<SectionFallback title="Campaign review" onBack={() => setView("landing")} />}>
+                    <CampaignDraftReview prospectCount={prospectCount} />
+                  </ErrorBoundary>
                 </div>
-              </ErrorBoundary>
             </Suspense>
           </div>
         </div>
