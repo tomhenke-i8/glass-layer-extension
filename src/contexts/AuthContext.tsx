@@ -121,8 +121,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const initFallback = window.setTimeout(() => {
       if (!active) return;
       console.warn("Auth initialization timeout — allowing UI recovery");
-      void clearBrokenLocalSession();
-      applyAuthState(null);
+      // Only unblock UI — do NOT destroy a potentially valid OAuth session
+      // that is still hydrating (e.g. after Google redirect back).
+      setLoading(false);
+      setSubscription(prev => ({ ...prev, loading: false }));
       bootstrapped = true;
     }, AUTH_INIT_TIMEOUT_MS);
 
