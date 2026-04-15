@@ -9,6 +9,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 // Lazy-load broker components so their top-level Supabase imports
 // don't crash the page if env vars are missing (published custom domain)
@@ -102,6 +103,21 @@ const BROKER_TASKS: BrokerTask[] = [
 // ── View modes ──
 type ViewMode = "landing" | "onboarding" | "campaign-builder" | "benefit-setup" | "scheduling" | "dashboard";
 
+function SectionFallback({ title, onBack }: { title: string; onBack?: () => void }) {
+  return (
+    <div className="rounded-xl border border-border bg-card p-6 text-center my-8 mx-auto max-w-lg">
+      <h3 className="text-base font-semibold text-foreground">{title} hit a loading issue</h3>
+      <p className="mt-2 text-sm text-muted-foreground">Go back or reload to try again.</p>
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+        {onBack && (
+          <Button variant="outline" size="sm" onClick={onBack}>← Back to Command Center</Button>
+        )}
+        <Button size="sm" onClick={() => window.location.reload()} className="bg-primary text-primary-foreground">Reload page</Button>
+      </div>
+    </div>
+  );
+}
+
 export default function InsuranceHome() {
   const { brand } = useBranding();
   const { user } = useSafeAuth();
@@ -154,7 +170,9 @@ export default function InsuranceHome() {
         <NavBar brandName={brandName} primaryColor={primaryColor} logoUrl={brand?.logo_url} onLogoClick={() => setView("landing")} />
         <div className="pt-20">
           <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
-            <BrokerOnboarding onComplete={handleOnboardingComplete} />
+            <ErrorBoundary fallback={<SectionFallback title="Onboarding" onBack={() => setView("landing")} />}>
+              <BrokerOnboarding onComplete={handleOnboardingComplete} />
+            </ErrorBoundary>
           </Suspense>
         </div>
       </div>
@@ -176,7 +194,9 @@ export default function InsuranceHome() {
               Create booking pages so prospects can schedule directly from your campaign emails.
             </p>
             <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
-              <BrokerBookingManager />
+              <ErrorBoundary fallback={<SectionFallback title="Booking pages" onBack={() => setView("landing")} />}>
+                <BrokerBookingManager />
+              </ErrorBoundary>
             </Suspense>
           </div>
         </div>
@@ -199,10 +219,12 @@ export default function InsuranceHome() {
             </p>
 
             <Suspense fallback={<div className="p-8 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
-              <div className="space-y-6">
+              <ErrorBoundary fallback={<SectionFallback title="Campaign builder" onBack={() => setView("landing")} />}>
+                <div className="space-y-6">
                 <ProspectUpload onComplete={count => setProspectCount(count)} />
                 <CampaignDraftReview prospectCount={prospectCount} />
-              </div>
+                </div>
+              </ErrorBoundary>
             </Suspense>
           </div>
         </div>
@@ -297,7 +319,9 @@ export default function InsuranceHome() {
           {user && (
             <div className="mb-6">
               <Suspense fallback={<div className="p-4 text-center text-muted-foreground text-sm animate-pulse">Loading…</div>}>
-                <BrokerAnalyticsSummary />
+                <ErrorBoundary fallback={null}>
+                  <BrokerAnalyticsSummary />
+                </ErrorBoundary>
               </Suspense>
             </div>
           )}
