@@ -66,11 +66,11 @@ export default function BrandedHome() {
 
   if (requestedBrand === "innov8" || activeBrandSlug === "innov8") {
     return (
-      <AuthProvider>
-        <ErrorBoundary fallback={<BrandedFallback slug={resolvedSlug} />}>
+      <ErrorBoundary fallback={<BrandedFallback slug={resolvedSlug} />}>
+        <AuthProvider>
           <InsuranceHome />
-        </ErrorBoundary>
-      </AuthProvider>
+        </AuthProvider>
+      </ErrorBoundary>
     );
   }
 
