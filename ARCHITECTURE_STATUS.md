@@ -28,6 +28,7 @@
 - ✅ Broker login flow hardening — onboarding now syncs step state with live auth status, preserves onboarding intent across OAuth redirects, and keeps branded auth callbacks on the active origin so broker Google sign-in resumes in the onboarding flow
 - ✅ Broker onboarding natural-next-step mode — rigid visible stepper removed in favor of a guided single-action flow, and broker Google sign-in now lazy-loads auth wiring to reduce callback-time onboarding crashes
 - ✅ Broker OAuth callback hydration on branded route — `/b/innov8` now consumes Google callback tokens directly on return and clears the hash before advancing, avoiding the broken client-import path that surfaced `supabaseUrl is required`
+- ✅ Broker OAuth route isolation — branded onboarding now starts Google sign-in through `/auth`, and `/auth` owns callback hydration plus redirecting back to `/b/innov8`, removing the last direct OAuth callback path from the branded portal
 - ✅ Same-origin Google OAuth redirects — web sign-in now returns to the active host instead of forcing the canonical marketing domain, preventing successful logins from landing in a logged-out session on a different origin
 - ✅ OAuth callback session bootstrap hardening — auth init now preserves the first restored session event during callback hydration instead of dropping back to a logged-out state
 - ✅ Branded host root routing — white-label/custom-domain hosts at `/` now resolve through the branded home shell instead of falling through to the public marketing homepage
