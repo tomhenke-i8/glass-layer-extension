@@ -5,7 +5,7 @@
  * Links to the public booking page for sharing in campaigns.
  */
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 import { useAuth } from "@/contexts/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -42,6 +42,8 @@ export default function BrokerBookingManager() {
 
   const fetchPages = async () => {
     if (!user) return;
+    const supabase = await initSafeSupabase();
+    if (!supabase) return;
     const { data } = await supabase
       .from("booking_pages")
       .select("id, slug, title, duration_minutes, is_active, created_at")
@@ -64,6 +66,10 @@ export default function BrokerBookingManager() {
     setCreating(true);
     try {
       const slug = generateSlug(newTitle);
+      const supabase = await initSafeSupabase();
+      if (!supabase) {
+        throw new Error("Booking services are still loading. Please refresh and try again.");
+      }
       const { error } = await supabase.from("booking_pages").insert({
         user_id: user.id,
         slug,
@@ -88,7 +94,7 @@ export default function BrokerBookingManager() {
           end_time: "17:00",
         }));
         await supabase.from("booking_availability").insert(slots);
-      }
+      }      
 
       toast.success("Booking page created with Mon-Fri 9am-5pm availability!");
       setShowCreate(false);
