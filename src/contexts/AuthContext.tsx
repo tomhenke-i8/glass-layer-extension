@@ -115,6 +115,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     let bootstrapped = false;
+    let pendingInitialSession: Session | null | undefined;
 
     let authUnsub: (() => void) | null = null;
 
@@ -145,7 +146,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: { subscription: sub } } = sb.auth.onAuthStateChange(
         (event, session) => {
           if (!active) return;
-          if (!bootstrapped && event === "INITIAL_SESSION") return;
+          if (!bootstrapped && event === "INITIAL_SESSION") {
+            pendingInitialSession = session;
+            return;
+          }
           applyAuthState(session);
         }
       );
@@ -159,7 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           await clearBrokenLocalSession();
           applyAuthState(null);
         } else {
-          applyAuthState(session);
+          applyAuthState(session ?? pendingInitialSession ?? null);
         }
       } catch (err) {
         if (!active) return;
