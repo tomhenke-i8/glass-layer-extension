@@ -5,8 +5,9 @@
  * into contacts + companies tables.
  */
 import { useState, useCallback } from "react";
-import { supabase } from "@/integrations/supabase/client";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { useAuth } from "@/contexts/AuthContext";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -83,7 +84,7 @@ function parseCSV(text: string): ParsedContact[] {
   return contacts;
 }
 
-async function upsertContactsToCRM(userId: string, contacts: ParsedContact[]) {
+async function upsertContactsToCRM(supabase: SupabaseClient, userId: string, contacts: ParsedContact[]) {
   const results = { created: 0, updated: 0, companies: 0, errors: 0 };
 
   // Batch companies first
@@ -204,7 +205,12 @@ export default function ProspectUpload({ onComplete }: ProspectUploadProps) {
     setUploading(true);
 
     try {
-      const r = await upsertContactsToCRM(user.id, parsed);
+      const supabase = await initSafeSupabase();
+      if (!supabase) {
+        throw new Error("CRM services are still loading. Please refresh and try again.");
+      }
+
+      const r = await upsertContactsToCRM(supabase, user.id, parsed);
       setResults(r);
       toast.success(`${r.created} contacts created, ${r.updated} updated, ${r.companies} companies added`);
       onComplete?.(r.created + r.updated);

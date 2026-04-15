@@ -3,8 +3,8 @@
  * Compact KPI view: Sent, Opened, Meetings Booked
  */
 import { useQuery } from "@tanstack/react-query";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Send, Eye, CalendarCheck, TrendingUp, Loader2 } from "lucide-react";
 
@@ -15,6 +15,9 @@ export default function BrokerAnalyticsSummary() {
     queryKey: ["broker-analytics-summary", user?.id],
     queryFn: async () => {
       if (!user) return null;
+
+      const supabase = await initSafeSupabase();
+      if (!supabase) return null;
 
       const [trackingRes, bookingsRes] = await Promise.all([
         supabase

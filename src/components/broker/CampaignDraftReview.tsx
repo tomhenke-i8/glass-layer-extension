@@ -5,8 +5,8 @@
  * Includes optional booking link insertion for meeting scheduling.
  */
 import { useState, useEffect } from "react";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -100,6 +100,9 @@ export default function CampaignDraftReview({ prospectCount = 0, onLaunch }: Cam
   useEffect(() => {
     if (!user) return;
     const fetchPages = async () => {
+      const supabase = await initSafeSupabase();
+      if (!supabase) return;
+
       const { data } = await supabase
         .from("booking_pages")
         .select("id, slug, title, duration_minutes")
@@ -144,6 +147,11 @@ export default function CampaignDraftReview({ prospectCount = 0, onLaunch }: Cam
 
     setLaunching(draft.id);
     try {
+      const supabase = await initSafeSupabase();
+      if (!supabase) {
+        throw new Error("Campaign services are still loading. Please refresh and try again.");
+      }
+
       const finalBody = getFinalBody(draft);
       const { data, error } = await supabase.from("email_campaigns").insert({
         user_id: user.id,

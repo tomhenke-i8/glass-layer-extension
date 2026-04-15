@@ -10,10 +10,10 @@
  */
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
 import { getPublicOrigin } from "@/lib/public-url";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -72,6 +72,11 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
     e.preventDefault();
     setLoading(true);
     try {
+      const supabase = await initSafeSupabase();
+      if (!supabase) {
+        throw new Error("Account services are still loading. Please refresh and try again.");
+      }
+
       if (isSignUp) {
         const { error } = await supabase.auth.signUp({
           email,
@@ -240,6 +245,11 @@ function StepBranding({ onComplete, onSkip }: { onComplete: () => void; onSkip: 
     }
     setSaving(true);
     try {
+      const supabase = await initSafeSupabase();
+      if (!supabase) {
+        throw new Error("Branding services are still loading. Please refresh and try again.");
+      }
+
       const slug = agencyName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
       const { error } = await supabase.from("client_branding").insert({
         user_id: user.id,
