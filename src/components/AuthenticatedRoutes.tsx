@@ -1,5 +1,5 @@
 import { lazy } from "react";
-import { Route, Routes, useLocation } from "react-router-dom";
+import { Route, Routes } from "react-router-dom";
 import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AppShell from "@/components/AppShell";
@@ -8,10 +8,6 @@ import CommandPalette from "@/components/CommandPalette";
 import QaCaptureButton from "@/components/qa/QaCaptureButton";
 import PublicViewToggle from "@/components/PublicViewToggle";
 
-const AuthPage = lazy(() => import("@/pages/AuthPage"));
-const ResetPasswordPage = lazy(() => import("@/pages/ResetPasswordPage"));
-const PublicBookingPage = lazy(() => import("@/pages/PublicBookingPage"));
-const SharedPageView = lazy(() => import("@/pages/SharedPageView"));
 const NotFound = lazy(() => import("@/pages/NotFound"));
 const Dashboard = lazy(() => import("@/pages/Dashboard"));
 const SessionsPage = lazy(() => import("@/pages/SessionsPage"));
@@ -64,20 +60,12 @@ const WellnessPage = lazy(() => import("@/pages/WellnessPage"));
 const DocViewerPage = lazy(() => import("@/pages/DocViewerPage"));
 
 export default function AuthenticatedRoutes() {
-  const location = useLocation();
-  const hideGlobalChrome = location.pathname === "/auth" || location.pathname === "/reset-password" || location.pathname.startsWith("/book/") || location.pathname.startsWith("/s/");
-
   return (
     <AuthProvider>
-      {!hideGlobalChrome && <CommandPalette />}
-      {!hideGlobalChrome && <QaCaptureButton />}
-      {!hideGlobalChrome && <PublicViewToggle />}
+      <CommandPalette />
+      <QaCaptureButton />
+      <PublicViewToggle />
       <Routes>
-        <Route path="/auth" element={<AuthPage />} />
-        <Route path="/reset-password" element={<ResetPasswordPage />} />
-        <Route path="/book/:slug" element={<PublicBookingPage />} />
-        <Route path="/s/:slug" element={<SharedPageView />} />
-
         <Route path="/dashboard" element={<ProtectedRoute><AppShell><ErrorBoundary><Dashboard /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/coach" element={<ProtectedRoute><AppShell><ErrorBoundary><CoachingPanel /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/chat" element={<ProtectedRoute><AppShell><ErrorBoundary><ChatPage /></ErrorBoundary></AppShell></ProtectedRoute>} />

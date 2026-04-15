@@ -7,6 +7,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { BrandingProvider } from "@/contexts/BrandingContext";
 import { useBranding } from "@/contexts/BrandingContext";
+import { AuthProvider } from "@/contexts/AuthContext";
 import ErrorBoundary from "@/components/ErrorBoundary";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import PublicHome from "@/pages/PublicHome";
@@ -20,8 +21,12 @@ const SupportPage = lazy(() => import("@/pages/SupportPage"));
 const TributeSignupPage = lazy(() => import("@/pages/TributeSignupPage"));
 const LandingPage = lazy(() => import("@/pages/LandingPage"));
 const GlassMindDashboard = lazy(() => import("@/pages/GlassMindDashboard"));
+const AuthPage = lazyWithRetry(() => import("@/pages/AuthPage"), "route:auth-page");
+const ResetPasswordPage = lazyWithRetry(() => import("@/pages/ResetPasswordPage"), "route:reset-password-page");
+const PublicBookingPage = lazyWithRetry(() => import("@/pages/PublicBookingPage"), "route:public-booking-page");
+const SharedPageView = lazyWithRetry(() => import("@/pages/SharedPageView"), "route:shared-page-view");
 const BrandedHome = lazyWithRetry(() => import("@/pages/BrandedHome"), "route:branded-home");
-const AuthenticatedRoutes = lazy(() => import("@/components/AuthenticatedRoutes"));
+const AuthenticatedRoutes = lazyWithRetry(() => import("@/components/AuthenticatedRoutes"), "route:authenticated-routes");
 
 const queryClient = new QueryClient();
 const INTERNAL_HOST_PATTERNS = ["lovable.app", "lovableproject.com", "localhost", "127.0.0.1"];
@@ -66,6 +71,10 @@ const App = () => (
             <Suspense fallback={<PageLoader />}>
               <Routes>
                 <Route path="/" element={<HomeRoute />} />
+                <Route path="/auth" element={<AuthProvider><ErrorBoundary><AuthPage /></ErrorBoundary></AuthProvider>} />
+                <Route path="/reset-password" element={<ErrorBoundary><ResetPasswordPage /></ErrorBoundary>} />
+                <Route path="/book/:slug" element={<ErrorBoundary><PublicBookingPage /></ErrorBoundary>} />
+                <Route path="/s/:slug" element={<ErrorBoundary><SharedPageView /></ErrorBoundary>} />
                 <Route path="/deck" element={<DeckPage />} />
                 <Route path="/deck-v2" element={<DeckV2Page />} />
                 <Route path="/privacy" element={<PrivacyPolicyPage />} />
