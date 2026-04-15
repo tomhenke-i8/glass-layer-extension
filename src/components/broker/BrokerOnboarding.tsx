@@ -9,6 +9,7 @@
  * 5. Try It (fork: Benefit Companion vs Campaign)
  */
 import { useState } from "react";
+import { createLovableAuth } from "@lovable.dev/cloud-auth-js";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAuth } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
@@ -44,6 +45,8 @@ const STEPS = [
   { key: "brand", label: "Add Branding", icon: Palette },
   { key: "try", label: "Try It", icon: Rocket },
 ] as const;
+
+const brokerCloudAuth = createLovableAuth();
 
 // ── Step Components ──
 
@@ -99,13 +102,28 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
 
   const handleGoogle = async () => {
     try {
-      const { lovable } = await import("@/integrations/lovable/index");
-      const result = await lovable.auth.signInWithOAuth("google", {
+      const supabase = await initSafeSupabase();
+      if (!supabase) {
+        throw new Error("Google sign-in is still loading. Please refresh and try again.");
+      }
+
+      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+
+      const result = await brokerCloudAuth.signInWithOAuth("google", {
         redirect_uri: brokerRedirectUrl,
       });
-      if (result.error) toast.error(result.error.message);
-    } catch {
-      toast.error("Google sign-in unavailable");
+
+      if (result.error) {
+        toast.error(result.error.message);
+        return;
+      }
+
+      if (result.redirected) return;
+
+      await supabase.auth.setSession(result.tokens);
+      onComplete();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Google sign-in unavailable");
     }
   };
 
