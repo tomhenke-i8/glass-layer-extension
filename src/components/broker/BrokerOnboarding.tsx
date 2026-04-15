@@ -122,12 +122,11 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
   const handleGoogle = async () => {
     setLoading(true);
     try {
-      const supabase = await initSafeSupabase();
-      if (!supabase) {
-        throw new Error("Google sign-in is still loading. Please refresh and try again.");
-      }
-
-      await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      // Try to clean up any stale local session first (non-blocking)
+      try {
+        const supabase = await initSafeSupabase();
+        if (supabase) await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
+      } catch { /* ignore */ }
 
       const result = await brokerCloudAuth.signInWithOAuth("google", {
         redirect_uri: brokerRedirectUrl,
@@ -138,9 +137,14 @@ function StepAccount({ onComplete }: { onComplete: () => void }) {
         return;
       }
 
+      // Most flows redirect to Google — browser navigates away
       if (result.redirected) return;
 
-      await supabase.auth.setSession(result.tokens);
+      // If tokens returned directly (rare), set session
+      const sb = await initSafeSupabase();
+      if (sb) {
+        await sb.auth.setSession(result.tokens);
+      }
       onComplete();
     } catch (err) {
       toast.error(getBrokerAuthErrorMessage(err));
