@@ -3,9 +3,11 @@ import { AgentChatInterface } from "@/components/agent/AgentChatInterface";
 import AgentRunHistory from "@/components/agent/AgentRunHistory";
 import { WorkflowComposer } from "@/components/agent/WorkflowComposer";
 import { WorkflowLibrary } from "@/components/agent/WorkflowLibrary";
+import { SwarmMonitor } from "@/components/agent/SwarmMonitor";
+import { SwarmLauncher } from "@/components/agent/SwarmLauncher";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, History, Workflow, Plus } from "lucide-react";
+import { Bot, History, Workflow, Plus, GitBranch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ContextualNudge from "@/components/ContextualNudge";
 
