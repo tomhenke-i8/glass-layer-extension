@@ -1503,6 +1503,139 @@ export type Database = {
           },
         ]
       }
+      deliverability_test_schedules: {
+        Row: {
+          cadence: string
+          created_at: string
+          id: string
+          identity_id: string
+          is_active: boolean
+          last_run_at: string | null
+          next_run_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cadence?: string
+          created_at?: string
+          id?: string
+          identity_id: string
+          is_active?: boolean
+          last_run_at?: string | null
+          next_run_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cadence?: string
+          created_at?: string
+          id?: string
+          identity_id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          next_run_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverability_test_schedules_identity_id_fkey"
+            columns: ["identity_id"]
+            isOneToOne: true
+            referencedRelation: "email_identities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      deliverability_tests: {
+        Row: {
+          blacklisted: boolean | null
+          created_at: string
+          dkim_pass: boolean | null
+          dmarc_pass: boolean | null
+          id: string
+          identity_email: string
+          identity_id: string | null
+          raw_breakdown: Json | null
+          result_url: string
+          scheduled_run: boolean
+          score: number | null
+          score_max: number | null
+          scrape_error: string | null
+          scrape_status: string
+          scraped_at: string | null
+          send_error: string | null
+          send_status: string
+          sent_at: string | null
+          spf_pass: boolean | null
+          test_address: string
+          updated_at: string
+          user_id: string
+          warming_score: number | null
+          warming_status: string | null
+        }
+        Insert: {
+          blacklisted?: boolean | null
+          created_at?: string
+          dkim_pass?: boolean | null
+          dmarc_pass?: boolean | null
+          id?: string
+          identity_email: string
+          identity_id?: string | null
+          raw_breakdown?: Json | null
+          result_url: string
+          scheduled_run?: boolean
+          score?: number | null
+          score_max?: number | null
+          scrape_error?: string | null
+          scrape_status?: string
+          scraped_at?: string | null
+          send_error?: string | null
+          send_status?: string
+          sent_at?: string | null
+          spf_pass?: boolean | null
+          test_address: string
+          updated_at?: string
+          user_id: string
+          warming_score?: number | null
+          warming_status?: string | null
+        }
+        Update: {
+          blacklisted?: boolean | null
+          created_at?: string
+          dkim_pass?: boolean | null
+          dmarc_pass?: boolean | null
+          id?: string
+          identity_email?: string
+          identity_id?: string | null
+          raw_breakdown?: Json | null
+          result_url?: string
+          scheduled_run?: boolean
+          score?: number | null
+          score_max?: number | null
+          scrape_error?: string | null
+          scrape_status?: string
+          scraped_at?: string | null
+          send_error?: string | null
+          send_status?: string
+          sent_at?: string | null
+          spf_pass?: boolean | null
+          test_address?: string
+          updated_at?: string
+          user_id?: string
+          warming_score?: number | null
+          warming_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverability_tests_identity_id_fkey"
+            columns: ["identity_id"]
+            isOneToOne: false
+            referencedRelation: "email_identities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       discovered_tasks: {
         Row: {
           avg_score: number | null
