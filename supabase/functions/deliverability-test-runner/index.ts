@@ -53,6 +53,7 @@ serve(async (req) => {
     if (!vtbUrl || !vtbKey) throw new Error("VTB bridge not configured");
 
     const admin = createClient(supabaseUrl, serviceKey);
+    const vtbDb = createClient(vtbUrl, vtbKey);
 
     const body = await req.json().catch(() => ({}));
     const { user_id, identity_ids, scheduled = false } = body;
@@ -61,20 +62,25 @@ serve(async (req) => {
     let identities: any[] = [];
 
     if (scheduled) {
-      // Pull all due schedules across users
+      // Pull due schedules from Glass AI, then resolve identity rows from VTB.
       const { data: dueSchedules } = await admin
         .from("deliverability_test_schedules")
-        .select("identity_id, user_id, email_identities!inner(id, email_address, warming_status, warming_score)")
+        .select("identity_id, user_id")
         .eq("is_active", true)
         .lte("next_run_at", new Date().toISOString())
         .limit(20);
 
-      identities = (dueSchedules || []).map((s: any) => ({
-        ...s.email_identities,
-        user_id: s.user_id,
-      }));
+      const dueIds = (dueSchedules || []).map((s: any) => s.identity_id);
+      if (dueIds.length) {
+        const { data: vtbIdents, error: vtbErr } = await vtbDb
+          .from("email_identities")
+          .select("id, email_address, warming_status, warming_score, user_id")
+          .in("id", dueIds);
+        if (vtbErr) throw new Error(`VTB identity fetch failed: ${vtbErr.message}`);
+        identities = vtbIdents || [];
+      }
     } else {
-      // On-demand: authenticate the user
+      // On-demand: authenticate the user, then fetch THEIR identities from VTB.
       const authHeader = req.headers.get("Authorization");
       if (!authHeader) throw new Error("Authorization required");
       const userClient = createClient(supabaseUrl, Deno.env.get("SUPABASE_ANON_KEY")!, {
@@ -84,7 +90,7 @@ serve(async (req) => {
       if (!user) throw new Error("Not authenticated");
       userId = user.id;
 
-      let query = admin
+      let query = vtbDb
         .from("email_identities")
         .select("id, email_address, warming_status, warming_score, user_id")
         .eq("user_id", userId)
@@ -92,7 +98,8 @@ serve(async (req) => {
 
       if (identity_ids?.length) query = query.in("id", identity_ids);
 
-      const { data } = await query;
+      const { data, error } = await query;
+      if (error) throw new Error(`VTB identity fetch failed: ${error.message}`);
       identities = data || [];
     }
 
