@@ -132,7 +132,13 @@ export default function AuthPage() {
     if (result.error) {
       throw result.error;
     }
-  }, [extensionAuthRedirectUri, getCloudAuthClient, isExtensionLogin, oauthRedirectUrl]);
+
+    if (result.tokens) {
+      const supabase = await getAuthClient();
+      const { error } = await supabase.auth.setSession(result.tokens);
+      if (error) throw error;
+    }
+  }, [extensionAuthRedirectUri, getAuthClient, getCloudAuthClient, isExtensionLogin, oauthRedirectUrl]);
 
   const handleResendConfirmation = useCallback(async () => {
     try {
