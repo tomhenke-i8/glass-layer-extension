@@ -48,6 +48,7 @@ function clearBrokerOnboardingPending(): void {
 // don't crash the page if env vars are missing (published custom domain)
 const BrokerOnboarding = lazyWithRetry(() => import("@/components/broker/BrokerOnboarding"), "broker:onboarding");
 const ProspectUpload = lazyWithRetry(() => import("@/components/broker/ProspectUpload"), "broker:prospect-upload");
+const LeadPool = lazyWithRetry(() => import("@/components/leads/LeadPool"), "broker:lead-pool");
 const CampaignDraftReview = lazyWithRetry(() => import("@/components/broker/CampaignDraftReview"), "broker:campaign-draft-review");
 const BrokerBookingManager = lazyWithRetry(() => import("@/components/broker/BrokerBookingManager"), "broker:booking-manager");
 const BrokerAnalyticsSummary = lazyWithRetry(() => import("@/components/broker/BrokerAnalyticsSummary"), "broker:analytics-summary");
