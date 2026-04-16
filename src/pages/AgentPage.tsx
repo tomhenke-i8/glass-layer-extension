@@ -23,6 +23,10 @@ export default function AgentPage() {
             <Bot className="h-3.5 w-3.5" />
             Agent
           </TabsTrigger>
+          <TabsTrigger value="swarms" className="gap-1.5 text-xs">
+            <GitBranch className="h-3.5 w-3.5" />
+            Swarms
+          </TabsTrigger>
           <TabsTrigger value="workflows" className="gap-1.5 text-xs">
             <Workflow className="h-3.5 w-3.5" />
             Workflows
@@ -36,7 +40,15 @@ export default function AgentPage() {
         <ContextualNudge surface="agent-workflows" trigger="milestone" className="mt-3" />
 
         <TabsContent value="agent" className="flex-1 mt-4">
+          <SwarmMonitor />
           <AgentChatInterface />
+        </TabsContent>
+
+        <TabsContent value="swarms" className="flex-1 mt-4 overflow-y-auto">
+          <div className="space-y-4">
+            <SwarmMonitor />
+            <SwarmLauncher />
+          </div>
         </TabsContent>
 
         <TabsContent value="workflows" className="flex-1 mt-4 overflow-y-auto">
