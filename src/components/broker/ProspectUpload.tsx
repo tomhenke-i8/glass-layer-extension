@@ -84,83 +84,54 @@ function parseCSV(text: string): ParsedContact[] {
   return contacts;
 }
 
-async function upsertContactsToCRM(supabase: SupabaseClient, userId: string, contacts: ParsedContact[]) {
-  const results = { created: 0, updated: 0, companies: 0, errors: 0 };
+async function upsertLeads(
+  supabase: SupabaseClient,
+  userId: string,
+  contacts: ParsedContact[],
+  listName: string,
+) {
+  const results = { created: 0, updated: 0, errors: 0, skipped: 0 };
 
-  // Batch companies first
-  const uniqueCompanies = [...new Set(contacts.map(c => c.company_name).filter(Boolean))];
-
-  for (const companyName of uniqueCompanies) {
-    const { data: existing } = await supabase
-      .from("companies")
-      .select("id")
-      .eq("user_id", userId)
-      .ilike("name", companyName!)
-      .limit(1);
-
-    if (!existing?.length) {
-      const { error } = await supabase.from("companies").insert({
-        user_id: userId,
-        name: companyName!,
-        notes: "Auto-created from prospect upload",
-        metadata: { source: "csv_upload" },
-      });
-      if (!error) results.companies++;
-    }
-  }
-
-  // Then upsert contacts
   for (const contact of contacts) {
+    if (!contact.email) {
+      results.skipped++;
+      continue;
+    }
     try {
-      // Find company ID if applicable
-      let companyId: string | null = null;
-      if (contact.company_name) {
-        const { data } = await supabase
-          .from("companies")
-          .select("id")
-          .eq("user_id", userId)
-          .ilike("name", contact.company_name)
-          .limit(1);
-        companyId = data?.[0]?.id || null;
+      const { data: existing } = await supabase
+        .from("leads")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("email", contact.email.toLowerCase())
+        .limit(1);
+
+      if (existing?.length) {
+        await supabase.from("leads").update({
+          first_name: contact.first_name || undefined,
+          last_name: contact.last_name || undefined,
+          company_name: contact.company_name || undefined,
+          phone: contact.phone || undefined,
+          title: contact.title || undefined,
+          notes: contact.notes || undefined,
+          list_name: listName,
+        }).eq("id", existing[0].id);
+        results.updated++;
+        continue;
       }
 
-      // Check for existing contact by email
-      if (contact.email) {
-        const { data: existing } = await supabase
-          .from("contacts")
-          .select("id")
-          .eq("user_id", userId)
-          .eq("email", contact.email)
-          .limit(1);
-
-        if (existing?.length) {
-          // Update existing
-          await supabase.from("contacts").update({
-            first_name: contact.first_name || undefined,
-            last_name: contact.last_name || undefined,
-            phone: contact.phone || undefined,
-            title: contact.title || undefined,
-            company_id: companyId || undefined,
-            last_activity_at: new Date().toISOString(),
-          }).eq("id", existing[0].id);
-          results.updated++;
-          continue;
-        }
-      }
-
-      // Create new
-      const { error } = await supabase.from("contacts").insert({
+      const { error } = await supabase.from("leads").insert({
         user_id: userId,
+        email: contact.email.toLowerCase(),
         first_name: contact.first_name || null,
         last_name: contact.last_name || null,
-        email: contact.email || null,
+        company_name: contact.company_name || null,
         phone: contact.phone || null,
         title: contact.title || null,
-        company_id: companyId,
+        notes: contact.notes || null,
         source: "csv_upload",
-        tags: ["prospect", "uploaded"],
-        notes: contact.notes || "Uploaded via broker portal",
-        last_activity_at: new Date().toISOString(),
+        list_name: listName,
+        tags: ["uploaded"],
+        validation_status: "pending",
       });
       if (error) throw error;
       results.created++;
@@ -182,14 +153,16 @@ export default function ProspectUpload({ onComplete }: ProspectUploadProps) {
   const { user } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [parsed, setParsed] = useState<ParsedContact[]>([]);
+  const [listName, setListName] = useState("");
   const [uploading, setUploading] = useState(false);
-  const [results, setResults] = useState<{ created: number; updated: number; companies: number; errors: number } | null>(null);
+  const [results, setResults] = useState<{ created: number; updated: number; errors: number; skipped: number } | null>(null);
 
   const handleFile = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
     const f = e.target.files?.[0];
     if (!f) return;
     setFile(f);
     setResults(null);
+    setListName(prev => prev || f.name.replace(/\.(csv|txt)$/i, ""));
 
     const text = await f.text();
     const contacts = parseCSV(text);
@@ -207,12 +180,12 @@ export default function ProspectUpload({ onComplete }: ProspectUploadProps) {
     try {
       const supabase = await initSafeSupabase();
       if (!supabase) {
-        throw new Error("CRM services are still loading. Please refresh and try again.");
+        throw new Error("Lead services are still loading. Please refresh and try again.");
       }
 
-      const r = await upsertContactsToCRM(supabase, user.id, parsed);
+      const r = await upsertLeads(supabase, user.id, parsed, listName || "Untitled List");
       setResults(r);
-      toast.success(`${r.created} contacts created, ${r.updated} updated, ${r.companies} companies added`);
+      toast.success(`${r.created} leads added, ${r.updated} updated. Run validation next to filter deliverable.`);
       onComplete?.(r.created + r.updated);
     } catch (err: unknown) {
       toast.error(err instanceof Error ? err.message : "Upload failed");
@@ -226,10 +199,10 @@ export default function ProspectUpload({ onComplete }: ProspectUploadProps) {
       <CardHeader>
         <CardTitle className="text-base flex items-center gap-2">
           <Upload className="w-4 h-4" />
-          Upload Prospects
+          Upload Lead List
         </CardTitle>
         <CardDescription className="text-xs">
-          Upload a CSV file with prospects. They'll be silently added to your CRM — no duplicates.
+          Upload a CSV of raw prospects. They land in your <strong>Lead Pool</strong> (separate from CRM contacts) — validate before adding to a campaign. Only leads who reply or book are auto-promoted to contacts.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -251,13 +224,26 @@ export default function ProspectUpload({ onComplete }: ProspectUploadProps) {
               />
             </label>
 
+            {parsed.length > 0 && (
+              <div>
+                <label className="text-xs font-medium text-muted-foreground block mb-1">List name (for filtering later)</label>
+                <input
+                  type="text"
+                  value={listName}
+                  onChange={(e) => setListName(e.target.value)}
+                  placeholder="e.g. Midwest brokers Q1"
+                  className="w-full px-3 py-2 text-sm bg-background border border-border rounded-md focus:outline-none focus:ring-1 focus:ring-primary"
+                />
+              </div>
+            )}
+
             <CsvPrivacyNotice />
 
             {parsed.length > 0 && (
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Users className="w-4 h-4 text-primary" />
-                  <span className="text-sm font-medium">{parsed.length} contacts found</span>
+                  <span className="text-sm font-medium">{parsed.length} leads parsed</span>
                 </div>
                 <Button
                   size="sm"
@@ -266,7 +252,7 @@ export default function ProspectUpload({ onComplete }: ProspectUploadProps) {
                   className="bg-primary text-primary-foreground"
                 >
                   {uploading ? <Loader2 className="w-4 h-4 mr-1 animate-spin" /> : <Upload className="w-4 h-4 mr-1" />}
-                  Import to CRM
+                  Add to Lead Pool
                 </Button>
               </div>
             )}
@@ -274,15 +260,20 @@ export default function ProspectUpload({ onComplete }: ProspectUploadProps) {
         ) : (
           <div className="text-center py-4">
             <CheckCircle2 className="w-10 h-10 text-primary mx-auto mb-3" />
-            <p className="text-sm font-medium mb-2">Import Complete</p>
-            <div className="flex justify-center gap-3 text-xs text-muted-foreground">
-              <Badge variant="secondary">{results.created} created</Badge>
+            <p className="text-sm font-medium mb-2">Added to Lead Pool</p>
+            <div className="flex justify-center gap-3 text-xs text-muted-foreground flex-wrap">
+              <Badge variant="secondary">{results.created} new</Badge>
               <Badge variant="secondary">{results.updated} updated</Badge>
-              <Badge variant="secondary">{results.companies} companies</Badge>
+              {results.skipped > 0 && (
+                <Badge variant="outline">{results.skipped} skipped (no email)</Badge>
+              )}
               {results.errors > 0 && (
                 <Badge variant="destructive">{results.errors} errors</Badge>
               )}
             </div>
+            <p className="text-xs text-muted-foreground mt-3 flex items-center justify-center gap-1">
+              <AlertCircle className="w-3 h-3" /> Next: validate emails before adding to a campaign.
+            </p>
           </div>
         )}
       </CardContent>
