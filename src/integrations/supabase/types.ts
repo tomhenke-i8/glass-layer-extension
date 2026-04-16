@@ -2538,6 +2538,98 @@ export type Database = {
         }
         Relationships: []
       }
+      leads: {
+        Row: {
+          bounced_at: string | null
+          company_name: string | null
+          created_at: string
+          email: string
+          first_name: string | null
+          id: string
+          last_contacted_at: string | null
+          last_name: string | null
+          list_name: string | null
+          location: string | null
+          metadata: Json | null
+          notes: string | null
+          phone: string | null
+          promoted_at: string | null
+          promoted_contact_id: string | null
+          replied_at: string | null
+          source: string
+          tags: string[] | null
+          times_contacted: number
+          title: string | null
+          updated_at: string
+          user_id: string
+          validated_at: string | null
+          validation_reason: string | null
+          validation_status: string
+        }
+        Insert: {
+          bounced_at?: string | null
+          company_name?: string | null
+          created_at?: string
+          email: string
+          first_name?: string | null
+          id?: string
+          last_contacted_at?: string | null
+          last_name?: string | null
+          list_name?: string | null
+          location?: string | null
+          metadata?: Json | null
+          notes?: string | null
+          phone?: string | null
+          promoted_at?: string | null
+          promoted_contact_id?: string | null
+          replied_at?: string | null
+          source?: string
+          tags?: string[] | null
+          times_contacted?: number
+          title?: string | null
+          updated_at?: string
+          user_id: string
+          validated_at?: string | null
+          validation_reason?: string | null
+          validation_status?: string
+        }
+        Update: {
+          bounced_at?: string | null
+          company_name?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string | null
+          id?: string
+          last_contacted_at?: string | null
+          last_name?: string | null
+          list_name?: string | null
+          location?: string | null
+          metadata?: Json | null
+          notes?: string | null
+          phone?: string | null
+          promoted_at?: string | null
+          promoted_contact_id?: string | null
+          replied_at?: string | null
+          source?: string
+          tags?: string[] | null
+          times_contacted?: number
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+          validated_at?: string | null
+          validation_reason?: string | null
+          validation_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_promoted_contact_id_fkey"
+            columns: ["promoted_contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       marketplace_agents: {
         Row: {
           category: string
