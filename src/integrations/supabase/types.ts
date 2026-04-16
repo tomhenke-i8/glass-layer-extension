@@ -3816,7 +3816,10 @@ export type Database = {
           metadata: Json
           payload: Json
           payload_hash: string | null
+          source_app: string | null
+          source_artifact_id: string | null
           source_product: string
+          source_project_id: string | null
           user_id: string
         }
         Insert: {
@@ -3826,7 +3829,10 @@ export type Database = {
           metadata?: Json
           payload?: Json
           payload_hash?: string | null
+          source_app?: string | null
+          source_artifact_id?: string | null
           source_product?: string
+          source_project_id?: string | null
           user_id: string
         }
         Update: {
@@ -3836,7 +3842,10 @@ export type Database = {
           metadata?: Json
           payload?: Json
           payload_hash?: string | null
+          source_app?: string | null
+          source_artifact_id?: string | null
           source_product?: string
+          source_project_id?: string | null
           user_id?: string
         }
         Relationships: []
