@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { generateEmbedding, buildEmbeddingText } from "../_shared/generate-embedding.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -62,6 +63,10 @@ serve(async (req) => {
         category: category || null,
         summary: summary || null,
       };
+
+      // Generate embedding for vector search
+      const embeddingText = buildEmbeddingText(payload, event_type);
+      const embedding = await generateEmbedding(embeddingText);
 
       // Generate hash for dedup (fallback when source_artifact_id not provided)
       const hashInput = `${user.id}:${source_app}:${source_artifact_id || content.substring(0, 200)}`;
