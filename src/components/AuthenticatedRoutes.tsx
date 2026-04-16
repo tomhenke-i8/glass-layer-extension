@@ -58,6 +58,7 @@ const ProjectDetailPage = lazy(() => import("@/pages/ProjectDetailPage"));
 const TributeOwnerDashboard = lazy(() => import("@/pages/TributeOwnerDashboard"));
 const WellnessPage = lazy(() => import("@/pages/WellnessPage"));
 const DocViewerPage = lazy(() => import("@/pages/DocViewerPage"));
+const DeliverabilityPage = lazy(() => import("@/pages/DeliverabilityPage"));
 
 export default function AuthenticatedRoutes() {
   return (
@@ -116,6 +117,7 @@ export default function AuthenticatedRoutes() {
         <Route path="/migrate/ghl" element={<ProtectedRoute><AppShell><ErrorBoundary><MigrateFromGHLPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/try/wellness" element={<ProtectedRoute><AppShell><ErrorBoundary><WellnessPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/journey-companion" element={<ProtectedRoute><AppShell><ErrorBoundary><WellnessPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+        <Route path="/deliverability" element={<ProtectedRoute><AppShell><ErrorBoundary><DeliverabilityPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </AuthProvider>
