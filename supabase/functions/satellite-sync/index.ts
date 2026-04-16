@@ -246,9 +246,9 @@ serve(async (req) => {
       });
     }
 
-    // ── SEARCH: Query with source filters (Phase 2) ──
+    // ── SEARCH: Vector similarity + text fallback ──
     if (action === "search") {
-      const { query, filters, limit } = body;
+      const { query, filters, limit, threshold } = body;
       if (!query) {
         return new Response(JSON.stringify({ error: "query required" }), {
           status: 400,
@@ -256,6 +256,28 @@ serve(async (req) => {
         });
       }
 
+      // Try vector search first
+      const queryEmbedding = await generateEmbedding(query);
+
+      if (queryEmbedding) {
+        // Vector similarity search via RPC
+        const { data, error } = await supabase.rpc("match_shared_memory", {
+          query_embedding: JSON.stringify(queryEmbedding),
+          match_user_id: user.id,
+          match_threshold: threshold || 0.5,
+          match_count: limit || 20,
+          filter_source_app: filters?.source_app || null,
+          filter_event_type: filters?.event_type || null,
+        });
+
+        if (!error && data && data.length > 0) {
+          return new Response(JSON.stringify({ results: data, count: data.length, search_type: "vector" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+
+      // Fallback to text search if no embedding or no vector results
       let dbQuery = supabase
         .from("shared_memory")
         .select("id, event_type, payload, source_app, source_project_id, source_artifact_id, created_at, metadata")
@@ -263,7 +285,6 @@ serve(async (req) => {
         .order("created_at", { ascending: false })
         .limit(limit || 20);
 
-      // Apply source filters
       if (filters?.source_app) {
         dbQuery = dbQuery.eq("source_app", filters.source_app);
       }
@@ -274,13 +295,12 @@ serve(async (req) => {
         dbQuery = dbQuery.neq("source_app", filters.exclude_source_app);
       }
 
-      // Text search (basic — vector search is Phase 2+)
       dbQuery = dbQuery.or(`payload->>title.ilike.%${query}%,payload->>description.ilike.%${query}%`);
 
       const { data, error } = await dbQuery;
       if (error) throw new Error(`Search failed: ${error.message}`);
 
-      return new Response(JSON.stringify({ results: data || [], count: data?.length || 0 }), {
+      return new Response(JSON.stringify({ results: data || [], count: data?.length || 0, search_type: "text" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
