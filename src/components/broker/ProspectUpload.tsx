@@ -84,83 +84,54 @@ function parseCSV(text: string): ParsedContact[] {
   return contacts;
 }
 
-async function upsertContactsToCRM(supabase: SupabaseClient, userId: string, contacts: ParsedContact[]) {
-  const results = { created: 0, updated: 0, companies: 0, errors: 0 };
+async function upsertLeads(
+  supabase: SupabaseClient,
+  userId: string,
+  contacts: ParsedContact[],
+  listName: string,
+) {
+  const results = { created: 0, updated: 0, errors: 0, skipped: 0 };
 
-  // Batch companies first
-  const uniqueCompanies = [...new Set(contacts.map(c => c.company_name).filter(Boolean))];
-
-  for (const companyName of uniqueCompanies) {
-    const { data: existing } = await supabase
-      .from("companies")
-      .select("id")
-      .eq("user_id", userId)
-      .ilike("name", companyName!)
-      .limit(1);
-
-    if (!existing?.length) {
-      const { error } = await supabase.from("companies").insert({
-        user_id: userId,
-        name: companyName!,
-        notes: "Auto-created from prospect upload",
-        metadata: { source: "csv_upload" },
-      });
-      if (!error) results.companies++;
-    }
-  }
-
-  // Then upsert contacts
   for (const contact of contacts) {
+    if (!contact.email) {
+      results.skipped++;
+      continue;
+    }
     try {
-      // Find company ID if applicable
-      let companyId: string | null = null;
-      if (contact.company_name) {
-        const { data } = await supabase
-          .from("companies")
-          .select("id")
-          .eq("user_id", userId)
-          .ilike("name", contact.company_name)
-          .limit(1);
-        companyId = data?.[0]?.id || null;
+      const { data: existing } = await supabase
+        .from("leads")
+        .select("id")
+        .eq("user_id", userId)
+        .eq("email", contact.email.toLowerCase())
+        .limit(1);
+
+      if (existing?.length) {
+        await supabase.from("leads").update({
+          first_name: contact.first_name || undefined,
+          last_name: contact.last_name || undefined,
+          company_name: contact.company_name || undefined,
+          phone: contact.phone || undefined,
+          title: contact.title || undefined,
+          notes: contact.notes || undefined,
+          list_name: listName,
+        }).eq("id", existing[0].id);
+        results.updated++;
+        continue;
       }
 
-      // Check for existing contact by email
-      if (contact.email) {
-        const { data: existing } = await supabase
-          .from("contacts")
-          .select("id")
-          .eq("user_id", userId)
-          .eq("email", contact.email)
-          .limit(1);
-
-        if (existing?.length) {
-          // Update existing
-          await supabase.from("contacts").update({
-            first_name: contact.first_name || undefined,
-            last_name: contact.last_name || undefined,
-            phone: contact.phone || undefined,
-            title: contact.title || undefined,
-            company_id: companyId || undefined,
-            last_activity_at: new Date().toISOString(),
-          }).eq("id", existing[0].id);
-          results.updated++;
-          continue;
-        }
-      }
-
-      // Create new
-      const { error } = await supabase.from("contacts").insert({
+      const { error } = await supabase.from("leads").insert({
         user_id: userId,
+        email: contact.email.toLowerCase(),
         first_name: contact.first_name || null,
         last_name: contact.last_name || null,
-        email: contact.email || null,
+        company_name: contact.company_name || null,
         phone: contact.phone || null,
         title: contact.title || null,
-        company_id: companyId,
+        notes: contact.notes || null,
         source: "csv_upload",
-        tags: ["prospect", "uploaded"],
-        notes: contact.notes || "Uploaded via broker portal",
-        last_activity_at: new Date().toISOString(),
+        list_name: listName,
+        tags: ["uploaded"],
+        validation_status: "pending",
       });
       if (error) throw error;
       results.created++;
