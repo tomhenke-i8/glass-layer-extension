@@ -66,6 +66,9 @@ serve(async (req) => {
 
     let ingested = 0;
     for (const obs of observations.slice(0, 100)) {
+      // Accept source_app from each observation (v9.31+), default to legacy value
+      const sourceApp = obs.source_app || "glassai-extension";
+
       const payload = {
         project_name: obs.project_name || "unknown",
         url: obs.payload?.url || "",
@@ -87,11 +90,13 @@ serve(async (req) => {
         {
           user_id: user.id,
           source_product: "glassai-scribe",
+          source_app: sourceApp,
           event_type: obs.event_type || "observation",
           payload,
           payload_hash: payloadHash,
           metadata: {
             project_name: obs.project_name,
+            source_app: sourceApp,
             captured_at: obs.timestamp || new Date().toISOString(),
             passive_mode: true,
           },
