@@ -124,18 +124,15 @@ export default function AuthPage() {
   }, []);
 
   const startGoogleSignIn = useCallback(async () => {
-    const supabase = await getAuthClient();
     const cloudAuth = await getCloudAuthClient();
-    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
-
-    const { error } = await cloudAuth.signInWithOAuth("google", {
+    const result = await cloudAuth.signInWithOAuth("google", {
       redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : oauthRedirectUrl,
     });
 
-    if (error) {
-      throw error;
+    if (result.error) {
+      throw result.error;
     }
-  }, [extensionAuthRedirectUri, getAuthClient, getCloudAuthClient, isExtensionLogin, oauthRedirectUrl]);
+  }, [extensionAuthRedirectUri, getCloudAuthClient, isExtensionLogin, oauthRedirectUrl]);
 
   const handleResendConfirmation = useCallback(async () => {
     try {
