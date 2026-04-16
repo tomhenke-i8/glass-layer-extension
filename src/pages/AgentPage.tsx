@@ -3,9 +3,11 @@ import { AgentChatInterface } from "@/components/agent/AgentChatInterface";
 import AgentRunHistory from "@/components/agent/AgentRunHistory";
 import { WorkflowComposer } from "@/components/agent/WorkflowComposer";
 import { WorkflowLibrary } from "@/components/agent/WorkflowLibrary";
+import { SwarmMonitor } from "@/components/agent/SwarmMonitor";
+import { SwarmLauncher } from "@/components/agent/SwarmLauncher";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Bot, History, Workflow, Plus } from "lucide-react";
+import { Bot, History, Workflow, Plus, GitBranch } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import ContextualNudge from "@/components/ContextualNudge";
 
@@ -21,6 +23,10 @@ export default function AgentPage() {
             <Bot className="h-3.5 w-3.5" />
             Agent
           </TabsTrigger>
+          <TabsTrigger value="swarms" className="gap-1.5 text-xs">
+            <GitBranch className="h-3.5 w-3.5" />
+            Swarms
+          </TabsTrigger>
           <TabsTrigger value="workflows" className="gap-1.5 text-xs">
             <Workflow className="h-3.5 w-3.5" />
             Workflows
@@ -34,7 +40,15 @@ export default function AgentPage() {
         <ContextualNudge surface="agent-workflows" trigger="milestone" className="mt-3" />
 
         <TabsContent value="agent" className="flex-1 mt-4">
+          <SwarmMonitor />
           <AgentChatInterface />
+        </TabsContent>
+
+        <TabsContent value="swarms" className="flex-1 mt-4 overflow-y-auto">
+          <div className="space-y-4">
+            <SwarmMonitor />
+            <SwarmLauncher />
+          </div>
         </TabsContent>
 
         <TabsContent value="workflows" className="flex-1 mt-4 overflow-y-auto">
