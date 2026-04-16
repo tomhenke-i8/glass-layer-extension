@@ -204,26 +204,30 @@ serve(async (req) => {
           const hashArray = Array.from(new Uint8Array(hashBuffer));
           const payloadHash = hashArray.map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
 
+          // Generate embedding for batch item
+          const batchEmbeddingText = buildEmbeddingText(payload, item.event_type);
+          const batchEmbedding = await generateEmbedding(batchEmbeddingText);
+
+          const upsertRecord: Record<string, unknown> = {
+            user_id: user.id,
+            source_product: upsertPayload.source_app,
+            source_app: upsertPayload.source_app,
+            source_project_id: item.source_project_id || null,
+            source_artifact_id: item.source_artifact_id || null,
+            event_type: item.event_type || "knowledge_note",
+            payload,
+            payload_hash: payloadHash,
+            metadata: {
+              source_project_id: item.source_project_id || null,
+              batch_sync: true,
+              synced_at: new Date().toISOString(),
+            },
+          };
+          if (batchEmbedding) upsertRecord.embedding = JSON.stringify(batchEmbedding);
+
           const { data: inserted, error } = await supabase
             .from("shared_memory")
-            .upsert(
-              {
-                user_id: user.id,
-                source_product: upsertPayload.source_app,
-                source_app: upsertPayload.source_app,
-                source_project_id: item.source_project_id || null,
-                source_artifact_id: item.source_artifact_id || null,
-                event_type: item.event_type || "knowledge_note",
-                payload,
-                payload_hash: payloadHash,
-                metadata: {
-                  source_project_id: item.source_project_id || null,
-                  batch_sync: true,
-                  synced_at: new Date().toISOString(),
-                },
-              },
-              { onConflict: "user_id,source_app,source_artifact_id" }
-            )
+            .upsert(upsertRecord, { onConflict: "user_id,source_app,source_artifact_id" })
             .select("id")
             .single();
 
