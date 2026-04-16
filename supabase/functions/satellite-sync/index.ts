@@ -92,9 +92,7 @@ serve(async (req) => {
 
       if (existingId) {
         // Update existing
-        const { error } = await supabase
-          .from("shared_memory")
-          .update({
+        const updateData: Record<string, unknown> = {
             event_type: event_type || "knowledge_note",
             payload,
             payload_hash: payloadHash,
@@ -103,7 +101,12 @@ serve(async (req) => {
               updated_at: new Date().toISOString(),
               satellite_sync: true,
             },
-          })
+          };
+          if (embedding) updateData.embedding = JSON.stringify(embedding);
+
+        const { error } = await supabase
+          .from("shared_memory")
+          .update(updateData)
           .eq("id", existingId);
 
         if (error) throw new Error(`Update failed: ${error.message}`);
@@ -113,9 +116,7 @@ serve(async (req) => {
         });
       } else {
         // Insert new
-        const { data: inserted, error } = await supabase
-          .from("shared_memory")
-          .insert({
+        const insertData: Record<string, unknown> = {
             user_id: user.id,
             source_product: source_app,
             source_app,
@@ -129,7 +130,12 @@ serve(async (req) => {
               created_at: new Date().toISOString(),
               satellite_sync: true,
             },
-          })
+          };
+          if (embedding) insertData.embedding = JSON.stringify(embedding);
+
+        const { data: inserted, error } = await supabase
+          .from("shared_memory")
+          .insert(insertData)
           .select("id")
           .single();
 
