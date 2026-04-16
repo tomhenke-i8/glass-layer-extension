@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { generateEmbedding, buildEmbeddingText } from "../_shared/generate-embedding.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -63,6 +64,10 @@ serve(async (req) => {
         summary: summary || null,
       };
 
+      // Generate embedding for vector search
+      const embeddingText = buildEmbeddingText(payload, event_type);
+      const embedding = await generateEmbedding(embeddingText);
+
       // Generate hash for dedup (fallback when source_artifact_id not provided)
       const hashInput = `${user.id}:${source_app}:${source_artifact_id || content.substring(0, 200)}`;
       const encoder = new TextEncoder();
@@ -87,9 +92,7 @@ serve(async (req) => {
 
       if (existingId) {
         // Update existing
-        const { error } = await supabase
-          .from("shared_memory")
-          .update({
+        const updateData: Record<string, unknown> = {
             event_type: event_type || "knowledge_note",
             payload,
             payload_hash: payloadHash,
@@ -98,7 +101,12 @@ serve(async (req) => {
               updated_at: new Date().toISOString(),
               satellite_sync: true,
             },
-          })
+          };
+          if (embedding) updateData.embedding = JSON.stringify(embedding);
+
+        const { error } = await supabase
+          .from("shared_memory")
+          .update(updateData)
           .eq("id", existingId);
 
         if (error) throw new Error(`Update failed: ${error.message}`);
@@ -108,9 +116,7 @@ serve(async (req) => {
         });
       } else {
         // Insert new
-        const { data: inserted, error } = await supabase
-          .from("shared_memory")
-          .insert({
+        const insertData: Record<string, unknown> = {
             user_id: user.id,
             source_product: source_app,
             source_app,
@@ -124,7 +130,12 @@ serve(async (req) => {
               created_at: new Date().toISOString(),
               satellite_sync: true,
             },
-          })
+          };
+          if (embedding) insertData.embedding = JSON.stringify(embedding);
+
+        const { data: inserted, error } = await supabase
+          .from("shared_memory")
+          .insert(insertData)
           .select("id")
           .single();
 
@@ -193,26 +204,30 @@ serve(async (req) => {
           const hashArray = Array.from(new Uint8Array(hashBuffer));
           const payloadHash = hashArray.map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
 
+          // Generate embedding for batch item
+          const batchEmbeddingText = buildEmbeddingText(payload, item.event_type);
+          const batchEmbedding = await generateEmbedding(batchEmbeddingText);
+
+          const upsertRecord: Record<string, unknown> = {
+            user_id: user.id,
+            source_product: upsertPayload.source_app,
+            source_app: upsertPayload.source_app,
+            source_project_id: item.source_project_id || null,
+            source_artifact_id: item.source_artifact_id || null,
+            event_type: item.event_type || "knowledge_note",
+            payload,
+            payload_hash: payloadHash,
+            metadata: {
+              source_project_id: item.source_project_id || null,
+              batch_sync: true,
+              synced_at: new Date().toISOString(),
+            },
+          };
+          if (batchEmbedding) upsertRecord.embedding = JSON.stringify(batchEmbedding);
+
           const { data: inserted, error } = await supabase
             .from("shared_memory")
-            .upsert(
-              {
-                user_id: user.id,
-                source_product: upsertPayload.source_app,
-                source_app: upsertPayload.source_app,
-                source_project_id: item.source_project_id || null,
-                source_artifact_id: item.source_artifact_id || null,
-                event_type: item.event_type || "knowledge_note",
-                payload,
-                payload_hash: payloadHash,
-                metadata: {
-                  source_project_id: item.source_project_id || null,
-                  batch_sync: true,
-                  synced_at: new Date().toISOString(),
-                },
-              },
-              { onConflict: "user_id,source_app,source_artifact_id" }
-            )
+            .upsert(upsertRecord, { onConflict: "user_id,source_app,source_artifact_id" })
             .select("id")
             .single();
 
@@ -231,9 +246,9 @@ serve(async (req) => {
       });
     }
 
-    // ── SEARCH: Query with source filters (Phase 2) ──
+    // ── SEARCH: Vector similarity + text fallback ──
     if (action === "search") {
-      const { query, filters, limit } = body;
+      const { query, filters, limit, threshold } = body;
       if (!query) {
         return new Response(JSON.stringify({ error: "query required" }), {
           status: 400,
@@ -241,6 +256,28 @@ serve(async (req) => {
         });
       }
 
+      // Try vector search first
+      const queryEmbedding = await generateEmbedding(query);
+
+      if (queryEmbedding) {
+        // Vector similarity search via RPC
+        const { data, error } = await supabase.rpc("match_shared_memory", {
+          query_embedding: JSON.stringify(queryEmbedding),
+          match_user_id: user.id,
+          match_threshold: threshold || 0.5,
+          match_count: limit || 20,
+          filter_source_app: filters?.source_app || null,
+          filter_event_type: filters?.event_type || null,
+        });
+
+        if (!error && data && data.length > 0) {
+          return new Response(JSON.stringify({ results: data, count: data.length, search_type: "vector" }), {
+            headers: { ...corsHeaders, "Content-Type": "application/json" },
+          });
+        }
+      }
+
+      // Fallback to text search if no embedding or no vector results
       let dbQuery = supabase
         .from("shared_memory")
         .select("id, event_type, payload, source_app, source_project_id, source_artifact_id, created_at, metadata")
@@ -248,7 +285,6 @@ serve(async (req) => {
         .order("created_at", { ascending: false })
         .limit(limit || 20);
 
-      // Apply source filters
       if (filters?.source_app) {
         dbQuery = dbQuery.eq("source_app", filters.source_app);
       }
@@ -259,13 +295,12 @@ serve(async (req) => {
         dbQuery = dbQuery.neq("source_app", filters.exclude_source_app);
       }
 
-      // Text search (basic — vector search is Phase 2+)
       dbQuery = dbQuery.or(`payload->>title.ilike.%${query}%,payload->>description.ilike.%${query}%`);
 
       const { data, error } = await dbQuery;
       if (error) throw new Error(`Search failed: ${error.message}`);
 
-      return new Response(JSON.stringify({ results: data || [], count: data?.length || 0 }), {
+      return new Response(JSON.stringify({ results: data || [], count: data?.length || 0, search_type: "text" }), {
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }

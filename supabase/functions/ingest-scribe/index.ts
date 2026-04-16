@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { generateEmbedding, buildEmbeddingText } from "../_shared/generate-embedding.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -86,22 +87,31 @@ serve(async (req) => {
       const hashArray = Array.from(new Uint8Array(hashBuffer));
       const payloadHash = hashArray.map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
 
-      const { error } = await supabase.from("shared_memory").upsert(
-        {
-          user_id: user.id,
-          source_product: "glassai-scribe",
+      // Generate embedding for semantic search (non-blocking on failure)
+      const embeddingText = buildEmbeddingText(payload, obs.event_type);
+      const embedding = await generateEmbedding(embeddingText);
+
+      const record: Record<string, unknown> = {
+        user_id: user.id,
+        source_product: "glassai-scribe",
+        source_app: sourceApp,
+        event_type: obs.event_type || "observation",
+        payload,
+        payload_hash: payloadHash,
+        metadata: {
+          project_name: obs.project_name,
           source_app: sourceApp,
-          event_type: obs.event_type || "observation",
-          payload,
-          payload_hash: payloadHash,
-          metadata: {
-            project_name: obs.project_name,
-            source_app: sourceApp,
-            captured_at: obs.timestamp || new Date().toISOString(),
-            passive_mode: true,
-          },
-          created_at: obs.timestamp || new Date().toISOString(),
+          captured_at: obs.timestamp || new Date().toISOString(),
+          passive_mode: true,
         },
+        created_at: obs.timestamp || new Date().toISOString(),
+      };
+      if (embedding) {
+        record.embedding = JSON.stringify(embedding);
+      }
+
+      const { error } = await supabase.from("shared_memory").upsert(
+        record,
         { onConflict: "user_id,source_product,event_type,payload_hash" }
       );
       if (!error) ingested++;

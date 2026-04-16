@@ -3811,6 +3811,7 @@ export type Database = {
       shared_memory: {
         Row: {
           created_at: string
+          embedding: string | null
           event_type: string
           id: string
           metadata: Json
@@ -3824,6 +3825,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          embedding?: string | null
           event_type?: string
           id?: string
           metadata?: Json
@@ -3837,6 +3839,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          embedding?: string | null
           event_type?: string
           id?: string
           metadata?: Json
@@ -5591,6 +5594,27 @@ export type Database = {
           _user_id: string
         }
         Returns: undefined
+      }
+      match_shared_memory: {
+        Args: {
+          filter_event_type?: string
+          filter_source_app?: string
+          match_count?: number
+          match_threshold?: number
+          match_user_id: string
+          query_embedding: string
+        }
+        Returns: {
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json
+          payload: Json
+          similarity: number
+          source_app: string
+          source_artifact_id: string
+          source_product: string
+        }[]
       }
       move_to_dlq: {
         Args: {
