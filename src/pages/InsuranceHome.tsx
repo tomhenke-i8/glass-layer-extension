@@ -263,6 +263,9 @@ export default function InsuranceHome() {
                   <ErrorBoundary fallback={<SectionFallback title="Prospect upload" onBack={() => setView("landing")} />}>
                     <ProspectUpload onComplete={count => setProspectCount(count)} />
                   </ErrorBoundary>
+                  <ErrorBoundary fallback={<SectionFallback title="Lead pool" onBack={() => setView("landing")} />}>
+                    <LeadPool />
+                  </ErrorBoundary>
                   <ErrorBoundary fallback={<SectionFallback title="Campaign review" onBack={() => setView("landing")} />}>
                     <CampaignDraftReview prospectCount={prospectCount} />
                   </ErrorBoundary>
