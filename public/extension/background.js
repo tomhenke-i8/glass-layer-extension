@@ -234,11 +234,13 @@ function stopScribeFlushTimer() {
 async function flushScribeBuffer() {
   if (scribeBuffer.length === 0) return;
   const batch = scribeBuffer.splice(0, 100);
+  // Ensure every observation carries source_app for satellite-sync compatibility
+  const taggedBatch = batch.map(obs => ({ source_app: "glassai-extension", ...obs }));
   try {
     const resp = await authFetch(`${API_BASE}/ingest-scribe`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ observations: batch }),
+      body: JSON.stringify({ observations: taggedBatch }),
     });
     if (!resp.ok) {
       console.warn("[Scribe] Flush failed, re-queuing:", resp.status);
