@@ -2601,6 +2601,41 @@ export type Database = {
           },
         ]
       }
+      memory_feedback: {
+        Row: {
+          context: string | null
+          created_at: string
+          id: string
+          memory_id: string
+          signal: number
+          user_id: string
+        }
+        Insert: {
+          context?: string | null
+          created_at?: string
+          id?: string
+          memory_id: string
+          signal: number
+          user_id: string
+        }
+        Update: {
+          context?: string | null
+          created_at?: string
+          id?: string
+          memory_id?: string
+          signal?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memory_feedback_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "shared_memory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       memory_summaries: {
         Row: {
           created_at: string
