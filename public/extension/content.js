@@ -5342,6 +5342,7 @@
       type: "SCRIBE_OBSERVATION",
       observation: {
         project_name: snap.project_name,
+        source_app: "glassai-extension",
         event_type: eventType,
         payload: {
           url: snap.url,
