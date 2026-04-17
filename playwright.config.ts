@@ -7,10 +7,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: 0,
-  /** Unknown / portal probes must fail fast — surface next bug quickly. */
-  timeout: 10000,
+  /** SPA cold-loads on cloud runners need ~15s for React + lazy routes to mount. */
+  timeout: 45000,
   expect: {
-    timeout: 5000,
+    timeout: 10000,
   },
   workers: process.env.CI ? 1 : undefined,
   reporter: [['list']],

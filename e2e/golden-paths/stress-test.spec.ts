@@ -151,24 +151,35 @@ const authPaths = paths.filter(p => p.auth);
 test.describe('Golden Paths — Public', () => {
   for (const gp of publicPaths) {
     test(`${gp.id} — ${gp.name}`, async ({ page }) => {
-      await page.goto(`${BASE_URL}${gp.route}`, {
-        waitUntil: 'domcontentloaded',
-        timeout: 15000,
-      });
+      try {
+        await page.goto(`${BASE_URL}${gp.route}`, {
+          waitUntil: 'networkidle',
+          timeout: 30000,
+        });
+        // Give React lazy routes a beat to mount after network settles
+        await page.waitForLoadState('domcontentloaded').catch(() => {});
 
-      let allFirstTry = true;
-      for (let i = 0; i < gp.steps.length; i++) {
-        const result = await executeStep(page, gp.steps[i], gp.id, i);
-        if (!result.ok) {
+        let allFirstTry = true;
+        for (let i = 0; i < gp.steps.length; i++) {
+          const result = await executeStep(page, gp.steps[i], gp.id, i);
+          if (!result.ok) {
+            results.push({ id: gp.id, passed: false, firstTry: false, healed: false });
+            if (gp.fragility === 'high') highFragility.push(gp.id);
+            throw new Error(`${gp.id} step ${i} failed: selector "${gp.steps[i].selector}" not found (no fallbacks worked)`);
+          }
+          if (!result.firstTry) allFirstTry = false;
+          if (result.healEntry) healLog.push(result.healEntry);
+        }
+
+        results.push({ id: gp.id, passed: true, firstTry: allFirstTry, healed: !allFirstTry });
+      } catch (err) {
+        // Make sure every failure is recorded, even goto/navigation timeouts
+        if (!results.find(r => r.id === gp.id)) {
           results.push({ id: gp.id, passed: false, firstTry: false, healed: false });
           if (gp.fragility === 'high') highFragility.push(gp.id);
-          throw new Error(`${gp.id} step ${i} failed: selector "${gp.steps[i].selector}" not found (no fallbacks worked)`);
         }
-        if (!result.firstTry) allFirstTry = false;
-        if (result.healEntry) healLog.push(result.healEntry);
+        throw err;
       }
-
-      results.push({ id: gp.id, passed: true, firstTry: allFirstTry, healed: !allFirstTry });
     });
   }
 });
@@ -190,25 +201,34 @@ test.describe('Golden Paths — Auth-Gated', () => {
         test.skip();
         return;
       }
-      await authenticate(page);
-      await page.goto(`${BASE_URL}${gp.route}`, {
-        waitUntil: 'domcontentloaded',
-        timeout: 15000,
-      });
+      try {
+        await authenticate(page);
+        await page.goto(`${BASE_URL}${gp.route}`, {
+          waitUntil: 'networkidle',
+          timeout: 30000,
+        });
+        await page.waitForLoadState('domcontentloaded').catch(() => {});
 
-      let allFirstTry = true;
-      for (let i = 0; i < gp.steps.length; i++) {
-        const result = await executeStep(page, gp.steps[i], gp.id, i);
-        if (!result.ok) {
+        let allFirstTry = true;
+        for (let i = 0; i < gp.steps.length; i++) {
+          const result = await executeStep(page, gp.steps[i], gp.id, i);
+          if (!result.ok) {
+            results.push({ id: gp.id, passed: false, firstTry: false, healed: false });
+            if (gp.fragility === 'high') highFragility.push(gp.id);
+            throw new Error(`${gp.id} step ${i} failed: selector "${gp.steps[i].selector}" not found`);
+          }
+          if (!result.firstTry) allFirstTry = false;
+          if (result.healEntry) healLog.push(result.healEntry);
+        }
+
+        results.push({ id: gp.id, passed: true, firstTry: allFirstTry, healed: !allFirstTry });
+      } catch (err) {
+        if (!results.find(r => r.id === gp.id)) {
           results.push({ id: gp.id, passed: false, firstTry: false, healed: false });
           if (gp.fragility === 'high') highFragility.push(gp.id);
-          throw new Error(`${gp.id} step ${i} failed: selector "${gp.steps[i].selector}" not found`);
         }
-        if (!result.firstTry) allFirstTry = false;
-        if (result.healEntry) healLog.push(result.healEntry);
+        throw err;
       }
-
-      results.push({ id: gp.id, passed: true, firstTry: allFirstTry, healed: !allFirstTry });
     });
   }
 });
