@@ -14,13 +14,14 @@ import {
  * Three modes:
  *  - default: normal authenticated app view
  *  - public:  preview as an unauthenticated visitor (lands on /)
- *  - broker:  dogfood the white-labeled broker portal (lands on /broker)
+ *  - broker:  dogfood the white-labeled broker portal (lands on /b/innov8)
  *
  * Mode persists in sessionStorage (survives navigation, not tab close).
  */
 type ViewMode = "default" | "public" | "broker";
 
 const STORAGE_KEY = "glass_view_mode";
+const BROKER_PREVIEW_PATH = "/b/innov8";
 // Legacy key kept for back-compat; cleared on first mount.
 const LEGACY_PUBLIC_KEY = "glass_public_view";
 
@@ -49,7 +50,7 @@ export default function PublicViewToggle() {
       navigate("/dashboard");
     } else {
       safeSessionStorageSet(STORAGE_KEY, next);
-      navigate(next === "broker" ? "/broker" : "/");
+      navigate(next === "broker" ? BROKER_PREVIEW_PATH : "/");
     }
   };
 
