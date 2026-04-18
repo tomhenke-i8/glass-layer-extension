@@ -3,7 +3,6 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { initSafeSupabase } from "@/lib/safe-supabase";
 import { isDesktopApp } from "@/lib/desktop-bridge";
-import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -149,6 +148,8 @@ export default function AuthPage() {
   }, [getAuthClient, postAuthPath]);
 
   const startGoogleSignIn = useCallback(async () => {
+    const { lovable } = await import("@/integrations/lovable");
+
     const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : oauthRedirectUrl,
     });
@@ -157,8 +158,6 @@ export default function AuthPage() {
       throw result.error;
     }
 
-    // result.redirected === true means the browser is now navigating to Google;
-    // do NOT clear loading state here — the page is unmounting.
     return result;
   }, [extensionAuthRedirectUri, isExtensionLogin, oauthRedirectUrl]);
 
