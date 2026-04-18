@@ -181,6 +181,17 @@ export default function EvalsPage() {
       return;
     }
     toast.success(`Started batch with ${data.total} scenarios. Results stream in live.`);
+    // Clear current view immediately so counters reset to 0 while new runs stream in
+    setRuns([]);
+    // Fetch the newly-created batch and select it (don't rely on reload's "only if none selected" guard)
+    if (data?.batch_id) {
+      const { data: newBatch } = await supabase
+        .from("eval_batches")
+        .select("*")
+        .eq("id", data.batch_id)
+        .single();
+      if (newBatch) setSelectedBatch(newBatch as Batch);
+    }
     await reload();
     setRunning(false);
   };
