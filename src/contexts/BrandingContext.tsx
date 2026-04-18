@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 
 export interface ClientBrand {
   client_name: string;
@@ -34,13 +35,11 @@ const BrandingContext = createContext<BrandingContextValue>({
 export const useBranding = () => useContext(BrandingContext);
 
 async function getSupabaseClient() {
-  try {
-    const { supabase } = await import("@/integrations/supabase/client");
-    return supabase;
-  } catch (e) {
-    console.warn("Supabase client init failed (env vars may be missing):", e);
-    return null;
+  const backend = await initSafeSupabase();
+  if (!backend) {
+    console.warn("Branding client init failed — backend unavailable");
   }
+  return backend;
 }
 
 /**
