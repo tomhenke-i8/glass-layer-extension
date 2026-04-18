@@ -1,6 +1,6 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
-<!-- Last updated: 2026-04-15 -->
+<!-- Last updated: 2026-04-18 -->
 
 ## Project Identity
 - **Domain**: glassai.dev
@@ -32,6 +32,7 @@
 - ✅ Same-origin Google OAuth redirects — web sign-in now returns to the active host instead of forcing the canonical marketing domain, preventing successful logins from landing in a logged-out session on a different origin
 - ✅ OAuth callback session bootstrap hardening — auth init now preserves the first restored session event during callback hydration instead of dropping back to a logged-out state
 - ✅ Auth route OAuth lazy-init hardening — `/auth` now creates the Google sign-in client only when the flow starts, preventing route-load black screens before the sign-in UI can render
+- ✅ Auth callback client wait hardening — `/auth` now polls briefly for the backend auth client before failing Google callback hydration, preventing false "still booting" errors when tokens already returned in the URL hash
 - ✅ Public auth-route chrome isolation — `/auth`, reset-password, public booking, and shared pages no longer mount global dashboard widgets that eagerly touch backend-heavy hooks before public screens render
 - ✅ Public route-tree isolation — `/auth`, reset-password, booking, and shared routes now bypass the private route bundle entirely, so dashboard imports can no longer blank public auth screens before first paint
 - ✅ Branded route shell lazy-loading — the Innov8 portal is now imported lazily behind Suspense + retry protection so branded bundle-load failures degrade to recovery UI instead of a black screen
