@@ -1,6 +1,5 @@
 import { lazy } from "react";
 import { Route, Routes } from "react-router-dom";
-import { AuthProvider } from "@/contexts/AuthContext";
 import ProtectedRoute from "@/components/ProtectedRoute";
 import AppShell from "@/components/AppShell";
 import ErrorBoundary from "@/components/ErrorBoundary";
@@ -62,7 +61,7 @@ const DeliverabilityPage = lazy(() => import("@/pages/DeliverabilityPage"));
 
 export default function AuthenticatedRoutes() {
   return (
-    <AuthProvider>
+    <>
       <CommandPalette />
       <QaCaptureButton />
       <PublicViewToggle />
@@ -120,6 +119,6 @@ export default function AuthenticatedRoutes() {
         <Route path="/deliverability" element={<ProtectedRoute><AppShell><ErrorBoundary><DeliverabilityPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="*" element={<NotFound />} />
       </Routes>
-    </AuthProvider>
+    </>
   );
 }

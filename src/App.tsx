@@ -67,27 +67,29 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrandingProvider>
-          <BrowserRouter>
-            <Suspense fallback={<PageLoader />}>
-              <Routes>
-                <Route path="/" element={<HomeRoute />} />
-                <Route path="/auth" element={<AuthProvider><ErrorBoundary><AuthPage /></ErrorBoundary></AuthProvider>} />
-                <Route path="/reset-password" element={<ErrorBoundary><ResetPasswordPage /></ErrorBoundary>} />
-                <Route path="/book/:slug" element={<ErrorBoundary><PublicBookingPage /></ErrorBoundary>} />
-                <Route path="/s/:slug" element={<ErrorBoundary><SharedPageView /></ErrorBoundary>} />
-                <Route path="/deck" element={<DeckPage />} />
-                <Route path="/deck-v2" element={<DeckV2Page />} />
-                <Route path="/privacy" element={<PrivacyPolicyPage />} />
-                <Route path="/terms" element={<TermsPage />} />
-                <Route path="/support" element={<SupportPage />} />
-                <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
-                <Route path="/landing" element={<LandingPage />} />
-                <Route path="/glass-mind" element={<GlassMindDashboard />} />
-                <Route path="/b/:slug" element={<ErrorBoundary><BrandedHome /></ErrorBoundary>} />
-                <Route path="*" element={<AuthenticatedRoutes />} />
-              </Routes>
-            </Suspense>
-          </BrowserRouter>
+          <AuthProvider>
+            <BrowserRouter>
+              <Suspense fallback={<PageLoader />}>
+                <Routes>
+                  <Route path="/" element={<HomeRoute />} />
+                  <Route path="/auth" element={<ErrorBoundary><AuthPage /></ErrorBoundary>} />
+                  <Route path="/reset-password" element={<ErrorBoundary><ResetPasswordPage /></ErrorBoundary>} />
+                  <Route path="/book/:slug" element={<ErrorBoundary><PublicBookingPage /></ErrorBoundary>} />
+                  <Route path="/s/:slug" element={<ErrorBoundary><SharedPageView /></ErrorBoundary>} />
+                  <Route path="/deck" element={<DeckPage />} />
+                  <Route path="/deck-v2" element={<DeckV2Page />} />
+                  <Route path="/privacy" element={<PrivacyPolicyPage />} />
+                  <Route path="/terms" element={<TermsPage />} />
+                  <Route path="/support" element={<SupportPage />} />
+                  <Route path="/tribute/team-nancy" element={<TributeSignupPage />} />
+                  <Route path="/landing" element={<LandingPage />} />
+                  <Route path="/glass-mind" element={<GlassMindDashboard />} />
+                  <Route path="/b/:slug" element={<ErrorBoundary><BrandedHome /></ErrorBoundary>} />
+                  <Route path="*" element={<AuthenticatedRoutes />} />
+                </Routes>
+              </Suspense>
+            </BrowserRouter>
+          </AuthProvider>
         </BrandingProvider>
       </TooltipProvider>
     </QueryClientProvider>
