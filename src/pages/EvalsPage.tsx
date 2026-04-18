@@ -181,6 +181,17 @@ export default function EvalsPage() {
       return;
     }
     toast.success(`Started batch with ${data.total} scenarios. Results stream in live.`);
+    // Clear current view immediately so counters reset to 0 while new runs stream in
+    setRuns([]);
+    // Fetch the newly-created batch and select it (don't rely on reload's "only if none selected" guard)
+    if (data?.batch_id) {
+      const { data: newBatch } = await supabase
+        .from("eval_batches")
+        .select("*")
+        .eq("id", data.batch_id)
+        .single();
+      if (newBatch) setSelectedBatch(newBatch as Batch);
+    }
     await reload();
     setRunning(false);
   };
@@ -287,20 +298,38 @@ export default function EvalsPage() {
       </div>
 
       {/* Current batch overview */}
-      {selectedBatch && (
+      {selectedBatch && (() => {
+        const livePass = runs.filter((r) => r.verdict === "pass").length;
+        const livePartial = runs.filter((r) => r.verdict === "partial").length;
+        const liveFail = runs.filter((r) => r.verdict === "fail").length;
+        const completed = livePass + livePartial + liveFail;
+        const total = selectedBatch.total_scenarios || runs.length || 0;
+        const isRunning = selectedBatch.status === "running" || (total > 0 && completed < total);
+        const liveRate = completed > 0 ? (livePass / completed) * 100 : null;
+        return (
         <Card>
           <CardHeader>
             <div className="flex items-center justify-between">
               <div>
-                <CardTitle>
+                <CardTitle className="flex items-center gap-2">
                   Latest batch · {new Date(selectedBatch.started_at).toLocaleString()}
+                  {isRunning ? (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-500">
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                      Running {completed}/{total}
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full bg-green-500/10 text-green-500">
+                      ✓ Complete
+                    </span>
+                  )}
                 </CardTitle>
                 <CardDescription>
                   Status: <span className="font-medium">{selectedBatch.status}</span>
                   {selectedBatch.notes ? ` · ${selectedBatch.notes}` : ""}
                 </CardDescription>
               </div>
-              {trend !== null && (
+              {trend !== null && !isRunning && (
                 <div className={`flex items-center gap-1 text-sm font-medium ${trend >= 0 ? "text-green-500" : "text-red-500"}`}>
                   {trend >= 0 ? <TrendingUp className="h-4 w-4" /> : <TrendingDown className="h-4 w-4" />}
                   {trend >= 0 ? "+" : ""}{trend.toFixed(1)}% vs prior
@@ -312,26 +341,27 @@ export default function EvalsPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
               <div>
                 <div className="text-3xl font-bold">
-                  {selectedBatch.pass_rate != null ? `${selectedBatch.pass_rate.toFixed(1)}%` : "—"}
+                  {liveRate != null ? `${liveRate.toFixed(1)}%` : "—"}
                 </div>
-                <div className="text-xs text-muted-foreground">Pass rate</div>
+                <div className="text-xs text-muted-foreground">Pass rate {isRunning && completed < total ? "(so far)" : ""}</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-green-500">{selectedBatch.pass_count}</div>
+                <div className="text-3xl font-bold text-green-500">{livePass}</div>
                 <div className="text-xs text-muted-foreground">Pass</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-yellow-500">{selectedBatch.partial_count}</div>
+                <div className="text-3xl font-bold text-yellow-500">{livePartial}</div>
                 <div className="text-xs text-muted-foreground">Partial</div>
               </div>
               <div>
-                <div className="text-3xl font-bold text-red-500">{selectedBatch.fail_count}</div>
+                <div className="text-3xl font-bold text-red-500">{liveFail}</div>
                 <div className="text-xs text-muted-foreground">Fail</div>
               </div>
             </div>
           </CardContent>
         </Card>
-      )}
+        );
+      })()}
 
       <Tabs defaultValue="results">
         <TabsList>
