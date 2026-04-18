@@ -3,12 +3,9 @@
  * Run: node scripts/watch-bump-version.js
  */
 
-import fs from "node:fs";
-import path from "node:path";
-import { spawnSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const fs = require('fs');
+const path = require('path');
+const { spawnSync } = require('child_process');
 
 const root = path.join(__dirname, "..");
 const bumpScript = path.join(__dirname, "bump-manifest-patch.js");

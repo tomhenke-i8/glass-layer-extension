@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Glass Layer",
-  "version": "3.0.7",
-  "description": "Glass Layer v3.0.7 — HealthSherpa + Healthcare.gov atlas, Ask Glass CTA, intent chips, Sentinel.",
+  "version": "3.0.6",
+  "description": "Glass Layer v3.0.6 — HealthSherpa + Healthcare.gov atlas, Ask Glass CTA, intent chips, Sentinel.",
   "permissions": [
     "activeTab",
     "contextMenus",
