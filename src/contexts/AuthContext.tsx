@@ -116,6 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let active = true;
     let bootstrapped = false;
     let pendingInitialSession: Session | null | undefined;
+    let observedAuthenticatedSession: Session | null = null;
 
     let authUnsub: (() => void) | null = null;
 
@@ -126,7 +127,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // that is still hydrating (e.g. after Google redirect back).
       setLoading(false);
       setSubscription(prev => ({ ...prev, loading: false }));
-      bootstrapped = true;
     }, AUTH_INIT_TIMEOUT_MS);
 
     // Async bootstrap: load Supabase client dynamically so a missing env var
@@ -146,6 +146,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: { subscription: sub } } = sb.auth.onAuthStateChange(
         (event, session) => {
           if (!active) return;
+          if (session?.user) {
+            observedAuthenticatedSession = session;
+          }
           if (!bootstrapped && event === "INITIAL_SESSION") {
             pendingInitialSession = session;
             return;
@@ -160,16 +163,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (!active) return;
         if (error) {
           console.warn("Auth session recovery failed:", error);
-          await clearBrokenLocalSession();
-          applyAuthState(null);
+          if (observedAuthenticatedSession?.user) {
+            applyAuthState(observedAuthenticatedSession);
+          } else {
+            await clearBrokenLocalSession();
+            applyAuthState(null);
+          }
         } else {
-          applyAuthState(session ?? pendingInitialSession ?? null);
+          applyAuthState(session ?? pendingInitialSession ?? observedAuthenticatedSession ?? null);
         }
       } catch (err) {
         if (!active) return;
         console.warn("Auth init crashed:", err);
-        await clearBrokenLocalSession();
-        applyAuthState(null);
+        if (observedAuthenticatedSession?.user) {
+          applyAuthState(observedAuthenticatedSession);
+        } else {
+          await clearBrokenLocalSession();
+          applyAuthState(null);
+        }
       }
 
       bootstrapped = true;
