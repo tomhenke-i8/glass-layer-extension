@@ -215,7 +215,7 @@ export default function AuthPage() {
   }, [getAuthClient, isOAuthCallback, user]);
 
   useEffect(() => {
-    if (!isExtensionLogin || user || loading) return;
+    if (!isExtensionLogin || user || loading || isOAuthCallback) return;
     const alreadyTriggered = sessionStorage.getItem(EXTENSION_OAUTH_TRIGGER_KEY);
     if (alreadyTriggered) return;
     sessionStorage.setItem(EXTENSION_OAUTH_TRIGGER_KEY, "1");
@@ -230,7 +230,7 @@ export default function AuthPage() {
       })();
     }, 400);
     return () => clearTimeout(t);
-  }, [isExtensionLogin, user, loading, startGoogleSignIn]);
+  }, [isExtensionLogin, user, loading, startGoogleSignIn, isOAuthCallback]);
 
   useEffect(() => {
     if (isExtensionLogin || user || loading || isForgot || isDesktop || !shouldAutoStartGoogle || isOAuthCallback) return;
