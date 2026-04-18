@@ -1,6 +1,7 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
 <!-- Last updated: 2026-04-18 -->
+<!-- Deploy bump: force-publish auth hydration fixes (v2026.04.18.2) -->
 
 ## Project Identity
 - **Domain**: glassai.dev
