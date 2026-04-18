@@ -66,6 +66,18 @@ function getAuthErrorMessage(err: unknown) {
   return message;
 }
 
+async function waitForAuthClient(timeoutMs = 12000, intervalMs = 250) {
+  const startedAt = Date.now();
+
+  while (Date.now() - startedAt < timeoutMs) {
+    const supabase = await initSafeSupabase();
+    if (supabase) return supabase;
+    await new Promise((resolve) => window.setTimeout(resolve, intervalMs));
+  }
+
+  throw new Error("Authentication is still booting on this page. Please refresh and try again.");
+}
+
 export default function AuthPage() {
   const { user, session, loading: authLoading } = useAuth();
   usePageTitle("Sign In");
@@ -111,11 +123,7 @@ export default function AuthPage() {
   }, [inviteCode, isForgot]);
 
   const getAuthClient = useCallback(async () => {
-    const supabase = await initSafeSupabase();
-    if (!supabase) {
-      throw new Error("Authentication is still booting on this page. Please refresh and try again.");
-    }
-    return supabase;
+    return waitForAuthClient();
   }, []);
 
   const getCloudAuthClient = useCallback(async () => {
@@ -159,7 +167,6 @@ export default function AuthPage() {
     const finishOAuthCallback = async () => {
       setLoading(true);
       try {
-        const supabase = await getAuthClient();
         const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
         const params = new URLSearchParams(hash);
         const accessToken = params.get("access_token");
@@ -169,6 +176,7 @@ export default function AuthPage() {
           throw new Error("Google sign-in response was incomplete. Please try again.");
         }
 
+        const supabase = await getAuthClient();
         const { error } = await supabase.auth.setSession({
           access_token: accessToken,
           refresh_token: refreshToken,
