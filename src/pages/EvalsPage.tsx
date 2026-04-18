@@ -269,10 +269,21 @@ export default function EvalsPage() {
             recorded
           </p>
         </div>
-        <Button onClick={runAll} disabled={running} size="lg">
-          {running ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
-          Run all scenarios
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            onClick={rerunFailed}
+            disabled={running || failedPartialCount === 0}
+            size="lg"
+            variant="outline"
+          >
+            {running ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
+            Re-run failed only{failedPartialCount > 0 ? ` (${failedPartialCount})` : ""}
+          </Button>
+          <Button onClick={runAll} disabled={running} size="lg">
+            {running ? <Loader2 className="h-4 w-4 mr-2 animate-spin" /> : <Play className="h-4 w-4 mr-2" />}
+            Run all scenarios
+          </Button>
+        </div>
       </div>
 
       {/* Current batch overview */}
