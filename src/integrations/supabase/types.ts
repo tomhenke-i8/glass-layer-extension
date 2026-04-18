@@ -2389,6 +2389,201 @@ export type Database = {
         }
         Relationships: []
       }
+      eval_batches: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          fail_count: number
+          id: string
+          model_under_test: string | null
+          notes: string | null
+          partial_count: number
+          pass_count: number
+          pass_rate: number | null
+          prompt_version: string | null
+          started_at: string
+          status: string
+          total_cost_cents: number | null
+          total_latency_ms: number | null
+          total_scenarios: number
+          triggered_by: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          fail_count?: number
+          id?: string
+          model_under_test?: string | null
+          notes?: string | null
+          partial_count?: number
+          pass_count?: number
+          pass_rate?: number | null
+          prompt_version?: string | null
+          started_at?: string
+          status?: string
+          total_cost_cents?: number | null
+          total_latency_ms?: number | null
+          total_scenarios?: number
+          triggered_by?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          fail_count?: number
+          id?: string
+          model_under_test?: string | null
+          notes?: string | null
+          partial_count?: number
+          pass_count?: number
+          pass_rate?: number | null
+          prompt_version?: string | null
+          started_at?: string
+          status?: string
+          total_cost_cents?: number | null
+          total_latency_ms?: number | null
+          total_scenarios?: number
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
+      eval_runs: {
+        Row: {
+          agent_output: string | null
+          batch_id: string
+          completed_at: string | null
+          cost_cents: number | null
+          created_at: string
+          error_message: string | null
+          feature_area_snapshot: string
+          id: string
+          judge_must_have_hits: string[] | null
+          judge_must_have_misses: string[] | null
+          judge_nice_to_have_hits: string[] | null
+          judge_reasoning: string | null
+          latency_ms: number | null
+          scenario_id: string
+          scenario_key_snapshot: string
+          score: number | null
+          started_at: string
+          status: string
+          verdict: string | null
+        }
+        Insert: {
+          agent_output?: string | null
+          batch_id: string
+          completed_at?: string | null
+          cost_cents?: number | null
+          created_at?: string
+          error_message?: string | null
+          feature_area_snapshot: string
+          id?: string
+          judge_must_have_hits?: string[] | null
+          judge_must_have_misses?: string[] | null
+          judge_nice_to_have_hits?: string[] | null
+          judge_reasoning?: string | null
+          latency_ms?: number | null
+          scenario_id: string
+          scenario_key_snapshot: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          verdict?: string | null
+        }
+        Update: {
+          agent_output?: string | null
+          batch_id?: string
+          completed_at?: string | null
+          cost_cents?: number | null
+          created_at?: string
+          error_message?: string | null
+          feature_area_snapshot?: string
+          id?: string
+          judge_must_have_hits?: string[] | null
+          judge_must_have_misses?: string[] | null
+          judge_nice_to_have_hits?: string[] | null
+          judge_reasoning?: string | null
+          latency_ms?: number | null
+          scenario_id?: string
+          scenario_key_snapshot?: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          verdict?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eval_runs_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "eval_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eval_runs_scenario_id_fkey"
+            columns: ["scenario_id"]
+            isOneToOne: false
+            referencedRelation: "eval_scenarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eval_scenarios: {
+        Row: {
+          category: string
+          created_at: string
+          expected_outcome: string
+          feature_area: string
+          id: string
+          input_prompt: string
+          is_active: boolean
+          judge_model: string
+          name: string
+          notes: string | null
+          rubric_must_have: string[]
+          rubric_nice_to_have: string[]
+          scenario_key: string
+          target_endpoint: string | null
+          target_payload: Json | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          expected_outcome: string
+          feature_area: string
+          id?: string
+          input_prompt: string
+          is_active?: boolean
+          judge_model?: string
+          name: string
+          notes?: string | null
+          rubric_must_have?: string[]
+          rubric_nice_to_have?: string[]
+          scenario_key: string
+          target_endpoint?: string | null
+          target_payload?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          expected_outcome?: string
+          feature_area?: string
+          id?: string
+          input_prompt?: string
+          is_active?: boolean
+          judge_model?: string
+          name?: string
+          notes?: string | null
+          rubric_must_have?: string[]
+          rubric_nice_to_have?: string[]
+          scenario_key?: string
+          target_endpoint?: string | null
+          target_payload?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       feature_request_votes: {
         Row: {
           created_at: string
@@ -5161,6 +5356,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       verification_codes: {
         Row: {
           code: string
@@ -5835,6 +6051,13 @@ export type Database = {
         Args: { _org_id: string; _user_id: string }
         Returns: Database["public"]["Enums"]["org_role"]
       }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
+      }
       increment_page_view: { Args: { p_slug: string }; Returns: undefined }
       increment_trigger_count: { Args: { p_id: string }; Returns: undefined }
       increment_votes: {
@@ -5895,6 +6118,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_role: "admin" | "member"
       org_role: "owner" | "admin" | "member" | "viewer"
     }
     CompositeTypes: {
@@ -6023,6 +6247,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "member"],
       org_role: ["owner", "admin", "member", "viewer"],
     },
   },
