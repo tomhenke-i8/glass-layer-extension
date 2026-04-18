@@ -26,6 +26,7 @@ const MigrateFromInstantlyPage = lazy(() => import("@/pages/MigrateFromInstantly
 const MigrateFromGHLPage = lazy(() => import("@/pages/MigrateFromGHLPage"));
 const BillingPage = lazy(() => import("@/pages/BillingPage"));
 const AdminAnalyticsPage = lazy(() => import("@/pages/AdminAnalyticsPage"));
+const EvalsPage = lazy(() => import("@/pages/EvalsPage"));
 const OrgManagementPage = lazy(() => import("@/pages/OrgManagementPage"));
 const AgentPage = lazy(() => import("@/pages/AgentPage"));
 const AgentDashboardPage = lazy(() => import("@/pages/AgentDashboardPage"));
@@ -82,6 +83,7 @@ export default function AuthenticatedRoutes() {
         <Route path="/followups" element={<ProtectedRoute><AppShell><ErrorBoundary><FollowUpQueue /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/billing" element={<ProtectedRoute><AppShell><ErrorBoundary><BillingPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/analytics" element={<ProtectedRoute><AppShell><ErrorBoundary><AdminAnalyticsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
+        <Route path="/admin/evals" element={<ProtectedRoute><AppShell><ErrorBoundary><EvalsPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/org" element={<ProtectedRoute><AppShell><ErrorBoundary><OrgManagementPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/agent" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
         <Route path="/agent/ops" element={<ProtectedRoute><AppShell><ErrorBoundary><AgentDashboardPage /></ErrorBoundary></AppShell></ProtectedRoute>} />
