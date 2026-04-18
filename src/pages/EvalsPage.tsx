@@ -118,8 +118,9 @@ export default function EvalsPage() {
     })();
 
     // Subscribe to live updates
+    const suffix = Math.random().toString(36).slice(2, 10);
     const channel = supabase
-      .channel(`eval-runs-${selectedBatch.id}`)
+      .channel(`eval-runs-${selectedBatch.id}-${suffix}`)
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "eval_runs", filter: `batch_id=eq.${selectedBatch.id}` },
@@ -135,7 +136,7 @@ export default function EvalsPage() {
       )
       .subscribe();
     const batchChannel = supabase
-      .channel(`eval-batch-${selectedBatch.id}`)
+      .channel(`eval-batch-${selectedBatch.id}-${suffix}`)
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "eval_batches", filter: `id=eq.${selectedBatch.id}` },

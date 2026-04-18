@@ -47,7 +47,7 @@ export function useSwarmRun() {
     if (!user || !swarmState.parentRunId) return;
 
     const channel = supabase
-      .channel(`swarm-${swarmState.parentRunId}`)
+      .channel(`swarm-${swarmState.parentRunId}-${Math.random().toString(36).slice(2, 10)}`)
       .on("postgres_changes", {
         event: "UPDATE",
         schema: "public",

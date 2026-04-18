@@ -783,7 +783,7 @@ function MedsTab({ personId, personName, userId }: { personId: string; personNam
 
   useEffect(() => {
     const channel = supabase
-      .channel("wellness-realtime")
+      .channel(`wellness-realtime-${Math.random().toString(36).slice(2, 10)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "wellness_dose_logs" }, () => {
         queryClient.invalidateQueries({ queryKey: ["wellness_dose_logs"] });
       })

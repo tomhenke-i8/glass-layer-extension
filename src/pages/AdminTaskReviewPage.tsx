@@ -112,7 +112,7 @@ export default function AdminTaskReviewPage() {
 
   useEffect(() => {
     const channel = supabase
-      .channel("admin-review-realtime")
+      .channel(`admin-review-realtime-${Math.random().toString(36).slice(2, 10)}`)
       .on("postgres_changes", { event: "INSERT", schema: "public", table: "task_submissions" }, (payload) => {
         setSubmissions(prev => [payload.new as unknown as TaskSubmission, ...prev]);
         toast.info("New task submission received!");
