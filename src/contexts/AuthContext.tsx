@@ -1,7 +1,7 @@
-import { createContext, useContext, useEffect, useState, useCallback, type ReactNode } from "react";
-import { supabase } from "@/integrations/supabase/client";
-import type { User, Session } from "@supabase/supabase-js";
+import { createContext, useContext, useEffect, useState, useCallback, useRef, type ReactNode } from "react";
+import type { User, Session, SupabaseClient } from "@supabase/supabase-js";
 import { getTierByProductId, type TierId } from "@/lib/stripe-tiers";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 
 interface SubscriptionState {
   subscribed: boolean;
@@ -17,6 +17,7 @@ interface AuthCtx {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  hydrated: boolean;
   subscription: SubscriptionState;
   refreshSubscription: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -36,6 +37,7 @@ const AuthContext = createContext<AuthCtx>({
   user: null,
   session: null,
   loading: true,
+  hydrated: false,
   subscription: defaultSub,
   refreshSubscription: async () => {},
   signOut: async () => {},
@@ -47,12 +49,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
   const [subscription, setSubscription] = useState<SubscriptionState>(defaultSub);
   const AUTH_INIT_TIMEOUT_MS = 10_000;
+  const sbRef = useRef<SupabaseClient | null>(null);
 
   const mintSsoCookie = useCallback(async () => {
     try {
-      await supabase.functions.invoke("sso-mint");
+      await sbRef.current?.functions.invoke("sso-mint");
     } catch (e) {
       console.warn("SSO cookie mint failed:", e);
     }
@@ -60,7 +64,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const refreshSubscription = useCallback(async () => {
     try {
-      const { data, error } = await supabase.functions.invoke("check-subscription");
+      if (!sbRef.current) return;
+      const { data, error } = await sbRef.current.functions.invoke("check-subscription");
       if (error) throw error;
       setSubscription({
         subscribed: data.subscribed ?? false,
@@ -79,10 +84,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearBrokenLocalSession = useCallback(async () => {
     try {
-      await supabase.auth.signOut({ scope: "local" });
+      await sbRef.current?.auth.signOut({ scope: "local" });
     } catch {
       // no-op: best effort local cleanup only
     }
+  }, []);
+
+  const resolveStableSession = useCallback(async (
+    sb: SupabaseClient,
+    seedSession: Session | null | undefined,
+  ) => {
+    if (seedSession?.user) return seedSession;
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) return session;
+      await new Promise((resolve) => window.setTimeout(resolve, 150));
+    }
+
+    return null;
   }, []);
 
   const applyAuthState = useCallback((nextSession: Session | null) => {
@@ -99,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(safeSession);
     setUser(safeSession?.user ?? null);
     setLoading(false);
+    setHydrated(true);
 
     if (safeSession?.user) {
       setTimeout(() => {
@@ -112,49 +133,99 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
+    let bootstrapped = false;
+    let pendingInitialSession: Session | null | undefined;
+    let observedAuthenticatedSession: Session | null = null;
+
+    let authUnsub: (() => void) | null = null;
+
     const initFallback = window.setTimeout(() => {
       if (!active) return;
       console.warn("Auth initialization timeout — allowing UI recovery");
-      void clearBrokenLocalSession();
-      applyAuthState(null);
+      // Only unblock UI — do NOT destroy a potentially valid OAuth session
+      // that is still hydrating (e.g. after Google redirect back).
+      setLoading(false);
+      setHydrated(true);
+      setSubscription(prev => ({ ...prev, loading: false }));
     }, AUTH_INIT_TIMEOUT_MS);
 
-    const { data: { subscription: authSub } } = supabase.auth.onAuthStateChange(
-      (_event, session) => {
-        if (!active) return;
-        applyAuthState(session);
-      }
-    );
+    // Async bootstrap: load Supabase client dynamically so a missing env var
+    // doesn't crash the entire React tree at module-load time.
+    initSafeSupabase().then(async (sb) => {
+      if (!active) return;
 
-    supabase.auth.getSession()
-      .then(async ({ data: { session }, error }) => {
+      if (!sb) {
+        console.warn("Supabase client unavailable — rendering without auth");
+        applyAuthState(null);
+        window.clearTimeout(initFallback);
+        return;
+      }
+
+      sbRef.current = sb;
+
+      const { data: { subscription: sub } } = sb.auth.onAuthStateChange(
+        (event, session) => {
+          if (!active) return;
+          if (session?.user) {
+            observedAuthenticatedSession = session;
+          }
+          if (!bootstrapped && event === "INITIAL_SESSION") {
+            pendingInitialSession = session;
+            return;
+          }
+          applyAuthState(session);
+        }
+      );
+      authUnsub = () => sub.unsubscribe();
+
+      try {
+        const { data: { session }, error } = await sb.auth.getSession();
         if (!active) return;
+        const bootstrapSeedSession = pendingInitialSession ?? observedAuthenticatedSession ?? null;
 
         if (error) {
           console.warn("Auth session recovery failed:", error);
-          await clearBrokenLocalSession();
-          applyAuthState(null);
-          return;
+          if (observedAuthenticatedSession?.user) {
+            applyAuthState(observedAuthenticatedSession);
+          } else {
+            const recoveredSession = await resolveStableSession(sb, bootstrapSeedSession);
+            if (recoveredSession?.user) {
+              applyAuthState(recoveredSession);
+            } else {
+              await clearBrokenLocalSession();
+              applyAuthState(null);
+            }
+          }
+        } else {
+          const recoveredSession = session ?? await resolveStableSession(sb, bootstrapSeedSession);
+          applyAuthState(recoveredSession ?? bootstrapSeedSession);
         }
-
-        applyAuthState(session);
-      })
-      .catch(async (err) => {
+      } catch (err) {
         if (!active) return;
         console.warn("Auth init crashed:", err);
-        await clearBrokenLocalSession();
-        applyAuthState(null);
-      })
-      .finally(() => {
-        window.clearTimeout(initFallback);
-      });
+        if (observedAuthenticatedSession?.user) {
+          applyAuthState(observedAuthenticatedSession);
+        } else {
+          const recoveredSession = await resolveStableSession(sb, pendingInitialSession ?? null);
+          if (recoveredSession?.user) {
+            applyAuthState(recoveredSession);
+          } else {
+            await clearBrokenLocalSession();
+            applyAuthState(null);
+          }
+        }
+      }
+
+      bootstrapped = true;
+      window.clearTimeout(initFallback);
+    });
 
     return () => {
       active = false;
       window.clearTimeout(initFallback);
-      authSub.unsubscribe();
+      authUnsub?.();
     };
-  }, [AUTH_INIT_TIMEOUT_MS, applyAuthState, clearBrokenLocalSession]);
+  }, [AUTH_INIT_TIMEOUT_MS, applyAuthState, clearBrokenLocalSession, resolveStableSession]);
 
   // Auto-refresh subscription every 10 minutes when logged in (was 60s — reduced for I/O efficiency)
   // Scale back to 60s or use realtime when traffic grows
@@ -165,11 +236,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [user, refreshSubscription]);
 
   const signOut = async () => {
-    await supabase.auth.signOut();
+    await sbRef.current?.auth.signOut();
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, subscription, refreshSubscription, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, hydrated, subscription, refreshSubscription, signOut }}>
       {children}
     </AuthContext.Provider>
   );

@@ -2,10 +2,18 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 import { componentTagger } from "lovable-tagger";
-import { VitePWA } from "vite-plugin-pwa";
+
+const CLOUD_PROJECT_ID = process.env.VITE_SUPABASE_PROJECT_ID ?? "mmgooizxfzrexioyzqvl";
+const CLOUD_URL = process.env.VITE_SUPABASE_URL ?? `https://${CLOUD_PROJECT_ID}.supabase.co`;
+const CLOUD_PUBLISHABLE_KEY = process.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? "sb_publishable_SY0EU9JuCvgIEX3Yyo-pyA_6zaoyEhH";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
+  define: {
+    "import.meta.env.VITE_SUPABASE_PROJECT_ID": JSON.stringify(CLOUD_PROJECT_ID),
+    "import.meta.env.VITE_SUPABASE_URL": JSON.stringify(CLOUD_URL),
+    "import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY": JSON.stringify(CLOUD_PUBLISHABLE_KEY),
+  },
   server: {
     host: "::",
     port: 8080,
@@ -16,54 +24,6 @@ export default defineConfig(({ mode }) => ({
   plugins: [
     react(),
     mode === "development" && componentTagger(),
-    VitePWA({
-      registerType: "autoUpdate",
-      includeAssets: ["favicon.png", "favicon.ico", "pwa-icon-192.png", "pwa-icon-512.png"],
-      workbox: {
-        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
-        navigateFallbackDenylist: [/^\/~oauth/],
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,woff2}"],
-        runtimeCaching: [
-          {
-            urlPattern: /^https:\/\/.*\.supabase\.co\/.*/i,
-            handler: "NetworkFirst",
-            options: {
-              cacheName: "supabase-cache",
-              expiration: { maxEntries: 50, maxAgeSeconds: 300 },
-            },
-          },
-        ],
-      },
-      manifest: {
-        name: "Glass AI — Your AI That Does Things",
-        short_name: "Glass AI",
-        description: "Just tell it what you want. Glass AI resolves prerequisites, executes tasks, and delivers outcomes — all from one text box.",
-        start_url: "/",
-        display: "standalone",
-        background_color: "#09090b",
-        theme_color: "#6d28d9",
-        orientation: "any",
-        categories: ["productivity", "utilities", "business"],
-        icons: [
-          {
-            src: "/pwa-icon-192.png",
-            sizes: "192x192",
-            type: "image/png",
-          },
-          {
-            src: "/pwa-icon-512.png",
-            sizes: "512x512",
-            type: "image/png",
-          },
-          {
-            src: "/pwa-icon-512.png",
-            sizes: "512x512",
-            type: "image/png",
-            purpose: "maskable",
-          },
-        ],
-      },
-    }),
   ].filter(Boolean),
   resolve: {
     alias: {

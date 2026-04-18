@@ -1,6 +1,7 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
-<!-- Last updated: 2026-03-25 -->
+<!-- Last updated: 2026-04-18 -->
+<!-- Deploy bump: force-publish auth hydration fixes (v2026.04.18.3) -->
 
 ## Project Identity
 - **Domain**: glassai.dev
@@ -17,6 +18,40 @@
 - ✅ Email/password auth (Supabase Auth)
 - ✅ Google OAuth (extension flow with `extension_login=true` guard)
 - ✅ Auth recovery hardening — stale/expired local sessions now auto-clear before new OAuth attempts
+- ✅ Startup storage hardening — safe local/session storage access prevents blank-screen crashes when browser storage is unavailable
+- ✅ Browser cache/PWA reset hardening — one-time boot cleanup now unregisters stale workers and clears old caches that were serving broken black-screen bundles in regular Chrome/Edge sessions
+- ✅ PWA/service-worker shutdown — production no longer ships the plugin-managed worker, and boot now forces a one-time reload after clearing stale worker/caches so branded routes fetch fresh bundles immediately
+- ✅ Branded lazy-chunk recovery — `/b/:slug` and broker portal modules now force a one-time reload on stale dynamic-import failures, which addresses the load-then-black-screen behavior after revisits/back-forward navigation in regular Chrome/Edge
+- ✅ Branded-route auth + error isolation — `/b/:slug` now wraps broker pages in AuthProvider + ErrorBoundary so useAuth() works and render failures show a reload prompt instead of a black screen
+- ✅ Branded auth bootstrap hardening — Innov8 portal now waits for restored auth state before rendering user-bound broker flows, preventing the post-loader blank screen on fresh reloads
+- ✅ Broker client lazy bootstrap — onboarding and campaign widgets now request backend access on demand instead of importing it at module load, preventing campaign-tool clicks from collapsing into the fallback card on stale live bundles
+- ✅ Broker Google OAuth hardening — Innov8 onboarding now uses the managed cloud OAuth client directly with safe local session cleanup, avoiding the "Google sign-in unavailable" failure on branded onboarding
+- ✅ Broker login flow hardening — onboarding now syncs step state with live auth status, preserves onboarding intent across OAuth redirects, and keeps branded auth callbacks on the active origin so broker Google sign-in resumes in the onboarding flow
+- ✅ Broker onboarding natural-next-step mode — rigid visible stepper removed in favor of a guided single-action flow, and broker Google sign-in now lazy-loads auth wiring to reduce callback-time onboarding crashes
+- ✅ Broker OAuth callback hydration on branded route — `/b/innov8` now consumes Google callback tokens directly on return and clears the hash before advancing, avoiding the broken client-import path that surfaced `supabaseUrl is required`
+- ✅ Broker OAuth route isolation — branded onboarding now starts Google sign-in through `/auth`, and `/auth` owns callback hydration plus redirecting back to `/b/innov8`, removing the last direct OAuth callback path from the branded portal
+- ✅ Same-origin Google OAuth redirects — web sign-in now returns to the active host instead of forcing the canonical marketing domain, preventing successful logins from landing in a logged-out session on a different origin
+- ✅ OAuth callback session bootstrap hardening — auth init now preserves the first restored session event during callback hydration instead of dropping back to a logged-out state
+- ✅ Auth route OAuth lazy-init hardening — `/auth` now creates the Google sign-in client only when the flow starts, preventing route-load black screens before the sign-in UI can render
+- ✅ Auth callback client wait hardening — `/auth` now polls briefly for the backend auth client before failing Google callback hydration, preventing false "still booting" errors when tokens already returned in the URL hash
+- ✅ Published auth env fallback — Vite now inlines the cloud backend URL/key/project ID into production builds and the safe backend client can recover from stale client imports, preventing live `/auth` from failing with `supabaseUrl is required`
+- ✅ Single-tree auth session handoff — the public `/auth` route and private dashboard routes now share one app-level auth provider, preventing successful Google sign-ins from being re-evaluated as logged-out during the redirect into protected pages
+- ✅ Auth bootstrap late-null guard — session restore now preserves a confirmed auth event during slow startup, preventing the dashboard from falling back to `/auth` after Google login while refresh/session recovery is still finishing
+- ✅ OAuth callback hydration wait guard — `/auth` now waits for a confirmed restored session before leaving the Google callback route, preventing successful sign-ins from bouncing back to the login form
+- ✅ Protected-route OAuth hydration grace window — private routes now pause redirecting to `/auth` briefly after Google callback handoff so restored sessions can hydrate before route guards evaluate
+- ✅ Auth bootstrap stable-session retry — provider now rechecks session restoration briefly before concluding the user is logged out, preventing successful Google callbacks from collapsing back to `/auth`
+- ✅ Auth hydration single-source fix — route guards now wait for explicit auth hydration state, `/auth` always clears stale local loading flags after callback failures, and branded routes no longer mount a second auth provider that could desync login state
+- ✅ Public auth-route chrome isolation — `/auth`, reset-password, public booking, and shared pages no longer mount global dashboard widgets that eagerly touch backend-heavy hooks before public screens render
+- ✅ Auth route OAuth lazy-init hardening — `/auth` now lazy-loads the managed Google auth wrapper only when sign-in starts, preventing route-load crashes from eager backend client imports
+- ✅ Custom-domain Google OAuth wrapper bypass — `/auth` now calls the managed cloud auth SDK directly instead of the app wrapper that eagerly imported the backend client, avoiding custom-domain sign-in fallbacks to the login form
+- ✅ Public route-tree isolation — `/auth`, reset-password, booking, and shared routes now bypass the private route bundle entirely, so dashboard imports can no longer blank public auth screens before first paint
+- ✅ Branded route shell lazy-loading — the Innov8 portal is now imported lazily behind Suspense + retry protection so branded bundle-load failures degrade to recovery UI instead of a black screen
+- ✅ Branded host root routing — white-label/custom-domain hosts at `/` now resolve through the branded home shell instead of falling through to the public marketing homepage
+- ✅ Public-shell auth isolation — marketing routes now boot without auth/backend initialization, preventing homepage white/black screens from stale broken bundles
+- ✅ White-label clean URL routing — `/b/:slug` now loads branded public pages directly, with brand detection from either `?brand=` or clean path segments
+- ✅ Public brand-route hardening — homepage now ships eagerly while brand lookup lazy-loads the backend client, reducing blank loads from stale chunk/cache mismatches
+- ✅ Broker portal bundle isolation — `/b/:slug` now lazy-loads the insurance portal so `/` no longer pulls auth-heavy broker modules into the public startup path
+- ✅ Broker auth redirect hardening — invite and broker onboarding signups now return to `/b/innov8` instead of the generic root/dashboard callback path
 - ✅ Password reset flow (`/reset-password`)
 - ✅ Profiles table (public.profiles)
 - ✅ User preferences table (public.user_preferences)
@@ -108,6 +143,7 @@
 - ✅ Session continuity hardening — guidance now restores from goal/steps/chat context (not goal-only) across redirects and tab navigations
 - ✅ Auth token bridge hardening — extension now appends `ext_id` during extension login/reauth so Smart Fill recovers auth reliably across redirected sign-in flows
 - ✅ Extension token-collision guard — bridged OAuth sessions store access token only (no refresh token reuse across web + extension)
+- ✅ PWA registration hardening — production now relies on plugin-managed service-worker updates only, reducing stale cached bundle issues after publish
 - ✅ Background service worker — session management, context menus, alarms
 - ✅ Popup UI (React-rendered via `ExtensionPopup` component)
 - ✅ `ingest-scribe` edge function — passive DOM capture to `shared_memory`
@@ -196,3 +232,4 @@ See `supabase/functions/` directory. Key clusters:
 ---
 
 *This file is the ecosystem's source of truth for "what exists." Each satellite project should maintain its own `ARCHITECTURE_STATUS.md` following this format.*
+| Innov8 branded entry routing | Wired | `/b/innov8` now resolves directly to the broker command center via route slug fallback even before branding lookup completes. |

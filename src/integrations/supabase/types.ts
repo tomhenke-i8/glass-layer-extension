@@ -119,6 +119,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "agent_credential_usage_credential_id_fkey"
+            columns: ["credential_id"]
+            isOneToOne: false
+            referencedRelation: "agent_credentials_safe"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "agent_credential_usage_run_id_fkey"
             columns: ["run_id"]
             isOneToOne: false
@@ -1496,6 +1503,139 @@ export type Database = {
           },
         ]
       }
+      deliverability_test_schedules: {
+        Row: {
+          cadence: string
+          created_at: string
+          id: string
+          identity_id: string
+          is_active: boolean
+          last_run_at: string | null
+          next_run_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          cadence?: string
+          created_at?: string
+          id?: string
+          identity_id: string
+          is_active?: boolean
+          last_run_at?: string | null
+          next_run_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          cadence?: string
+          created_at?: string
+          id?: string
+          identity_id?: string
+          is_active?: boolean
+          last_run_at?: string | null
+          next_run_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverability_test_schedules_identity_id_fkey"
+            columns: ["identity_id"]
+            isOneToOne: true
+            referencedRelation: "email_identities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      deliverability_tests: {
+        Row: {
+          blacklisted: boolean | null
+          created_at: string
+          dkim_pass: boolean | null
+          dmarc_pass: boolean | null
+          id: string
+          identity_email: string
+          identity_id: string | null
+          raw_breakdown: Json | null
+          result_url: string
+          scheduled_run: boolean
+          score: number | null
+          score_max: number | null
+          scrape_error: string | null
+          scrape_status: string
+          scraped_at: string | null
+          send_error: string | null
+          send_status: string
+          sent_at: string | null
+          spf_pass: boolean | null
+          test_address: string
+          updated_at: string
+          user_id: string
+          warming_score: number | null
+          warming_status: string | null
+        }
+        Insert: {
+          blacklisted?: boolean | null
+          created_at?: string
+          dkim_pass?: boolean | null
+          dmarc_pass?: boolean | null
+          id?: string
+          identity_email: string
+          identity_id?: string | null
+          raw_breakdown?: Json | null
+          result_url: string
+          scheduled_run?: boolean
+          score?: number | null
+          score_max?: number | null
+          scrape_error?: string | null
+          scrape_status?: string
+          scraped_at?: string | null
+          send_error?: string | null
+          send_status?: string
+          sent_at?: string | null
+          spf_pass?: boolean | null
+          test_address: string
+          updated_at?: string
+          user_id: string
+          warming_score?: number | null
+          warming_status?: string | null
+        }
+        Update: {
+          blacklisted?: boolean | null
+          created_at?: string
+          dkim_pass?: boolean | null
+          dmarc_pass?: boolean | null
+          id?: string
+          identity_email?: string
+          identity_id?: string | null
+          raw_breakdown?: Json | null
+          result_url?: string
+          scheduled_run?: boolean
+          score?: number | null
+          score_max?: number | null
+          scrape_error?: string | null
+          scrape_status?: string
+          scraped_at?: string | null
+          send_error?: string | null
+          send_status?: string
+          sent_at?: string | null
+          spf_pass?: boolean | null
+          test_address?: string
+          updated_at?: string
+          user_id?: string
+          warming_score?: number | null
+          warming_status?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deliverability_tests_identity_id_fkey"
+            columns: ["identity_id"]
+            isOneToOne: false
+            referencedRelation: "email_identities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       discovered_tasks: {
         Row: {
           avg_score: number | null
@@ -2249,6 +2389,201 @@ export type Database = {
         }
         Relationships: []
       }
+      eval_batches: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          fail_count: number
+          id: string
+          model_under_test: string | null
+          notes: string | null
+          partial_count: number
+          pass_count: number
+          pass_rate: number | null
+          prompt_version: string | null
+          started_at: string
+          status: string
+          total_cost_cents: number | null
+          total_latency_ms: number | null
+          total_scenarios: number
+          triggered_by: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          fail_count?: number
+          id?: string
+          model_under_test?: string | null
+          notes?: string | null
+          partial_count?: number
+          pass_count?: number
+          pass_rate?: number | null
+          prompt_version?: string | null
+          started_at?: string
+          status?: string
+          total_cost_cents?: number | null
+          total_latency_ms?: number | null
+          total_scenarios?: number
+          triggered_by?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          fail_count?: number
+          id?: string
+          model_under_test?: string | null
+          notes?: string | null
+          partial_count?: number
+          pass_count?: number
+          pass_rate?: number | null
+          prompt_version?: string | null
+          started_at?: string
+          status?: string
+          total_cost_cents?: number | null
+          total_latency_ms?: number | null
+          total_scenarios?: number
+          triggered_by?: string | null
+        }
+        Relationships: []
+      }
+      eval_runs: {
+        Row: {
+          agent_output: string | null
+          batch_id: string
+          completed_at: string | null
+          cost_cents: number | null
+          created_at: string
+          error_message: string | null
+          feature_area_snapshot: string
+          id: string
+          judge_must_have_hits: string[] | null
+          judge_must_have_misses: string[] | null
+          judge_nice_to_have_hits: string[] | null
+          judge_reasoning: string | null
+          latency_ms: number | null
+          scenario_id: string
+          scenario_key_snapshot: string
+          score: number | null
+          started_at: string
+          status: string
+          verdict: string | null
+        }
+        Insert: {
+          agent_output?: string | null
+          batch_id: string
+          completed_at?: string | null
+          cost_cents?: number | null
+          created_at?: string
+          error_message?: string | null
+          feature_area_snapshot: string
+          id?: string
+          judge_must_have_hits?: string[] | null
+          judge_must_have_misses?: string[] | null
+          judge_nice_to_have_hits?: string[] | null
+          judge_reasoning?: string | null
+          latency_ms?: number | null
+          scenario_id: string
+          scenario_key_snapshot: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          verdict?: string | null
+        }
+        Update: {
+          agent_output?: string | null
+          batch_id?: string
+          completed_at?: string | null
+          cost_cents?: number | null
+          created_at?: string
+          error_message?: string | null
+          feature_area_snapshot?: string
+          id?: string
+          judge_must_have_hits?: string[] | null
+          judge_must_have_misses?: string[] | null
+          judge_nice_to_have_hits?: string[] | null
+          judge_reasoning?: string | null
+          latency_ms?: number | null
+          scenario_id?: string
+          scenario_key_snapshot?: string
+          score?: number | null
+          started_at?: string
+          status?: string
+          verdict?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "eval_runs_batch_id_fkey"
+            columns: ["batch_id"]
+            isOneToOne: false
+            referencedRelation: "eval_batches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "eval_runs_scenario_id_fkey"
+            columns: ["scenario_id"]
+            isOneToOne: false
+            referencedRelation: "eval_scenarios"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      eval_scenarios: {
+        Row: {
+          category: string
+          created_at: string
+          expected_outcome: string
+          feature_area: string
+          id: string
+          input_prompt: string
+          is_active: boolean
+          judge_model: string
+          name: string
+          notes: string | null
+          rubric_must_have: string[]
+          rubric_nice_to_have: string[]
+          scenario_key: string
+          target_endpoint: string | null
+          target_payload: Json | null
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          expected_outcome: string
+          feature_area: string
+          id?: string
+          input_prompt: string
+          is_active?: boolean
+          judge_model?: string
+          name: string
+          notes?: string | null
+          rubric_must_have?: string[]
+          rubric_nice_to_have?: string[]
+          scenario_key: string
+          target_endpoint?: string | null
+          target_payload?: Json | null
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          expected_outcome?: string
+          feature_area?: string
+          id?: string
+          input_prompt?: string
+          is_active?: boolean
+          judge_model?: string
+          name?: string
+          notes?: string | null
+          rubric_must_have?: string[]
+          rubric_nice_to_have?: string[]
+          scenario_key?: string
+          target_endpoint?: string | null
+          target_payload?: Json | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       feature_request_votes: {
         Row: {
           created_at: string
@@ -2397,6 +2732,98 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      leads: {
+        Row: {
+          bounced_at: string | null
+          company_name: string | null
+          created_at: string
+          email: string
+          first_name: string | null
+          id: string
+          last_contacted_at: string | null
+          last_name: string | null
+          list_name: string | null
+          location: string | null
+          metadata: Json | null
+          notes: string | null
+          phone: string | null
+          promoted_at: string | null
+          promoted_contact_id: string | null
+          replied_at: string | null
+          source: string
+          tags: string[] | null
+          times_contacted: number
+          title: string | null
+          updated_at: string
+          user_id: string
+          validated_at: string | null
+          validation_reason: string | null
+          validation_status: string
+        }
+        Insert: {
+          bounced_at?: string | null
+          company_name?: string | null
+          created_at?: string
+          email: string
+          first_name?: string | null
+          id?: string
+          last_contacted_at?: string | null
+          last_name?: string | null
+          list_name?: string | null
+          location?: string | null
+          metadata?: Json | null
+          notes?: string | null
+          phone?: string | null
+          promoted_at?: string | null
+          promoted_contact_id?: string | null
+          replied_at?: string | null
+          source?: string
+          tags?: string[] | null
+          times_contacted?: number
+          title?: string | null
+          updated_at?: string
+          user_id: string
+          validated_at?: string | null
+          validation_reason?: string | null
+          validation_status?: string
+        }
+        Update: {
+          bounced_at?: string | null
+          company_name?: string | null
+          created_at?: string
+          email?: string
+          first_name?: string | null
+          id?: string
+          last_contacted_at?: string | null
+          last_name?: string | null
+          list_name?: string | null
+          location?: string | null
+          metadata?: Json | null
+          notes?: string | null
+          phone?: string | null
+          promoted_at?: string | null
+          promoted_contact_id?: string | null
+          replied_at?: string | null
+          source?: string
+          tags?: string[] | null
+          times_contacted?: number
+          title?: string | null
+          updated_at?: string
+          user_id?: string
+          validated_at?: string | null
+          validation_reason?: string | null
+          validation_status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leads_promoted_contact_id_fkey"
+            columns: ["promoted_contact_id"]
+            isOneToOne: false
+            referencedRelation: "contacts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       marketplace_agents: {
         Row: {
@@ -2590,6 +3017,41 @@ export type Database = {
             columns: ["memory_id"]
             isOneToOne: false
             referencedRelation: "behavioral_memory"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      memory_feedback: {
+        Row: {
+          context: string | null
+          created_at: string
+          id: string
+          memory_id: string
+          signal: number
+          user_id: string
+        }
+        Insert: {
+          context?: string | null
+          created_at?: string
+          id?: string
+          memory_id: string
+          signal: number
+          user_id: string
+        }
+        Update: {
+          context?: string | null
+          created_at?: string
+          id?: string
+          memory_id?: string
+          signal?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "memory_feedback_memory_id_fkey"
+            columns: ["memory_id"]
+            isOneToOne: false
+            referencedRelation: "shared_memory"
             referencedColumns: ["id"]
           },
         ]
@@ -3804,32 +4266,44 @@ export type Database = {
       shared_memory: {
         Row: {
           created_at: string
+          embedding: string | null
           event_type: string
           id: string
           metadata: Json
           payload: Json
           payload_hash: string | null
+          source_app: string | null
+          source_artifact_id: string | null
           source_product: string
+          source_project_id: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
+          embedding?: string | null
           event_type?: string
           id?: string
           metadata?: Json
           payload?: Json
           payload_hash?: string | null
+          source_app?: string | null
+          source_artifact_id?: string | null
           source_product?: string
+          source_project_id?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
+          embedding?: string | null
           event_type?: string
           id?: string
           metadata?: Json
           payload?: Json
           payload_hash?: string | null
+          source_app?: string | null
+          source_artifact_id?: string | null
           source_product?: string
+          source_project_id?: string | null
           user_id?: string
         }
         Relationships: []
@@ -4882,6 +5356,27 @@ export type Database = {
         }
         Relationships: []
       }
+      user_roles: {
+        Row: {
+          created_at: string
+          id: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          role: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
       verification_codes: {
         Row: {
           code: string
@@ -5500,7 +5995,48 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      agent_credentials_safe: {
+        Row: {
+          created_at: string | null
+          id: string | null
+          is_active: boolean | null
+          last_used_at: string | null
+          metadata: Json | null
+          scopes: string[] | null
+          service_label: string | null
+          service_name: string | null
+          token_expires_at: string | null
+          updated_at: string | null
+          user_id: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          last_used_at?: string | null
+          metadata?: Json | null
+          scopes?: string[] | null
+          service_label?: string | null
+          service_name?: string | null
+          token_expires_at?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string | null
+          is_active?: boolean | null
+          last_used_at?: string | null
+          metadata?: Json | null
+          scopes?: string[] | null
+          service_label?: string | null
+          service_name?: string | null
+          token_expires_at?: string | null
+          updated_at?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       delete_email: {
@@ -5514,6 +6050,13 @@ export type Database = {
       get_org_role: {
         Args: { _org_id: string; _user_id: string }
         Returns: Database["public"]["Enums"]["org_role"]
+      }
+      has_role: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+          _user_id: string
+        }
+        Returns: boolean
       }
       increment_page_view: { Args: { p_slug: string }; Returns: undefined }
       increment_trigger_count: { Args: { p_id: string }; Returns: undefined }
@@ -5535,6 +6078,27 @@ export type Database = {
         }
         Returns: undefined
       }
+      match_shared_memory: {
+        Args: {
+          filter_event_type?: string
+          filter_source_app?: string
+          match_count?: number
+          match_threshold?: number
+          match_user_id: string
+          query_embedding: string
+        }
+        Returns: {
+          created_at: string
+          event_type: string
+          id: string
+          metadata: Json
+          payload: Json
+          similarity: number
+          source_app: string
+          source_artifact_id: string
+          source_product: string
+        }[]
+      }
       move_to_dlq: {
         Args: {
           dlq_name: string
@@ -5554,6 +6118,7 @@ export type Database = {
       }
     }
     Enums: {
+      app_role: "admin" | "member"
       org_role: "owner" | "admin" | "member" | "viewer"
     }
     CompositeTypes: {
@@ -5682,6 +6247,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      app_role: ["admin", "member"],
       org_role: ["owner", "admin", "member", "viewer"],
     },
   },

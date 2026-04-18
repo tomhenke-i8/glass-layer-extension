@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate, useSearchParams } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
+import { initSafeSupabase } from "@/lib/safe-supabase";
 import { isDesktopApp } from "@/lib/desktop-bridge";
-import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -11,13 +10,28 @@ import { toast } from "sonner";
 import { useAuth } from "@/contexts/AuthContext";
 import { Mail, ArrowLeft, CheckCircle2, RefreshCw } from "lucide-react";
 
-// Known Glass AI extension IDs — add yours after loading in chrome://extensions
 const KNOWN_EXTENSION_IDS = [
-  // Add your extension ID here after first install, e.g.:
-  // "abcdefghijklmnopqrstuvwxyz123456"
 ];
 
-/** Try to send auth tokens to the Glass AI extension */
+const EXTENSION_OAUTH_TRIGGER_KEY = "glassai_oauth_triggered_ext";
+const WEB_OAUTH_TRIGGER_KEY = "glassai_oauth_triggered_web";
+const OAUTH_RECOVERY_KEY = "glassai_oauth_recovery";
+const OAUTH_RECOVERY_WINDOW_MS = 12_000;
+
+function markAuthRecoveryWindow() {
+  try {
+    sessionStorage.setItem(OAUTH_RECOVERY_KEY, String(Date.now() + OAUTH_RECOVERY_WINDOW_MS));
+  } catch {
+  }
+}
+
+function clearAuthRecoveryWindow() {
+  try {
+    sessionStorage.removeItem(OAUTH_RECOVERY_KEY);
+  } catch {
+  }
+}
+
 function sendTokensToExtension(
   session: { access_token: string; refresh_token?: string; expires_in?: number; user?: { email?: string; id?: string } },
   targetExtensionId?: string,
@@ -46,23 +60,42 @@ function sendTokensToExtension(
           }
         });
       } catch {
-        // ignore
       }
     }
   }
 
-  // Also broadcast via BroadcastChannel as fallback
   try {
     const bc = new BroadcastChannel("glassai_ext_auth");
     bc.postMessage(payload);
     setTimeout(() => bc.close(), 1000);
   } catch {
-    // ignore
   }
 }
 
+function getAuthErrorMessage(err: unknown) {
+  const message = err instanceof Error ? err.message : "Auth error";
+
+  if (/supabaseurl is required/i.test(message)) {
+    return "Authentication is still booting on this page. Please refresh and try again.";
+  }
+
+  return message;
+}
+
+async function waitForAuthClient(timeoutMs = 12000, intervalMs = 250) {
+  const startedAt = Date.now();
+
+  while (Date.now() - startedAt < timeoutMs) {
+    const supabase = await initSafeSupabase();
+    if (supabase) return supabase;
+    await new Promise((resolve) => window.setTimeout(resolve, intervalMs));
+  }
+
+  throw new Error("Authentication is still booting on this page. Please refresh and try again.");
+}
+
 export default function AuthPage() {
-  const { user, session, loading: authLoading } = useAuth();
+  const { user, session, loading: authLoading, hydrated: authHydrated } = useAuth();
   usePageTitle("Sign In");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -70,7 +103,6 @@ export default function AuthPage() {
   const [isForgot, setIsForgot] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  // Invite code only used when attached to specific campaigns
   const [inviteCode, setInviteCode] = useState(searchParams.get("invite") || "");
   const [loading, setLoading] = useState(false);
   const [showVerification, setShowVerification] = useState(false);
@@ -78,56 +110,223 @@ export default function AuthPage() {
   const isDesktop = isDesktopApp();
   const isExtensionLogin = searchParams.get("extension_login") === "true";
   const isAutoReauth = searchParams.get("auto_reauth") === "true";
+  const shouldAutoStartGoogle = searchParams.get("oauth") === "google";
   const extensionIdFromUrl = searchParams.get("ext_id") || "";
+  const rawNextPath = searchParams.get("next") || "";
+  const safeNextPath = rawNextPath.startsWith("/") && !rawNextPath.startsWith("//") ? rawNextPath : "";
+  const postAuthPath = safeNextPath || (inviteCode.trim() ? "/b/innov8" : "/dashboard");
+  const emailRedirectUrl = `${window.location.origin}${postAuthPath}`;
+  const oauthRedirectUrl = (() => {
+    const params = new URLSearchParams();
+    if (inviteCode.trim()) params.set("invite", inviteCode.trim());
+    if (safeNextPath) params.set("next", safeNextPath);
+    const query = params.toString();
+    return `${window.location.origin}/auth${query ? `?${query}` : ""}`;
+  })();
   const extensionAuthRedirectUri = (() => {
     const params = new URLSearchParams({ extension_login: "true" });
     if (isAutoReauth) params.set("auto_reauth", "true");
     if (extensionIdFromUrl) params.set("ext_id", extensionIdFromUrl);
     return `${window.location.origin}/auth?${params.toString()}`;
   })();
+  const isOAuthCallback = typeof window !== "undefined"
+    && (window.location.hash.includes("access_token") || window.location.hash.includes("refresh_token"));
 
-  // Auto-trigger Google OAuth for extension login (skip the double-click)
-  // Use sessionStorage to prevent re-triggering after OAuth callback reload
   useEffect(() => {
-    if (!isExtensionLogin || user || loading) return;
-    // If we already triggered in this browser session, don't trigger again
-    const alreadyTriggered = sessionStorage.getItem("glassai_oauth_triggered");
+    if (inviteCode.trim() && !isForgot) {
+      setIsSignUp(true);
+    }
+  }, [inviteCode, isForgot]);
+
+  const getAuthClient = useCallback(async () => {
+    return waitForAuthClient();
+  }, []);
+
+  const finalizeWebAuthRedirect = useCallback(async (seedSession?: { user?: { id?: string } | null } | null) => {
+    if (seedSession?.user) {
+      navigate(postAuthPath, { replace: true });
+      return;
+    }
+
+    const supabase = await getAuthClient();
+
+    for (let attempt = 0; attempt < 40; attempt += 1) {
+      const { data: { session: restoredSession } } = await supabase.auth.getSession();
+      if (restoredSession?.user) {
+        navigate(postAuthPath, { replace: true });
+        return;
+      }
+
+      await new Promise((resolve) => window.setTimeout(resolve, 125));
+    }
+
+    throw new Error("Google sign-in completed, but the session did not finish restoring. Please try again.");
+  }, [getAuthClient, navigate, postAuthPath]);
+
+  const startGoogleSignIn = useCallback(async () => {
+    const { createLovableAuth } = await import("@lovable.dev/cloud-auth-js");
+    const auth = createLovableAuth();
+
+    const result = await auth.signInWithOAuth("google", {
+      redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : oauthRedirectUrl,
+    });
+
+    if (result?.error) {
+      throw result.error;
+    }
+
+    if ("tokens" in result && result.tokens) {
+      markAuthRecoveryWindow();
+      const supabase = await getAuthClient();
+      const { error } = await supabase.auth.setSession(result.tokens);
+      if (error) throw error;
+    }
+
+    return result;
+  }, [extensionAuthRedirectUri, getAuthClient, isExtensionLogin, oauthRedirectUrl]);
+
+  const handleResendConfirmation = useCallback(async () => {
+    try {
+      const supabase = await getAuthClient();
+      const { error } = await supabase.auth.resend({ type: "signup", email: signupEmail });
+      if (error) throw error;
+      toast.success("Confirmation email resent!");
+    } catch (err: unknown) {
+      toast.error(getAuthErrorMessage(err));
+    }
+  }, [getAuthClient, signupEmail]);
+
+  useEffect(() => {
+    if (user || !isOAuthCallback) return;
+
+    let cancelled = false;
+
+    // Clear any auto-OAuth-trigger flags so we never re-loop into Google
+    // while we're consuming a fresh callback from the URL hash.
+    try {
+      sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
+      sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
+    } catch {
+      // sessionStorage may be unavailable in restricted contexts
+    }
+
+    const finishOAuthCallback = async () => {
+      setLoading(true);
+      let redirectCompleted = false;
+
+      try {
+        const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
+        const params = new URLSearchParams(hash);
+        const accessToken = params.get("access_token");
+        const refreshToken = params.get("refresh_token");
+
+        if (!accessToken || !refreshToken) {
+          throw new Error("Google sign-in response was incomplete. Please try again.");
+        }
+
+        // Strip the hash IMMEDIATELY so a re-render can't re-enter this effect
+        // and so the browser stops treating the page as "still loading OAuth".
+        window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
+
+        markAuthRecoveryWindow();
+        const supabase = await getAuthClient();
+        const { data, error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+
+        if (error) throw error;
+
+        if (!isExtensionLogin) {
+          await finalizeWebAuthRedirect(data.session);
+          redirectCompleted = true;
+          return;
+        }
+      } catch (err: unknown) {
+        clearAuthRecoveryWindow();
+        if (!cancelled) {
+          toast.error(getAuthErrorMessage(err));
+        }
+      } finally {
+        if (!cancelled && !redirectCompleted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    void finishOAuthCallback();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [finalizeWebAuthRedirect, getAuthClient, isExtensionLogin, isOAuthCallback, user]);
+
+  useEffect(() => {
+    if (!isExtensionLogin || user || loading || isOAuthCallback) return;
+    const alreadyTriggered = sessionStorage.getItem(EXTENSION_OAUTH_TRIGGER_KEY);
     if (alreadyTriggered) return;
-    sessionStorage.setItem("glassai_oauth_triggered", "1");
+    sessionStorage.setItem(EXTENSION_OAUTH_TRIGGER_KEY, "1");
     const t = setTimeout(() => {
       void (async () => {
-        await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
-        await lovable.auth.signInWithOAuth("google", {
-          redirect_uri: extensionAuthRedirectUri,
-        });
+        try {
+          await startGoogleSignIn();
+        } catch (err: unknown) {
+          toast.error(getAuthErrorMessage(err));
+          sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
+        }
       })();
     }, 400);
     return () => clearTimeout(t);
-  }, [isExtensionLogin, user, loading]);
+  }, [isExtensionLogin, user, loading, startGoogleSignIn, isOAuthCallback]);
 
-  // Clear the trigger flag once user is authenticated
+  useEffect(() => {
+    if (isExtensionLogin || user || loading || isForgot || isDesktop || !shouldAutoStartGoogle || isOAuthCallback) return;
+    const alreadyTriggered = sessionStorage.getItem(WEB_OAUTH_TRIGGER_KEY);
+    if (alreadyTriggered) return;
+    sessionStorage.setItem(WEB_OAUTH_TRIGGER_KEY, "1");
+
+    const t = setTimeout(() => {
+      void (async () => {
+        try {
+          await startGoogleSignIn();
+        } catch (err: unknown) {
+          toast.error(getAuthErrorMessage(err));
+          sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
+        }
+      })();
+    }, 200);
+
+    return () => clearTimeout(t);
+  }, [isDesktop, isExtensionLogin, isForgot, isOAuthCallback, loading, shouldAutoStartGoogle, startGoogleSignIn, user]);
+
   useEffect(() => {
     if (user) {
-      sessionStorage.removeItem("glassai_oauth_triggered");
+      clearAuthRecoveryWindow();
+      sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
+      sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
+      setLoading(false);
     }
   }, [user]);
 
-  // When user is authenticated and this was an extension login, send tokens back
+  useEffect(() => {
+    if (authHydrated && !isOAuthCallback) {
+      setLoading(false);
+    }
+  }, [authHydrated, isOAuthCallback]);
+
   useEffect(() => {
     if (user && session && isExtensionLogin) {
       sendTokensToExtension({
         access_token: session.access_token,
-        // Avoid sharing rotating refresh tokens between web + extension sessions.
         refresh_token: undefined,
         expires_in: session.expires_in,
         user: { email: user.email, id: user.id },
       }, extensionIdFromUrl);
 
       if (isAutoReauth) {
-        // Silent re-auth: close the tab automatically
         toast.success("Session refreshed! Closing this tab...");
         setTimeout(() => {
-          try { window.close(); } catch { /* fallback: navigate */ navigate("/dashboard", { replace: true }); }
+          try { window.close(); } catch { navigate("/dashboard", { replace: true }); }
         }, 1500);
         return;
       }
@@ -135,16 +334,18 @@ export default function AuthPage() {
       toast.success("Signed in! You can return to the extension now.");
       const timer = setTimeout(() => navigate("/dashboard", { replace: true }), 3000);
       return () => clearTimeout(timer);
-    } else if (user && !isExtensionLogin) {
-      navigate("/dashboard", { replace: true });
+    } else if (user && session && !isExtensionLogin) {
+      navigate(postAuthPath, { replace: true });
     }
-  }, [user, session, isExtensionLogin, isAutoReauth, navigate]);
+  }, [user, session, isExtensionLogin, isAutoReauth, navigate, extensionIdFromUrl, postAuthPath]);
 
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
+      const supabase = await getAuthClient();
+
       if (isForgot) {
         const { error } = await supabase.auth.resetPasswordForEmail(email, {
           redirectTo: `${window.location.origin}/reset-password`,
@@ -153,7 +354,6 @@ export default function AuthPage() {
         toast.success("Check your email for a reset link");
         setIsForgot(false);
       } else if (isSignUp) {
-        // If an invite code was provided (e.g. from a campaign), validate it
         if (inviteCode.trim()) {
           const { data: validateResult, error: valErr } = await supabase.functions.invoke("validate-invite", {
             body: { action: "validate", invite_code: inviteCode.trim().toLowerCase() },
@@ -167,10 +367,9 @@ export default function AuthPage() {
         const { error } = await supabase.auth.signUp({
           email,
           password,
-          options: { emailRedirectTo: window.location.origin },
+          options: { emailRedirectTo: emailRedirectUrl },
         });
         if (error) throw error;
-        // Mark invite as used if one was provided
         if (inviteCode.trim()) {
           await supabase.functions.invoke("validate-invite", {
             body: { action: "redeem", invite_code: inviteCode.trim().toLowerCase() },
@@ -181,21 +380,34 @@ export default function AuthPage() {
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        if (!isExtensionLogin) navigate("/dashboard");
+        if (!isExtensionLogin) navigate(postAuthPath);
       }
     } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : "Auth error");
+      toast.error(getAuthErrorMessage(err));
     } finally {
       setLoading(false);
     }
   };
 
   const handleGoogle = async () => {
-    await supabase.auth.signOut({ scope: "local" }).catch(() => undefined);
-    const { error } = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : window.location.origin,
-    });
-    if (error) toast.error(error.message);
+    setLoading(true);
+    let redirected = false;
+    try {
+      sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
+      sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
+      const result = await startGoogleSignIn();
+      if (result && (result as { redirected?: boolean }).redirected) {
+        redirected = true;
+        return;
+      }
+    } catch (err: unknown) {
+      toast.error(getAuthErrorMessage(err));
+      sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
+    } finally {
+      if (!redirected) {
+        setLoading(false);
+      }
+    }
   };
 
   if (showVerification) {
@@ -218,24 +430,20 @@ export default function AuthPage() {
               <CheckCircle2 className="h-5 w-5 text-primary shrink-0 mt-0.5" />
               <div className="text-sm text-muted-foreground">
                 <p className="font-medium text-foreground">Click the link in your email</p>
-                <p className="mt-0.5">This confirms your account and signs you in automatically.</p>
+                <p className="mt-0.5">This confirms your account and returns you to the broker command center automatically.</p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <RefreshCw className="h-5 w-5 text-muted-foreground shrink-0 mt-0.5" />
               <div className="text-sm text-muted-foreground">
-                <p>Don't see it? Check your <span className="font-medium text-foreground">spam folder</span> or wait a minute.</p>
+                <p>Don&apos;t see it? Check your <span className="font-medium text-foreground">spam folder</span> or wait a minute.</p>
               </div>
             </div>
 
             <Button
               variant="outline"
               className="w-full gap-2 text-xs"
-              onClick={async () => {
-                const { error } = await supabase.auth.resend({ type: "signup", email: signupEmail });
-                if (error) toast.error(error.message);
-                else toast.success("Confirmation email resent!");
-              }}
+              onClick={handleResendConfirmation}
             >
               <Mail className="h-3.5 w-3.5" />
               Resend Confirmation Email
@@ -254,8 +462,6 @@ export default function AuthPage() {
     );
   }
 
-  // Show loading spinner only when returning from an OAuth redirect (hash contains tokens)
-  const isOAuthCallback = window.location.hash.includes("access_token") || window.location.hash.includes("refresh_token");
   if (authLoading && isOAuthCallback) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background bg-grid bg-radial-glow p-4">
@@ -273,7 +479,6 @@ export default function AuthPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background bg-grid bg-radial-glow p-4">
       <div className="w-full max-w-md space-y-8">
-        {/* Logo */}
         <div className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary/10 glow-primary">
             <span className="text-2xl font-bold text-primary">G</span>
@@ -295,13 +500,13 @@ export default function AuthPage() {
           )}
         </div>
 
-        {/* Card */}
         <div className="rounded-2xl border border-border bg-card p-8 shadow-lg">
           {!isForgot && !isDesktop && (
             <Button
               variant="outline"
               className="mb-6 w-full gap-2 border-border"
               onClick={handleGoogle}
+              disabled={loading}
             >
               <svg className="h-4 w-4" viewBox="0 0 24 24">
                 <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z" fill="#4285F4" />
@@ -340,7 +545,7 @@ export default function AuthPage() {
 
             {isSignUp && !isForgot && inviteCode && (
               <div>
-                <Label htmlFor="invite">Invite Code (optional)</Label>
+                <Label htmlFor="invite">Invite Code</Label>
                 <Input
                   id="invite"
                   type="text"
@@ -351,7 +556,6 @@ export default function AuthPage() {
                 />
               </div>
             )}
-
 
             {!isForgot && (
               <div>

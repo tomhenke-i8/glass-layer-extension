@@ -4,6 +4,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod tray;
+mod glass_mind;
 
 use tauri::{Emitter, Manager};
 use tauri_plugin_clipboard_manager::ClipboardExt;
@@ -252,14 +253,21 @@ fn main() {
                 eprintln!("[Glass AI] Failed to create system tray: {}", e);
             }
 
-            // ── Global Shortcut: Ctrl+G (Windows/Linux) / Cmd+G (macOS) ──
-            let shortcut = Shortcut::new(Some(Modifiers::CONTROL), Code::KeyG);
+            // ── Global Shortcuts ──
+            let shortcut_toggle = Shortcut::new(Some(Modifiers::CONTROL), Code::KeyG);
+            let shortcut_thought = Shortcut::new(Some(Modifiers::CONTROL | Modifiers::SHIFT), Code::KeyN);
             let handle_for_shortcut = app.handle().clone();
+            let handle_for_thought = app.handle().clone();
 
             app.handle().plugin(
                 tauri_plugin_global_shortcut::Builder::new()
-                    .with_handler(move |_app, _shortcut, event| {
-                        if event.state == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                    .with_handler(move |_app, shortcut, event| {
+                        if event.state != tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                            return;
+                        }
+
+                        // Ctrl+G — toggle window
+                        if shortcut.matches(Modifiers::CONTROL, Code::KeyG) {
                             if let Some(window) = handle_for_shortcut.get_webview_window("main") {
                                 let is_visible = window.is_visible().unwrap_or(false);
                                 let is_focused = window.is_focused().unwrap_or(false);
@@ -271,13 +279,26 @@ fn main() {
                                 }
                             }
                         }
+
+                        // Ctrl+Shift+N — Quick Thought
+                        if shortcut.matches(Modifiers::CONTROL | Modifiers::SHIFT, Code::KeyN) {
+                            if let Some(window) = handle_for_thought.get_webview_window("main") {
+                                let _ = window.show();
+                                let _ = window.set_focus();
+                                // Navigate to glass-mind and open quick thought
+                                let _ = window.emit("glass-mind-quick-thought", ());
+                            }
+                        }
                     })
                     .build(),
             )?;
 
-            // Register the shortcut
-            app.global_shortcut().register(shortcut).unwrap_or_else(|e| {
+            // Register shortcuts
+            app.global_shortcut().register(shortcut_toggle).unwrap_or_else(|e| {
                 eprintln!("[Glass AI] Failed to register Ctrl+G shortcut: {}", e);
+            });
+            app.global_shortcut().register(shortcut_thought).unwrap_or_else(|e| {
+                eprintln!("[Glass AI] Failed to register Ctrl+Shift+N shortcut: {}", e);
             });
 
             // ── Clipboard Polling (every 2 seconds) ──
@@ -356,6 +377,24 @@ fn main() {
             show_overlay,
             hide_overlay,
             position_overlay,
+            glass_mind::glass_mind_get_config,
+            glass_mind::glass_mind_set_config,
+            glass_mind::glass_mind_ensure_dirs,
+            glass_mind::glass_mind_list_raw,
+            glass_mind::glass_mind_read_file,
+            glass_mind::glass_mind_write_file,
+            glass_mind::glass_mind_list_backlog,
+            glass_mind::glass_mind_list_wiki,
+            glass_mind::glass_mind_write_index,
+            glass_mind::glass_mind_read_index,
+            glass_mind::glass_mind_open_folder,
+            glass_mind::glass_mind_ingest_from_downloads,
+            glass_mind::glass_mind_delete_raw_file,
+            glass_mind::glass_mind_start_watcher,
+            glass_mind::glass_mind_stop_watcher,
+            glass_mind::glass_mind_is_watching,
+            glass_mind::glass_mind_save_quick_thought,
+            glass_mind::glass_mind_gather_context,
         ])
         .run(tauri::generate_context!())
         .expect("Failed to launch Glass AI Desktop");

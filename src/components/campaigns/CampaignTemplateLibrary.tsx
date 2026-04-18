@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Rocket, Users, Star, Mail, Copy, ArrowRight, Sparkles } from "lucide-react";
+import { Rocket, Users, Star, Mail, Copy, ArrowRight, Sparkles, Briefcase, Building2 } from "lucide-react";
 import { useAuth } from "@/contexts/AuthContext";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
@@ -22,7 +22,7 @@ interface CampaignTemplate {
   id: string;
   name: string;
   description: string;
-  category: "influencer" | "early_adopter" | "re_engagement";
+  category: "influencer" | "early_adopter" | "re_engagement" | "insurance";
   icon: React.ReactNode;
   steps: EmailStep[];
   tags: string[];
@@ -407,12 +407,206 @@ https://innov8.healthcare`,
       },
     ],
   },
+  // ── Insurance Campaign Templates ──
+  {
+    id: "broker-to-broker",
+    name: "Broker Outreach — Introduce Innov8 Healthcare",
+    description: "Introduce the Innov8 Healthcare Broker Operating System to fellow brokers. Offer a free trial, highlight the white-labeled Benefits Companion, and show ACA pricing capabilities.",
+    category: "insurance",
+    icon: <Briefcase className="w-5 h-5" />,
+    tags: ["brokers", "insurance", "B2B", "benefits"],
+    steps: [
+      {
+        subject: "What if your small groups had a benefits app, under your brand?",
+        body: `Hi {{first_name}},
+
+As a fellow broker, I know the drill: endless client questions, manual enrollment follow-ups, and the constant pressure to offer more value without adding headcount.
+
+That's why I built Innov8 Healthcare's Benefits Companion — a lightweight, white-labeled app that acts as your dedicated "Broker Operating System."
+
+Imagine this:
+
+• Your clients' employees get a personalized benefits hub, branded with your logo. All their plans, costs, and FAQs in one simple app.
+• You get out of the inbox chaos. The app handles routine questions like "What's my deductible?" or "How do I add my spouse?"
+• Voluntary benefits enrollment goes up. Clear, simple flows make it easy for employees to understand and enroll in add-ons, increasing your commissions without extra work.
+
+This isn't just another tool; it's YOUR tool — white-labeled with your logo, colors, and domain.
+
+Ready to see how it works for your book of business?
+
+{{booking_link}}
+
+Best,
+{{sender_name}}`,
+        delay_days: 0,
+        step_type: "initial",
+      },
+      {
+        subject: "Offer real ACA pricing to clients (no sales call unless they ask)",
+        body: `Hi {{first_name}},
+
+Following up on Innov8 Healthcare — there's a specific feature that brokers are finding invaluable, especially for winning new business:
+
+Offer real ACA-compliant group pricing quotes to your clients, directly through the app.
+
+Here's how this changes the game for you:
+
+• Educate, don't pressure: Your clients can optionally answer a few simple questions to see estimated ACA pricing ranges for group health plans. No obligation.
+• No agent calls unless requested: No agent will call them unless they specifically click a button to request follow-up from you. Truly pressure-free.
+• Better-qualified leads: When a client does request follow-up, you know they're genuinely interested — having already seen ballpark numbers.
+
+This means you become the broker who educates first, sells second — building immense trust.
+
+Would you like me to show you how this works in a quick 10-minute demo?
+
+{{booking_link}}
+
+Best,
+{{sender_name}}`,
+        delay_days: 3,
+        step_type: "follow_up",
+      },
+      {
+        subject: "Try this on just ONE client group (and see the difference)",
+        body: `Hi {{first_name}},
+
+I know your time is precious, so I'll get straight to the point.
+
+One broker using Innov8 Healthcare took one small group that was constantly sending questions. Here's what happened:
+
+• We stood up their branded Benefits Companion app in under 48 hours
+• Uploaded their current plan info and voluntary options
+• Sent one email invite to employees
+
+Within 7 days:
+✅ 70%+ of employees logged in at least once
+✅ 75% fewer "what's my coverage?" emails
+✅ The employer asked to add an extra voluntary benefit after seeing how easy enrollment was
+
+You don't need to roll this out across your whole book. If you have one group that could use a more professional benefits experience, we can pilot the app just for them.
+
+I'm happy to set up a free 30-day pilot for one of your groups.
+
+{{booking_link}}
+
+Best,
+{{sender_name}}`,
+        delay_days: 4,
+        step_type: "follow_up",
+      },
+    ],
+  },
+  {
+    id: "broker-to-employer",
+    name: "Employer Outreach — Free Benefits Companion",
+    description: "Offer employers a free Benefits Companion app for their employees. Reduce HR burden, simplify benefits communication, and introduce optional no-pressure ACA pricing.",
+    category: "insurance",
+    icon: <Building2 className="w-5 h-5" />,
+    tags: ["employers", "HR", "benefits", "free tool"],
+    steps: [
+      {
+        subject: "Free App: Make Benefits Easy for Your Employees",
+        body: `Hi {{first_name}},
+
+Let me guess — open enrollment is either a distant headache or an approaching one. Either way, your team probably still has questions about their current benefits.
+
+"What's my deductible?" "Does this plan cover my specialist?" "How do I add my new baby?"
+
+What if there was one simple, free app where your employees could find all of that instantly?
+
+Introducing My Benefits Companion — a free, branded app for your company that gives every employee:
+
+📋 One clear dashboard with all their plan details, costs, and coverage summaries
+❓ Instant answers to common benefits questions (no more HR email chains)
+📅 Key date reminders for open enrollment, FSA deadlines, and life event windows
+📎 Easy access to plan documents, provider directories, and forms
+
+Here's the best part: It's completely free for employers.
+
+No contracts. No credit card. No catch. We built this because we believe every employee deserves to understand their benefits — and every HR team deserves fewer repetitive questions.
+
+Ready to set it up for your team? It takes about 15 minutes.
+
+{{booking_link}}
+
+Best,
+{{sender_name}}
+{{sender_title}}`,
+        delay_days: 0,
+        step_type: "initial",
+      },
+      {
+        subject: "Curious what health benefits might cost your group? (No strings attached)",
+        body: `Hi {{first_name}},
+
+Quick follow-up on My Benefits Companion — the free benefits app I mentioned for your team.
+
+Beyond simplifying benefits communication, there's one more feature employers are finding incredibly useful:
+
+See what ACA-compliant group health plans might cost for your company.
+
+Here's how it works:
+
+• Answer a few simple questions about your team size and location
+• Get ballpark ACA pricing ranges — not a quote, just a realistic sense of what's out there
+• Completely self-service: no agent will call you unless YOU click "Request Follow-Up"
+
+Why does this matter?
+
+Whether you currently offer health benefits or not, understanding the cost landscape helps you make better decisions for your team. And if you're already offering benefits, you can see if you're getting a competitive deal.
+
+This is built right into the same free Benefits Companion app — no extra signup needed.
+
+Want me to walk you through it? Takes 10 minutes.
+
+{{booking_link}}
+
+Best,
+{{sender_name}}
+{{sender_title}}`,
+        delay_days: 3,
+        step_type: "follow_up",
+      },
+      {
+        subject: "Your team's benefits, simplified — here's what one company did",
+        body: `Hi {{first_name}},
+
+One last thought on My Benefits Companion.
+
+A company similar to yours ({{company_size}} employees, {{industry}}) set it up last month. Here's what happened:
+
+📊 85% of employees activated their account in the first week
+📉 HR reported a 60% drop in benefits-related questions within 14 days
+👍 3 employees discovered coverage they didn't know they had (and used it)
+
+The total time to set up? About 20 minutes.
+
+The cost? $0.
+
+If you have 15 minutes this week, I can:
+1. Set up a branded Benefits Companion for your company
+2. Pre-load your current plan information
+3. Draft an employee announcement email for you
+
+Your team gets clarity. You get time back. Everyone wins.
+
+{{booking_link}}
+
+Best,
+{{sender_name}}
+{{sender_title}}`,
+        delay_days: 4,
+        step_type: "follow_up",
+      },
+    ],
+  },
 ];
 
-const CATEGORY_LABELS = {
+const CATEGORY_LABELS: Record<string, { label: string; color: string }> = {
   influencer: { label: "Influencer Outreach", color: "bg-primary/10 text-primary" },
   early_adopter: { label: "Early Adopter / Thought Leadership", color: "bg-primary/10 text-primary" },
   re_engagement: { label: "Re-engagement", color: "bg-warning/10 text-warning" },
+  insurance: { label: "Insurance Outreach", color: "bg-cyan-500/10 text-cyan-400" },
 };
 
 interface CampaignTemplateLibraryProps {
@@ -514,13 +708,14 @@ export default function CampaignTemplateLibrary({ onTemplateApplied }: CampaignT
           </Button>
         </div>
 
-        <Tabs defaultValue="influencer">
+        <Tabs defaultValue="insurance">
           <TabsList>
+            <TabsTrigger value="insurance">Insurance</TabsTrigger>
             <TabsTrigger value="influencer">Influencer</TabsTrigger>
             <TabsTrigger value="early_adopter">Early Adopter</TabsTrigger>
           </TabsList>
 
-          {(["influencer", "early_adopter"] as const).map((cat) => (
+          {(["insurance", "influencer", "early_adopter"] as const).map((cat) => (
             <TabsContent key={cat} value={cat} className="space-y-3">
               {TEMPLATES.filter((t) => t.category === cat).map((template) => (
                 <Card
