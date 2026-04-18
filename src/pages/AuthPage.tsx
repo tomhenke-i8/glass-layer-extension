@@ -95,7 +95,7 @@ async function waitForAuthClient(timeoutMs = 12000, intervalMs = 250) {
 }
 
 export default function AuthPage() {
-  const { user, session, loading: authLoading } = useAuth();
+  const { user, session, loading: authLoading, hydrated: authHydrated } = useAuth();
   usePageTitle("Sign In");
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -212,7 +212,7 @@ export default function AuthPage() {
 
     const finishOAuthCallback = async () => {
       setLoading(true);
-      let keepLoadingForRedirect = false;
+      let redirectCompleted = false;
 
       try {
         const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
@@ -238,8 +238,8 @@ export default function AuthPage() {
         if (error) throw error;
 
         if (!isExtensionLogin) {
-          keepLoadingForRedirect = true;
           await finalizeWebAuthRedirect(data.session);
+          redirectCompleted = true;
           return;
         }
       } catch (err: unknown) {
@@ -248,7 +248,7 @@ export default function AuthPage() {
           toast.error(getAuthErrorMessage(err));
         }
       } finally {
-        if (!cancelled && !keepLoadingForRedirect) {
+        if (!cancelled && !redirectCompleted) {
           setLoading(false);
         }
       }
@@ -304,8 +304,15 @@ export default function AuthPage() {
       clearAuthRecoveryWindow();
       sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
       sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
+      setLoading(false);
     }
   }, [user]);
+
+  useEffect(() => {
+    if (authHydrated && !isOAuthCallback) {
+      setLoading(false);
+    }
+  }, [authHydrated, isOAuthCallback]);
 
   useEffect(() => {
     if (user && session && isExtensionLogin) {
@@ -384,21 +391,23 @@ export default function AuthPage() {
 
   const handleGoogle = async () => {
     setLoading(true);
+    let redirected = false;
     try {
       sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
       sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
       const result = await startGoogleSignIn();
-      // If the SDK is redirecting away to Google, leave the loading state on
-      // because this page is about to unmount. Only re-enable the button
-      // when we did NOT redirect (e.g., popup mode or silent failure).
       if (result && (result as { redirected?: boolean }).redirected) {
+        redirected = true;
         return;
       }
     } catch (err: unknown) {
       toast.error(getAuthErrorMessage(err));
       sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
+    } finally {
+      if (!redirected) {
+        setLoading(false);
+      }
     }
-    setLoading(false);
   };
 
   if (showVerification) {
