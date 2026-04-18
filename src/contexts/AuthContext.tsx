@@ -17,6 +17,7 @@ interface AuthCtx {
   user: User | null;
   session: Session | null;
   loading: boolean;
+  hydrated: boolean;
   subscription: SubscriptionState;
   refreshSubscription: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -36,6 +37,7 @@ const AuthContext = createContext<AuthCtx>({
   user: null,
   session: null,
   loading: true,
+  hydrated: false,
   subscription: defaultSub,
   refreshSubscription: async () => {},
   signOut: async () => {},
@@ -47,6 +49,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+  const [hydrated, setHydrated] = useState(false);
   const [subscription, setSubscription] = useState<SubscriptionState>(defaultSub);
   const AUTH_INIT_TIMEOUT_MS = 10_000;
   const sbRef = useRef<SupabaseClient | null>(null);
@@ -116,6 +119,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setSession(safeSession);
     setUser(safeSession?.user ?? null);
     setLoading(false);
+    setHydrated(true);
 
     if (safeSession?.user) {
       setTimeout(() => {
@@ -141,6 +145,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Only unblock UI — do NOT destroy a potentially valid OAuth session
       // that is still hydrating (e.g. after Google redirect back).
       setLoading(false);
+      setHydrated(true);
       setSubscription(prev => ({ ...prev, loading: false }));
     }, AUTH_INIT_TIMEOUT_MS);
 
@@ -235,7 +240,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, session, loading, subscription, refreshSubscription, signOut }}>
+    <AuthContext.Provider value={{ user, session, loading, hydrated, subscription, refreshSubscription, signOut }}>
       {children}
     </AuthContext.Provider>
   );
