@@ -1,7 +1,7 @@
 # Glass AI — Architecture Status Inventory
 <!-- Auto-update this file after every significant build session -->
 <!-- Last updated: 2026-04-18 -->
-<!-- Deploy bump: force-publish auth hydration fixes (v2026.04.18.2) -->
+<!-- Deploy bump: force-publish auth hydration fixes (v2026.04.18.3) -->
 
 ## Project Identity
 - **Domain**: glassai.dev
@@ -34,6 +34,7 @@
 - ✅ OAuth callback session bootstrap hardening — auth init now preserves the first restored session event during callback hydration instead of dropping back to a logged-out state
 - ✅ Auth route OAuth lazy-init hardening — `/auth` now creates the Google sign-in client only when the flow starts, preventing route-load black screens before the sign-in UI can render
 - ✅ Auth callback client wait hardening — `/auth` now polls briefly for the backend auth client before failing Google callback hydration, preventing false "still booting" errors when tokens already returned in the URL hash
+- ✅ Published auth env fallback — Vite now inlines the cloud backend URL/key/project ID into production builds and the safe backend client can recover from stale client imports, preventing live `/auth` from failing with `supabaseUrl is required`
 - ✅ Single-tree auth session handoff — the public `/auth` route and private dashboard routes now share one app-level auth provider, preventing successful Google sign-ins from being re-evaluated as logged-out during the redirect into protected pages
 - ✅ Auth bootstrap late-null guard — session restore now preserves a confirmed auth event during slow startup, preventing the dashboard from falling back to `/auth` after Google login while refresh/session recovery is still finishing
 - ✅ OAuth callback hydration wait guard — `/auth` now waits for a confirmed restored session before leaving the Google callback route, preventing successful sign-ins from bouncing back to the login form
