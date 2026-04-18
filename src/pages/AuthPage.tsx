@@ -15,6 +15,22 @@ const KNOWN_EXTENSION_IDS = [
 
 const EXTENSION_OAUTH_TRIGGER_KEY = "glassai_oauth_triggered_ext";
 const WEB_OAUTH_TRIGGER_KEY = "glassai_oauth_triggered_web";
+const OAUTH_RECOVERY_KEY = "glassai_oauth_recovery";
+const OAUTH_RECOVERY_WINDOW_MS = 12_000;
+
+function markAuthRecoveryWindow() {
+  try {
+    sessionStorage.setItem(OAUTH_RECOVERY_KEY, String(Date.now() + OAUTH_RECOVERY_WINDOW_MS));
+  } catch {
+  }
+}
+
+function clearAuthRecoveryWindow() {
+  try {
+    sessionStorage.removeItem(OAUTH_RECOVERY_KEY);
+  } catch {
+  }
+}
 
 function sendTokensToExtension(
   session: { access_token: string; refresh_token?: string; expires_in?: number; user?: { email?: string; id?: string } },
@@ -128,7 +144,7 @@ export default function AuthPage() {
 
   const finalizeWebAuthRedirect = useCallback(async (seedSession?: { user?: { id?: string } | null } | null) => {
     if (seedSession?.user) {
-      window.location.replace(postAuthPath);
+      navigate(postAuthPath, { replace: true });
       return;
     }
 
@@ -137,7 +153,7 @@ export default function AuthPage() {
     for (let attempt = 0; attempt < 40; attempt += 1) {
       const { data: { session: restoredSession } } = await supabase.auth.getSession();
       if (restoredSession?.user) {
-        window.location.replace(postAuthPath);
+        navigate(postAuthPath, { replace: true });
         return;
       }
 
@@ -145,7 +161,7 @@ export default function AuthPage() {
     }
 
     throw new Error("Google sign-in completed, but the session did not finish restoring. Please try again.");
-  }, [getAuthClient, postAuthPath]);
+  }, [getAuthClient, navigate, postAuthPath]);
 
   const startGoogleSignIn = useCallback(async () => {
     const { createLovableAuth } = await import("@lovable.dev/cloud-auth-js");
@@ -160,6 +176,7 @@ export default function AuthPage() {
     }
 
     if ("tokens" in result && result.tokens) {
+      markAuthRecoveryWindow();
       const supabase = await getAuthClient();
       const { error } = await supabase.auth.setSession(result.tokens);
       if (error) throw error;
@@ -211,6 +228,7 @@ export default function AuthPage() {
         // and so the browser stops treating the page as "still loading OAuth".
         window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
 
+        markAuthRecoveryWindow();
         const supabase = await getAuthClient();
         const { data, error } = await supabase.auth.setSession({
           access_token: accessToken,
@@ -225,6 +243,7 @@ export default function AuthPage() {
           return;
         }
       } catch (err: unknown) {
+        clearAuthRecoveryWindow();
         if (!cancelled) {
           toast.error(getAuthErrorMessage(err));
         }
@@ -282,6 +301,7 @@ export default function AuthPage() {
 
   useEffect(() => {
     if (user) {
+      clearAuthRecoveryWindow();
       sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
       sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
     }
