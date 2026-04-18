@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import ErrorBoundary from "@/components/ErrorBoundary";
-import { AuthProvider } from "@/contexts/AuthContext";
 import { useBranding } from "@/contexts/BrandingContext";
 import { lazyWithRetry } from "@/lib/lazy-with-retry";
 import { useLocation, useParams } from "react-router-dom";
@@ -71,9 +70,7 @@ export default function BrandedHome() {
     return (
       <ErrorBoundary fallback={<BrandedFallback slug={resolvedSlug} />}>
         <Suspense fallback={<PageLoader />}>
-          <AuthProvider>
-            <InsuranceHome />
-          </AuthProvider>
+          <InsuranceHome />
         </Suspense>
       </ErrorBoundary>
     );
