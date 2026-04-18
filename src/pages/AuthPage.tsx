@@ -131,6 +131,22 @@ export default function AuthPage() {
     return createLovableAuth();
   }, []);
 
+  const finalizeWebAuthRedirect = useCallback(async () => {
+    const supabase = await getAuthClient();
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const { data: { session: restoredSession } } = await supabase.auth.getSession();
+      if (restoredSession?.user) {
+        window.location.replace(postAuthPath);
+        return;
+      }
+
+      await new Promise((resolve) => window.setTimeout(resolve, 150));
+    }
+
+    navigate(postAuthPath, { replace: true });
+  }, [getAuthClient, navigate, postAuthPath]);
+
   const startGoogleSignIn = useCallback(async () => {
     const cloudAuth = await getCloudAuthClient();
     const result = await cloudAuth.signInWithOAuth("google", {
@@ -196,6 +212,11 @@ export default function AuthPage() {
         });
 
         if (error) throw error;
+
+        if (!isExtensionLogin) {
+          await finalizeWebAuthRedirect();
+          return;
+        }
       } catch (err: unknown) {
         if (!cancelled) {
           toast.error(getAuthErrorMessage(err));
@@ -212,7 +233,7 @@ export default function AuthPage() {
     return () => {
       cancelled = true;
     };
-  }, [getAuthClient, isOAuthCallback, user]);
+  }, [finalizeWebAuthRedirect, getAuthClient, isExtensionLogin, isOAuthCallback, user]);
 
   useEffect(() => {
     if (!isExtensionLogin || user || loading || isOAuthCallback) return;
@@ -279,7 +300,7 @@ export default function AuthPage() {
       toast.success("Signed in! You can return to the extension now.");
       const timer = setTimeout(() => navigate("/dashboard", { replace: true }), 3000);
       return () => clearTimeout(timer);
-    } else if (user && !isExtensionLogin) {
+    } else if (user && session && !isExtensionLogin) {
       navigate(postAuthPath, { replace: true });
     }
   }, [user, session, isExtensionLogin, isAutoReauth, navigate, extensionIdFromUrl, postAuthPath]);
@@ -337,6 +358,8 @@ export default function AuthPage() {
   const handleGoogle = async () => {
     setLoading(true);
     try {
+      sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
+      sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
       await startGoogleSignIn();
     } catch (err: unknown) {
       toast.error(getAuthErrorMessage(err));
