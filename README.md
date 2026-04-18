@@ -107,3 +107,4 @@ No code changes needed — just save the file and reload the extension.
 ---
 
 *Built with Glass Layer v1.0*
+
