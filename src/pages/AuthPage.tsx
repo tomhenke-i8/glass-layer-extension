@@ -3,6 +3,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { initSafeSupabase } from "@/lib/safe-supabase";
 import { isDesktopApp } from "@/lib/desktop-bridge";
+import { lovable } from "@/integrations/lovable";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -126,11 +127,6 @@ export default function AuthPage() {
     return waitForAuthClient();
   }, []);
 
-  const getCloudAuthClient = useCallback(async () => {
-    const { createLovableAuth } = await import("@lovable.dev/cloud-auth-js");
-    return createLovableAuth();
-  }, []);
-
   const finalizeWebAuthRedirect = useCallback(async () => {
     const supabase = await getAuthClient();
 
@@ -148,21 +144,18 @@ export default function AuthPage() {
   }, [getAuthClient, navigate, postAuthPath]);
 
   const startGoogleSignIn = useCallback(async () => {
-    const cloudAuth = await getCloudAuthClient();
-    const result = await cloudAuth.signInWithOAuth("google", {
+    const result = await lovable.auth.signInWithOAuth("google", {
       redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : oauthRedirectUrl,
     });
 
-    if (result.error) {
+    if (result?.error) {
       throw result.error;
     }
 
-    if (result.tokens) {
-      const supabase = await getAuthClient();
-      const { error } = await supabase.auth.setSession(result.tokens);
-      if (error) throw error;
-    }
-  }, [extensionAuthRedirectUri, getAuthClient, getCloudAuthClient, isExtensionLogin, oauthRedirectUrl]);
+    // result.redirected === true means the browser is now navigating to Google;
+    // do NOT clear loading state here — the page is unmounting.
+    return result;
+  }, [extensionAuthRedirectUri, isExtensionLogin, oauthRedirectUrl]);
 
   const handleResendConfirmation = useCallback(async () => {
     try {
@@ -360,13 +353,18 @@ export default function AuthPage() {
     try {
       sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
       sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
-      await startGoogleSignIn();
+      const result = await startGoogleSignIn();
+      // If the SDK is redirecting away to Google, leave the loading state on
+      // because this page is about to unmount. Only re-enable the button
+      // when we did NOT redirect (e.g., popup mode or silent failure).
+      if (result && (result as { redirected?: boolean }).redirected) {
+        return;
+      }
     } catch (err: unknown) {
       toast.error(getAuthErrorMessage(err));
       sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
-    } finally {
-      setLoading(false);
     }
+    setLoading(false);
   };
 
   if (showVerification) {
