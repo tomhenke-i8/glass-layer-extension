@@ -87,6 +87,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const resolveStableSession = useCallback(async (
+    sb: SupabaseClient,
+    seedSession: Session | null | undefined,
+  ) => {
+    if (seedSession?.user) return seedSession;
+
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session?.user) return session;
+      await new Promise((resolve) => window.setTimeout(resolve, 150));
+    }
+
+    return null;
+  }, []);
+
   const applyAuthState = useCallback((nextSession: Session | null) => {
     const isExpiredSession =
       typeof nextSession?.expires_at === "number" &&
@@ -161,16 +176,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       try {
         const { data: { session }, error } = await sb.auth.getSession();
         if (!active) return;
+        const bootstrapSeedSession = pendingInitialSession ?? observedAuthenticatedSession ?? null;
+
         if (error) {
           console.warn("Auth session recovery failed:", error);
           if (observedAuthenticatedSession?.user) {
             applyAuthState(observedAuthenticatedSession);
           } else {
-            await clearBrokenLocalSession();
-            applyAuthState(null);
+            const recoveredSession = await resolveStableSession(sb, bootstrapSeedSession);
+            if (recoveredSession?.user) {
+              applyAuthState(recoveredSession);
+            } else {
+              await clearBrokenLocalSession();
+              applyAuthState(null);
+            }
           }
         } else {
-          applyAuthState(session ?? pendingInitialSession ?? observedAuthenticatedSession ?? null);
+          const recoveredSession = session ?? await resolveStableSession(sb, bootstrapSeedSession);
+          applyAuthState(recoveredSession ?? bootstrapSeedSession);
         }
       } catch (err) {
         if (!active) return;
@@ -178,8 +201,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         if (observedAuthenticatedSession?.user) {
           applyAuthState(observedAuthenticatedSession);
         } else {
-          await clearBrokenLocalSession();
-          applyAuthState(null);
+          const recoveredSession = await resolveStableSession(sb, pendingInitialSession ?? null);
+          if (recoveredSession?.user) {
+            applyAuthState(recoveredSession);
+          } else {
+            await clearBrokenLocalSession();
+            applyAuthState(null);
+          }
         }
       }
 
@@ -192,7 +220,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(initFallback);
       authUnsub?.();
     };
-  }, [AUTH_INIT_TIMEOUT_MS, applyAuthState, clearBrokenLocalSession]);
+  }, [AUTH_INIT_TIMEOUT_MS, applyAuthState, clearBrokenLocalSession, resolveStableSession]);
 
   // Auto-refresh subscription every 10 minutes when logged in (was 60s — reduced for I/O efficiency)
   // Scale back to 60s or use realtime when traffic grows

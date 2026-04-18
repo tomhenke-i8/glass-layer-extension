@@ -37,6 +37,7 @@
 - ✅ Auth bootstrap late-null guard — session restore now preserves a confirmed auth event during slow startup, preventing the dashboard from falling back to `/auth` after Google login while refresh/session recovery is still finishing
 - ✅ OAuth callback hydration wait guard — `/auth` now waits for a confirmed restored session before leaving the Google callback route, preventing successful sign-ins from bouncing back to the login form
 - ✅ Protected-route OAuth hydration grace window — private routes now pause redirecting to `/auth` briefly after Google callback handoff so restored sessions can hydrate before route guards evaluate
+- ✅ Auth bootstrap stable-session retry — provider now rechecks session restoration briefly before concluding the user is logged out, preventing successful Google callbacks from collapsing back to `/auth`
 - ✅ Public auth-route chrome isolation — `/auth`, reset-password, public booking, and shared pages no longer mount global dashboard widgets that eagerly touch backend-heavy hooks before public screens render
 - ✅ Auth route OAuth lazy-init hardening — `/auth` now lazy-loads the managed Google auth wrapper only when sign-in starts, preventing route-load crashes from eager backend client imports
 - ✅ Custom-domain Google OAuth wrapper bypass — `/auth` now calls the managed cloud auth SDK directly instead of the app wrapper that eagerly imported the backend client, avoiding custom-domain sign-in fallbacks to the login form
