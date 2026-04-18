@@ -22,14 +22,6 @@ export default function ProtectedRoute({ children }: { children: React.ReactNode
     );
   }
 
-  if (safeSessionStorageGet(OAUTH_RECOVERY_KEY) && !user) {
-    return (
-      <div className="flex h-screen items-center justify-center bg-background">
-        <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-      </div>
-    );
-  }
-
   if (!user) return <Navigate to="/auth" replace />;
 
   // Public view mode — logged in but previewing as visitor
