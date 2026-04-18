@@ -38,6 +38,7 @@
 - ✅ OAuth callback hydration wait guard — `/auth` now waits for a confirmed restored session before leaving the Google callback route, preventing successful sign-ins from bouncing back to the login form
 - ✅ Public auth-route chrome isolation — `/auth`, reset-password, public booking, and shared pages no longer mount global dashboard widgets that eagerly touch backend-heavy hooks before public screens render
 - ✅ Auth route OAuth lazy-init hardening — `/auth` now lazy-loads the managed Google auth wrapper only when sign-in starts, preventing route-load crashes from eager backend client imports
+- ✅ Custom-domain Google OAuth wrapper bypass — `/auth` now calls the managed cloud auth SDK directly instead of the app wrapper that eagerly imported the backend client, avoiding custom-domain sign-in fallbacks to the login form
 - ✅ Public route-tree isolation — `/auth`, reset-password, booking, and shared routes now bypass the private route bundle entirely, so dashboard imports can no longer blank public auth screens before first paint
 - ✅ Branded route shell lazy-loading — the Innov8 portal is now imported lazily behind Suspense + retry protection so branded bundle-load failures degrade to recovery UI instead of a black screen
 - ✅ Branded host root routing — white-label/custom-domain hosts at `/` now resolve through the branded home shell instead of falling through to the public marketing homepage

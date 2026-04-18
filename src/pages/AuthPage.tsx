@@ -148,9 +148,10 @@ export default function AuthPage() {
   }, [getAuthClient, postAuthPath]);
 
   const startGoogleSignIn = useCallback(async () => {
-    const { lovable } = await import("@/integrations/lovable");
+    const { createLovableAuth } = await import("@lovable.dev/cloud-auth-js");
+    const auth = createLovableAuth();
 
-    const result = await lovable.auth.signInWithOAuth("google", {
+    const result = await auth.signInWithOAuth("google", {
       redirect_uri: isExtensionLogin ? extensionAuthRedirectUri : oauthRedirectUrl,
     });
 
@@ -158,8 +159,14 @@ export default function AuthPage() {
       throw result.error;
     }
 
+    if ("tokens" in result && result.tokens) {
+      const supabase = await getAuthClient();
+      const { error } = await supabase.auth.setSession(result.tokens);
+      if (error) throw error;
+    }
+
     return result;
-  }, [extensionAuthRedirectUri, isExtensionLogin, oauthRedirectUrl]);
+  }, [extensionAuthRedirectUri, getAuthClient, isExtensionLogin, oauthRedirectUrl]);
 
   const handleResendConfirmation = useCallback(async () => {
     try {
