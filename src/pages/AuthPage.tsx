@@ -127,21 +127,26 @@ export default function AuthPage() {
     return waitForAuthClient();
   }, []);
 
-  const finalizeWebAuthRedirect = useCallback(async () => {
+  const finalizeWebAuthRedirect = useCallback(async (seedSession?: { user?: { id?: string } | null } | null) => {
+    if (seedSession?.user) {
+      window.location.replace(postAuthPath);
+      return;
+    }
+
     const supabase = await getAuthClient();
 
-    for (let attempt = 0; attempt < 8; attempt += 1) {
+    for (let attempt = 0; attempt < 40; attempt += 1) {
       const { data: { session: restoredSession } } = await supabase.auth.getSession();
       if (restoredSession?.user) {
         window.location.replace(postAuthPath);
         return;
       }
 
-      await new Promise((resolve) => window.setTimeout(resolve, 150));
+      await new Promise((resolve) => window.setTimeout(resolve, 125));
     }
 
-    navigate(postAuthPath, { replace: true });
-  }, [getAuthClient, navigate, postAuthPath]);
+    throw new Error("Google sign-in completed, but the session did not finish restoring. Please try again.");
+  }, [getAuthClient, postAuthPath]);
 
   const startGoogleSignIn = useCallback(async () => {
     const result = await lovable.auth.signInWithOAuth("google", {
@@ -184,6 +189,8 @@ export default function AuthPage() {
 
     const finishOAuthCallback = async () => {
       setLoading(true);
+      let keepLoadingForRedirect = false;
+
       try {
         const hash = window.location.hash.startsWith("#") ? window.location.hash.slice(1) : window.location.hash;
         const params = new URLSearchParams(hash);
@@ -199,7 +206,7 @@ export default function AuthPage() {
         window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
 
         const supabase = await getAuthClient();
-        const { error } = await supabase.auth.setSession({
+        const { data, error } = await supabase.auth.setSession({
           access_token: accessToken,
           refresh_token: refreshToken,
         });
@@ -207,7 +214,8 @@ export default function AuthPage() {
         if (error) throw error;
 
         if (!isExtensionLogin) {
-          await finalizeWebAuthRedirect();
+          keepLoadingForRedirect = true;
+          await finalizeWebAuthRedirect(data.session);
           return;
         }
       } catch (err: unknown) {
@@ -215,7 +223,7 @@ export default function AuthPage() {
           toast.error(getAuthErrorMessage(err));
         }
       } finally {
-        if (!cancelled) {
+        if (!cancelled && !keepLoadingForRedirect) {
           setLoading(false);
         }
       }
