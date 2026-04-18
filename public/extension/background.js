@@ -231,25 +231,205 @@ function stopScribeFlushTimer() {
   if (scribeFlushTimer) { clearInterval(scribeFlushTimer); scribeFlushTimer = null; }
 }
 
+const SCRIBE_SOURCE_APP = "glassai-extension";
+
+function satelliteArtifactIdFromObservation(obs) {
+  const et = String(obs?.event_type || "x");
+  const ts = String(obs?.timestamp || Date.now()).replace(/[^\w.-]/g, "_");
+  const u = String(obs?.payload?.url || "").slice(0, 64);
+  const d = String(obs?.payload?.description || "").slice(0, 48);
+  try {
+    return `scribe-${et}-${btoa(unescape(encodeURIComponent(`${ts}|${u}|${d}`))).slice(0, 120)}`;
+  } catch {
+    return `scribe-${et}-${ts}`.slice(0, 200);
+  }
+}
+
 async function flushScribeBuffer() {
   if (scribeBuffer.length === 0) return;
   const batch = scribeBuffer.splice(0, 100);
+  const normalizedBatch = batch.map((obs) => {
+    const o = obs && typeof obs === "object" ? obs : {};
+    return { ...o, source_app: o.source_app || SCRIBE_SOURCE_APP };
+  });
   try {
     const resp = await authFetch(`${API_BASE}/ingest-scribe`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ observations: batch }),
+      body: JSON.stringify({ observations: normalizedBatch }),
     });
     if (!resp.ok) {
       console.warn("[Scribe] Flush failed, re-queuing:", resp.status);
       scribeBuffer.unshift(...batch);
     } else {
-      const result = await resp.json();
-      console.log(`[Scribe] Flushed ${result.ingested} observations`);
+      const result = await resp.json().catch(() => ({}));
+      console.log(`[Scribe] Flushed ${result.ingested ?? normalizedBatch.length} observations`);
+
+      const highValue = normalizedBatch.filter((obs) => {
+        const desc = obs.payload?.description;
+        const descOk = typeof desc === "string";
+        const conf = typeof obs.payload?.confidence === "number" ? obs.payload.confidence : null;
+        const typed = ["summary", "conversation", "intent"].includes(String(obs.event_type || ""));
+        if (typed && descOk && desc.length > 100) return true;
+        if (conf != null && conf >= 0.8 && descOk && desc.length > 50) return true;
+        return false;
+      });
+      if (highValue.length > 0) {
+        try {
+          const sat = await authFetch(`${API_BASE}/satellite-sync`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              action: "batch",
+              items: highValue.map((obs) => ({
+                content: obs.payload.description,
+                title: obs.payload.title || `Scribe: ${obs.event_type}`,
+                source_app: SCRIBE_SOURCE_APP,
+                source_artifact_id: satelliteArtifactIdFromObservation(obs),
+                tags: obs.payload.cross_project_tags || [],
+                category: obs.event_type,
+                event_type: "scribe_observation",
+              })),
+            }),
+          });
+          if (!sat.ok) console.warn("[Scribe→Satellite] non-OK:", sat.status);
+        } catch (e) {
+          console.warn("[Scribe→Satellite] Bridge failed:", e?.message || e);
+        }
+      }
     }
   } catch (e) {
     console.warn("[Scribe] Flush error, re-queuing:", e.message);
     scribeBuffer.unshift(...batch);
+  }
+}
+
+// ===== Swarm trigger nudge (opt-in; badge only — never auto-runs agents) =====
+const swarmEvalThrottle = new Map();
+const SWARM_EVAL_MS = 12000;
+
+function matchDomainPatternSwarm(pattern, hostname) {
+  const p = String(pattern || "").trim().toLowerCase();
+  const h = String(hostname || "").toLowerCase();
+  if (!p || !h) return false;
+  if (p.startsWith("*.")) {
+    const suffix = p.slice(2);
+    return h === suffix || h.endsWith("." + suffix);
+  }
+  return h === p || h.endsWith("." + p);
+}
+
+function swarmProfileMatchesUrl(profile, url) {
+  if (!profile || profile.is_active === false) return false;
+  let host = "";
+  try {
+    host = new URL(url).hostname.toLowerCase();
+  } catch {
+    return false;
+  }
+  if (profile.trigger_type === "always") return true;
+  const patterns = profile.domain_patterns || profile.domainPatterns;
+  if (Array.isArray(patterns)) {
+    for (const pat of patterns) {
+      if (typeof pat === "string" && matchDomainPatternSwarm(pat, host)) return true;
+    }
+  }
+  const single = profile.domain_pattern || profile.domain;
+  if (typeof single === "string" && matchDomainPatternSwarm(single, host)) return true;
+  const up = profile.url_pattern || profile.urlPattern || profile.matcher;
+  if (typeof up === "string" && up.trim()) {
+    const s = up.trim();
+    try {
+      if (s.startsWith("/") && s.lastIndexOf("/") > 0) {
+        const last = s.lastIndexOf("/");
+        const body = s.slice(1, last);
+        const flags = s.slice(last + 1) || "i";
+        if (body) return new RegExp(body, flags).test(url);
+      }
+      return url.toLowerCase().includes(s.toLowerCase());
+    } catch {
+      return false;
+    }
+  }
+  if (typeof profile.seed_url === "string" && profile.seed_url && url.includes(profile.seed_url)) return true;
+  return false;
+}
+
+async function ensureTaskProfilesForSwarm() {
+  if (profilesCache && Date.now() - profilesCacheTime < 300000) return profilesCache;
+  try {
+    const r = await authFetch(`${API_BASE}/bridge-memory`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "get_task_profiles" }),
+    });
+    if (!r.ok) return profilesCache || [];
+    const data = await r.json();
+    profilesCache = data.profiles || [];
+    profilesCacheTime = Date.now();
+    return profilesCache;
+  } catch {
+    return profilesCache || [];
+  }
+}
+
+async function checkSwarmTriggers(tabId, url) {
+  if (!url || url.startsWith("chrome://") || url.startsWith("chrome-extension://") || url.startsWith("about:")) {
+    return;
+  }
+  const { swarm_triggers_enabled } = await chrome.storage.local.get("swarm_triggers_enabled");
+  if (!swarm_triggers_enabled) {
+    try {
+      await chrome.action.setBadgeText({ tabId, text: "" });
+    } catch {
+      try {
+        await chrome.action.setBadgeText({ text: "" });
+      } catch {
+        /* ignore */
+      }
+    }
+    return;
+  }
+
+  const key = `${tabId}:${url.split("#")[0]}`;
+  const now = Date.now();
+  if ((swarmEvalThrottle.get(key) || 0) + SWARM_EVAL_MS > now) return;
+  swarmEvalThrottle.set(key, now);
+
+  const token = await getAuthToken();
+  if (!token) return;
+
+  let matched = [];
+  try {
+    const resp = await authFetch(`${API_BASE}/agent-run`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ action: "check_triggers", url }),
+    });
+    if (resp.ok) {
+      const data = await resp.json().catch(() => ({}));
+      if (Array.isArray(data.matches)) matched = data.matches;
+      else if (Array.isArray(data.matched_profiles)) matched = data.matched_profiles;
+    }
+  } catch {
+    /* optional server action */
+  }
+
+  if (!matched.length) {
+    const profiles = await ensureTaskProfilesForSwarm();
+    matched = profiles.filter((p) => swarmProfileMatchesUrl(p, url));
+  }
+
+  const has = matched.length > 0;
+  try {
+    await chrome.action.setBadgeBackgroundColor({ color: "#16a34a" });
+    await chrome.action.setBadgeText({ tabId, text: has ? "·" : "" });
+  } catch {
+    try {
+      await chrome.action.setBadgeText({ text: has ? "·" : "" });
+    } catch {
+      /* ignore */
+    }
   }
 }
 
@@ -312,12 +492,220 @@ async function getActiveTabId() {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   return tabs[0]?.id || null;
 }
+
+const GLASS_MIND_MENU_ID = "glassai-save-glass-mind";
+
+function glassMindSanitizeSubpath(raw) {
+  const s = String(raw || "glass-mind/raw")
+    .replace(/\\/g, "/")
+    .replace(/^\/+/, "")
+    .replace(/\/+$/, "");
+  if (!s || s.includes("..")) return "glass-mind/raw";
+  return s;
+}
+
+function glassMindSlugify(title) {
+  const base = String(title || "page")
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 50);
+  return base || "page";
+}
+
+function glassMindFileStamp(d) {
+  const dt = d || new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}`;
+}
+
+function glassMindYamlEscape(s) {
+  return String(s ?? "")
+    .replace(/\\/g, "\\\\")
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, " ")
+    .trim();
+}
+
+function glassMindBuildMarkdown(payload) {
+  const savedIso = payload.savedIso || new Date().toISOString();
+  const title = glassMindYamlEscape(payload.title);
+  const url = glassMindYamlEscape(payload.url);
+  let md = "---\n";
+  md += `title: "${title}"\n`;
+  md += `url: "${url}"\n`;
+  md += `saved: "${savedIso}"\n`;
+  md += "tags: []\n";
+  md += "---\n\n";
+  md += "[Intent Summary]: Web save — topic to come back to\n\n";
+  if (payload.selectionText) {
+    md += "## Selected text\n\n";
+    md += String(payload.selectionText).trim();
+    md += "\n\n";
+  }
+  if (payload.linkUrl) {
+    md += "## Context link\n\n";
+    md += String(payload.linkUrl).trim();
+    md += "\n\n";
+  }
+  md += "## Page content\n\n";
+  md += (payload.mainMarkdown || "_No extractable content._").trim();
+  md += "\n";
+  return md;
+}
+
+function glassMindNotifySaved(ok, detail) {
+  const manifest = chrome.runtime.getManifest();
+  const icon48 =
+    manifest.icons && manifest.icons["48"] ? chrome.runtime.getURL(manifest.icons["48"]) : undefined;
+  const note = {
+    type: "basic",
+    title: "Glass Mind",
+    message: ok
+      ? "Saved to Glass Mind raw/ — processed automatically by dashboard"
+      : `Save failed: ${detail || "unknown error"}`,
+  };
+  if (icon48) note.iconUrl = icon48;
+  try {
+    chrome.notifications.create(`glass-mind-${Date.now()}`, note, () => {
+      if (chrome.runtime.lastError) {
+        /* ignore */
+      }
+    });
+  } catch (_) {
+    /* ignore */
+  }
+}
+
+function urlIsInjectableGlassMind(url) {
+  return typeof url === "string" && /^https?:/i.test(url);
+}
+
+async function glassMindCaptureFromTab(tabId, info, tabHint) {
+  const msg = {
+    type: "GL_GLASS_MIND_CAPTURE",
+    selectionText: String(info.selectionText || "").trim(),
+    linkUrl: String(info.linkUrl || "").trim(),
+  };
+  try {
+    const res = await chrome.tabs.sendMessage(tabId, msg);
+    if (res && res.ok) return res;
+  } catch (_) {
+    /* inject path */
+  }
+  const tabMeta = tabHint && tabHint.url ? tabHint : null;
+  if (!tabMeta || !urlIsInjectableGlassMind(tabMeta.url)) {
+    return { ok: false, error: "Page cannot be scripted (restricted URL)." };
+  }
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ["glass-mind-capture.js"],
+    });
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e) };
+  }
+  try {
+    const res = await chrome.tabs.sendMessage(tabId, msg);
+    if (res && res.ok) return res;
+    return { ok: false, error: (res && res.error) || "No capture response." };
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e) };
+  }
+}
+
+async function glassMindPingDashboard(dashboardUrl, meta) {
+  const u = String(dashboardUrl || "").trim();
+  if (!u) return;
+  try {
+    await fetch(u, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event: "glass_mind_raw_saved",
+        source: "glass-ai-extension",
+        ...meta,
+      }),
+      mode: "cors",
+    });
+  } catch (_) {
+    /* optional */
+  }
+}
+
+async function handleGlassMindSave(info, tab) {
+  const tabId = tab.id;
+  if (tabId == null || tabId < 0) return;
+
+  const settings = await new Promise((resolve) => {
+    chrome.storage.sync.get(
+      { glassMindRawSubpath: "glass-mind/raw", glassMindDashboardUrl: "" },
+      resolve
+    );
+  });
+  const sub = glassMindSanitizeSubpath(settings.glassMindRawSubpath);
+  const dashboardUrl = settings.glassMindDashboardUrl;
+
+  const cap = await glassMindCaptureFromTab(tabId, info, tab);
+  if (!cap.ok) {
+    glassMindNotifySaved(false, cap.error);
+    return;
+  }
+
+  const pageTitle = cap.title || tab.title || "Untitled";
+  const pageUrl = cap.url || tab.url || "";
+  const savedIso = new Date().toISOString();
+  const fname = `${glassMindFileStamp()}-${glassMindSlugify(pageTitle)}.md`;
+  const relPath = `${sub}/${fname}`.replace(/\/+/g, "/");
+
+  const md = glassMindBuildMarkdown({
+    title: pageTitle,
+    url: pageUrl,
+    savedIso,
+    selectionText: cap.selectionText,
+    linkUrl: cap.linkUrl,
+    mainMarkdown: cap.mainMarkdown,
+  });
+
+  const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+  const blobUrl = URL.createObjectURL(blob);
+
+  chrome.downloads.download(
+    {
+      url: blobUrl,
+      filename: relPath,
+      saveAs: false,
+    },
+    () => {
+      URL.revokeObjectURL(blobUrl);
+      if (chrome.runtime.lastError) {
+        glassMindNotifySaved(false, chrome.runtime.lastError.message);
+        return;
+      }
+      glassMindNotifySaved(true);
+      void glassMindPingDashboard(dashboardUrl, {
+        filename: fname,
+        relativePath: relPath,
+        title: pageTitle,
+        url: pageUrl,
+        saved: savedIso,
+      });
+    }
+  );
+}
+
 function createContextMenus() {
   chrome.contextMenus.removeAll(() => {
     chrome.contextMenus.create({ id: "glassai-open", title: "Glass Layer", contexts: ["all"] });
     chrome.contextMenus.create({ id: "glassai-open-selection", title: "Glass Layer — \"%s\"", contexts: ["selection"] });
     chrome.contextMenus.create({ id: "glassai-reply-social", title: "📝 Reply with Glass AI", contexts: ["all"],
       documentUrlPatterns: ["*://x.com/*", "*://twitter.com/*", "*://www.linkedin.com/*", "*://linkedin.com/*", "*://www.reddit.com/*", "*://www.facebook.com/*", "*://www.youtube.com/*", "*://threads.net/*", "*://www.threads.net/*"]
+    });
+    chrome.contextMenus.create({
+      id: GLASS_MIND_MENU_ID,
+      title: "Save to Glass Mind (raw/)",
+      contexts: ["page", "selection", "link"],
     });
   });
 }
@@ -334,6 +722,11 @@ createContextMenus();
 // ===== Context Menu Click Handler =====
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
   if (!tab?.id) return;
+
+  if (info.menuItemId === GLASS_MIND_MENU_ID) {
+    await handleGlassMindSave(info, tab);
+    return;
+  }
 
   // Social reply context menu
   if (info.menuItemId === "glassai-reply-social") {
@@ -483,8 +876,39 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     return true;
   }
 
+  if (message.type === "GET_PAGE_CONTEXT" || message.type === "GET_STRUCTURED_CONTEXT") {
+    (async () => {
+      try {
+        let tabId = message.tabId;
+        if (!tabId) {
+          const [t] = await chrome.tabs.query({ active: true, currentWindow: true });
+          tabId = t?.id;
+        }
+        if (!tabId) {
+          sendResponse({ error: "No active tab" });
+          return;
+        }
+        const context = await fetchStructuredPageContextForTab(tabId);
+        let dom = null;
+        try {
+          dom = await fetchDomSnapshotForTab(tabId);
+        } catch (_) {
+          /* dom is optional for dashboards that only need structured context */
+        }
+        sendResponse({ context, dom });
+      } catch (e) {
+        sendResponse({ error: String(e?.message || e) || "Content script not available" });
+      }
+    })();
+    return true;
+  }
+
   if (message.type === "SCRIBE_OBSERVATION") {
-    scribeBuffer.push(message.observation);
+    const raw = message.observation && typeof message.observation === "object" ? message.observation : {};
+    scribeBuffer.push({
+      ...raw,
+      source_app: raw.source_app || SCRIBE_SOURCE_APP,
+    });
     if (scribeBuffer.length >= 50) flushScribeBuffer();
     sendResponse({ buffered: scribeBuffer.length });
     return false;
@@ -645,6 +1069,8 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo) => {
       await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
       await chrome.tabs.sendMessage(tabId, { type: "SCRIBE_MODE", enabled: true });
     }
+
+    void checkSwarmTriggers(tabId, tab.url);
   } catch (e) { /* restricted page */ }
 });
 
@@ -730,16 +1156,42 @@ async function clearHighlightsOnActiveTab() {
   return { ok: true };
 }
 
+async function fetchStructuredPageContextForTab(tabId) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, { type: "EXTRACT_CONTEXT" });
+  } catch {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+    return await chrome.tabs.sendMessage(tabId, { type: "EXTRACT_CONTEXT" });
+  }
+}
+
+async function fetchDomSnapshotForTab(tabId) {
+  try {
+    return await chrome.tabs.sendMessage(tabId, { type: "EXTRACT_DOM" });
+  } catch {
+    await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });
+    return await chrome.tabs.sendMessage(tabId, { type: "EXTRACT_DOM" });
+  }
+}
+
 async function getPageContextFromActiveTab() {
   const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
   if (!tabs[0]?.id) throw new Error("No active tab");
+  const tabId = tabs[0].id;
+  const context = await fetchStructuredPageContextForTab(tabId);
+  let dom = null;
   try {
-    return await chrome.tabs.sendMessage(tabs[0].id, { type: "EXTRACT_DOM" });
-  } catch (e) {
-    await chrome.scripting.executeScript({ target: { tabId: tabs[0].id }, files: ["content.js"] });
-    return await chrome.tabs.sendMessage(tabs[0].id, { type: "EXTRACT_DOM" });
-  }
+    dom = await fetchDomSnapshotForTab(tabId);
+  } catch (_) {}
+  return { context, dom };
 }
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local" || !changes.swarm_triggers_enabled) return;
+  if (!changes.swarm_triggers_enabled.newValue) {
+    chrome.action.setBadgeText({ text: "" }).catch(() => {});
+  }
+});
 
 // ===== Chat Message Handler =====
 async function handleChatMessage({ messages, pageContext, guidanceContext }) {

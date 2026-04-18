@@ -1285,6 +1285,187 @@
     return extracted.slice(0, 100);
   }
 
+  // ===== Swarm-aware structured page context (compact; no full HTML) =====
+  function glTruncate(s, max) {
+    const t = String(s || "").replace(/\s+/g, " ").trim();
+    if (t.length <= max) return t;
+    return t.slice(0, max - 1) + "…";
+  }
+
+  function classifyPageType() {
+    const url = String(location.href || "").toLowerCase();
+    const body = (document.body?.innerText || "").substring(0, 2000);
+    if (document.querySelectorAll("form").length > 0) return "form";
+    if (document.querySelectorAll("table, [role='grid']").length > 0) return "spreadsheet";
+    if (url.includes("mail") || url.includes("inbox")) return "email";
+    if (url.includes("search") || document.querySelectorAll("[data-result], .search-result").length > 0) {
+      return "search_results";
+    }
+    if (document.querySelectorAll("article, [role='article']").length > 0) return "article";
+    if (
+      document.querySelectorAll("[class*='dashboard'], [class*='analytics']").length > 0 ||
+      /\b(dashboard|analytics)\b/i.test(body.slice(0, 400))
+    ) {
+      return "dashboard";
+    }
+    const h = location.hostname.toLowerCase();
+    if (["twitter.com", "x.com", "linkedin.com", "facebook.com"].some((d) => h.includes(d))) return "social_feed";
+    return "unknown";
+  }
+
+  function labelForInput(el) {
+    try {
+      if (el.id && typeof CSS !== "undefined" && CSS.escape) {
+        const lab = document.querySelector(`label[for="${CSS.escape(el.id)}"]`);
+        if (lab) return glTruncate(lab.textContent, 120);
+      }
+    } catch {
+      /* ignore */
+    }
+    const p = el.closest("label");
+    if (p) return glTruncate(p.innerText, 120);
+    const aria = el.getAttribute("aria-label");
+    if (aria) return glTruncate(aria, 120);
+    const ph = el.getAttribute("placeholder");
+    return ph ? glTruncate(ph, 80) : "";
+  }
+
+  function extractForms() {
+    const forms = Array.from(document.querySelectorAll("form")).slice(0, 8);
+    return forms.map((form) => {
+      const fields = Array.from(form.querySelectorAll("input, select, textarea")).slice(0, 15).map((el) => ({
+        name: el.getAttribute("name") || "",
+        type: el.getAttribute("type") || el.tagName.toLowerCase(),
+        label: labelForInput(el),
+        value:
+          el.tagName === "INPUT" && ["password", "hidden"].includes((el.getAttribute("type") || "").toLowerCase())
+            ? ""
+            : glTruncate((el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) ? el.value : "", 120),
+      }));
+      return {
+        action: glTruncate(form.getAttribute("action") || "", 500),
+        method: (form.getAttribute("method") || "get").toUpperCase(),
+        fields,
+      };
+    });
+  }
+
+  function extractTables() {
+    return Array.from(document.querySelectorAll("table")).slice(0, 3).map((table) => {
+      const rows = Array.from(table.querySelectorAll("tr")).slice(0, 4);
+      const headerRow = rows[0];
+      const headers = headerRow
+        ? Array.from(headerRow.querySelectorAll("th, td")).map((c) => glTruncate(c.textContent, 80))
+        : [];
+      const sample_rows = rows.slice(1, 4).map((tr) =>
+        Array.from(tr.querySelectorAll("td, th")).map((c) => glTruncate(c.textContent, 100))
+      );
+      const row_count = table.querySelectorAll("tr").length;
+      return { headers, row_count, sample_rows };
+    });
+  }
+
+  function extractHeadings() {
+    const out = [];
+    document.querySelectorAll("h1, h2, h3").forEach((el) => {
+      const level = parseInt(el.tagName[1], 10);
+      const text = glTruncate(el.textContent, 200);
+      if (text) out.push({ level, text });
+    });
+    return out.slice(0, 30);
+  }
+
+  function extractKeyLinks() {
+    const seen = new Set();
+    const add = (a) => {
+      const href = a.getAttribute("href");
+      if (!href || href.startsWith("javascript:") || href === "#") return;
+      let abs = href;
+      try {
+        abs = new URL(href, location.href).href;
+      } catch {
+        return;
+      }
+      if (seen.has(abs)) return;
+      seen.add(abs);
+      out.push({
+        text: glTruncate(a.textContent, 100),
+        href: glTruncate(abs, 400),
+        rel: a.getAttribute("rel") || "",
+      });
+    };
+    const out = [];
+    document.querySelectorAll("nav a, [role='navigation'] a, header a").forEach((a) => {
+      if (out.length >= 20) return;
+      add(a);
+    });
+    if (out.length < 20) {
+      document.querySelectorAll('a[href*="apply"], a[href*="sign"], a[href*="login"], a[href*="download"]').forEach((a) => {
+        if (out.length >= 20) return;
+        add(a);
+      });
+    }
+    return out.slice(0, 20);
+  }
+
+  function extractMeta() {
+    const desc =
+      document.querySelector('meta[name="description"]')?.getAttribute("content") ||
+      document.querySelector('meta[property="og:description"]')?.getAttribute("content") ||
+      "";
+    const og_title = document.querySelector('meta[property="og:title"]')?.getAttribute("content") || "";
+    const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute("href") || "";
+    let structured_data_types = [];
+    document.querySelectorAll('script[type="application/ld+json"]').forEach((s) => {
+      try {
+        const j = JSON.parse(s.textContent || "{}");
+        const t = j["@type"];
+        if (typeof t === "string") structured_data_types.push(t);
+        else if (Array.isArray(t)) structured_data_types.push(...t.filter((x) => typeof x === "string"));
+      } catch {
+        /* skip */
+      }
+    });
+    structured_data_types = [...new Set(structured_data_types)].slice(0, 12);
+    return {
+      description: glTruncate(desc, 400),
+      og_title: glTruncate(og_title, 200),
+      canonical: glTruncate(canonical, 500),
+      structured_data_types,
+    };
+  }
+
+  function summarizeVisibleText(max) {
+    const t = (document.body?.innerText || "").replace(/\s+/g, " ").trim();
+    return glTruncate(t, max);
+  }
+
+  function countInteractiveElements() {
+    return {
+      buttons: document.querySelectorAll("button, [role='button']").length,
+      inputs: document.querySelectorAll("input:not([type='hidden'])").length,
+      selects: document.querySelectorAll("select").length,
+      textareas: document.querySelectorAll("textarea").length,
+    };
+  }
+
+  function extractStructuredContext() {
+    return {
+      url: location.href,
+      domain: location.hostname,
+      title: document.title,
+      page_type: classifyPageType(),
+      forms: extractForms(),
+      tables: extractTables(),
+      headings: extractHeadings(),
+      links: extractKeyLinks(),
+      meta: extractMeta(),
+      content_summary: summarizeVisibleText(500),
+      interactive_elements: countInteractiveElements(),
+      timestamp: Date.now(),
+    };
+  }
+
   // ===== P0: Task-Scoped Value Capture System =====
   // Detects OTPs, confirmation codes, reference numbers, API keys on the current page
   // Stores them in chrome.storage.session with TTL for cross-page suggestion
@@ -5035,6 +5216,29 @@
       return true;
     }
 
+    if (message.type === "EXTRACT_CONTEXT" || message.type === "EXTRACT_STRUCTURED_CONTEXT") {
+      try {
+        sendResponse(extractStructuredContext());
+      } catch (e) {
+        sendResponse({
+          url: location.href,
+          domain: location.hostname,
+          title: document.title,
+          page_type: "unknown",
+          forms: [],
+          tables: [],
+          headings: [],
+          links: [],
+          meta: {},
+          content_summary: "",
+          interactive_elements: { buttons: 0, inputs: 0, selects: 0, textareas: 0 },
+          timestamp: Date.now(),
+          error: String(e?.message || e),
+        });
+      }
+      return true;
+    }
+
     if (message.type === "OPEN_CHAT_PANEL") {
       // If panel already exists, just show it and optionally prefill
       if (chatPanel) {
@@ -5342,6 +5546,7 @@
       type: "SCRIBE_OBSERVATION",
       observation: {
         project_name: snap.project_name,
+        source_app: "glassai-extension",
         event_type: eventType,
         payload: {
           url: snap.url,

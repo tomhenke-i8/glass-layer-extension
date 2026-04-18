@@ -38,13 +38,21 @@ let spaNavRafId = null;
 let spaBodyWaitIntervalId = null;
 let spaBodyObserverAttached = false;
 let spaDomContentLoadedHandler = null;
+let glHistorySpaHooked = false;
+let glNavigationApiSpaHooked = false;
+let glRoadmapPointerRefreshTimer = null;
+let glRoadmapPointerRefreshBound = false;
+let glUniversalRoadmapClickEl = null;
+let glUniversalRoadmapClickHandler = null;
+let glUniversalRoadmapAdvanceTimer = null;
 /** Solve → first roadmap row (performance / high-friction pre-wire signals). */
 let glSolveToRoadmapT0 = 0;
 let glSolveAwaitingRoadmap = false;
 /** Sentinel Heartbeat — background ping every 30s; soft relink without severed UI. */
 let glSentinelHeartbeatIntervalId = null;
 const GL_SENTINEL_HEARTBEAT_MS = 30000;
-const GL_SOLVE_ROADMAP_FRICTION_MS = 500;
+/** Telemetry-only threshold; Brain round-trips often land 600–1200ms — do not treat as user-facing errors. */
+const GL_SOLVE_ROADMAP_FRICTION_MS = 1500;
 let pageScanTimer = null;
 let janitorSnapTimer = null;
 /** Obsidian / Industrial — #gl-main-ui void until intent / Sentinel path / roadmap (Diamond humble open). */
@@ -72,6 +80,39 @@ let glDebugTrace = {
 
 /** Last normalized universal intent after a successful Brain reply — drives pivot on topic change. */
 let glPrevUniversalIntentNorm = null;
+/** Snapshotted with roadmap persist so full navigations can restore chat context. */
+let glRoadmapPersistChatUser = '';
+let glRoadmapPersistChatAssistant = '';
+
+function snapGlRoadmapPersistChat(userIntent, assistantPlain) {
+  glRoadmapPersistChatUser = String(userIntent || '').trim().slice(0, 2000);
+  glRoadmapPersistChatAssistant = String(assistantPlain || '')
+    .trim()
+    .replace(/\s+/g, ' ')
+    .slice(0, 4000);
+}
+
+/** SPA URL tracking — initialized before safeInit (document may already be interactive). */
+let lastUrl = typeof location !== 'undefined' ? location.href : '';
+/** Suppress Path C until mount finishes restoring roadmap (avoids wiping storage mid-init). */
+let glGlassSpaNavHold = true;
+let glRoadmapPageLifecycleBound = false;
+
+function releaseGlassSpaNavGate() {
+  try {
+    lastUrl = location.href;
+  } catch (_) {
+    /* ignore */
+  }
+  glGlassSpaNavHold = false;
+  requestAnimationFrame(() => {
+    try {
+      processSpaUrlNavigation();
+    } catch (_) {
+      /* ignore */
+    }
+  });
+}
 
 function primeNeuralSeveredSidebarUi() {
   try {
@@ -88,6 +129,10 @@ function primeNeuralSeveredSidebarUi() {
     /* ignore */
   }
 }
+
+/** MV3: SW sleep, client timeout, or race with Promise.race — not always a real failure. */
+const GL_CHROME_TRANSIENT_LAST_ERROR_RE =
+  /Could not establish connection|Receiving end does not exist|The message port closed before|The message channel closed before|asynchronous response by returning true/i;
 
 function flushNeuralRuntimeLostState() {
   if (glNeuralRuntimeLost) return;
@@ -158,7 +203,7 @@ function flushNeuralRuntimeLostState() {
       ghostPauseTickIntervalId = null;
     }
     try {
-      chrome.storage.onChanged.removeListener(onGlChromeStorageChanged);
+      chrome.storage?.onChanged?.removeListener(onGlChromeStorageChanged);
     } catch (_) {
       /* ignore */
     }
@@ -187,11 +232,7 @@ function noteChromeCallbackError(scope) {
       flushNeuralRuntimeLostState();
       return;
     }
-    if (
-      /Could not establish connection|Receiving end does not exist|The message port closed before a response was received/i.test(
-        m
-      )
-    ) {
+    if (GL_CHROME_TRANSIENT_LAST_ERROR_RE.test(m)) {
       console.warn(`[Glass Layer] ${scope} (transient — not severing):`, m);
       return;
     }
@@ -262,8 +303,20 @@ const GL_SOLVE_TIMEOUT_MS = 30000;
 const GL_PRIMARY_CTA_LABEL = 'Ask Glass';
 /** Domain atlas fuzzy match — bypass Brain when confidence meets or exceeds this threshold. */
 const GL_SENTINEL_ATLAS_SCORE_MIN = 0.8;
-const GL_USPTO_SLOW_MSG =
+const GL_BRAIN_TIMEOUT_GENERIC_MSG =
+  "The Brain is taking longer than usual. I'm scanning this page locally for the best next step…";
+const GL_USPTO_BRAIN_TIMEOUT_MSG =
   "The USPTO portal is slow to respond. I'm pivoting to a local strategy scan...";
+
+function instructionTextForBrainTimeoutFallback() {
+  try {
+    const h = (location.hostname || '').toLowerCase();
+    if (h === 'uspto.gov' || h.endsWith('.uspto.gov')) return GL_USPTO_BRAIN_TIMEOUT_MSG;
+  } catch (_) {
+    /* ignore */
+  }
+  return GL_BRAIN_TIMEOUT_GENERIC_MSG;
+}
 
 let ghostPauseUntil = 0;
 /** One 404 self-heal per init() pass (reset at each init). */
@@ -359,10 +412,10 @@ function storageLocalRemove(keys) {
   });
 }
 
-const GL_ROADMAP_PERSIST_VER = 3;
-/** Accept v1–v3 persisted roadmaps (v2 = pre–vaultPathId; v3 = +vaultPathId). */
+const GL_ROADMAP_PERSIST_VER = 4;
+/** Accept v1–v4 persisted roadmaps (v4 = + chat replay fields). */
 function glRoadmapPersistVersionOk(v) {
-  return v === 1 || v === 2 || v === GL_ROADMAP_PERSIST_VER;
+  return v === 1 || v === 2 || v === 3 || v === GL_ROADMAP_PERSIST_VER;
 }
 const GL_SHELL_PERSIST_VER = 1;
 /** When true, Brain Solve skips tab screenshot (privacy / enterprise). Default false. */
@@ -423,14 +476,15 @@ async function brainPageScreenshotAllowedFromStorage() {
 async function persistGlassShellState() {
   if (!isContextValid()) return;
   const tabId = await getGlassTabId();
-  const panel = getChatIsland();
-  const sidebarOpen = !!panel?.classList.contains('gl-sidebar--active');
   const domOnlyBrainSolve = getGlEl('gl-neural-vision-btn')?.getAttribute('aria-pressed') === 'true';
+  const roadmapContinuation = !!(glActiveRoadmap?.active && glActiveRoadmap?.steps?.length);
   const shell = {
     v: GL_SHELL_PERSIST_VER,
     buildVersion: GL_BUILD_VERSION,
-    sidebarOpen,
+    /** True while a universal roadmap is in progress — next load reopens the panel automatically. */
+    sidebarOpen: roadmapContinuation || !!getChatIsland()?.classList.contains('gl-sidebar--active'),
     domOnlyBrainSolve,
+    roadmapContinuation,
     ts: Date.now(),
   };
   await storageLocalSet({
@@ -486,6 +540,8 @@ async function persistUniversalRoadmapState() {
     pageUrl: location.href,
     attemptedSelectors: glDebugTrace.attemptedSelectors.slice(0, 48),
     vaultPathId: String(glActiveRoadmap.vaultPathId || '').slice(0, 200),
+    chatUserPrompt: String(glRoadmapPersistChatUser || '').slice(0, 2000),
+    chatAssistantExcerpt: String(glRoadmapPersistChatAssistant || '').slice(0, 4000),
     ts: Date.now(),
   };
   await storageLocalSet({ [key]: payload });
@@ -493,13 +549,43 @@ async function persistUniversalRoadmapState() {
 
 async function clearPersistedRoadmapFromStorage() {
   if (!isContextValid()) return;
+  glRoadmapPersistChatUser = '';
+  glRoadmapPersistChatAssistant = '';
   const tabId = await getGlassTabId();
   await storageLocalRemove(roadmapPersistStorageKey(tabId));
 }
 
+async function loadPersistedRoadmapBriefForMount() {
+  if (!isContextValid()) return null;
+  try {
+    const tabId = await getGlassTabId();
+    const key = roadmapPersistStorageKey(tabId);
+    const r = await storageLocalGet(key);
+    const raw = r[key];
+    if (!raw || typeof raw !== 'object' || !glRoadmapPersistVersionOk(raw.v)) return null;
+    if (!Array.isArray(raw.steps) || !raw.steps.length) return null;
+    if (raw.active === false) return null;
+    return raw;
+  } catch (_) {
+    return null;
+  }
+}
+
+function hydrateRoadmapChatFromPersist(raw) {
+  if (!raw || typeof raw !== 'object') return;
+  const u = String(raw.chatUserPrompt || '').trim();
+  const a = String(raw.chatAssistantExcerpt || '').trim();
+  if (!u && !a) return;
+  const wrap = getGlEl('gl-chat-messages');
+  if (!wrap || wrap.childNodes.length) return;
+  if (u) wrap.appendChild(mountUserChatShell(u));
+  if (a) wrap.appendChild(mountBrainChatShell(a, '', null));
+}
+
 async function restoreUniversalRoadmapFromStorage() {
-  if (!isContextValid() || !getGlEl('gl-roadmap-panel')) return;
-  if (currentWorkflow) return;
+  const noop = { keepSidebarOpen: false };
+  if (!isContextValid() || !getGlEl('gl-roadmap-panel')) return noop;
+  if (currentWorkflow) return noop;
   const tabId = await getGlassTabId();
   const key = roadmapPersistStorageKey(tabId);
   const r = await storageLocalGet(key);
@@ -511,7 +597,7 @@ async function restoreUniversalRoadmapFromStorage() {
     !Array.isArray(raw.steps) ||
     !raw.steps.length
   ) {
-    return;
+    return noop;
   }
   const steps = raw.steps
     .slice(0, 5)
@@ -521,7 +607,7 @@ async function restoreUniversalRoadmapFromStorage() {
       education: !!s?.education,
     }))
     .filter((s) => s.text);
-  if (!steps.length) return;
+  if (!steps.length) return noop;
   const maxIdx = steps.length - 1;
   const ci = Math.min(Math.max(0, Number(raw.currentIndex) || 0), maxIdx);
   glActiveRoadmap = {
@@ -531,6 +617,24 @@ async function restoreUniversalRoadmapFromStorage() {
     intent: String(raw.intent || '').slice(0, 500),
     vaultPathId: String(raw.vaultPathId || '').slice(0, 200),
   };
+  const herePath = glSpaPathKey(location.href);
+  const storedPathRaw = String(raw.pageUrl || '').trim();
+  const storedPath = storedPathRaw ? glSpaPathKey(storedPathRaw) : '';
+  const arrivedFromOtherRoute = !!(storedPath && storedPath !== herePath);
+  if (arrivedFromOtherRoute && glActiveRoadmap.active) {
+    const maxI = steps.length - 1;
+    const cur = glActiveRoadmap.currentIndex;
+    if (cur < maxI) {
+      glActiveRoadmap.currentIndex = cur + 1;
+    } else {
+      glActiveRoadmap.active = false;
+      disconnectUniversalRoadmapSpotlightObserver();
+    }
+    void persistUniversalRoadmapState();
+  }
+  glRoadmapPersistChatUser = String(raw.chatUserPrompt || '').slice(0, 2000);
+  glRoadmapPersistChatAssistant = String(raw.chatAssistantExcerpt || '').slice(0, 4000);
+  const keepSidebarOpen = !!(glActiveRoadmap?.active && glActiveRoadmap?.steps?.length);
   if (Array.isArray(raw.attemptedSelectors) && raw.attemptedSelectors.length) {
     glDebugTrace.attemptedSelectors = raw.attemptedSelectors
       .map((x) => String(x).slice(0, 220))
@@ -542,6 +646,22 @@ async function restoreUniversalRoadmapFromStorage() {
   glPrevUniversalIntentNorm = normalizeIntentForPivot(glActiveRoadmap.intent);
   renderRoadmapChecklistDom();
   expandIndustrialMainUi();
+  hydrateRoadmapChatFromPersist(raw);
+  if (isLinkedInHostname()) syncLinkedInUniversalRoadmapIndexToCurrentUrl();
+  if (keepSidebarOpen) {
+    ensureUniversalSolveIslandInteractive();
+    ensureUniversalRoadmapSpotlightObserver();
+    scheduleUniversalRoadmapNavRetries();
+    requestAnimationFrame(() => {
+      glSafeObserverRun('roadmap restore continuation', refreshUniversalRoadmapSpotlightForCurrentStep);
+    });
+    void persistGlassShellState();
+  } else {
+    /* Step 0 + same URL: humble ◈ until the user opens the panel. */
+    hideSpotlight();
+    detachSpotlightTracking();
+  }
+  return { keepSidebarOpen };
 }
 
 /**
@@ -588,15 +708,49 @@ function isGlassSidebarActive() {
 function setGlassSidebarActive(on) {
   const island = getChatIsland();
   if (!island) return;
-  island.classList.toggle('gl-sidebar--active', !!on);
+  const wasOpen = island.classList.contains('gl-sidebar--active');
+  const next = !!on;
+  island.classList.toggle('gl-sidebar--active', next);
   island.style.removeProperty('opacity');
   island.style.removeProperty('visibility');
   island.style.removeProperty('display');
   syncGlassLayerHostPointerEvents();
+  if (next) {
+    /* Manual popover ring lives in the document top layer above the host — dismiss when showing the shell. */
+    hideGlSpotlightTopLayerPopover();
+  }
+  if (next && !wasOpen) {
+    resumeUniversalRoadmapSpotlightIfRoadmapActive();
+  } else if (!next && wasOpen && glActiveRoadmap?.active) {
+    disconnectUniversalRoadmapSpotlightObserver();
+    hideSpotlight();
+    detachSpotlightTracking();
+  }
 }
 
 /**
- * Read persistence before the chat island is appended so roadmap / shell / pending can prime .gl-sidebar--active.
+ * Crit island CSS uses `#gl-chat-island:not(.gl-sidebar--active) * { pointer-events: none }`.
+ * If that class is missing while the user is solving, Ask Glass / inputs feel like dead clicks.
+ */
+function ensureUniversalSolveIslandInteractive() {
+  hideGlSpotlightTopLayerPopover();
+  const panel = getChatIsland();
+  if (!panel) return;
+  if (!panel.classList.contains('gl-sidebar--active')) {
+    setGlassSidebarActive(true);
+  }
+  if (hostEl) {
+    hostEl.classList.remove('glass-layer-host--sentinel-collapsed');
+    delete hostEl.dataset.glSentinelCollapsed;
+  }
+  getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
+  slamGlassLayerHostToFront();
+  syncGlassLayerHostPointerEvents();
+}
+
+/**
+ * Read persistence before the chat island is appended (ghost pause, roadmap probe for metrics).
+ * Pending intent never auto-opens the sidebar — user opens via ◈ or context menu.
  */
 async function fetchSteadyGlassHintsBeforeIsland() {
   const out = {
@@ -630,7 +784,8 @@ async function fetchSteadyGlassHintsBeforeIsland() {
 }
 
 /**
- * After the island is in the tree: ghost pause, roadmap, pending intent, or saved shell → visible sidebar; else humble ◈.
+ * After the island is in the tree: ghost pause → visible sidebar; else humble ◈.
+ * Pending tasks, roadmap, and shellOpen never auto-open (◈ or context menu only).
  */
 async function applyGlassUnboundIslandFromHints(hints) {
   if (!isContextValid() || !shadowRoot || !getChatIsland()) return;
@@ -643,19 +798,7 @@ async function applyGlassUnboundIslandFromHints(hints) {
     return;
   }
 
-  const showSidebar =
-    hints.roadmapActive || hints.hadPendingIntent || hints.shellOpen;
-
-  if (showSidebar) {
-    setGlassSidebarActive(true);
-    getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
-    if (hostEl) {
-      hostEl.classList.remove('glass-layer-host--sentinel-collapsed');
-      delete hostEl.dataset.glSentinelCollapsed;
-    }
-  } else {
-    enterHumbleMode();
-  }
+  enterHumbleMode();
 
   if (hostEl) hostEl.dataset.glSteadyGlassPrimed = '1';
 }
@@ -727,12 +870,7 @@ function pingBackgroundHandshake() {
           noteChromeCallbackError('GL_TAB_ID handshake');
           return;
         }
-        if (
-          /Could not establish connection|Receiving end does not exist|The message port closed before a response was received/i.test(
-            m
-          ) &&
-          n < maxAttempts
-        ) {
+        if (GL_CHROME_TRANSIENT_LAST_ERROR_RE.test(m) && n < maxAttempts) {
           setTimeout(tick, 100);
         }
       });
@@ -829,15 +967,33 @@ function workflowIntentChipLabel(wf) {
 function refreshVaultIntentSuggestionChips() {
   const wrap = getGlEl('gl-vault-intent-chips');
   if (!wrap) return;
-  if (!isVaultSuggestChipsAtlasHost()) {
+  syncDomainAtlasFromVaultLibraryIfEmpty();
+  const atlasOk = isVaultSuggestChipsAtlasHost();
+  const linkedInVaultOk =
+    isLinkedInHostname() &&
+    Array.isArray(glVaultLibraryWorkflows) &&
+    glVaultLibraryWorkflows.length > 0;
+  if (!atlasOk && !linkedInVaultOk) {
     wrap.classList.add('gl-hidden');
     wrap.innerHTML = '';
     wrap.setAttribute('aria-hidden', 'true');
     return;
   }
+  const workflows = atlasOk ? glDomainAtlas.workflows : glVaultLibraryWorkflows;
   const seen = new Set();
   const chips = [];
-  for (const wf of glDomainAtlas.workflows) {
+  if (isLinkedInHostname()) {
+    const pinA = 'Export contacts — full account download (recommended)';
+    const pinB = 'Export connections list / CSV (My Network)';
+    for (const p of [pinA, pinB]) {
+      if (chips.length >= GL_VAULT_INTENT_CHIP_MAX) break;
+      const k = p.toLowerCase();
+      if (seen.has(k)) continue;
+      seen.add(k);
+      chips.push(p);
+    }
+  }
+  for (const wf of workflows) {
     if (chips.length >= GL_VAULT_INTENT_CHIP_MAX) break;
     const label = workflowIntentChipLabel(wf);
     const key = label.toLowerCase();
@@ -1037,7 +1193,7 @@ async function consumePendingStudentAidHeroDeferFromSession() {
     return;
   }
 
-  await mountUniversalGlassLayer({ revealGhostHomeBase: false });
+  await mountUniversalGlassLayer();
   expandIndustrialMainUi();
   applyUniversalIntentPivot(intent);
   clearActiveGlassState({ flushIntentNorm: true });
@@ -1047,7 +1203,7 @@ async function consumePendingStudentAidHeroDeferFromSession() {
   ingestNeuralReasoning(
     '[Off-site Hero] VTB <100ms handshake track — deferment hub (viewport getBoundingClientRect; SAVE / litigation banners).'
   );
-  setupUniversalRoadmapFromVaultWorkflow(wf, intent);
+  setupUniversalRoadmapFromVaultWorkflow(wf, intent, { openSidebar: false });
   showSentinelMatchBadge();
   setHint('◈ Sentinel Match — Off-site Hero (StudentAid deferment).');
 
@@ -1208,7 +1364,10 @@ function normalizeVaultGlassPathRow(row) {
   if (!patterns.length && /\.linkedin\.com/i.test(location.hostname || '')) {
     patterns = ['linkedin.com', 'www.linkedin.com'];
   }
-  const searchTags = row.search_tags || row.intent_keywords || row.keywords;
+  let searchTags = row.search_tags || row.intent_keywords || row.keywords;
+  if (searchTags == null || (Array.isArray(searchTags) && searchTags.length === 0)) {
+    searchTags = Array.isArray(row.labels) ? row.labels : [];
+  }
   const intentNm = row.intent_name || row.intentName || '';
   const hf =
     row.high_fragility === true ||
@@ -1337,7 +1496,137 @@ function vaultIntentFuzzyScore(query, wf) {
     if (n && (n.includes(ql) || ql.includes(n))) return Math.max(dice, 0.62);
     if (d && d.includes(ql)) return Math.max(dice, 0.45);
   }
+  if (ql.length >= 8) {
+    const wantsExportContacts =
+      /\bexport\b/.test(ql) && /\b(contact|connections?|network)\b/.test(ql);
+    if (wantsExportContacts) {
+      const hay = `${intentNm} ${n} ${d} ${tagStr}`.toLowerCase();
+      if (/\bexport\b/.test(hay) && /\b(contact|connections?|network|csv|archive|data)\b/.test(hay)) {
+        return Math.max(dice, 0.74);
+      }
+    }
+  }
   return dice;
+}
+
+function intentWantsLinkedInContactExport(query) {
+  const ql = String(query || '').toLowerCase().trim();
+  if (ql.length < 6) return false;
+  return /\bexport\b/.test(ql) && /\b(contact|connections?|network)\b/.test(ql);
+}
+
+/** User asked for Connections / CSV / My Network export — not the default full archive. */
+function intentPrefersLinkedInConnectionsCsvExport(query) {
+  const s = String(query || '').toLowerCase();
+  if (!/\bexport\b/.test(s)) return false;
+  return (
+    /\bcsv\b/.test(s) ||
+    /\bconnections?\s+list\b/.test(s) ||
+    /\bmy\s+network\b/.test(s) ||
+    /\bsynced\b/.test(s) ||
+    /\bfrom\s+connections?\b/.test(s) ||
+    /\bconnections?\s+only\b/.test(s)
+  );
+}
+
+function linkedInExportDefaultsToDataArchiveIntent(query) {
+  return intentWantsLinkedInContactExport(query) && !intentPrefersLinkedInConnectionsCsvExport(query);
+}
+
+function vaultHayForLinkedInGoldenPick(wf) {
+  const intentNm = String(wf.intent_name || wf.intentName || '').trim();
+  const tagStr = Array.isArray(wf.search_tags) ? wf.search_tags.join(' ') : '';
+  return `${intentNm} ${wf.name || ''} ${wf.description || ''} ${wf.intent || ''} ${tagStr}`.toLowerCase();
+}
+
+/** glass_paths row copy mentions exporting contacts / connections (not generic “export post”). */
+function vaultGlassPathLooksLikeContactExport(wf) {
+  const hay = vaultHayForLinkedInGoldenPick(wf);
+  if (!/\bexport\b/.test(hay)) return false;
+  return /\bcontact|connections?|csv|network|connection|download\b/.test(hay);
+}
+
+/** Settings → Data privacy → Download my data (full account archive including connections). */
+function vaultGlassPathLooksLikeLinkedInDataArchive(wf) {
+  const hay = vaultHayForLinkedInGoldenPick(wf);
+  return /\bdata\s+privacy\b|download\s+my\s+data|download-my-data|mypreferences\/d\/|get\s+a\s+copy\b|data\s+archive\b|\bgdpr\b/i.test(
+    hay
+  );
+}
+
+/** My Network / Connections / synced / CSV-style export (not the default archive path). */
+function vaultGlassPathLooksLikeLinkedInConnectionsExport(wf) {
+  const hay = vaultHayForLinkedInGoldenPick(wf);
+  if (!/\bexport\b/.test(hay)) return false;
+  return (
+    /\binvite-connect|\/connections\b|synced\s+contact|manage\s+synced|export\s+connections\b/i.test(hay) ||
+    (/\bcsv\b/.test(hay) && /\bconnections?\b/.test(hay))
+  );
+}
+
+function vaultPickLinkedInGoldenByFilter(query, list, filterFn, minScore) {
+  if (!Array.isArray(list) || !list.length || typeof filterFn !== 'function') return null;
+  let best = null;
+  let bestScore = 0;
+  for (const wf of list) {
+    if (!wf || !filterFn(wf)) continue;
+    const s = vaultIntentFuzzyScore(query, wf);
+    if (s > bestScore) {
+      bestScore = s;
+      best = wf;
+    }
+  }
+  if (best && bestScore >= minScore) return { workflow: best, score: bestScore };
+  return null;
+}
+
+/**
+ * Prefer a demo_ready row for the account data archive path (generic “export contacts”).
+ */
+function vaultPickLinkedInDataArchiveGoldenWorkflow(query, list) {
+  if (!linkedInExportDefaultsToDataArchiveIntent(query) || !Array.isArray(list) || !list.length) {
+    return null;
+  }
+  return vaultPickLinkedInGoldenByFilter(query, list, vaultGlassPathLooksLikeLinkedInDataArchive, 0.16);
+}
+
+/**
+ * Prefer Connections / CSV export row when the user asked for that flow explicitly.
+ */
+function vaultPickLinkedInConnectionsExportGoldenWorkflow(query, list) {
+  if (!intentWantsLinkedInContactExport(query) || !Array.isArray(list) || !list.length) return null;
+  if (!intentPrefersLinkedInConnectionsCsvExport(query)) return null;
+  return vaultPickLinkedInGoldenByFilter(
+    query,
+    list,
+    vaultGlassPathLooksLikeLinkedInConnectionsExport,
+    0.18
+  );
+}
+
+/**
+ * Legacy bucket: any contact-export row (archive or connections). Used only as fallback.
+ */
+function vaultPickLinkedInExportGoldenWorkflowAny(query, list) {
+  if (!intentWantsLinkedInContactExport(query) || !Array.isArray(list) || !list.length) return null;
+  return vaultPickLinkedInGoldenByFilter(query, list, vaultGlassPathLooksLikeContactExport, 0.18);
+}
+
+/** Ordered: archive first for generic export, else connections-only golden, else any export row. */
+function vaultPickLinkedInExportGoldenWorkflow(query, list) {
+  if (!intentWantsLinkedInContactExport(query) || !Array.isArray(list) || !list.length) return null;
+  if (linkedInExportDefaultsToDataArchiveIntent(query)) {
+    const arch = vaultPickLinkedInDataArchiveGoldenWorkflow(query, list);
+    if (arch) return arch;
+    const conn = vaultPickLinkedInConnectionsExportGoldenWorkflow(query, list);
+    if (conn) return conn;
+    return vaultPickLinkedInExportGoldenWorkflowAny(query, list);
+  }
+  const connFirst = vaultPickLinkedInConnectionsExportGoldenWorkflow(query, list);
+  if (connFirst) return connFirst;
+  const arch = vaultPickLinkedInDataArchiveGoldenWorkflow(query, list);
+  if (arch) return arch;
+  return vaultPickLinkedInExportGoldenWorkflowAny(query, list);
 }
 
 function vaultFuzzyPickBestWorkflow(query, list) {
@@ -1379,6 +1668,7 @@ function workflowToRoadmapStepsFromVault(wf) {
 /** Intent Snap — roadmap checklist + green rim (◈ diamond glow host) + first-step spotlight when possible. */
 function setupUniversalRoadmapFromVaultWorkflow(wf, queryLabel, options = {}) {
   const hideUniversalBar = !!options.hideUniversalBar;
+  const openSidebar = options.openSidebar !== false;
   const steps = workflowToRoadmapStepsFromVault(wf);
   if (!steps.length) {
     clearUniversalRoadmapState();
@@ -1400,8 +1690,10 @@ function setupUniversalRoadmapFromVaultWorkflow(wf, queryLabel, options = {}) {
   expandIndustrialMainUi();
   activateGreenRim();
   const panel = getChatIsland();
-  if (panel) setGlassSidebarActive(true);
-  getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
+  if (openSidebar) {
+    if (panel) setGlassSidebarActive(true);
+    getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
+  }
   if (hideUniversalBar) hideUniversalIntentUi();
   else {
     getGlEl('gl-universal-bar')?.classList.remove('gl-hidden');
@@ -1434,6 +1726,8 @@ function setupUniversalRoadmapFromVaultWorkflow(wf, queryLabel, options = {}) {
     goldenPathNoSolve: hideUniversalBar,
   });
   recordSolveToRoadmapLatency('vault_roadmap');
+  ensureUniversalRoadmapSpotlightObserver();
+  scheduleUniversalRoadmapNavRetries();
   return true;
 }
 
@@ -1601,6 +1895,10 @@ function matchWorkflowForCurrentPage(workflows) {
 
 let shadowRoot = null;
 let hostEl     = null;
+/** While spotlight is visible, re-append host when pages add same-z siblings after it (LinkedIn nav dropdowns). */
+let glHostStackingGuardObs = null;
+/** Light-DOM popover ring — paints in the browser top layer above in-page max-z overlays (menus). */
+let glSpotlightTopLayerEl = null;
 
 /**
  * True only when the event target is inside the Glass Layer open shadow tree (not the light-DOM host).
@@ -1615,6 +1913,9 @@ function eventTargetIsInsideGlassLayerShadow(e) {
   } catch (_) {
     return false;
   }
+  try {
+    if (typeof shadowRoot.contains === 'function' && shadowRoot.contains(t)) return true;
+  } catch (_) {}
   try {
     const r = t.getRootNode && t.getRootNode();
     if (r === shadowRoot) return true;
@@ -1671,7 +1972,9 @@ function ensureGlassLayerHostStackCss() {
     'position:fixed!important;top:0!important;left:0!important;' +
     'width:100vw!important;height:100vh!important;' +
     'isolation:isolate!important;z-index:2147483647!important;' +
-    'pointer-events:none!important;}' +
+    'pointer-events:none!important;' +
+    /* Do not inherit page custom @font-face (broken data: URLs on some gov/exchange sites spam console). */
+    'font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;}' +
     '#glass-layer-host.glass-layer-host--sentinel-collapsed{pointer-events:none!important;}';
 }
 
@@ -1701,9 +2004,90 @@ function createViewportHost(options = {}) {
   return el;
 }
 
+function ensureGlassLayerHostLastOnDocumentElement() {
+  if (!hostEl || typeof document === 'undefined') return;
+  try {
+    const html = document.documentElement;
+    if (!html || !hostEl.isConnected) return;
+    if (html.lastElementChild !== hostEl) {
+      html.appendChild(hostEl);
+    }
+  } catch (_) {
+    /* ignore */
+  }
+}
+
+function disconnectGlassHostStackingGuard() {
+  try {
+    glHostStackingGuardObs?.disconnect();
+  } catch (_) {
+    /* ignore */
+  }
+  glHostStackingGuardObs = null;
+}
+
+/**
+ * Open menus often append max-z-index portals as later siblings of <html> — same z-index as our host paints in tree order.
+ */
+function ensureGlassHostStackingGuardActive() {
+  if (!hostEl) return;
+  ensureGlassLayerHostLastOnDocumentElement();
+  if (glHostStackingGuardObs) return;
+  const html = document.documentElement;
+  if (!html) return;
+  try {
+    glHostStackingGuardObs = new MutationObserver(() => {
+      ensureGlassLayerHostLastOnDocumentElement();
+    });
+    glHostStackingGuardObs.observe(html, { childList: true });
+  } catch (_) {
+    glHostStackingGuardObs = null;
+  }
+}
+
+function hideGlSpotlightTopLayerPopover() {
+  try {
+    if (glSpotlightTopLayerEl && typeof glSpotlightTopLayerEl.hidePopover === 'function') {
+      glSpotlightTopLayerEl.hidePopover();
+    }
+  } catch (_) {
+    /* ignore */
+  }
+}
+
+function removeGlSpotlightTopLayerPopover() {
+  hideGlSpotlightTopLayerPopover();
+  try {
+    glSpotlightTopLayerEl?.remove();
+  } catch (_) {
+    /* ignore */
+  }
+  glSpotlightTopLayerEl = null;
+}
+
+function ensureGlSpotlightTopLayerPopoverEl() {
+  if (glSpotlightTopLayerEl?.isConnected) return glSpotlightTopLayerEl;
+  if (typeof document === 'undefined') return null;
+  if (typeof HTMLElement === 'undefined' || typeof HTMLElement.prototype.showPopover !== 'function') {
+    return null;
+  }
+  const el = document.createElement('div');
+  el.id = 'gl-spotlight-toplayer';
+  el.setAttribute('popover', 'manual');
+  el.setAttribute('aria-hidden', 'true');
+  el.style.cssText =
+    'position:fixed;box-sizing:border-box;pointer-events:none;padding:0;margin:0;background:transparent;' +
+    'border:3px solid #00b4d8;border-radius:8px;' +
+    'box-shadow:0 0 0 4px rgba(0,180,216,0.35),0 0 22px rgba(0,180,216,0.55)';
+  document.documentElement.appendChild(el);
+  glSpotlightTopLayerEl = el;
+  return el;
+}
+
 function slamGlassLayerHostToFront() {
   if (!hostEl) return;
   ensureGlassLayerHostStackCss();
+  ensureGlassLayerHostLastOnDocumentElement();
   forceObsidianGlassHostLayout(hostEl);
   hostEl.style.setProperty('display', 'block', 'important');
   hostEl.style.setProperty('opacity', '1', 'important');
@@ -1864,9 +2248,6 @@ async function buildShadowDOM() {
   ghostPauseUntil = hints.ghostPauseUntil;
 
   const islandNode = buildChatBox();
-  if (hints.roadmapActive) {
-    islandNode.classList.add('gl-sidebar--active');
-  }
   shadowRoot.appendChild(islandNode);
   await applyGlassUnboundIslandFromHints(hints);
   /* Spotlight after island in DOM; styles: #gl-spotlight 2147483647 vs #gl-chat-island 2147483646. */
@@ -2164,6 +2545,7 @@ function onRevealGlassLayerCta() {
   setVisionActive(true, { force: true });
   updateGatedVisionOnboardingVisibility(false);
   expandIndustrialMainUi();
+  if (getChatIsland()) setGlassSidebarActive(true);
   setHint(
     `Page vision is on — the Brain can use DOM Sniper on this page when you tap ${GL_PRIMARY_CTA_LABEL}.`
   );
@@ -2217,6 +2599,10 @@ function applyUniversalIntentPivot(intent) {
 }
 
 function clearUniversalRoadmapState() {
+  detachUniversalRoadmapStepClickAdvance();
+  disconnectUniversalRoadmapSpotlightObserver();
+  glRoadmapPersistChatUser = '';
+  glRoadmapPersistChatAssistant = '';
   glLastRoadmapWasVaultSnap = false;
   glActiveRoadmap = null;
   const p = getGlEl('gl-roadmap-panel');
@@ -2387,9 +2773,6 @@ function recordSolveToRoadmapLatency(source) {
   glSolveToRoadmapT0 = 0;
   ingestNeuralReasoning(`[Solve→Roadmap] ${ms.toFixed(0)}ms (${source})`);
   if (ms > GL_SOLVE_ROADMAP_FRICTION_MS) {
-    ingestNeuralReasoning(
-      `[High Friction Path] ${ms.toFixed(0)}ms exceeds ${GL_SOLVE_ROADMAP_FRICTION_MS}ms — flag for pre-wiring.`
-    );
     try {
       logTelemetry('high_friction_path', {
         ms: Math.round(ms),
@@ -2712,6 +3095,155 @@ function collectOpenDropdownSurfacesForSpotlight(triggerEl) {
   return out;
 }
 
+/**
+ * closest() within each root, then via shadow host — LinkedIn global nav often nests menu rows in shadow.
+ */
+function closestInComposedTree(el, selector) {
+  if (!(el instanceof Element) || !selector) return null;
+  let node = el;
+  while (node) {
+    if (node instanceof Element) {
+      try {
+        const hit = node.closest(selector);
+        if (hit) return hit;
+      } catch (_) {
+        /* ignore */
+      }
+    }
+    const root = node.getRootNode && node.getRootNode();
+    if (root instanceof ShadowRoot) {
+      node = root.host;
+    } else {
+      break;
+    }
+  }
+  return null;
+}
+
+/** Target is already inside an open menu / LinkedIn nav dropdown — do not union with the whole panel. */
+function elementIsInsideOpenDropdownSurface(el) {
+  if (!(el instanceof Element)) return false;
+  const inMenuShell =
+    '[role="menu"],[role="listbox"],[role="menuitem"],.artdeco-dropdown__content,.artdeco-dropdown__content-inner,' +
+    '[data-test-global-nav-menu],[data-test-artdeco-dropdown-content],.global-nav__content,.global-nav__a11y-menu';
+  try {
+    if (closestInComposedTree(el, inMenuShell)) return true;
+    if (closestInComposedTree(el, '.artdeco-dropdown--is-open')) return true;
+  } catch (_) {
+    /* ignore */
+  }
+  try {
+    const p = el.closest('[popover]');
+    if (p && p.matches(':popover-open')) return true;
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+function elementIsLikelySprawlingMenuSpotlightRoot(el) {
+  if (!(el instanceof Element)) return false;
+  try {
+    if (
+      el.matches(
+        '[role="menu"],[role="listbox"],.artdeco-dropdown__content,.artdeco-dropdown__content-inner,' +
+          '[data-test-global-nav-menu],[data-test-artdeco-dropdown-content]'
+      )
+    ) {
+      return true;
+    }
+    try {
+      if (el.closest('.artdeco-dropdown--is-open') && el.classList?.contains?.('artdeco-dropdown__content')) {
+        return true;
+      }
+    } catch (_) {
+      /* ignore */
+    }
+  } catch (_) {
+    /* ignore */
+  }
+  const r = getViewportClientRectForSpotlight(el);
+  const area = r.width * r.height;
+  const vw = typeof window !== 'undefined' ? window.innerWidth : 0;
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 0;
+  if (vw > 0 && vh > 0 && area > vw * vh * 0.12) return true;
+  return area > 90000;
+}
+
+function stepTextSuggestsNavMenuRefine(step) {
+  const t = normSherpaFuzzyLabel(String(step?.text || ''));
+  return (
+    /\b(settings|privacy|profile|account|preferences|me\s+menu|sign\s*out|dropdown|nav)\b/.test(t) ||
+    /\bdata\s+privacy\b/.test(t)
+  );
+}
+
+/**
+ * When the Brain selector hits a whole dropdown panel, pick the best inner row (e.g. "Settings & privacy")
+ * using roadmap step text / action phrases.
+ */
+function refineSpotlightTargetInsideContainer(el, step) {
+  if (!(el instanceof Element) || !step || isInsideGlassHost(el)) return el;
+  if (!elementIsLikelySprawlingMenuSpotlightRoot(el)) return el;
+  const labels = collectSherpaFuzzyLabelsFromStep(step);
+  if (!labels.length) return el;
+  const minScore = stepTextSuggestsNavMenuRefine(step) ? 38 : 50;
+  const scopedSel =
+    'a[href],button,[role="menuitem"],[role="menuitemradio"],[role="menuitemcheckbox"],' +
+    'input:not([type="hidden"]),[role="button"],[role="link"],[role="tab"],' +
+    'li a[href],li button,a[data-control-name],div[role="button"][tabindex]';
+  let nodes;
+  try {
+    nodes = el.querySelectorAll(scopedSel);
+  } catch (_) {
+    return el;
+  }
+  let bestEl = null;
+  let bestScore = 0;
+  let bestArea = Infinity;
+  for (const node of nodes) {
+    if (!(node instanceof Element) || isInsideGlassHost(node)) continue;
+    if (elementIsSherpaLocaleLanguageNoise(node, step)) continue;
+    if (elementIsSherpaFooterNoiseForSettingsStep(node, step)) continue;
+    if (elementRejectForContactsExportSpotlightNoise(node, step)) continue;
+    if (!elementPassesLinkedInMyNetworkNavGate(node, step)) continue;
+    const r = node.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    const lab = elementSherpaInteractiveLabel(node);
+    if (!lab) continue;
+    const area = r.width * r.height;
+    let nodeScore = 0;
+    const softNorm = (s) => normSherpaFuzzyLabel(String(s).replace(/&/g, ' and '));
+    for (const rawLabel of labels) {
+      const want = softNorm(rawLabel);
+      if (!want || want.length < 2) continue;
+      const labCmp = softNorm(lab);
+      const wantWords = want.split(' ').filter((w) => w.length > 1);
+      let score = 0;
+      if (labCmp === want) score = 120;
+      else if (labCmp.includes(want) || want.includes(labCmp)) {
+        score = 95 + Math.min(labCmp.length, want.length);
+      } else if (wantWords.length) {
+        const hits = wantWords.filter((w) => labCmp.includes(w)).length;
+        if (hits === wantWords.length) score = 70 + hits * 8;
+        else if (hits > 0) {
+          score = hits * 12;
+          const hitSig = wantWords.some((w) => labCmp.includes(w) && GL_SHERPA_SIGNAL_TOKENS.has(w));
+          if (labCmp.length <= 32 && hitSig) score = Math.max(score, 78);
+          else if (labCmp.length <= 28 && hits >= 2 && wantWords.length >= 4) score = Math.max(score, 58);
+        }
+      }
+      if (score > nodeScore) nodeScore = score;
+    }
+    if (nodeScore > bestScore || (nodeScore === bestScore && nodeScore >= minScore && area < bestArea)) {
+      bestScore = nodeScore;
+      bestArea = area;
+      bestEl = node;
+    }
+  }
+  return bestEl && bestScore >= minScore ? bestEl : el;
+}
+
 function removeTakeMeThereButton() {
   getGlEl(GL_TAKE_ME_THERE_ID)?.remove();
 }
@@ -2740,8 +3272,25 @@ function maybeShowTakeMeThereButton(el) {
     } catch (_) {}
     setTimeout(() => {
       try {
+        if (el instanceof HTMLElement) {
+          if (
+            el.matches(
+              'button,a[href],summary,[role="button"],input[type="button"],input[type="submit"]'
+            )
+          ) {
+            el.click();
+          }
+        }
+      } catch (_) {}
+    }, 90);
+    setTimeout(() => {
+      try {
         positionSpotlight(el, { bounce: true, notifyTakeMe: false, skipScroll: true });
       } catch (_) {}
+      if (glActiveRoadmap?.active && !currentWorkflow) {
+        scheduleUniversalRoadmapNavRetries();
+        glSafeObserverRun('take me there roadmap', refreshUniversalRoadmapSpotlightForCurrentStep);
+      }
     }, 600);
   });
   wrap.appendChild(btn);
@@ -2767,7 +3316,7 @@ function collectDeepMatchingElements(selector) {
   function walkElement(el) {
     if (!(el instanceof Element)) return;
     const sr = el.shadowRoot;
-    if (sr) {
+    if (sr && !isGlassLayerShadowHostElement(el)) {
       add(sr);
       for (const c of sr.children) walkElement(c);
     }
@@ -2794,7 +3343,7 @@ function deepQuerySelector(selector) {
     if (!node || node.nodeType !== Node.ELEMENT_NODE) return null;
     const el = /** @type {Element} */ (node);
     const sr = el.shadowRoot;
-    if (sr) {
+    if (sr && !isGlassLayerShadowHostElement(el)) {
       try {
         const hit = sr.querySelector(s);
         if (hit) return hit;
@@ -2962,6 +3511,301 @@ function collectSelectorsForSherpaSnap() {
   return ordered;
 }
 
+/** Ignore query/hash-only churn when deciding universal-roadmap step advances (LinkedIn trk=, etc.). */
+function glSpaPathKey(href) {
+  try {
+    const u = new URL(href, location.origin);
+    return `${u.origin}${u.pathname}`;
+  } catch (_) {
+    return String(href || '').split('#')[0].split('?')[0];
+  }
+}
+
+const GL_OPEN_NAV_MENU_ROOT_SELECTORS = [
+  '.artdeco-dropdown--is-open .artdeco-dropdown__content',
+  '.artdeco-dropdown.is-open .artdeco-dropdown__content',
+  '.artdeco-dropdown__content-inner',
+  '[data-test-artdeco-dropdown-content]',
+  '[data-test-global-nav-menu]',
+  '[role="menu"]:not([aria-hidden="true"])',
+  '.global-nav__content',
+];
+
+/**
+ * Visible nav / Artdeco menu panels (light DOM + open shadow roots), excluding Glass host.
+ */
+function collectVisibleOpenNavMenuRoots() {
+  const roots = [];
+  const seen = new Set();
+  const vh = typeof window !== 'undefined' ? window.innerHeight : 0;
+  for (const sel of GL_OPEN_NAV_MENU_ROOT_SELECTORS) {
+    let nodes = [];
+    try {
+      nodes = collectDeepMatchingElements(sel);
+    } catch (_) {
+      continue;
+    }
+    for (const node of nodes) {
+      if (!(node instanceof Element) || isInsideGlassHost(node)) continue;
+      if (seen.has(node)) continue;
+      const r = node.getBoundingClientRect();
+      if (r.width < 8 || r.height < 8) continue;
+      if (r.bottom < 2 || (vh > 0 && r.top > vh - 2)) continue;
+      seen.add(node);
+      roots.push(node);
+    }
+  }
+  return roots;
+}
+
+/** Current + next roadmap lines + intent so step 1 can still match "Settings & privacy" inside Me. */
+function buildRoadmapStepTextForOpenMenuRefine(index) {
+  const steps = glActiveRoadmap?.steps;
+  if (!steps?.length) return '';
+  const parts = [];
+  const i = Math.min(Math.max(0, index), steps.length - 1);
+  parts.push(String(steps[i]?.text || ''));
+  if (steps[i + 1]) parts.push(String(steps[i + 1].text || ''));
+  if (steps[i + 2]) parts.push(String(steps[i + 2].text || ''));
+  const intent = String(glActiveRoadmap.intent || '').trim();
+  if (intent) parts.push(intent);
+  return parts
+    .map((p) => p.trim())
+    .filter(Boolean)
+    .join('\n')
+    .slice(0, 800);
+}
+
+/**
+ * When any open menu exists, refine using current step + next step text (step 1 often only says "Me").
+ */
+function trySpotlightInsideOpenMenusForRoadmap() {
+  if (!document.body || isGhostMode()) return false;
+  if (!glActiveRoadmap?.active || !glActiveRoadmap.steps?.length) return false;
+  const n = glActiveRoadmap.steps.length;
+  const i = Math.min(Math.max(0, Number(glActiveRoadmap.currentIndex) || 0), n - 1);
+  const cur = glActiveRoadmap.steps[i];
+  if (!cur) return false;
+  const roots = collectVisibleOpenNavMenuRoots();
+  if (!roots.length) return false;
+  const syntheticText = buildRoadmapStepTextForOpenMenuRefine(i);
+  if (!syntheticText.trim()) return false;
+  const synthetic = { ...cur, text: syntheticText };
+  for (const root of roots) {
+    let hit;
+    try {
+      hit = refineSpotlightTargetInsideContainer(root, synthetic);
+    } catch (_) {
+      continue;
+    }
+    if (!(hit instanceof Element) || hit === root) continue;
+    const r2 = hit.getBoundingClientRect();
+    if (r2.width < 2 || r2.height < 2) continue;
+    positionSpotlight(hit, { bounce: true, education: !!cur.education, notifyTakeMe: true });
+    attachSpotlightTracking(hit, { wireUniversalRoadmapClick: true });
+    return true;
+  }
+  return false;
+}
+
+/** LinkedIn loads prefs shells async — retry spotlight after universal roadmap step / navigation. */
+function scheduleUniversalRoadmapNavRetries() {
+  if (glNeuralRuntimeLost || currentWorkflow || !glActiveRoadmap?.active) return;
+  const delays = [160, 400, 900, 1800, 3200, 5500];
+  delays.forEach((ms) => {
+    setTimeout(() => {
+      if (!glActiveRoadmap?.active || currentWorkflow || isGhostMode()) return;
+      glSafeObserverRun(`roadmap stagger ${ms}ms`, refreshUniversalRoadmapSpotlightForCurrentStep);
+    }, ms);
+  });
+}
+
+/** Wire DOM observer + spotlight after sidebar opens with a persisted or in-flight roadmap. */
+function resumeUniversalRoadmapSpotlightIfRoadmapActive() {
+  if (glNeuralRuntimeLost || isGhostMode()) return;
+  if (currentWorkflow || !glActiveRoadmap?.active || !glActiveRoadmap.steps?.length) return;
+  if (!isGlassSidebarActive()) return;
+  ensureUniversalRoadmapSpotlightObserver();
+  requestAnimationFrame(() => {
+    glSafeObserverRun('roadmap sidebar resume', refreshUniversalRoadmapSpotlightForCurrentStep);
+  });
+  scheduleUniversalRoadmapNavRetries();
+}
+
+/**
+ * Re-resolve spotlight for the active universal roadmap step (dropdown opened, SPA shell updated).
+ */
+function refreshUniversalRoadmapSpotlightForCurrentStep() {
+  if (glNeuralRuntimeLost || isGhostMode()) return;
+  if (currentWorkflow || !glActiveRoadmap?.active || !glActiveRoadmap.steps?.length) return;
+  if (isLinkedInHostname()) syncLinkedInUniversalRoadmapIndexToCurrentUrl();
+  const n = glActiveRoadmap.steps.length;
+  const i = Math.min(Math.max(0, Number(glActiveRoadmap.currentIndex) || 0), n - 1);
+  const step = glActiveRoadmap.steps[i];
+  if (!step) return;
+  if (trySpotlightInsideOpenMenusForRoadmap()) return;
+  const ri = String(glActiveRoadmap.intent || '').slice(0, 500);
+  const preferSherpaFirst = sherpaPreferHeuristicsBeforeCssSelector(step.text, ri);
+  const umTrack = { wireUniversalRoadmapClick: true };
+  let lit = false;
+  if (preferSherpaFirst) {
+    lit = trySherpaHeuristicSpotlight(step, ri, umTrack);
+  }
+  if (!lit && step.cssSelector) {
+    lit = trySpotlightCssSelector(step.cssSelector, {
+      education: !!step.education,
+      refineStep: step,
+      wireUniversalRoadmapClick: true,
+    });
+  }
+  if (!lit && !preferSherpaFirst) {
+    lit = trySherpaHeuristicSpotlight(step, ri, umTrack);
+  }
+  if (!lit) {
+    const fuzzy = fuzzyFindInteractiveForSherpaStep(step);
+    if (fuzzy) {
+      pushDebugAttemptedSelector(`[fuzzy-action:${fuzzy.label.slice(0, 56)}]`);
+      positionSpotlight(fuzzy.hit, {
+        bounce: true,
+        education: !!step.education,
+        notifyTakeMe: true,
+      });
+      attachSpotlightTracking(fuzzy.hit, umTrack);
+      lit = true;
+    }
+  }
+  if (!lit) {
+    detachSpotlightTracking();
+    hideSpotlight();
+  }
+}
+
+let glRoadmapSpotlightObserver = null;
+let glRoadmapSpotlightDebounceTimer = null;
+
+function disconnectUniversalRoadmapSpotlightObserver() {
+  try {
+    glRoadmapSpotlightObserver?.disconnect();
+  } catch (_) {
+    /* ignore */
+  }
+  glRoadmapSpotlightObserver = null;
+  if (glRoadmapSpotlightDebounceTimer != null) {
+    clearTimeout(glRoadmapSpotlightDebounceTimer);
+    glRoadmapSpotlightDebounceTimer = null;
+  }
+  if (glRoadmapPointerRefreshTimer != null) {
+    clearTimeout(glRoadmapPointerRefreshTimer);
+    glRoadmapPointerRefreshTimer = null;
+  }
+}
+
+/** Debounced DOM watch so opening Me → Settings & privacy reveals rows we can refine onto. */
+function ensureUniversalRoadmapSpotlightObserver() {
+  if (!document.documentElement && !document.body) return;
+  if (currentWorkflow || !glActiveRoadmap?.active || !glActiveRoadmap.steps?.length || isGhostMode()) {
+    disconnectUniversalRoadmapSpotlightObserver();
+    return;
+  }
+  if (glRoadmapSpotlightObserver) return;
+  glRoadmapSpotlightObserver = new MutationObserver(() => {
+    if (!glActiveRoadmap?.active || currentWorkflow || isGhostMode()) {
+      disconnectUniversalRoadmapSpotlightObserver();
+      return;
+    }
+    if (glRoadmapSpotlightDebounceTimer != null) clearTimeout(glRoadmapSpotlightDebounceTimer);
+    glRoadmapSpotlightDebounceTimer = setTimeout(() => {
+      glRoadmapSpotlightDebounceTimer = null;
+      glSafeObserverRun('roadmap DOM refresh', refreshUniversalRoadmapSpotlightForCurrentStep);
+    }, 120);
+  });
+  const root = document.documentElement || document.body;
+  try {
+    glRoadmapSpotlightObserver.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['class', 'aria-expanded', 'aria-hidden', 'open', 'data-focus-method'],
+    });
+  } catch (_) {
+    try {
+      glRoadmapSpotlightObserver.observe(document.body, { childList: true, subtree: true });
+    } catch (_2) {
+      disconnectUniversalRoadmapSpotlightObserver();
+    }
+  }
+  ensureUniversalRoadmapPointerRefreshDelegate();
+}
+
+/** After any click outside Glass, re-try roadmap spotlight (opens LinkedIn Me menu, etc.). */
+function ensureUniversalRoadmapPointerRefreshDelegate() {
+  if (glRoadmapPointerRefreshBound) return;
+  glRoadmapPointerRefreshBound = true;
+  const onPointer = (e) => {
+    if (glNeuralRuntimeLost || isGhostMode()) return;
+    if (!glActiveRoadmap?.active || !glActiveRoadmap.steps?.length || currentWorkflow) return;
+    const t = e.target;
+    if (t && isInsideGlassHost(t)) return;
+    if (glRoadmapPointerRefreshTimer != null) clearTimeout(glRoadmapPointerRefreshTimer);
+    glRoadmapPointerRefreshTimer = setTimeout(() => {
+      glRoadmapPointerRefreshTimer = null;
+      if (!glActiveRoadmap?.active || currentWorkflow || isGhostMode()) return;
+      glSafeObserverRun('roadmap pointerup', refreshUniversalRoadmapSpotlightForCurrentStep);
+      setTimeout(() => {
+        if (!glActiveRoadmap?.active || currentWorkflow || isGhostMode()) return;
+        glSafeObserverRun('roadmap pointerup late', refreshUniversalRoadmapSpotlightForCurrentStep);
+      }, 320);
+    }, 100);
+  };
+  document.addEventListener('pointerup', onPointer, true);
+}
+
+/** LinkedIn often uses pushState without a body mutation — still advance universal roadmap. */
+function ensureHistorySpaHook() {
+  if (glHistorySpaHooked) return;
+  glHistorySpaHooked = true;
+  try {
+    const hist = window.history;
+    if (!hist || typeof hist.pushState !== 'function' || typeof hist.replaceState !== 'function') return;
+    const origPush = hist.pushState.bind(hist);
+    const origReplace = hist.replaceState.bind(hist);
+    hist.pushState = function (...args) {
+      const ret = origPush(...args);
+      requestAnimationFrame(() => glSafeObserverRun('hist pushState', processSpaUrlNavigation));
+      return ret;
+    };
+    hist.replaceState = function (...args) {
+      const ret = origReplace(...args);
+      requestAnimationFrame(() => glSafeObserverRun('hist replaceState', processSpaUrlNavigation));
+      return ret;
+    };
+    window.addEventListener(
+      'popstate',
+      () => requestAnimationFrame(() => glSafeObserverRun('hist popstate', processSpaUrlNavigation)),
+      true
+    );
+  } catch (_) {
+    glHistorySpaHooked = false;
+  }
+}
+
+/** Some SPAs use the Navigation API without a follow-up DOM mutation — still run roadmap URL logic. */
+function ensureNavigationApiSpaHook() {
+  if (glNavigationApiSpaHooked) return;
+  try {
+    const nav = window.navigation;
+    if (!nav || typeof nav.addEventListener !== 'function') return;
+    glNavigationApiSpaHooked = true;
+    nav.addEventListener('currententrychange', () => {
+      requestAnimationFrame(() =>
+        glSafeObserverRun('nav currententrychange', processSpaUrlNavigation)
+      );
+    });
+  } catch (_) {
+    glNavigationApiSpaHooked = false;
+  }
+}
+
 /** First matching selector on the live page → spotlight (sidebar / restore / ◈ open). */
 function trySherpaSnapFromAttemptedSelectorsAndRoadmap() {
   if (!document.body || glNeuralRuntimeLost) return false;
@@ -2977,8 +3821,9 @@ function trySherpaSnapFromAttemptedSelectorsAndRoadmap() {
       const r = el.getBoundingClientRect();
       if (r.width === 0 && r.height === 0) continue;
       const edu = glActiveRoadmap?.steps?.[glActiveRoadmap.currentIndex]?.education;
+      const umSnap = glActiveRoadmap?.active && !currentWorkflow;
       positionSpotlight(el, { bounce: true, education: !!edu, notifyTakeMe: true });
-      attachSpotlightTracking(el);
+      attachSpotlightTracking(el, { wireUniversalRoadmapClick: !!umSnap });
       return true;
     } catch (_) {
       /* continue */
@@ -2987,7 +3832,8 @@ function trySherpaSnapFromAttemptedSelectorsAndRoadmap() {
   const step = glActiveRoadmap?.steps?.[glActiveRoadmap.currentIndex];
   if (step) {
     const ri = String(glActiveRoadmap?.intent || '').slice(0, 500);
-    if (trySherpaHeuristicSpotlight(step, ri)) return true;
+    const umTrack = { wireUniversalRoadmapClick: true };
+    if (trySherpaHeuristicSpotlight(step, ri, umTrack)) return true;
     const fuzzy = fuzzyFindInteractiveForSherpaStep(step);
     if (fuzzy) {
       pushDebugAttemptedSelector(`[fuzzy-action:${fuzzy.label.slice(0, 56)}]`);
@@ -2996,7 +3842,7 @@ function trySherpaSnapFromAttemptedSelectorsAndRoadmap() {
         education: !!step.education,
         notifyTakeMe: true,
       });
-      attachSpotlightTracking(fuzzy.hit);
+      attachSpotlightTracking(fuzzy.hit, umTrack);
       return true;
     }
   }
@@ -3007,11 +3853,13 @@ function positionSpotlight(el, options) {
   const s = getGlEl('gl-spotlight');
   if (!s) return;
   if (!el) {
+    hideGlSpotlightTopLayerPopover();
     s.classList.add('gl-hidden');
     s.classList.remove('gl-spotlight--education');
     return;
   }
-  if (!options?.skipScroll) {
+  const insideOpenMenu = elementIsInsideOpenDropdownSurface(el);
+  if (!options?.skipScroll && !insideOpenMenu) {
     try {
       el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'auto' });
     } catch (_) {
@@ -3019,25 +3867,70 @@ function positionSpotlight(el, options) {
     }
   }
   const extras =
-    options?.dropdownUnion === false ? [] : collectOpenDropdownSurfacesForSpotlight(el);
+    options?.dropdownUnion === false || insideOpenMenu
+      ? []
+      : collectOpenDropdownSurfacesForSpotlight(el);
   const r = unionViewportRectsForSpotlight([el, ...extras]);
   if (r.width === 0 && r.height === 0) {
+    hideGlSpotlightTopLayerPopover();
     s.classList.add('gl-hidden');
     s.classList.remove('gl-spotlight--education');
     return;
   }
-  s.classList.toggle('gl-spotlight--education', !!options?.education);
-  Object.assign(s.style, {
-    top:    `${r.top    - SPOTLIGHT_PADDING}px`,
-    left:   `${r.left   - SPOTLIGHT_PADDING}px`,
-    width:  `${r.width  + SPOTLIGHT_PADDING * 2}px`,
-    height: `${r.height + SPOTLIGHT_PADDING * 2}px`,
+  const pad = SPOTLIGHT_PADDING;
+  const box = {
+    top: `${r.top - pad}px`,
+    left: `${r.left - pad}px`,
+    width: `${r.width + pad * 2}px`,
+    height: `${r.height + pad * 2}px`,
+  };
+  const wantTopLayer =
+    insideOpenMenu &&
+    typeof HTMLElement !== 'undefined' &&
+    typeof HTMLElement.prototype.showPopover === 'function';
+  let usedTopLayer = false;
+  if (wantTopLayer) {
+    const pop = ensureGlSpotlightTopLayerPopoverEl();
+    if (pop) {
+      try {
+        if (options?.education) {
+          pop.style.border = '3px solid #8A2BE2';
+          pop.style.boxShadow =
+            '0 0 0 5px rgba(138,43,226,0.22),0 0 28px rgba(138,43,226,0.45)';
+        } else {
+          pop.style.border = '3px solid #00b4d8';
+          pop.style.boxShadow = '0 0 0 4px rgba(0,180,216,0.35),0 0 22px rgba(0,180,216,0.55)';
+        }
+        Object.assign(pop.style, box);
+        pop.showPopover();
+        s.classList.add('gl-hidden');
+        usedTopLayer = true;
+      } catch (_) {
+        usedTopLayer = false;
+      }
+    }
+  }
+  if (!usedTopLayer) {
+    hideGlSpotlightTopLayerPopover();
+    s.classList.toggle('gl-spotlight--education', !!options?.education);
+    Object.assign(s.style, box);
+    s.classList.remove('gl-hidden');
+  } else {
+    s.classList.remove('gl-spotlight--education', 'gl-spotlight-bounce');
+    s.style.top = '';
+    s.style.left = '';
+    s.style.width = '';
+    s.style.height = '';
+  }
+  ensureGlassLayerHostLastOnDocumentElement();
+  ensureGlassHostStackingGuardActive();
+  requestAnimationFrame(() => {
+    ensureGlassLayerHostLastOnDocumentElement();
   });
-  s.classList.remove('gl-hidden');
   if (options?.notifyTakeMe) {
     maybeShowTakeMeThereButton(el);
   }
-  if (options?.bounce) {
+  if (options?.bounce && !usedTopLayer) {
     s.classList.remove('gl-spotlight-bounce');
     void s.offsetWidth;
     s.classList.add('gl-spotlight-bounce');
@@ -3050,6 +3943,8 @@ function positionSpotlight(el, options) {
 }
 
 function hideSpotlight() {
+  disconnectGlassHostStackingGuard();
+  hideGlSpotlightTopLayerPopover();
   clearPortalPierceLayer();
   removeTakeMeThereButton();
   const s = getGlEl('gl-spotlight');
@@ -3079,8 +3974,13 @@ function trySpotlightCssSelector(sel, options = {}) {
     try {
       const many = collectDeepMatchingElements(s);
       if (many.length > 1) {
-        const best = pickBestVisibleHeuristicTarget(s);
-        if (best && trySpotlightResolvedHeuristicElement(best, !!options.education, s.slice(0, 120))) {
+        const best = pickBestVisibleHeuristicTarget(s, options.refineStep);
+        if (
+          best &&
+          trySpotlightResolvedHeuristicElement(best, !!options.education, s.slice(0, 120), {
+            wireUniversalRoadmapClick: !!options.wireUniversalRoadmapClick,
+          })
+        ) {
           return true;
         }
       }
@@ -3104,11 +4004,27 @@ function trySpotlightCssSelector(sel, options = {}) {
     }
   }
   if (!el || !(el instanceof Element)) return false;
+  if (options.refineStep) {
+    const refined = refineSpotlightTargetInsideContainer(el, options.refineStep);
+    if (refined instanceof Element) el = refined;
+  }
+  if (
+    elementIsSherpaLocaleLanguageNoise(el, options.refineStep) ||
+    elementIsSherpaFooterNoiseForSettingsStep(el, options.refineStep) ||
+    elementRejectForContactsExportSpotlightNoise(el, options.refineStep)
+  ) {
+    return false;
+  }
+  if (options.refineStep && !elementPassesLinkedInMyNetworkNavGate(el, options.refineStep)) {
+    return false;
+  }
   if (isInsideGlassHost(el)) return false;
   const r = el.getBoundingClientRect();
   if (r.width === 0 && r.height === 0) return false;
   positionSpotlight(el, { bounce: true, education: !!options.education, notifyTakeMe: true });
-  attachSpotlightTracking(el);
+  attachSpotlightTracking(el, {
+    wireUniversalRoadmapClick: !!options.wireUniversalRoadmapClick,
+  });
   return true;
 }
 
@@ -3195,8 +4111,18 @@ function applyBrainSpotlightFromResult(result) {
     result.educationHighlightSelector || result.education_highlight_selector || ''
   ).trim();
   const sel = String(result.cssSelector || '').trim();
-  if (edu && trySpotlightCssSelector(edu, { education: true })) return 'edu';
-  if (sel && trySpotlightCssSelector(sel, { education: false })) return 'ctl';
+  const idx = Math.min(
+    Math.max(0, Number(glActiveRoadmap?.currentIndex) || 0),
+    Math.max(0, (glActiveRoadmap?.steps?.length || 1) - 1)
+  );
+  const refineStep = glActiveRoadmap?.steps?.[idx] || null;
+  const wireUm = !!(glActiveRoadmap?.active && !currentWorkflow);
+  if (edu && trySpotlightCssSelector(edu, { education: true, refineStep, wireUniversalRoadmapClick: wireUm })) {
+    return 'edu';
+  }
+  if (sel && trySpotlightCssSelector(sel, { education: false, refineStep, wireUniversalRoadmapClick: wireUm })) {
+    return 'ctl';
+  }
   return null;
 }
 
@@ -3226,11 +4152,318 @@ const GL_SHERPA_SIGNAL_TOKENS = new Set([
   'newsletter',
 ]);
 
+/** Dropped from per-word fuzzy hits — "in"/"on" substring-match inside "linkedin", etc. */
+const GL_SHERPA_FUZZY_STOPWORDS = new Set([
+  'the',
+  'a',
+  'an',
+  'in',
+  'on',
+  'at',
+  'to',
+  'of',
+  'or',
+  'and',
+  'but',
+  'for',
+  'nor',
+  'so',
+  'yet',
+  'is',
+  'it',
+  'as',
+  'be',
+  'we',
+  'do',
+  'no',
+  'go',
+  'if',
+  'by',
+  'us',
+]);
+
+function sherpaLabContainsToken(lab, token) {
+  if (!lab || !token) return false;
+  const t = String(token).toLowerCase();
+  if (t.length < 2) return false;
+  const padded = ` ${lab} `;
+  if (t.length <= 3 || GL_SHERPA_FUZZY_STOPWORDS.has(t)) {
+    try {
+      const re = new RegExp(`\\s${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s`, 'i');
+      return re.test(padded);
+    } catch (_) {
+      return lab.includes(t);
+    }
+  }
+  return lab.includes(t);
+}
+
+function stepImpliesPreferTopChrome(step) {
+  const t = normSherpaFuzzyLabel(String(step?.text || ''));
+  return /\b(top menu|top navigation|top nav|global nav|header|upper right|upper left|navigation bar|nav bar|in the top)\b/.test(
+    t
+  );
+}
+
+/** When the step says "top menu", prefer global header nav over left-rail / page links (LinkedIn feed). */
+function sherpaElementTopChromeBias(el) {
+  if (!(el instanceof Element)) return 0;
+  try {
+    if (
+      el.closest(
+        '[role="banner"],header,header.global-nav,#global-nav,.global-nav,.global-navigation,[data-test-global-nav]'
+      )
+    ) {
+      return 280000;
+    }
+    if (el.closest('.search-global-typeahead')) return 120000;
+    if (
+      el.closest(
+        'aside,.scaffold-layout__aside,.scaffold-layout__sidebar,[class*="scaffold-layout__aside"],.community-panel,.scaffold-layout__list-container'
+      )
+    ) {
+      return -360000;
+    }
+  } catch (_) {
+    /* ignore */
+  }
+  try {
+    const r = el.getBoundingClientRect();
+    const cy = r.top + r.height / 2;
+    const cx = r.left + r.width / 2;
+    const vw = window.innerWidth;
+    if (r.width > 0 && cy >= 0 && cy < 130 && cx > 200 && cx < vw - 280) return 90000;
+    if (cy > 240 && cx < 400) return -140000;
+  } catch (_) {
+    /* ignore */
+  }
+  return 0;
+}
+
 function normSherpaFuzzyLabel(s) {
   return String(s || '')
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();
+}
+
+function sherpaBlobSuggestsMyNetworkOrContactsExport(textBlob) {
+  const b = normSherpaFuzzyLabel(String(textBlob || ''));
+  return (
+    /\bmy\s+network\b|\bmynetwork\b/i.test(b) ||
+    (/\bexport\b/.test(b) && /\b(contact|connections?|network)\b/.test(b)) ||
+    /\bmanage\s+synced\b|\bimported\s+contact/i.test(b)
+  );
+}
+
+/** LinkedIn Settings → Data privacy → Download my data / archive flows. */
+function sherpaBlobSuggestsLinkedInDataPrivacyDownload(textBlob) {
+  const b = normSherpaFuzzyLabel(String(textBlob || ''));
+  return (
+    /\bdata\s*privacy\b/.test(b) ||
+    /\bdownload\s*(my\s*)?data\b/.test(b) ||
+    /\bdata\s*archive\b/.test(b) ||
+    /\brequest\s*archive\b/.test(b) ||
+    /\bgdpr\b/.test(b) ||
+    (/\bexport\b/.test(b) && /\b(data|archive|linkedin)\b/.test(b))
+  );
+}
+
+function sherpaPreferHeuristicsBeforeCssSelector(stepText, intent) {
+  const blob = normSherpaFuzzyLabel(`${stepText || ''} ${intent || ''}`);
+  return (
+    sherpaBlobSuggestsMyNetworkOrContactsExport(blob) ||
+    sherpaBlobSuggestsLinkedInDataPrivacyDownload(blob)
+  );
+}
+
+function stepTextSuggestsMyNetworkContactsOrExport(step) {
+  return sherpaBlobSuggestsMyNetworkOrContactsExport(
+    `${String(step?.text || '')} ${String(glActiveRoadmap?.intent || '')}`
+  );
+}
+
+/** LinkedIn left-rail "Advertise" / ads — wrong target when the step is My Network / export contacts. */
+function elementIsSherpaLinkedInPromoSidebarNoise(el, step) {
+  if (!(el instanceof Element) || !stepTextSuggestsMyNetworkContactsOrExport(step)) return false;
+  try {
+    const lab = elementSherpaInteractiveLabel(el);
+    const href =
+      (el instanceof HTMLAnchorElement && el.href) || String(el.getAttribute('href') || '');
+    const h = href.toLowerCase();
+    const promo =
+      /\badvertis/.test(lab) ||
+      /\bad\s*s\b|linkedin ads|marketing solutions|promote your|business\s+solutions/i.test(lab) ||
+      /\/ads?\//.test(h) ||
+      /business\.linkedin\.com\/marketing|linkedin\.com\/ad/i.test(h);
+    if (!promo) return false;
+    if (
+      el.closest(
+        'aside,.scaffold-layout__aside,.scaffold-layout__sidebar,[class*="scaffold-layout__aside"],[class*="scaffold-layout__sidebar"],.community-panel,.feed-shared-aside'
+      )
+    ) {
+      return true;
+    }
+    if (el.closest('.ad-banner-container,[data-test-ad-card],.feed-shared-sponsored')) return true;
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+/** Left rail / cards: "Advertise on LinkedIn", Business Manager, etc. — never My Network. */
+function elementIsLinkedInPaidGrowthOrAdsLink(el) {
+  if (!(el instanceof Element) || !isLinkedInHostname()) return false;
+  try {
+    const lab = elementSherpaInteractiveLabel(el);
+    const href = (
+      (el instanceof HTMLAnchorElement && el.href) ||
+      String(el.getAttribute('href') || '')
+    ).toLowerCase();
+    if (
+      /\badvertis(e|ing)?\b/i.test(lab) ||
+      /\bgrow\s+your\s+business\b/i.test(lab) ||
+      /\bpromote\s+your\b/i.test(lab) ||
+      /\bmarketing\s+solutions\b/i.test(lab) ||
+      /\blinkedin\s+ads\b/i.test(lab) ||
+      /\bad\s*solutions\b/i.test(lab)
+    ) {
+      return true;
+    }
+    if (
+      /business\.linkedin\.com/.test(href) ||
+      /linkedin\.com\/campaignmanager/i.test(href) ||
+      /linkedin\.com\/marketing\//i.test(href) ||
+      /linkedin\.com\/(ad|ads)\b/i.test(href)
+    ) {
+      return true;
+    }
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+function elementRejectForContactsExportSpotlightNoise(el, step) {
+  if (!step || !stepTextSuggestsMyNetworkContactsOrExport(step)) return false;
+  if (elementIsSherpaLinkedInPromoSidebarNoise(el, step)) return true;
+  return elementIsLinkedInPaidGrowthOrAdsLink(el);
+}
+
+/** Step 1-style copy: must resolve only to real global nav My Network, not feed promos. */
+function stepTextMentionsMyNetworkHeaderNav(step) {
+  const t = normSherpaFuzzyLabel(String(step?.text || ''));
+  if (/\bmy\s+network\b|\bmynetwork\b/i.test(t)) return true;
+  if (/\bnetwork\b/.test(t) && /\b(header|top|global\s+nav|navigation\s+bar|nav\s+bar)\b/.test(t))
+    return true;
+  return false;
+}
+
+function elementPassesLinkedInMyNetworkNavGate(el, step) {
+  if (!isLinkedInHostname() || !step) return true;
+  if (!stepTextMentionsMyNetworkHeaderNav(step)) return true;
+  try {
+    const href = (
+      (el instanceof HTMLAnchorElement && el.href) ||
+      String(el.getAttribute('href') || '')
+    ).toLowerCase();
+    const dc = String(el.getAttribute('data-control-name') || '').toLowerCase();
+    if (href.includes('/mynetwork') || href.includes('mynetwork')) return true;
+    if (dc.includes('mynetwork') || dc.includes('nav_mynetwork')) return true;
+    if (
+      el.closest(
+        '[data-test-global-nav],#global-nav,.global-nav,header.global-nav,[role="banner"] .global-nav__content,[role="banner"] nav'
+      )
+    ) {
+      return true;
+    }
+    return false;
+  } catch (_) {
+    return true;
+  }
+}
+
+function stepTextMentionsConnectionsInLinkedInSidebar(step) {
+  const t = normSherpaFuzzyLabel(String(step?.text || ''));
+  if (!/\bconnections?\b/.test(t)) return false;
+  return (
+    /\b(sidebar|left|manage|below|under|panel|rail)\b/.test(t) ||
+    /\b(click|open|tap|select|choose|visit|go\s+to)\b/.test(t)
+  );
+}
+
+/**
+ * Generic “export contacts” makes sherpaBlobSuggestsMyNetworkOrContactsExport true for every step.
+ * On the default archive path, that injects My Network nav patterns before Data privacy / Me — wrong ring.
+ */
+function suppressLinkedInMyNetworkHeuristicsForArchiveExportStep(step, intent) {
+  if (!isLinkedInHostname()) return false;
+  if (!linkedInExportDefaultsToDataArchiveIntent(intent)) return false;
+  if (stepTextMentionsMyNetworkHeaderNav(step)) return false;
+  if (stepTextMentionsConnectionsInLinkedInSidebar(step)) return false;
+  return true;
+}
+
+function roadmapIntentIsLinkedInExportClass(intent) {
+  const s = String(intent || '').toLowerCase();
+  if (!/\bexport\b/.test(s)) return false;
+  return /\b(contact|contacts|connections?|network|csv|archive|data)\b/.test(s);
+}
+
+function linkedInUrlSuggestsExportFlowTerminal() {
+  const pathLower = (location.pathname || '').toLowerCase();
+  return /download-my-data|data-privacy|mypreferences\/d\//i.test(pathLower);
+}
+
+/** Short non-vault Brain roadmaps can hit “done” on the wrong path — skip Miracle until URL or enough steps. */
+function shouldDeferLinkedInExportMiracleCelebration() {
+  if (!isLinkedInHostname() || !glActiveRoadmap) return false;
+  const intent = glActiveRoadmap.intent || '';
+  if (!roadmapIntentIsLinkedInExportClass(intent)) return false;
+  if (glLastRoadmapWasVaultSnap) return false;
+  const n = glActiveRoadmap.steps?.length || 0;
+  if (n >= 4) return false;
+  if (linkedInUrlSuggestsExportFlowTerminal()) return false;
+  return true;
+}
+
+/** URL already reflects completing this checklist row (SPA arrived before the ring updated). */
+function linkedInUrlSatisfiesPastUniversalRoadmapStep(step, pathLower) {
+  const t = normSherpaFuzzyLabel(String(step?.text || ''));
+  if (!t || !pathLower) return false;
+  const onMyNetworkSection = /\/mynetwork(\/|$)/i.test(pathLower);
+  if (
+    (/\bmy\s+network\b|\bmynetwork\b/i.test(t) && /\b(header|top|nav|navigation|bar)\b/.test(t)) ||
+    (/click.*my\s+network/i.test(t) && !/\bconnections?\b/.test(t))
+  ) {
+    return onMyNetworkSection;
+  }
+  if (/\bconnections?\b/.test(t)) {
+    return /invite-connect\/connections|\/mynetwork\/[^/]*connections/i.test(pathLower);
+  }
+  if (/\bdata\s+privacy\b|download\s+my\s+data|get\s+a\s+copy\b/i.test(t)) {
+    return /\/mypreferences\/d\/|data-privacy|download-my-data/i.test(pathLower);
+  }
+  if (/\bsettings\b/.test(t) && /\bprivacy\b/.test(t)) {
+    return /\/mypreferences\//i.test(pathLower);
+  }
+  return false;
+}
+
+/** Align checklist index with /mynetwork/… so we do not keep asking for header clicks already satisfied. */
+function syncLinkedInUniversalRoadmapIndexToCurrentUrl() {
+  if (!isLinkedInHostname() || !glActiveRoadmap?.active || !glActiveRoadmap.steps?.length) return;
+  const pathLower = (location.pathname || '').toLowerCase();
+  const steps = glActiveRoadmap.steps;
+  let i = Math.min(Math.max(0, Number(glActiveRoadmap.currentIndex) || 0), steps.length - 1);
+  while (i < steps.length - 1 && linkedInUrlSatisfiesPastUniversalRoadmapStep(steps[i], pathLower)) {
+    i += 1;
+  }
+  if (i !== glActiveRoadmap.currentIndex) {
+    glActiveRoadmap.currentIndex = i;
+    updateRoadmapChecklistUi();
+    void persistUniversalRoadmapState();
+  }
 }
 
 /**
@@ -3260,9 +4493,20 @@ function collectSherpaFuzzyLabelsFromStep(step) {
     .map((x) => x.trim())
     .filter(Boolean);
   if (lines[0]) add(lines[0].replace(/^\d+\.\s*/, '').slice(0, 200));
+  for (const sep of [' → ', ' -> ', ' — ', ' – ', ' › ', ' > ']) {
+    if (t.includes(sep)) {
+      for (const part of t.split(sep)) {
+        const chunk = part.replace(/\*\*/g, '').trim().slice(0, 120);
+        if (chunk.length >= 2) add(chunk);
+      }
+    }
+  }
+  const setPriv = t.match(/\bsettings\s*(?:&|and)\s*privacy\b/i);
+  if (setPriv) add(setPriv[0]);
   const norm = normSherpaFuzzyLabel(t);
   for (const w of norm.split(' ')) {
-    if (w.length > 2 && GL_SHERPA_SIGNAL_TOKENS.has(w)) add(w);
+    /* Standalone "menu"/"log" etc. cause false positives; only attach longer signals. */
+    if (w.length >= 5 && GL_SHERPA_SIGNAL_TOKENS.has(w)) add(w);
   }
   return out;
 }
@@ -3282,6 +4526,8 @@ function extractSherpaActionLabelFromStep(step) {
 function elementSherpaInteractiveLabel(el) {
   if (!(el instanceof Element)) return '';
   const al = el.getAttribute('aria-label') || '';
+  const dc = el.getAttribute('data-control-name') || '';
+  const ti = el.getAttribute('title') || '';
   let tl = '';
   if (
     el instanceof HTMLInputElement ||
@@ -3291,16 +4537,129 @@ function elementSherpaInteractiveLabel(el) {
     tl = (el.value && String(el.value).trim()) || el.placeholder || '';
   }
   if (!tl) tl = el.innerText || '';
-  return normSherpaFuzzyLabel(`${al} ${tl}`.slice(0, 280));
+  return normSherpaFuzzyLabel(`${al} ${tl} ${dc} ${ti}`.replace(/\s+/g, ' ').slice(0, 320));
 }
 
-/** Fuzzy backup when AI cssSelector misses: match Step Action text to interactive DOM labels. */
-function fuzzyFindInteractiveForSherpaAction(actionLabel) {
+function stepTextMentionsLanguageOrLocale(step) {
+  const t = normSherpaFuzzyLabel(
+    `${String(step?.text || '')} ${String(glActiveRoadmap?.intent || '')}`
+  );
+  return /\b(language|languages|locale|locales|idioma|sprache|translate|translation|localization|region)\b/.test(
+    t
+  );
+}
+
+function stepImpliesSettingsPrivacyChrome(step) {
+  const t = normSherpaFuzzyLabel(String(step?.text || ''));
+  return /\b(settings|privacy|account|preferences|password|security|sign\s*out|log\s*out)\b/.test(t);
+}
+
+/** Language / locale switchers (often beside real settings on psettings) — wrong spotlight if step is not about language. */
+function elementIsSherpaLocaleLanguageNoise(el, step) {
+  if (!(el instanceof Element)) return false;
+  if (stepTextMentionsLanguageOrLocale(step)) return false;
+  try {
+    const href = (el instanceof HTMLAnchorElement && el.href) || el.getAttribute('href') || '';
+    const h = String(href).toLowerCase();
+    if (
+      /locale|lang=|\/language|setlocale|chooselanguage|select-language|googtrans|\/intl\//i.test(h) &&
+      !/mypreferences|psettings|privacy|data-privacy/i.test(h)
+    ) {
+      return true;
+    }
+    const lab = elementSherpaInteractiveLabel(el);
+    if (
+      /^(language|languages|idioma|sprache|locale)\b/.test(lab) ||
+      /\bchange language\b/.test(lab) ||
+      /\bselect language\b/.test(lab)
+    ) {
+      return true;
+    }
+    const dc = String(el.getAttribute('data-control-name') || '').toLowerCase();
+    if (
+      dc &&
+      (/\blocale\b/.test(dc) || /\blanguage\b/.test(dc)) &&
+      !/privacy|settings|psettings|mypreferences|account/i.test(dc)
+    ) {
+      return true;
+    }
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+/** Footer / legal crawls — deprioritize when the step is clearly header/settings chrome. */
+function elementIsSherpaFooterNoiseForSettingsStep(el, step) {
+  if (!(el instanceof Element) || !stepImpliesSettingsPrivacyChrome(step)) return false;
+  if (stepTextMentionsLanguageOrLocale(step)) return false;
+  try {
+    if (
+      el.closest(
+        'footer,[role="contentinfo"],.artdeco-global-footer,.global-footer,.li-footer,[class*="global-footer"]'
+      )
+    ) {
+      return true;
+    }
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+/** Wrong row when the task is data export but the model points at Account prefs (e.g. Autoplay). */
+function elementIsSherpaLinkedInAutoplayPreferenceNoise(el, step) {
+  if (!(el instanceof Element)) return false;
+  const ctx = normSherpaFuzzyLabel(
+    `${String(step?.text || '')} ${String(glActiveRoadmap?.intent || '')}`
+  );
+  if (!sherpaBlobSuggestsLinkedInDataPrivacyDownload(ctx)) return false;
+  try {
+    const href = (
+      (el instanceof HTMLAnchorElement && el.href) ||
+      String(el.getAttribute('href') || '')
+    ).toLowerCase();
+    if (
+      /autoplay|\/settings\/display|\/settings\/visibility|mypreferences\/d\/settings\/(?!download)/.test(
+        href
+      ) &&
+      !/data-privacy|download-my-data|categories\/data/.test(href)
+    ) {
+      return true;
+    }
+    const lab = elementSherpaInteractiveLabel(el);
+    if (/\bautoplay\s+videos?\b/i.test(lab) && !/data|privacy|download|archive/i.test(href)) return true;
+  } catch (_) {
+    /* ignore */
+  }
+  return false;
+}
+
+function sherpaSpotlightTargetNoisePenalty(el, step) {
+  let p = 0;
+  if (elementIsSherpaLocaleLanguageNoise(el, step)) p -= 420000;
+  if (elementIsSherpaFooterNoiseForSettingsStep(el, step)) p -= 380000;
+  if (elementIsSherpaLinkedInPromoSidebarNoise(el, step)) p -= 480000;
+  if (step && stepTextSuggestsMyNetworkContactsOrExport(step) && elementIsLinkedInPaidGrowthOrAdsLink(el)) {
+    p -= 620000;
+  }
+  if (elementIsSherpaLinkedInAutoplayPreferenceNoise(el, step)) p -= 520000;
+  return p;
+}
+
+/**
+ * Fuzzy backup when AI cssSelector misses: match Step Action text to interactive DOM labels.
+ * @returns {{ hit: Element, score: number } | null}
+ */
+function fuzzyFindInteractiveForSherpaActionScored(actionLabel, step) {
   const want = normSherpaFuzzyLabel(actionLabel);
   if (!want || want.length < 2 || !document.body) return null;
-  const wantWords = want.split(' ').filter((w) => w.length > 1);
+  const wantWords = want
+    .split(' ')
+    .filter((w) => w.length > 1 && !GL_SHERPA_FUZZY_STOPWORDS.has(w));
+  const preferTop = step && stepImpliesPreferTopChrome(step);
   let best = null;
-  let bestScore = 0;
+  let bestScore = -Infinity;
   let nodes;
   try {
     nodes = collectDeepMatchingElements(GL_SHERPA_INTERACTIVE_SELECTORS);
@@ -3309,6 +4668,8 @@ function fuzzyFindInteractiveForSherpaAction(actionLabel) {
   }
   for (const el of nodes) {
     if (isInsideGlassHost(el)) continue;
+    if (elementRejectForContactsExportSpotlightNoise(el, step)) continue;
+    if (!elementPassesLinkedInMyNetworkNavGate(el, step)) continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 && r.height === 0) continue;
     const lab = elementSherpaInteractiveLabel(el);
@@ -3318,36 +4679,52 @@ function fuzzyFindInteractiveForSherpaAction(actionLabel) {
     else if (lab.includes(want) || want.includes(lab)) {
       score = 95 + Math.min(lab.length, want.length);
     } else if (wantWords.length) {
-      const hits = wantWords.filter((w) => lab.includes(w)).length;
+      const hits = wantWords.filter((w) => sherpaLabContainsToken(lab, w)).length;
       if (hits === wantWords.length) score = 70 + hits * 8;
       else if (hits > 0) {
         score = hits * 12;
-        const hitSig = wantWords.some((w) => lab.includes(w) && GL_SHERPA_SIGNAL_TOKENS.has(w));
+        const hitSig = wantWords.some(
+          (w) => sherpaLabContainsToken(lab, w) && GL_SHERPA_SIGNAL_TOKENS.has(w)
+        );
         if (lab.length <= 32 && hitSig) score = Math.max(score, 78);
         else if (lab.length <= 28 && hits >= 2 && wantWords.length >= 4) score = Math.max(score, 58);
       }
     }
+    if (preferTop && score >= 50) score += sherpaElementTopChromeBias(el);
+    score += sherpaSpotlightTargetNoisePenalty(el, step);
     if (score > bestScore) {
       bestScore = score;
       best = el;
     }
   }
-  return bestScore >= 55 ? best : null;
+  return best && bestScore >= 55 ? { hit: best, score: bestScore } : null;
+}
+
+function fuzzyFindInteractiveForSherpaAction(actionLabel, step) {
+  const r = fuzzyFindInteractiveForSherpaActionScored(actionLabel, step);
+  return r ? r.hit : null;
 }
 
 function fuzzyFindInteractiveForSherpaStep(step) {
+  let best = null;
+  let bestScore = -Infinity;
+  let bestLabel = '';
   for (const label of collectSherpaFuzzyLabelsFromStep(step)) {
-    const hit = fuzzyFindInteractiveForSherpaAction(label);
-    if (hit) return { hit, label };
+    const r = fuzzyFindInteractiveForSherpaActionScored(label, step);
+    if (r && r.score > bestScore) {
+      bestScore = r.score;
+      best = r.hit;
+      bestLabel = label;
+    }
   }
-  return null;
+  return best && bestScore >= 55 ? { hit: best, label: bestLabel } : null;
 }
 
 /**
  * Among all deep-DOM matches for a selector, pick a visible node — prefer top chrome (header/nav)
  * so we do not spotlight the first random "support" or "donate" link in the article/footer.
  */
-function pickBestVisibleHeuristicTarget(selector) {
+function pickBestVisibleHeuristicTarget(selector, refineStep = null) {
   if (!selector || !document.body) return null;
   let nodes = [];
   try {
@@ -3362,6 +4739,10 @@ function pickBestVisibleHeuristicTarget(selector) {
   let bestScore = -1;
   for (const el of nodes) {
     if (!(el instanceof Element) || isInsideGlassHost(el)) continue;
+    if (elementIsSherpaLocaleLanguageNoise(el, refineStep)) continue;
+    if (elementIsSherpaFooterNoiseForSettingsStep(el, refineStep)) continue;
+    if (elementRejectForContactsExportSpotlightNoise(el, refineStep)) continue;
+    if (refineStep && !elementPassesLinkedInMyNetworkNavGate(el, refineStep)) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 3 || r.height < 3) continue;
     const onScreen = r.bottom > 12 && r.top < vh - 12 && r.right > 12 && r.left < vw - 12;
@@ -3369,6 +4750,48 @@ function pickBestVisibleHeuristicTarget(selector) {
     let score = Math.min(r.width * r.height, 120000);
     if (r.top >= 0 && r.top < headerBand) score += 200000;
     if (r.top < -2) score -= 8000;
+    /* Prefer main column over aside for settings-like flows (LinkedIn language often in left rail). */
+    try {
+      if (refineStep && stepImpliesSettingsPrivacyChrome(refineStep)) {
+        if (el.closest('aside,.scaffold-layout__aside,.scaffold-layout__sidebar')) score -= 120000;
+        if (el.closest('main,[role="main"],.scaffold-layout__main,.scaffold-layout__content')) score += 80000;
+      }
+      if (refineStep && stepTextSuggestsMyNetworkContactsOrExport(refineStep)) {
+        const asideSel =
+          'aside,.scaffold-layout__aside,.scaffold-layout__sidebar,[class*="scaffold-layout__aside"]';
+        const inAside = el.closest(asideSel);
+        if (stepTextMentionsConnectionsInLinkedInSidebar(refineStep)) {
+          const href = (
+            (el instanceof HTMLAnchorElement && el.href) ||
+            String(el.getAttribute('href') || '')
+          ).toLowerCase();
+          const lab = elementSherpaInteractiveLabel(el);
+          const looksConnections =
+            /invite-connect\/connections|\/mynetwork\/[^/]*connections/i.test(href) ||
+            /^connections\b/i.test(lab);
+          if (inAside && looksConnections) score += 360000;
+          else if (inAside) score += 140000;
+          if (
+            el.closest(
+              '[role="banner"],header,.global-nav,#global-nav,.global-navigation,[data-test-global-nav]'
+            )
+          ) {
+            score -= 140000;
+          }
+        } else {
+          if (inAside) score -= 220000;
+          if (
+            el.closest(
+              '[role="banner"],header,.global-nav,#global-nav,.global-navigation,[data-test-global-nav]'
+            )
+          ) {
+            score += 280000;
+          }
+        }
+      }
+    } catch (_) {
+      /* ignore */
+    }
     if (score > bestScore) {
       bestScore = score;
       best = el;
@@ -3377,13 +4800,13 @@ function pickBestVisibleHeuristicTarget(selector) {
   return best;
 }
 
-function trySpotlightResolvedHeuristicElement(el, education, debugTag) {
+function trySpotlightResolvedHeuristicElement(el, education, debugTag, trackOpts) {
   if (!el || !(el instanceof Element) || isInsideGlassHost(el)) return false;
   const r = el.getBoundingClientRect();
   if (r.width === 0 && r.height === 0) return false;
   pushDebugAttemptedSelector(debugTag);
   positionSpotlight(el, { bounce: true, education: !!education, notifyTakeMe: true });
-  attachSpotlightTracking(el);
+  attachSpotlightTracking(el, trackOpts || {});
   return true;
 }
 
@@ -3391,10 +4814,65 @@ function trySpotlightResolvedHeuristicElement(el, education, debugTag) {
  * Keyword-gated CSS heuristics when the model selector misses (e.g. news Donate in header).
  * Uses multi-match scoring — avoids wrong first hit from deepQuerySelector (e.g. footer "support").
  */
-function trySherpaHeuristicSpotlight(first, intent) {
+function trySherpaHeuristicSpotlight(first, intent, trackOpts) {
   if (!first || !document.body) return false;
   const blob = normSherpaFuzzyLabel(`${first.text || ''} ${intent || ''}`);
   const patterns = [];
+  const pathLower = (location.pathname || '').toLowerCase();
+  const onLinkedInPrefs =
+    isLinkedInHostname() && /\/mypreferences\//i.test(pathLower);
+  /* Archive export: try Me + in-page data targets before generic nav heuristics. */
+  if (isLinkedInHostname() && linkedInExportDefaultsToDataArchiveIntent(intent)) {
+    if (
+      /\b(data\s+privacy|download\s*(my\s*)?data|get\s+a\s+copy|request\s+archive|data\s+archive)\b/i.test(
+        blob
+      ) ||
+      (onLinkedInPrefs &&
+        /\b(data\s+privacy|download|archive|copy\s+of\s+your\s+data)\b/i.test(blob))
+    ) {
+      patterns.push(
+        'a[href*="download-my-data" i]',
+        'a[href*="/download-my-data" i]',
+        'a[href*="data-privacy" i]',
+        'a[href*="/categories/data-privacy" i]',
+        'a[href*="/mypreferences/d/categories/data-privacy" i]',
+        '[data-test-settings-nav] a[href*="data-privacy" i]',
+        'aside a[href*="download-my-data" i]',
+        'aside a[href*="data-privacy" i]',
+        'nav a[href*="download-my-data" i]',
+        'main a[href*="data-privacy" i]',
+        '[aria-label*="Data privacy" i]',
+        '[aria-label*="Download my data" i]'
+      );
+    }
+    if (
+      /\b(profile|photo|avatar|me\s+menu|your\s+profile|top\s+bar|header)\b/i.test(blob) ||
+      /\bclick\s+(on\s+)?me\b/.test(blob) ||
+      (/\bme\b/.test(blob) &&
+        /\b(header|bar|icon|photo|dropdown|menu|picture|avatar)\b/.test(blob)) ||
+      (/\bsettings\b/.test(blob) &&
+        /\bprivacy\b/.test(blob) &&
+        !/\bmy\s+network\b/i.test(String(first?.text || '')))
+    ) {
+      patterns.push(
+        'button[data-test-global-nav-me-menu-trigger]',
+        '[data-test-global-nav-me-menu-trigger]',
+        '[data-test-global-nav] button[data-test-global-nav-me-menu-trigger]'
+      );
+    }
+  }
+  if (isLinkedInHostname() && stepTextMentionsConnectionsInLinkedInSidebar(first)) {
+    patterns.push(
+      'aside a[href*="/mynetwork/invite-connect/connections" i]',
+      'aside a[href*="invite-connect/connections" i]',
+      'a[href*="/mynetwork/invite-connect/connections" i]',
+      'nav a[href*="invite-connect/connections" i]',
+      '.mn-community-summary a[href*="connections" i]',
+      'a[data-control-name*="connections" i]',
+      '[aria-label^="Connections" i]',
+      '[aria-label*="Connections (" i]'
+    );
+  }
   if (/\bdonate\b/.test(blob) || /\bgiving\b/.test(blob) || /\bcontribute\b/.test(blob)) {
     patterns.push(
       'header a[href*="donate" i]',
@@ -3421,13 +4899,75 @@ function trySherpaHeuristicSpotlight(first, intent) {
   if (/\bsearch\b/.test(blob)) {
     patterns.push('input[type="search"]', '[aria-label*="search" i]');
   }
+  if (
+    /\bsettings\b/.test(blob) ||
+    /\bprivacy\b/.test(blob) ||
+    /\bdata\s*privacy\b/.test(blob) ||
+    /\bmypreferences\b/.test(blob) ||
+    /\bpsettings\b/.test(blob) ||
+    /\baccount\s+preferences\b/.test(blob)
+  ) {
+    patterns.push(
+      '[data-test-global-nav-menu] a[href*="psettings" i]',
+      '[data-test-global-nav-menu] a[href*="mypreferences" i]',
+      '.artdeco-dropdown__content-inner a[href*="mypreferences" i]',
+      '.artdeco-dropdown__content-inner a[href*="psettings" i]',
+      '.artdeco-dropdown__content a[href*="mypreferences" i]',
+      'a[data-control-name*="settings_and_privacy" i]',
+      'a[data-control-name*="settings" i]',
+      'div[role="menu"] a[href*="mypreferences" i]',
+      '[aria-label*="Settings and privacy" i]',
+      '[aria-label*="Settings & privacy" i]',
+      'a[href*="/psettings/" i]'
+    );
+  }
+  if (
+    sherpaBlobSuggestsMyNetworkOrContactsExport(blob) &&
+    !suppressLinkedInMyNetworkHeuristicsForArchiveExportStep(first, intent)
+  ) {
+    patterns.push(
+      'a[data-control-name*="nav_mynetwork" i]',
+      '[data-test-global-nav] a[href*="mynetwork" i]',
+      '#global-nav a[href*="/mynetwork" i]',
+      '.global-nav a[href*="/mynetwork" i]',
+      '[role="banner"] a[href*="/mynetwork" i]',
+      'header.global-nav a[href*="/mynetwork" i]',
+      'header a[href*="/mynetwork" i]',
+      'nav a[href*="/mynetwork" i]',
+      'a[href*="/mynetwork/" i]',
+      '[aria-label*="My Network" i]'
+    );
+  }
+  if (sherpaBlobSuggestsLinkedInDataPrivacyDownload(blob)) {
+    patterns.push(
+      'a[href*="download-my-data" i]',
+      'a[href*="/download-my-data" i]',
+      'a[href*="data-privacy" i]',
+      'a[href*="/categories/data-privacy" i]',
+      'a[href*="/mypreferences/d/categories/data-privacy" i]',
+      '[data-test-settings-nav] a[href*="data-privacy" i]',
+      'aside a[href*="download-my-data" i]',
+      'aside a[href*="data-privacy" i]',
+      'nav a[href*="download-my-data" i]',
+      '[aria-label*="Data privacy" i]',
+      '[aria-label*="Download my data" i]'
+    );
+  }
   const seen = new Set();
   for (const sel of patterns) {
     if (seen.has(sel)) continue;
     seen.add(sel);
     try {
-      const el = pickBestVisibleHeuristicTarget(sel);
-      if (el && trySpotlightResolvedHeuristicElement(el, !!first.education, `[heuristic:${sel.slice(0, 100)}]`)) {
+      const el = pickBestVisibleHeuristicTarget(sel, first);
+      if (
+        el &&
+        trySpotlightResolvedHeuristicElement(
+          el,
+          !!first.education,
+          `[heuristic:${sel.slice(0, 100)}]`,
+          trackOpts
+        )
+      ) {
         return true;
       }
     } catch (_) {
@@ -3585,6 +5125,20 @@ function setupUniversalRoadmapFromBrainResult(result, plan, intent) {
   renderRoadmapChecklistDom();
   expandIndustrialMainUi();
   recordSolveToRoadmapLatency('brain_roadmap');
+  ensureUniversalRoadmapSpotlightObserver();
+  scheduleUniversalRoadmapNavRetries();
+}
+
+/**
+ * General-intent Brain answers are chat-first (no checklist / spotlight). Page intent keeps roadmap + ring.
+ */
+function applyUniversalBrainSurfaceFromResult(result, plan, intent) {
+  if (result && result.intentKind === 'general') {
+    clearUniversalRoadmapState();
+    return null;
+  }
+  setupUniversalRoadmapFromBrainResult(result, plan, intent);
+  return universalApplyFirstSpotlight(result);
 }
 
 /** Non-empty chat body when planText is blank but roadmap or reasoning exists. */
@@ -3654,16 +5208,36 @@ function universalApplyFirstSpotlight(result) {
   const first = glActiveRoadmap.steps[0];
   const roadmapIntent = String(glActiveRoadmap.intent || '').slice(0, 500);
   const attemptedSel = [];
+  const preferSherpaFirst = sherpaPreferHeuristicsBeforeCssSelector(first.text, roadmapIntent);
+
+  const umTrack = { wireUniversalRoadmapClick: true };
+  if (preferSherpaFirst && trySherpaHeuristicSpotlight(first, roadmapIntent, umTrack)) {
+    if (glActiveRoadmap?.active && !currentWorkflow) scheduleUniversalRoadmapNavRetries();
+    return first.education ? 'edu' : 'ctl';
+  }
 
   if (first.cssSelector) {
     pushDebugAttemptedSelector(first.cssSelector);
     attemptedSel.push(first.cssSelector.slice(0, 160));
-    if (trySpotlightCssSelector(first.cssSelector, { education: !!first.education })) {
+    if (
+      trySpotlightCssSelector(first.cssSelector, {
+        education: !!first.education,
+        refineStep: first,
+        wireUniversalRoadmapClick: true,
+      })
+    ) {
+      if (glActiveRoadmap?.active && !currentWorkflow) scheduleUniversalRoadmapNavRetries();
       return first.education ? 'edu' : 'ctl';
     }
   }
 
-  if (trySherpaHeuristicSpotlight(first, roadmapIntent)) {
+  if (trySpotlightInsideOpenMenusForRoadmap()) {
+    if (glActiveRoadmap?.active && !currentWorkflow) scheduleUniversalRoadmapNavRetries();
+    return first.education ? 'edu' : 'ctl';
+  }
+
+  if (!preferSherpaFirst && trySherpaHeuristicSpotlight(first, roadmapIntent, umTrack)) {
+    if (glActiveRoadmap?.active && !currentWorkflow) scheduleUniversalRoadmapNavRetries();
     return first.education ? 'edu' : 'ctl';
   }
 
@@ -3677,7 +5251,7 @@ function universalApplyFirstSpotlight(result) {
         education: !!first.education,
         notifyTakeMe: true,
       });
-      attachSpotlightTracking(fuzzy.hit);
+      attachSpotlightTracking(fuzzy.hit, umTrack);
       kind = first.education ? 'edu' : 'ctl';
     }
   }
@@ -3688,6 +5262,7 @@ function universalApplyFirstSpotlight(result) {
       `[Spotlight miss] step0 css="${(first.cssSelector || '').slice(0, 120)}"; tried=${attemptedSel.join(' | ') || 'none'}; fuzzyLabels=${labels.length}`
     );
   }
+  if (glActiveRoadmap?.active && !currentWorkflow) scheduleUniversalRoadmapNavRetries();
   return kind;
 }
 
@@ -3720,7 +5295,6 @@ function openGlassProfessionalFromAnchor() {
   activateGreenRim();
   slamGlassLayerHostToFront();
   bindUniversalIntentBar();
-  requestAnimationFrame(() => trySherpaSnapFromAttemptedSelectorsAndRoadmap());
   void persistGlassShellState();
 }
 
@@ -3758,10 +5332,98 @@ function runUniversalLocalStrategyScan() {
   return false;
 }
 
+function detachUniversalRoadmapStepClickAdvance() {
+  if (glUniversalRoadmapAdvanceTimer != null) {
+    clearTimeout(glUniversalRoadmapAdvanceTimer);
+    glUniversalRoadmapAdvanceTimer = null;
+  }
+  if (glUniversalRoadmapClickEl && glUniversalRoadmapClickHandler) {
+    try {
+      glUniversalRoadmapClickEl.removeEventListener('click', glUniversalRoadmapClickHandler, true);
+    } catch (_) {
+      /* ignore */
+    }
+  }
+  glUniversalRoadmapClickEl = null;
+  glUniversalRoadmapClickHandler = null;
+}
+
+/**
+ * Vault workflows use attachClickDetection; universal roadmap only advanced on URL (B.5) before.
+ * Trusted clicks on the spotlight target advance when navigation does not change pathname.
+ * If B.5 already incremented currentIndex, we no-op (avoids double advance).
+ */
+function attachUniversalRoadmapStepClickAdvance(el) {
+  detachUniversalRoadmapStepClickAdvance();
+  if (
+    !(el instanceof Element) ||
+    !hostEl ||
+    glNeuralRuntimeLost ||
+    isGhostMode() ||
+    currentWorkflow ||
+    !glActiveRoadmap?.active ||
+    !glActiveRoadmap.steps?.length
+  ) {
+    return;
+  }
+  glUniversalRoadmapClickEl = el;
+  const fromIndex = glActiveRoadmap.currentIndex;
+  glUniversalRoadmapClickHandler = (ev) => {
+    if (!ev.isTrusted) return;
+    const t = ev.target;
+    if (!(t instanceof Node)) return;
+    try {
+      if (t !== el && !el.contains(t)) return;
+    } catch (_) {
+      return;
+    }
+    detachUniversalRoadmapStepClickAdvance();
+    showFeedback('✓ Moving to next step…');
+    glUniversalRoadmapAdvanceTimer = setTimeout(() => {
+      glUniversalRoadmapAdvanceTimer = null;
+      applyUniversalRoadmapStepClickAdvance(fromIndex);
+    }, 520);
+  };
+  el.addEventListener('click', glUniversalRoadmapClickHandler, true);
+}
+
+function applyUniversalRoadmapStepClickAdvance(fromIndex) {
+  if (currentWorkflow || !glActiveRoadmap?.active || !glActiveRoadmap.steps?.length) return;
+  if (glActiveRoadmap.currentIndex !== fromIndex) return;
+  const n = glActiveRoadmap.steps.length;
+  const i = glActiveRoadmap.currentIndex;
+  if (i < 0 || i >= n) return;
+  const next = i + 1;
+  glActiveRoadmap.currentIndex = next;
+  updateRoadmapChecklistUi();
+  clearActiveGlassState({ flushIntentNorm: false });
+  if (next >= n) {
+    const deferMiracle = shouldDeferLinkedInExportMiracleCelebration();
+    glActiveRoadmap.active = false;
+    disconnectUniversalRoadmapSpotlightObserver();
+    const pid = glActiveRoadmap.vaultPathId;
+    if (pid && !deferMiracle) {
+      submitVaultSuccessSignal(pid, location.href, { source: 'implicit_roadmap_complete_click' });
+    }
+    if (!deferMiracle) {
+      showSeaGlassMiracleToast(buildMiracleFrictionToastText());
+    }
+  } else {
+    ensureUniversalSolveIslandInteractive();
+    ensureUniversalRoadmapSpotlightObserver();
+    scheduleUniversalRoadmapNavRetries();
+    requestAnimationFrame(() => {
+      glSafeObserverRun('roadmap after click advance', refreshUniversalRoadmapSpotlightForCurrentStep);
+    });
+  }
+  void persistUniversalRoadmapState();
+  void persistGlassShellState();
+}
+
 // requestAnimationFrame loop — re-positions the spotlight every frame (~60fps).
 // This makes the ring "velcro" to the element during smooth scrolling, zoom,
 // and dynamic layout shifts without any scroll/resize event lag.
-function attachSpotlightTracking(el) {
+function attachSpotlightTracking(el, trackOpts = {}) {
   detachSpotlightTracking();
   if (!el || !hostEl) return;
 
@@ -3773,7 +5435,9 @@ function attachSpotlightTracking(el) {
 
   function rafLoop() {
     if (!active || !hostEl) return;
-    const extras = collectOpenDropdownSurfacesForSpotlight(el);
+    const extras = elementIsInsideOpenDropdownSurface(el)
+      ? []
+      : collectOpenDropdownSurfacesForSpotlight(el);
     const r = unionViewportRectsForSpotlight([el, ...extras]);
     if (r.top !== lastT || r.left !== lastL || r.width !== lastW || r.height !== lastH) {
       lastT = r.top;
@@ -3787,9 +5451,14 @@ function attachSpotlightTracking(el) {
 
   hostEl._glRafStop = () => { active = false; };
   hostEl._glRafId   = requestAnimationFrame(rafLoop);
+
+  if (trackOpts.wireUniversalRoadmapClick) {
+    attachUniversalRoadmapStepClickAdvance(el);
+  }
 }
 
 function detachSpotlightTracking() {
+  detachUniversalRoadmapStepClickAdvance();
   if (!hostEl) return;
   if (hostEl._glRafStop) { hostEl._glRafStop(); hostEl._glRafStop = null; }
   if (hostEl._glRafId)   { cancelAnimationFrame(hostEl._glRafId); hostEl._glRafId = null; }
@@ -5593,9 +7262,21 @@ function clearBridgeFromSession() {
   } catch (_) {}
 }
 
+function mountUserChatShell(userText) {
+  const msg = document.createElement('div');
+  msg.className = 'gl-chat-msg gl-chat-msg--user';
+  msg.setAttribute('role', 'article');
+  msg.setAttribute('aria-label', 'Your question');
+  const body = document.createElement('div');
+  body.className = 'gl-chat-msg-body';
+  body.innerHTML = `<p class="gl-chat-msg-line">${escapeHtml(String(userText || '').trim())}</p>`;
+  msg.appendChild(body);
+  return msg;
+}
+
 function mountBrainChatShell(text, actionLink, bridgeIntent) {
   const msg = document.createElement('div');
-  msg.className = 'gl-chat-msg';
+  msg.className = 'gl-chat-msg gl-chat-msg--assistant';
   const body = document.createElement('div');
   body.className = 'gl-chat-msg-body';
   body.innerHTML = renderBrainMessageHtml(text);
@@ -5624,17 +7305,23 @@ function mountBrainChatShell(text, actionLink, bridgeIntent) {
   return msg;
 }
 
-function prependBrainChatMessage(text, actionLink, bridgeIntent) {
+function prependBrainChatMessage(text, actionLink, bridgeIntent, userPrompt) {
   const wrap = getGlEl('gl-chat-messages');
   if (!wrap) return;
   wrap.prepend(mountBrainChatShell(text, actionLink, bridgeIntent));
+  if (userPrompt != null && String(userPrompt).trim()) {
+    wrap.prepend(mountUserChatShell(String(userPrompt).trim()));
+  }
   const hist = getGlEl('gl-chat-history');
   if (hist) hist.scrollTop = 0;
 }
 
-function appendBrainChatMessage(text, actionLink, bridgeIntent) {
+function appendBrainChatMessage(text, actionLink, bridgeIntent, userPrompt) {
   const wrap = getGlEl('gl-chat-messages');
   if (!wrap) return;
+  if (userPrompt != null && String(userPrompt).trim()) {
+    wrap.appendChild(mountUserChatShell(String(userPrompt).trim()));
+  }
   wrap.appendChild(mountBrainChatShell(text, actionLink, bridgeIntent));
   scrollBrainChatToTop();
 }
@@ -5678,19 +7365,14 @@ async function maybePostNavigateContinuity() {
 
   scheduleChatIslandTeleportFadeIn();
 
-  const island = getChatIsland();
   const chatInner = getGlEl('gl-chatbox');
-  if (island) {
-    setGlassSidebarActive(true);
-    getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
-  }
   activateGreenRim();
 
   const lead =
     mode === 'arrived'
       ? `We've arrived. Finding the '${extractSectionTitleFromIntent(intent)}' section now...`
       : `Continuing: ${intent}. I'm scanning this new page now...`;
-  prependBrainChatMessage(lead);
+  prependBrainChatMessage(lead, '', null, intent);
   chatInner?.classList.add('gl-thinking');
   setInstruction('');
   setHint('Scanning this page for your task...');
@@ -5713,9 +7395,10 @@ async function maybePostNavigateContinuity() {
     if (rsn) ingestNeuralReasoning(rsn);
     appendDebugTraceFromBrainResult(res, intent);
     const plan = (res.planText || '').trim();
-    setupUniversalRoadmapFromBrainResult(res, plan, intent);
-    const spot = universalApplyFirstSpotlight(res);
-    appendBrainChatMessage(plan || 'Here is what to do next.', pickActionLink(res), intent);
+    const spot = applyUniversalBrainSurfaceFromResult(res, plan, intent);
+    const contPlan = plan || 'Here is what to do next.';
+    appendBrainChatMessage(contPlan, pickActionLink(res), intent, intent);
+    snapGlRoadmapPersistChat(intent, contPlan);
     if (spot === 'edu') {
       setHint('Read the highlighted section — click the ring when you are done.');
     } else if (spot === 'ctl') {
@@ -5775,9 +7458,10 @@ async function maybePostNavigateContinuity() {
     if (rsn) ingestNeuralReasoning(rsn);
     appendDebugTraceFromBrainResult(bg.result, intent);
     const plan = (bg.result.planText || '').trim();
-    setupUniversalRoadmapFromBrainResult(bg.result, plan, intent);
-    const spot = universalApplyFirstSpotlight(bg.result);
-    appendBrainChatMessage(plan || 'Here is what to do next.', pickActionLink(bg.result), intent);
+    const spot = applyUniversalBrainSurfaceFromResult(bg.result, plan, intent);
+    const contPlanBg = plan || 'Here is what to do next.';
+    appendBrainChatMessage(contPlanBg, pickActionLink(bg.result), intent, intent);
+    snapGlRoadmapPersistChat(intent, contPlanBg);
     if (spot === 'edu') {
       setHint('Read the highlighted section — click the ring when you are done.');
     } else if (spot === 'ctl') {
@@ -5905,11 +7589,11 @@ async function runWazeLandingScanIfPending(opts = {}) {
       const rsn = extractBrainReasoning(res);
       if (rsn) ingestNeuralReasoning(rsn);
       appendDebugTraceFromBrainResult(res, intent);
-      setupUniversalRoadmapFromBrainResult(res, plan, intent);
-      const spotKind = universalApplyFirstSpotlight(res);
+      const spotKind = applyUniversalBrainSurfaceFromResult(res, plan, intent);
       const wazeDisplayPlan =
         buildSolveChatDisplayPlan(res, plan) || 'Sentinel route on this page.';
-      prependBrainChatMessage(wazeDisplayPlan, pickActionLink(res), intent);
+      prependBrainChatMessage(wazeDisplayPlan, pickActionLink(res), intent, intent);
+      snapGlRoadmapPersistChat(intent, wazeDisplayPlan);
       setInstruction('');
       setHint(
         spotKind === 'edu'
@@ -5967,8 +7651,7 @@ async function runWazeLandingScanIfPending(opts = {}) {
       const rsn = extractBrainReasoning(res);
       if (rsn) ingestNeuralReasoning(rsn);
       appendDebugTraceFromBrainResult(res, intent);
-      setupUniversalRoadmapFromBrainResult(res, plan, intent);
-      const spotKind = universalApplyFirstSpotlight(res);
+      const spotKind = applyUniversalBrainSurfaceFromResult(res, plan, intent);
       let wazeSpotlit = !!spotKind;
       if (spotKind === 'edu') {
         glLog('found', '[Waze] Education highlight (roadmap / brain)', '');
@@ -5984,7 +7667,8 @@ async function runWazeLandingScanIfPending(opts = {}) {
       }
       const landingDisplayPlan =
         buildSolveChatDisplayPlan(res, plan) || 'Here is what to do on this page.';
-      prependBrainChatMessage(landingDisplayPlan, pickActionLink(res), intent);
+      prependBrainChatMessage(landingDisplayPlan, pickActionLink(res), intent, intent);
+      snapGlRoadmapPersistChat(intent, landingDisplayPlan);
       setInstruction('');
       setHint(
         res.intentKind === 'general'
@@ -6269,10 +7953,24 @@ async function resolveSelfHealSearchKeyword(workflow, saved) {
 
 function isInsideGlassHost(node) {
   try {
-    return !!(node && typeof node.closest === 'function' && node.closest('#glass-layer-host'));
+    if (!node) return false;
+    if (node instanceof Element && typeof node.closest === 'function') {
+      if (node.closest('#glass-layer-host')) return true;
+    }
+    const root = node.getRootNode && node.getRootNode();
+    if (root instanceof ShadowRoot) {
+      const host = root.host;
+      if (host instanceof Element && host.id === 'glass-layer-host') return true;
+    }
+    return false;
   } catch (_) {
     return false;
   }
+}
+
+/** Do not pierce Glass Layer’s own shadow — deepQuerySelector / collectDeep would otherwise match #gl-font-a etc. */
+function isGlassLayerShadowHostElement(el) {
+  return el instanceof Element && el.id === 'glass-layer-host';
 }
 
 /**
@@ -6664,9 +8362,14 @@ function onGlChromeStorageChanged(changes, area) {
   }
 }
 
-chrome.storage.onChanged.addListener(onGlChromeStorageChanged);
+try {
+  chrome.storage?.onChanged?.addListener(onGlChromeStorageChanged);
+} catch (_) {
+  /* Gemini / some embeds: chrome exists but chrome.storage is undefined in this world */
+}
 
 async function submitUniversalIntentFromBar() {
+  hideGlSpotlightTopLayerPopover();
   const input = getGlEl('gl-universal-intent-input');
   const sendBtn = getGlEl('gl-universal-send');
   const intent = String(input?.value ?? glLastUniversalIntentInput ?? '').trim();
@@ -6682,6 +8385,7 @@ async function submitUniversalIntentFromBar() {
 
   beginSolveLatencyMark();
   hideSentinelMatchBadge();
+  ensureUniversalSolveIslandInteractive();
 
   if (
     isStudentAidHostname() &&
@@ -6713,8 +8417,22 @@ async function submitUniversalIntentFromBar() {
     glDomainAtlas.workflows.length > 0 &&
     currentPageMatchesAtlasVaultKey(glDomainAtlas.vaultKey)
   ) {
-    const pickAtlas = vaultFuzzyPickBestWorkflow(intent, glDomainAtlas.workflows);
-    if (pickAtlas && pickAtlas.score >= GL_SENTINEL_ATLAS_SCORE_MIN) {
+    let pickAtlas = vaultFuzzyPickBestWorkflow(intent, glDomainAtlas.workflows);
+    const atlasMin =
+      glDomainAtlas.vaultKey === 'linkedin' && intentWantsLinkedInContactExport(intent)
+        ? 0.42
+        : GL_SENTINEL_ATLAS_SCORE_MIN;
+    if (glDomainAtlas.vaultKey === 'linkedin' && intentWantsLinkedInContactExport(intent)) {
+      const g = vaultPickLinkedInExportGoldenWorkflow(intent, glDomainAtlas.workflows);
+      if (g && g.score >= 0.18) {
+        if (!pickAtlas) {
+          if (g.score >= atlasMin) pickAtlas = g;
+        } else if (g.score >= atlasMin || g.score > pickAtlas.score) {
+          pickAtlas = g;
+        }
+      }
+    }
+    if (pickAtlas && pickAtlas.score >= atlasMin) {
       expandIndustrialMainUi();
       applyUniversalIntentPivot(intent);
       clearActiveGlassState({ flushIntentNorm: true });
@@ -6737,15 +8455,29 @@ async function submitUniversalIntentFromBar() {
   }
 
   let vaultGuide = null;
+  if (isLinkedInHostname()) {
+    await loadWorkflows();
+  }
   if (isLinkedInHostname() && glVaultLibraryWorkflows.length > 0) {
-    if (
-      vaultSnap &&
-      vaultIntentFuzzyScore(intent, vaultSnap) >= 0.2
-    ) {
+    const exportGolden = vaultPickLinkedInExportGoldenWorkflow(intent, glVaultLibraryWorkflows);
+    if (exportGolden) {
+      vaultGuide = exportGolden.workflow;
+    } else if (vaultSnap && vaultIntentFuzzyScore(intent, vaultSnap) >= 0.2) {
       vaultGuide = vaultSnap;
     } else {
       const pick = vaultFuzzyPickBestWorkflow(intent, glVaultLibraryWorkflows);
-      if (pick && pick.score >= 0.4) vaultGuide = pick.workflow;
+      const liMin = intentWantsLinkedInContactExport(intent) ? 0.22 : 0.33;
+      if (pick && pick.score >= liMin) vaultGuide = pick.workflow;
+    }
+  }
+  let vaultStepsForGolden = [];
+  if (vaultGuide) {
+    vaultStepsForGolden = workflowToRoadmapStepsFromVault(vaultGuide);
+    if (!vaultStepsForGolden.length) {
+      ingestNeuralReasoning(
+        '[Vault] Matched LinkedIn library row has no checklist steps — using Brain / Sentinel instead.'
+      );
+      vaultGuide = null;
     }
   }
   if (vaultGuide) {
@@ -6753,11 +8485,23 @@ async function submitUniversalIntentFromBar() {
     applyUniversalIntentPivot(intent);
     clearActiveGlassState({ flushIntentNorm: true });
     resetDebugTrace(intent);
+    clearSolveLatencyMarkIfPending();
     glVaultSearchSnapWorkflow = null;
     clearUniversalIntentInput(input);
     logTelemetry('vault_solve_started_guide', { id: vaultGuide.id, name: vaultGuide.name });
-    setHint('Starting guide from Vault library…');
-    await startWorkflow(vaultGuide);
+    ingestNeuralReasoning(
+      '[Vault Golden Path] LinkedIn demo_ready guide from the library — verified steps, not a live Brain guess.'
+    );
+    setupUniversalRoadmapFromVaultWorkflow(vaultGuide, intent, { hideUniversalBar: false });
+    showSentinelMatchBadge();
+    const planPreview = vaultStepsForGolden.map((s) => s.text).filter(Boolean).join('\n\n');
+    const displayPlan =
+      planPreview || 'Follow the verified Vault steps in the checklist — highlights update as you go.';
+    prependBrainChatMessage(displayPlan, '', null, intent);
+    snapGlRoadmapPersistChat(intent, displayPlan);
+    void persistUniversalRoadmapState();
+    void persistGlassShellState();
+    setHint('◈ Golden Path — Vault library; follow each highlight on the real control.');
     return;
   }
 
@@ -6766,7 +8510,10 @@ async function submitUniversalIntentFromBar() {
   applyUniversalIntentPivot(intent);
   clearActiveGlassState({ flushIntentNorm: true });
   resetDebugTrace(intent);
-  if (!sendBtn) return;
+  if (!sendBtn) {
+    setHint('Glass UI is still loading — try again in a second.');
+    return;
+  }
   if (!sendBtn.dataset.glUniLabelBackup) {
     sendBtn.dataset.glUniLabelBackup = sendBtn.textContent.trim() || GL_PRIMARY_CTA_LABEL;
   }
@@ -6796,11 +8543,11 @@ async function submitUniversalIntentFromBar() {
       const plan = (sentinel.result.planText || '').trim();
       const actionLink = pickActionLink(sentinel.result);
       setInstruction('');
-      setupUniversalRoadmapFromBrainResult(sentinel.result, plan, intent);
-      const spot = universalApplyFirstSpotlight(sentinel.result);
+      const spot = applyUniversalBrainSurfaceFromResult(sentinel.result, plan, intent);
       const displayPlan =
         buildSolveChatDisplayPlan(sentinel.result, plan) || 'Sentinel route.';
-      prependBrainChatMessage(displayPlan, actionLink, intent);
+      prependBrainChatMessage(displayPlan, actionLink, intent, intent);
+      snapGlRoadmapPersistChat(intent, displayPlan);
       glPrevUniversalIntentNorm = normalizeIntentForPivot(intent);
       void persistUniversalRoadmapState();
       if (spot === 'edu') {
@@ -6853,7 +8600,7 @@ async function submitUniversalIntentFromBar() {
 
     if (bg && bg.__glSolveTimedOut) {
       clearSolveLatencyMarkIfPending();
-      setInstruction(GL_USPTO_SLOW_MSG);
+      setInstruction(instructionTextForBrainTimeoutFallback());
       setHint('Scanning this page for search fields and key controls…');
       ingestNeuralReasoning('[Solve] Brain timeout — local DOM strategy scan.');
       runUniversalLocalStrategyScan();
@@ -6890,10 +8637,10 @@ async function submitUniversalIntentFromBar() {
     const plan = (bg.result?.planText || '').trim();
     const actionLink = pickActionLink(bg.result);
     setInstruction('');
-    setupUniversalRoadmapFromBrainResult(bg.result, plan, intent);
-    const spot = universalApplyFirstSpotlight(bg.result);
+    const spot = applyUniversalBrainSurfaceFromResult(bg.result, plan, intent);
     const displayPlan = buildSolveChatDisplayPlan(bg.result, plan) || 'Here you go.';
-    prependBrainChatMessage(displayPlan, actionLink, intent);
+    prependBrainChatMessage(displayPlan, actionLink, intent, intent);
+    snapGlRoadmapPersistChat(intent, displayPlan);
     glPrevUniversalIntentNorm = normalizeIntentForPivot(intent);
     void persistUniversalRoadmapState();
     if (spot === 'edu') {
@@ -6911,6 +8658,7 @@ async function submitUniversalIntentFromBar() {
     sendBtn.disabled = false;
     sendBtn.classList.remove('gl-uni-send--loading');
     sendBtn.textContent = labelBackup;
+    syncGatedVisionRimClass();
     scrollBrainChatToTop();
     void persistGlassShellState();
   }
@@ -6919,49 +8667,99 @@ async function submitUniversalIntentFromBar() {
 /** Same as submitUniversalIntentFromBar — instant / universal Solve entry. */
 const handleUniversalSolve = submitUniversalIntentFromBar;
 
-function bindUniversalIntentBar() {
-  const send = getGlEl('gl-universal-send');
-  const input = getGlEl('gl-universal-intent-input');
-  if (!send || !input) return;
-
-  if (send.dataset.glUniBound !== '1') {
-    send.dataset.glUniBound = '1';
-    send.addEventListener('click', (e) => {
-      if (!eventTargetIsInsideGlassLayerShadow(e)) return;
-      e.stopPropagation();
-      void glGuard(submitUniversalIntentFromBar)();
-    });
-    const stopKeyBleed = (e) => {
-      if (!eventTargetIsInsideGlassLayerShadow(e)) return;
-      if (glassLayerIsStandardClipboardShortcut(e)) return;
-      e.stopPropagation();
-    };
-    input.addEventListener('keydown', (e) => {
-      stopKeyBleed(e);
-      if (e.key !== 'Enter' || e.shiftKey) return;
-      e.preventDefault();
-      void glGuard(submitUniversalIntentFromBar)();
-    }, true);
-    input.addEventListener('keyup', stopKeyBleed, true);
+function glShadowDelegatedTarget(e, el) {
+  if (!shadowRoot || !(el instanceof Element)) return false;
+  try {
+    if (shadowRoot.contains(el)) return true;
+  } catch (_) {
+    /* ignore */
   }
-
-  if (input.dataset.glUniMirrorBound !== '1') {
-    input.dataset.glUniMirrorBound = '1';
-    glLastUniversalIntentInput = input.value || '';
-    const mirrorIntent = () => {
-      glLastUniversalIntentInput = input.value;
-      hideSentinelMatchBadge();
-      maybeEnableVisionFromIntentDeixis(input.value);
-      scheduleVaultSearchSnapHint(input.value);
-    };
-    input.addEventListener('input', mirrorIntent);
-    input.addEventListener('change', mirrorIntent);
+  try {
+    if (typeof e.composedPath === 'function') {
+      const path = e.composedPath();
+      for (let i = 0; path && i < path.length; i++) {
+        if (path[i] === el) return true;
+        if (path[i] === shadowRoot) break;
+      }
+    }
+  } catch (_) {
+    /* ignore */
   }
+  return false;
 }
 
-async function mountUniversalGlassLayer(opts = {}) {
+function bindUniversalIntentBar() {
+  if (!shadowRoot) return;
+
+  const stopKeyBleed = (e) => {
+    if (!eventTargetIsInsideGlassLayerShadow(e)) return;
+    if (glassLayerIsStandardClipboardShortcut(e)) return;
+    e.stopPropagation();
+  };
+
+  /* ShadowRoot has no `dataset` in Chromium — use expando (same as _glKeyIsolationBound). */
+  if (!shadowRoot._glUniBarDelegateBound) {
+    shadowRoot._glUniBarDelegateBound = true;
+    shadowRoot.addEventListener(
+      'click',
+      (e) => {
+        const send = e.target?.closest?.('#gl-universal-send');
+        if (!send || !glShadowDelegatedTarget(e, send)) return;
+        e.preventDefault();
+        e.stopPropagation();
+        void glGuard(submitUniversalIntentFromBar)();
+      },
+      true
+    );
+    shadowRoot.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== 'Enter' || e.shiftKey) {
+          stopKeyBleed(e);
+          return;
+        }
+        const inputEl = e.target?.closest?.('#gl-universal-intent-input');
+        if (!inputEl || !glShadowDelegatedTarget(e, inputEl)) return;
+        stopKeyBleed(e);
+        e.preventDefault();
+        void glGuard(submitUniversalIntentFromBar)();
+      },
+      true
+    );
+    shadowRoot.addEventListener('keyup', stopKeyBleed, true);
+  }
+
+  if (!shadowRoot._glUniMirrorDelegateBound) {
+    shadowRoot._glUniMirrorDelegateBound = true;
+    shadowRoot.addEventListener(
+      'input',
+      (e) => {
+        const inputEl = e.target?.closest?.('#gl-universal-intent-input');
+        if (!inputEl || !glShadowDelegatedTarget(e, inputEl)) return;
+        glLastUniversalIntentInput = inputEl.value;
+        hideSentinelMatchBadge();
+        maybeEnableVisionFromIntentDeixis(inputEl.value);
+        scheduleVaultSearchSnapHint(inputEl.value);
+      },
+      true
+    );
+    shadowRoot.addEventListener(
+      'change',
+      (e) => {
+        const inputEl = e.target?.closest?.('#gl-universal-intent-input');
+        if (!inputEl || !glShadowDelegatedTarget(e, inputEl)) return;
+        glLastUniversalIntentInput = inputEl.value;
+      },
+      true
+    );
+  }
+
+  const input = getGlEl('gl-universal-intent-input');
+  if (input) glLastUniversalIntentInput = input.value || '';
+}
+
+async function mountUniversalGlassLayer() {
   if (!isContextValid()) return;
-  const revealGhostHomeBase = opts.revealGhostHomeBase !== false;
   if (!/^https?:/i.test(location.href)) return;
   if (shadowRoot?.getElementById('gl-connect-gate-only')) {
     if (hostEl) {
@@ -6994,6 +8792,7 @@ async function mountUniversalGlassLayer(opts = {}) {
   slamGlassLayerHostToFront();
   if (isGhostMode()) {
     applyPausedChatUi();
+    releaseGlassSpaNavGate();
     return;
   }
 
@@ -7023,77 +8822,40 @@ async function mountUniversalGlassLayer(opts = {}) {
     shellR[GL_BRAIN_DOM_ONLY_KEY] === true || tabShell?.domOnlyBrainSolve === true;
   syncDomOnlyBrainSolveUi(!!domOnly);
 
-  const persistedRoadmapLive =
-    (await computePersistedUniversalRoadmapActive()) ||
-    glPersistedRoadmapTaskActiveAtDomReady;
-
-  const steadyPrimed = hostEl?.dataset.glSteadyGlassPrimed === '1';
+  const persistedRmBrief = hadPending ? null : await loadPersistedRoadmapBriefForMount();
 
   if (hadPending) {
     expandIndustrialMainUi();
-    if (panel) setGlassSidebarActive(true);
-    getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
-    setInstruction('Scanning this page to confirm next steps...');
-    setHint('');
-    showUniversalIntentUi({ preserveChat: true, preserveInstruction: true });
-  } else if (steadyPrimed) {
-    showUniversalIntentUi();
-    if (!isGhostMode() && panel && persistedRoadmapLive) {
-      expandIndustrialMainUi();
-      setGlassSidebarActive(true);
-      getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
-      if (hostEl) {
-        hostEl.classList.remove('glass-layer-host--sentinel-collapsed');
-        delete hostEl.dataset.glSentinelCollapsed;
-      }
-      showUniversalIntentUi({ preserveChat: true, preserveInstruction: true });
-    }
-  } else if (panel && persistedRoadmapLive && !isGhostMode()) {
-    expandIndustrialMainUi();
-    setGlassSidebarActive(true);
-    getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
-    if (hostEl) {
-      hostEl.classList.remove('glass-layer-host--sentinel-collapsed');
-      delete hostEl.dataset.glSentinelCollapsed;
-    }
+    setInstruction('Scanning this page to confirm next steps…');
+    setHint('Open the ◈ when you want to see progress.');
     showUniversalIntentUi({ preserveChat: true, preserveInstruction: true });
   } else {
-    showUniversalIntentUi();
-    if (panel) {
-      if (tabShell && typeof tabShell.sidebarOpen === 'boolean') {
-        setGlassSidebarActive(!!tabShell.sidebarOpen);
-        if (tabShell.sidebarOpen) expandIndustrialMainUi();
-      } else {
-        setGlassSidebarActive(false);
-      }
+    showUniversalIntentUi({ preserveChat: !!persistedRmBrief });
+  }
+
+  let roadmapRestore = { keepSidebarOpen: false };
+  /* Restore before continuity so chat hydrate wins and we do not double-scan with GL_LAST_INTENT_KEY. */
+  if (!glActiveRoadmap?.steps?.length) {
+    roadmapRestore = (await restoreUniversalRoadmapFromStorage()) ?? { keepSidebarOpen: false };
+  }
+
+  if (!healed404Uni && !hadPending && !glActiveRoadmap?.steps?.length) {
+    await glGuard(maybePostNavigateContinuity)();
+  }
+  if (panel) {
+    if (roadmapRestore.keepSidebarOpen) {
+      expandIndustrialMainUi();
+      hostEl?.classList.remove('glass-layer-host--sentinel-collapsed');
+      if (hostEl) delete hostEl.dataset.glSentinelCollapsed;
+      setGlassSidebarActive(true);
+      getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
+      activateGreenRim();
+      void persistGlassShellState();
+    } else {
+      setGlassSidebarActive(false);
     }
   }
   updateGhostAnchorVisibility();
-
-  if (!healed404Uni && !hadPending) {
-    await glGuard(maybePostNavigateContinuity)();
-  }
-  if (!hadPending && !glActiveRoadmap?.steps?.length) {
-    await restoreUniversalRoadmapFromStorage();
-  }
-
-  if (
-    !isGhostMode() &&
-    !hadPending &&
-    glActiveRoadmap?.active &&
-    glActiveRoadmap.steps?.length &&
-    panel
-  ) {
-    expandIndustrialMainUi();
-    setGlassSidebarActive(true);
-    getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
-    if (hostEl) {
-      hostEl.classList.remove('glass-layer-host--sentinel-collapsed');
-      delete hostEl.dataset.glSentinelCollapsed;
-    }
-    showUniversalIntentUi({ preserveChat: true, preserveInstruction: true });
-    void persistGlassShellState();
-  }
 
   if (hostEl) {
     const islHost = getChatIsland();
@@ -7109,30 +8871,21 @@ async function mountUniversalGlassLayer(opts = {}) {
 
   updateGhostAnchorVisibility();
 
-  const isl = getChatIsland();
-  if (isl && isl.classList.contains('gl-sidebar--active')) {
-    requestAnimationFrame(() => trySherpaSnapFromAttemptedSelectorsAndRoadmap());
-  }
-
   if (!healed404Uni && hadPending) {
     void glGuard(runWazeLandingScanIfPending)({
       onDone: () => {
         if (isGhostMode()) return;
         showUniversalIntentUi();
         const p = getChatIsland();
-        if (p) {
-          if (revealGhostHomeBase) {
-            setGlassSidebarActive(false);
-          } else {
-            setGlassSidebarActive(true);
-          }
-        }
+        if (p) setGlassSidebarActive(false);
       },
     });
   }
 
   syncGlassVersionUi();
+  ensureUniversalRoadmapPageLifecycleHooks();
   pingBackgroundHandshake();
+  releaseGlassSpaNavGate();
 }
 
 async function handleNeuralHandshakeWake(incomingKey) {
@@ -7166,7 +8919,7 @@ async function slamOpenGlassUi() {
       if (wf) {
         await glGuard(init)();
       } else {
-        await mountUniversalGlassLayer({ revealGhostHomeBase: false });
+        await mountUniversalGlassLayer();
       }
     }
   }
@@ -7180,7 +8933,6 @@ async function slamOpenGlassUi() {
     getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
     activateGreenRim();
     bindUniversalIntentBar();
-    requestAnimationFrame(() => trySherpaSnapFromAttemptedSelectorsAndRoadmap());
     void persistGlassShellState();
   }
 }
@@ -7302,7 +9054,12 @@ function onGlChromeRuntimeMessage(msg, _sender, sendResponse) {
     getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
     const plan = (msg.planText || '').trim();
     setInstruction('');
-    prependBrainChatMessage(plan || 'Neural plan received.', pickActionLink(msg), msg.intent);
+    prependBrainChatMessage(
+      plan || 'Neural plan received.',
+      pickActionLink(msg),
+      msg.intent,
+      msg.intent
+    );
     scrollBrainChatToTop();
     setHint('Ghost Rail from the Brain — follow on this page, then start the guide if needed.');
     void persistGlassShellState();
@@ -7513,36 +9270,6 @@ function showContextualClipboardPrompt(label, value) {
 let currentWorkflow  = null;
 let currentStepIndex = 0;
 let isAdvancing      = false;
-
-async function startHandshakeGovernmentGuide(workflow) {
-  if (isGhostMode()) {
-    applyPausedChatUi();
-    return;
-  }
-  hideConnectBrainPanel();
-  clearBrainChatMessages();
-  const panel = getChatIsland();
-  if (panel) setGlassSidebarActive(true);
-  expandIndustrialMainUi();
-  getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
-  idleWorkflow = null;
-  currentWorkflow = workflow;
-  currentStepIndex = 0;
-  isAdvancing = false;
-  activateGreenRim();
-  await saveState({ workflowId: workflow.id, stepIndex: 0 });
-  glMiracleRunStartedAt = Date.now();
-  stopThinkingAnimation();
-  stopBrainThinkScroll();
-  getGlEl('gl-chatbox')?.classList.remove('gl-thinking', 'gl-searching');
-  setupUniversalRoadmapFromVaultWorkflow(
-    workflow,
-    workflow.intent_name || workflow.intentName || workflow.name || '',
-    { hideUniversalBar: true }
-  );
-  logTelemetry('handshake_gov_vault_prewire', { id: workflow.id, host: location.hostname });
-  runStep(0);
-}
 
 async function startWorkflow(workflow) {
   if (isGhostMode()) {
@@ -8203,6 +9930,7 @@ async function init() {
       gateStyle.addEventListener('load', resolve, { once: true });
       gateStyle.addEventListener('error', resolve, { once: true });
     });
+    releaseGlassSpaNavGate();
     return;
   }
 
@@ -8247,20 +9975,13 @@ async function init() {
 
   const healed404 = await handleHttp404SelfHeal(workflow, saved);
 
-  const autoOpenActiveTask =
-    !isGhostMode() &&
-    !healed404 &&
-    (hadPendingTask || isSavedGuideActive(saved, workflow));
-
-  if (autoOpenActiveTask) {
-    const isl = getChatIsland();
-    if (isl) setGlassSidebarActive(true);
+  if (hadPendingTask && !isGhostMode() && !healed404) {
     expandIndustrialMainUi();
-    getGlEl('gl-ghost-anchor')?.classList.add('gl-hidden');
-    if (hadPendingTask) {
-      setInstruction('Scanning this page to confirm next steps...');
-      setHint('');
-    }
+    setInstruction('Scanning this page to confirm next steps…');
+    setHint('Open the ◈ when you want to see progress.');
+    const isl = getChatIsland();
+    if (isl) setGlassSidebarActive(false);
+    updateGhostAnchorVisibility();
     slamGlassLayerHostToFront();
   }
 
@@ -8277,11 +9998,7 @@ async function init() {
     idleWorkflow = workflow;
     if (isGhostMode()) applyPausedChatUi();
     else if (!healed404 && !hadPendingTask) {
-      if (isGovernmentVaultHost() && workflow._vaultSource) {
-        void startHandshakeGovernmentGuide(workflow);
-      } else {
-        showIdleState(workflow);
-      }
+      showIdleState(workflow);
     } else if (healed404) {
       clearActions();
       setHint(`When the correct page loads, tap Start Glass Guide or ${GL_PRIMARY_CTA_LABEL}.`);
@@ -8301,6 +10018,7 @@ async function init() {
     });
   }
 
+  releaseGlassSpaNavGate();
   pingBackgroundHandshake();
 }
 
@@ -8349,13 +10067,63 @@ if (document.readyState === 'loading') {
 //           → silentRecalculate() — scan all steps, auto-nav if lost
 //  Path C — everything else
 //           → full teardown + re-init
+//
+//  lastUrl / glGlassSpaNavHold / releaseGlassSpaNavGate live near top (before safeInit).
 // ─────────────────────────────────────────────
 
-let lastUrl = location.href;
+function ensureUniversalRoadmapPageLifecycleHooks() {
+  if (glRoadmapPageLifecycleBound) return;
+  glRoadmapPageLifecycleBound = true;
+  window.addEventListener(
+    'pagehide',
+    () => {
+      try {
+        if (glActiveRoadmap?.steps?.length) {
+          void persistUniversalRoadmapState();
+          void persistGlassShellState();
+        }
+      } catch (_) {
+        /* ignore */
+      }
+    },
+    true
+  );
+  document.addEventListener(
+    'visibilitychange',
+    () => {
+      try {
+        if (document.visibilityState === 'hidden' && glActiveRoadmap?.steps?.length) {
+          void persistUniversalRoadmapState();
+          void persistGlassShellState();
+        }
+      } catch (_) {
+        /* ignore */
+      }
+    },
+    true
+  );
+  window.addEventListener('pageshow', (ev) => {
+    if (!ev.persisted) return;
+    try {
+      lastUrl = '';
+    } catch (_) {
+      /* ignore */
+    }
+    requestAnimationFrame(() => {
+      try {
+        processSpaUrlNavigation();
+      } catch (_) {
+        /* ignore */
+      }
+    });
+  });
+}
 
 function processSpaUrlNavigation() {
   if (glNeuralRuntimeLost) return;
+  if (glGlassSpaNavHold) return;
   if (location.href === lastUrl) return;
+  const prevUrl = lastUrl;
   const newUrl = location.href;
   lastUrl = newUrl;
 
@@ -8394,55 +10162,76 @@ function processSpaUrlNavigation() {
     }
   }
 
-  // ── Path B.5: Universal roadmap — strike through prior step, move ring to next selector ──
+  // ── Path B.5: Universal roadmap — advance only on real path changes; refresh on query-only churn ──
   if (!currentWorkflow && glActiveRoadmap?.active && glActiveRoadmap.steps?.length) {
     const n = glActiveRoadmap.steps.length;
     const i = glActiveRoadmap.currentIndex;
     if (i >= n) {
       glActiveRoadmap.active = false;
+      disconnectUniversalRoadmapSpotlightObserver();
       return;
     }
-    glActiveRoadmap.currentIndex = i + 1;
+    const pathChanged = glSpaPathKey(prevUrl) !== glSpaPathKey(newUrl);
+    if (!pathChanged) {
+      ensureUniversalRoadmapSpotlightObserver();
+      if (glActiveRoadmap.currentIndex > 0) {
+        ensureUniversalSolveIslandInteractive();
+      }
+      requestAnimationFrame(() => {
+        glSafeObserverRun('roadmap same-path spotlight', refreshUniversalRoadmapSpotlightForCurrentStep);
+      });
+      void persistGlassShellState();
+      return;
+    }
+    if (isLinkedInHostname()) {
+      const prevIdx = glActiveRoadmap.currentIndex;
+      syncLinkedInUniversalRoadmapIndexToCurrentUrl();
+      if (glActiveRoadmap.currentIndex === prevIdx) {
+        glActiveRoadmap.currentIndex = i + 1;
+      }
+    } else {
+      glActiveRoadmap.currentIndex = i + 1;
+    }
     updateRoadmapChecklistUi();
     clearActiveGlassState({ flushIntentNorm: false });
     if (glActiveRoadmap.currentIndex >= n) {
+      const deferMiracle = shouldDeferLinkedInExportMiracleCelebration();
       glActiveRoadmap.active = false;
+      disconnectUniversalRoadmapSpotlightObserver();
       const pid = glActiveRoadmap.vaultPathId;
-      if (pid) {
+      if (pid && !deferMiracle) {
         submitVaultSuccessSignal(pid, location.href, { source: 'implicit_roadmap_complete' });
       }
-      showSeaGlassMiracleToast(buildMiracleFrictionToastText());
+      if (!deferMiracle) {
+        showSeaGlassMiracleToast(buildMiracleFrictionToastText());
+      }
     } else {
-      const next = glActiveRoadmap.steps[glActiveRoadmap.currentIndex];
-      let lit = false;
-      if (next?.cssSelector) {
-        pushDebugAttemptedSelector(next.cssSelector);
-        lit = trySpotlightCssSelector(next.cssSelector, { education: !!next.education });
-      }
-      if (!lit && next) {
-        const ri = String(glActiveRoadmap.intent || '').slice(0, 500);
-        lit = trySherpaHeuristicSpotlight(next, ri);
-      }
-      if (!lit && next) {
-        const fuzzy = fuzzyFindInteractiveForSherpaStep(next);
-        if (fuzzy) {
-          pushDebugAttemptedSelector(`[fuzzy-action:${fuzzy.label.slice(0, 56)}]`);
-          positionSpotlight(fuzzy.hit, {
-            bounce: true,
-            education: !!next.education,
-            notifyTakeMe: true,
-          });
-          attachSpotlightTracking(fuzzy.hit);
-          lit = true;
-        }
-      }
+      /* Sidebar closed → refreshUniversalRoadmapSpotlightForCurrentStep no-ops; keep guidance on new route. */
+      ensureUniversalSolveIslandInteractive();
+      requestAnimationFrame(() => {
+        glSafeObserverRun('roadmap after path advance', refreshUniversalRoadmapSpotlightForCurrentStep);
+      });
     }
     void persistUniversalRoadmapState();
+    void persistGlassShellState();
+    ensureUniversalRoadmapSpotlightObserver();
+    scheduleUniversalRoadmapNavRetries();
+    return;
+  }
+
+  // ── Path C: Full teardown + re-init (vault workflow and similar) ──
+  //
+  // Without an active universal roadmap, URL churn (tracking params, pending-task mount, etc.) must NOT
+  // run Path C: it called clearUniversalRoadmapState() and wiped tab roadmap storage while memory was empty.
+  if (
+    !currentWorkflow &&
+    (!glActiveRoadmap?.steps?.length || !glActiveRoadmap.active)
+  ) {
     void persistGlassShellState();
     return;
   }
 
-  // ── Path C: Full teardown + re-init ──
+  glGlassSpaNavHold = true;
   try {
     clearUniversalRoadmapState();
   } catch (_) {
@@ -8457,7 +10246,13 @@ function processSpaUrlNavigation() {
   stopJanitor();
   exitHumbleMode();
   deactivateGreenRim();
-  if (hostEl) { hostEl.remove(); hostEl = null; shadowRoot = null; }
+  if (hostEl) {
+    disconnectGlassHostStackingGuard();
+    removeGlSpotlightTopLayerPopover();
+    hostEl.remove();
+    hostEl = null;
+    shadowRoot = null;
+  }
   currentWorkflow  = null;
   currentStepIndex = 0;
   isAdvancing      = false;
@@ -8486,6 +10281,8 @@ function ensureSpaObserverRecreatedAndAttached() {
     spaObserver = new MutationObserver(() => spaObserverMutationDelivery());
   }
   ensureSpaObserverOnBody();
+  ensureHistorySpaHook();
+  ensureNavigationApiSpaHook();
 }
 
 function silentNeuralRelinkRecover() {
@@ -8503,12 +10300,12 @@ function silentNeuralRelinkRecover() {
     /* ignore */
   }
   try {
-    chrome.storage.onChanged.removeListener(onGlChromeStorageChanged);
+    chrome.storage?.onChanged?.removeListener(onGlChromeStorageChanged);
   } catch (_) {
     /* ignore */
   }
   try {
-    chrome.storage.onChanged.addListener(onGlChromeStorageChanged);
+    chrome.storage?.onChanged?.addListener(onGlChromeStorageChanged);
   } catch (_) {
     /* ignore */
   }
@@ -8548,11 +10345,7 @@ function sentinelHeartbeatTick() {
       }
       const m = (err && err.message) || '';
       if (/Extension context invalidated|extension context invalidated/i.test(m)) return;
-      if (
-        /Could not establish connection|Receiving end does not exist|The message port closed before a response was received/i.test(
-          m
-        )
-      ) {
+      if (GL_CHROME_TRANSIENT_LAST_ERROR_RE.test(m)) {
         appendGlDebugTraceRecovery('Sentinel Heartbeat', m);
         pingBackgroundHandshake();
         setTimeout(() => {
@@ -8615,6 +10408,7 @@ function tryAttachSpaObserverToBody() {
   try {
     spaObserver.observe(body, { childList: true, subtree: true });
     spaBodyObserverAttached = true;
+    ensureHistorySpaHook();
   } catch (_) {
     return false;
   }
@@ -8691,6 +10485,7 @@ window.addEventListener('message', handleDrawSpotlightWindowMessage, false);
 armStudentAidOffsiteHeroHandshakeIfNeeded();
 
 ensureSpaObserverOnBody();
+ensureHistorySpaHook();
 startSentinelHeartbeat();
 
 })();

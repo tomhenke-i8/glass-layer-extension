@@ -218,8 +218,82 @@ function buildFallbackUniversalResult(raw, usedModel, intent) {
 
 function ensureRoadmapStepsFromParsed(parsed, intent) {
   let steps = normalizeRoadmapStepsFromParsed(parsed);
-  if (!steps.length) steps = buildFallbackRoadmapSteps(intent);
+  if (!steps.length && parsed && parsed.intentKind !== 'general') {
+    steps = buildFallbackRoadmapSteps(intent);
+  }
   return steps;
+}
+
+/** User clearly wants click-level help on the loaded page. */
+function siteNavigationLikelyIntent(intent) {
+  const s = String(intent || '').toLowerCase();
+  return (
+    /\b(this page|this site|this screen|this tab|on this page|from here|on uspto|on this portal)\b/.test(s) ||
+    /\b(where is the|where's the|find the) (link|button|menu|tab|field)\b/.test(s) ||
+    /\b(click |press |tap |take me to|highlight the|show me where to click|walk me through( the)? (clicks|ui|site))\b/.test(
+      s
+    ) ||
+    /\bwhere do i (click|go)\b/.test(s)
+  );
+}
+
+/** Substantive Q&A — answer like a normal chat assistant; do not default to menu clicking. */
+function generalKnowledgeLikelyIntent(intent) {
+  const s = String(intent || '').trim();
+  const low = s.toLowerCase();
+  if (siteNavigationLikelyIntent(s)) return false;
+  if (
+    /^(how do i|how can i|how should i|how to|what is|what are|what was|why |why'd|explain|describe|compare|list |outline|summarize|help me understand|tell me about)\b/i.test(
+      low
+    )
+  ) {
+    return true;
+  }
+  if (
+    /\b(trademark|patent|copyright|llc|incorporate|visa|tax|contract|liability|insurance|hipaa|gdpr)\b/i.test(
+      low
+    ) &&
+    /\b(how|what|why|explain|guide|overview|steps|process|requirements)\b/i.test(low)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function hostnameSkipsGeneralIntentOverride(hostname) {
+  const h = String(hostname || '').toLowerCase().replace(/^www\./, '');
+  return (
+    h === 'linkedin.com' ||
+    h.endsWith('.linkedin.com') ||
+    h === 'twitter.com' ||
+    h.endsWith('.twitter.com') ||
+    h === 'x.com' ||
+    h.endsWith('.x.com') ||
+    h === 'facebook.com' ||
+    h.endsWith('.facebook.com') ||
+    h === 'instagram.com' ||
+    h.endsWith('.instagram.com')
+  );
+}
+
+/**
+ * If the model still chose "page" for a clearly encyclopedic question on a non-social host, flip before building steps.
+ * Social apps keep "page" so LinkedIn/X-style "how do I …" flows still get click guidance.
+ */
+function postRouteFixUniversalIntentKind(parsed, intent, pageUrl) {
+  if (!parsed || typeof parsed !== 'object') return;
+  if (parsed.intentKind !== 'page') return;
+  if (siteNavigationLikelyIntent(intent)) return;
+  let host = '';
+  try {
+    host = new URL(pageUrl || '').hostname;
+  } catch (_) {
+    host = '';
+  }
+  if (hostnameSkipsGeneralIntentOverride(host)) return;
+  if (generalKnowledgeLikelyIntent(intent)) {
+    parsed.intentKind = 'general';
+  }
 }
 
 /** If the model put the next-step selector only in roadmapSteps[0], copy it to top-level cssSelector (fixes empty-selector bug). */
@@ -247,11 +321,57 @@ function finalizeLandingScanResult(out) {
   return coercePageCssSelectorFromRoadmapStep0(out);
 }
 
-function onSiteButtonPriorityHint(pageUrl) {
+/** Generic “export contacts” on LinkedIn — default account archive, not Connections CSV. */
+function intentIsLinkedInDataArchiveExportDefault(intent) {
+  const s = String(intent || '').toLowerCase();
+  if (!/\bexport\b/.test(s)) return false;
+  if (!/\b(contact|contacts|connections?|network|data)\b/.test(s)) return false;
+  if (
+    /\bcsv\b/.test(s) ||
+    /\bconnections?\s+list\b/.test(s) ||
+    /\bmy\s+network\b/.test(s) ||
+    /\bsynced\b/.test(s) ||
+    /\bfrom\s+connections?\b/.test(s) ||
+    /\bconnections?\s+only\b/.test(s)
+  ) {
+    return false;
+  }
+  return true;
+}
+
+function linkedInExportArchivalRuleBlock(pageUrl, intent) {
+  if (!/^https?:\/\//i.test(pageUrl || '')) return '';
+  try {
+    const h = new URL(pageUrl).hostname.toLowerCase();
+    if (h !== 'linkedin.com' && !h.endsWith('.linkedin.com')) return '';
+  } catch (_) {
+    return '';
+  }
+  if (!intentIsLinkedInDataArchiveExportDefault(intent)) return '';
+  return (
+    '\n\nLINKEDIN_EXPORT_RULE: Two valid flows exist. (1) ACCOUNT DATA ARCHIVE (default for generic “export contacts”): ' +
+    'Me → Settings & privacy → Data privacy → Get a copy of your data / Download my data → choose the full data archive → Request archive. ' +
+    '(2) CONNECTIONS LIST: My Network → Connections → More → Export connections / manage synced contacts. ' +
+    'For this user message use flow (1) in roadmapSteps unless they clearly asked for flow (2). ' +
+    'Do not end the plan at “Manage synced contacts” for flow (1). Prefer selectors touching /mypreferences, data-privacy, download-my-data when inferable; ' +
+    'if the excerpt is mostly Connections UI, still start from Me / Settings — do not anchor the whole plan on that page.'
+  );
+}
+
+function onSiteButtonPriorityHint(pageUrl, intent) {
   try {
     const u = new URL(pageUrl);
     const h = u.hostname.toLowerCase();
     const is = (base) => h === base || h.endsWith(`.${base}`);
+    if (is('linkedin.com') && intentIsLinkedInDataArchiveExportDefault(intent)) {
+      return (
+        '\nSITE_RULE_LINKEDIN_EXPORT: The user wants a copy of contacts/data. Default to the ACCOUNT DATA path: ' +
+        'Me → Settings & privacy → Data privacy → Download my data (full archive), not My Network → Connections → Manage synced contacts, ' +
+        'unless they explicitly asked for a connections list, CSV from the network tab, or synced contacts. ' +
+        'If the excerpt shows Connections UI, do not let it override the route — step 1 is often Me or Settings. ' +
+        'Use up to 5 roadmapSteps; name the real control for step 1 (e.g. Me / profile menu in the header).'
+      );
+    }
     if (
       is('linkedin.com') ||
       is('twitter.com') ||
@@ -286,7 +406,30 @@ function parseGhostRailFromStepText(text) {
 }
 
 function shouldRetryOpenRouterWithFallback(status) {
-  return status === 404 || status === 500 || (status >= 502 && status <= 599);
+  return (
+    status === 404 ||
+    status === 429 ||
+    status === 500 ||
+    status === 503 ||
+    (status >= 502 && status <= 599)
+  );
+}
+
+function isOpenRouterAuthOrBillingError(status) {
+  return status === 401 || status === 402 || status === 403;
+}
+
+/** Drop image_url parts so a text-only model can run after vision failures. */
+function stripVisionFromMessages(messages) {
+  if (!Array.isArray(messages)) return messages;
+  return messages.map((m) => {
+    if (!m || typeof m !== 'object' || m.role !== 'user') return m;
+    const c = m.content;
+    if (!Array.isArray(c)) return m;
+    const textParts = c.filter((p) => p && p.type === 'text' && typeof p.text === 'string');
+    const combined = textParts.map((p) => p.text).join('\n').trim();
+    return { role: 'user', content: combined || '(page context)' };
+  });
 }
 
 async function openRouterComplete(apiKey, model, messages, temperature) {
@@ -320,7 +463,7 @@ async function openRouterComplete(apiKey, model, messages, temperature) {
 }
 
 /**
- * Try primary model; on 404 / 5xx retry once with fallback. Re-throws if both fail or non-retryable.
+ * Try primary; on retryable HTTP errors or vision payloads, retry fallback; if vision still fails, strip images and retry (degraded text-only).
  */
 async function openRouterChatWithFallback(
   apiKey,
@@ -332,19 +475,47 @@ async function openRouterChatWithFallback(
 ) {
   const primary = primaryModel || PRIMARY_MODEL;
   const fallback = fallbackModel || FALLBACK_MODEL;
+  const hadVision = !!opts.visionAttachment;
+
+  const tryOnce = async (model, msgs) => {
+    const content = await openRouterComplete(apiKey, model, msgs, temperature);
+    return { content, model };
+  };
+
+  let lastErr;
   try {
-    const content = await openRouterComplete(apiKey, primary, messages, temperature);
-    return { content, model: primary };
+    return await tryOnce(primary, messages);
   } catch (e) {
+    lastErr = e;
     const st = e.httpStatus;
-    if (opts.visionAttachment) {
-      throw e;
+    if (isOpenRouterAuthOrBillingError(st)) throw e;
+
+    const tryFallbackSamePayload =
+      st == null ||
+      shouldRetryOpenRouterWithFallback(st) ||
+      (hadVision && !isOpenRouterAuthOrBillingError(st));
+
+    if (tryFallbackSamePayload && fallback !== primary) {
+      try {
+        return await tryOnce(fallback, messages);
+      } catch (e2) {
+        lastErr = e2;
+        if (isOpenRouterAuthOrBillingError(e2.httpStatus)) throw e2;
+      }
     }
-    if (st != null && shouldRetryOpenRouterWithFallback(st)) {
-      const content = await openRouterComplete(apiKey, fallback, messages, temperature);
-      return { content, model: fallback };
+
+    if (hadVision) {
+      const textOnly = stripVisionFromMessages(messages);
+      try {
+        return await tryOnce(fallback, textOnly);
+      } catch (e3) {
+        lastErr = e3;
+        if (isOpenRouterAuthOrBillingError(e3.httpStatus)) throw e3;
+      }
+      return await tryOnce(primary, textOnly);
     }
-    throw e;
+
+    throw lastErr;
   }
 }
 
@@ -357,26 +528,22 @@ const UNIVERSAL_SYSTEM_PROMPT =
   '=== REQUIRED JSON TEMPLATE (copy structure; replace values) ===\n' +
   '{\n' +
   '  "reasoning": "Brief internal explanation (1–4 sentences) for the developer log.",\n' +
-  '  "intentKind": "page",\n' +
-  '  "response": "User-facing text only: for each step use a **Bold Heading** plus **Goal:** and **Action:** lines. Must describe the SAME steps as roadmapSteps in order.",\n' +
+  '  "intentKind": "general",\n' +
+  '  "response": "User-facing text. For intentKind general: thorough plain-language answer (sections with **Bold Heading** allowed). For intentKind page: **Bold Heading** + **Goal:** / **Action:** lines aligned with roadmapSteps.",\n' +
   '  "action_link": null,\n' +
-  '  "cssSelector": "a[href*=\\"example\\"]",\n' +
+  '  "cssSelector": null,\n' +
   '  "educationHighlightSelector": null,\n' +
-  '  "roadmapSteps": [\n' +
-  '    {\n' +
-  '      "stepText": "Click the Donate button in the header",\n' +
-  '      "cssSelector": "a[href*=\\"donate\\"]",\n' +
-  '      "action": "click",\n' +
-  '      "education": false\n' +
-  '    }\n' +
-  '  ]\n' +
+  '  "roadmapSteps": []\n' +
   '}\n\n' +
   '=== FIELD RULES ===\n' +
-  'intentKind: "page" for any on-site task, navigation, or "how do I / where is" on this site. "general" ONLY for pure Q&A with zero on-page action.\n' +
-  'roadmapSteps: 1–5 objects. Each MUST have meaningful stepText (full instruction — NEVER just "1", "2", or a lone number).\n' +
-  'Each step: cssSelector when the control is inferable from excerpt or screenshot; action usually "click" or "read"; education true for read-only highlights.\n' +
-  'Top-level cssSelector: REQUIRED for intentKind "page" when any matching control exists — must match roadmapSteps[0].cssSelector when step 1 is that click.\n' +
-  'action_link: full https URL only when they must leave this page; else null.\n' +
+  'intentKind — choose carefully:\n' +
+  '- "general": Default for legal, policy, business, technical, or life questions where the user mainly needs a substantive explanation (like a top-tier chat assistant): steps in the real world, fees, risks, definitions, timelines, official links in prose. Use EVEN IF the open tab is related (e.g. USPTO open while they ask how trademarks work). Include disclaimers when giving legal-ish guidance. End "response" with one short optional paragraph offering on-site click guidance if they want it next.\n' +
+  '- "page": ONLY when the user needs concrete UI help on THIS loaded page: finding a control, clicking through THIS site\'s menus, filling THIS form, or they explicitly anchor to "this page", "this button", "where is the … link on here", "take me there in this site".\n' +
+  '- Do NOT pick "page" just because the URL matches the topic. Broad "how do I …?" without on-page anchoring is usually "general".\n' +
+  'roadmapSteps: For "page", 1–5 objects with meaningful stepText (NEVER just "1" or "2"). For "general", usually [] — optional 1–2 high-level steps only if you also gave a full answer in "response".\n' +
+  'Each page step: cssSelector when inferable from excerpt or screenshot; action usually "click" or "read"; education true for read-only highlights.\n' +
+  'Top-level cssSelector: REQUIRED for intentKind "page" when step 1 is a click — must match roadmapSteps[0].cssSelector when that step is the click.\n' +
+  'action_link: full https URL when a specific official deep link helps; else null.\n' +
   'educationHighlightSelector: main content block for read/learn steps when applicable; else null.\n' +
   'VISION: If a screenshot is attached, use it for UI not in the text. Still output ONLY this JSON — no other text.\n' +
   'SELECTORS: Prefer a[href*="…"], [aria-label*="…"], button, [role="button"], nav links — avoid fragile hashed class names.\n' +
@@ -395,15 +562,23 @@ async function fetchUniversalNeuralConsult(intent, pageUrl, bodyText, options = 
   const safeIntent = (intent || '').slice(0, 500);
   const safeUrl = (pageUrl || '(unknown page)').slice(0, 2000);
   const safeBody = (bodyText || '').slice(0, 12000);
-  const siteHint = /^https?:\/\//i.test(pageUrl || '') ? onSiteButtonPriorityHint(pageUrl) : '';
+  const siteHint = /^https?:\/\//i.test(pageUrl || '')
+    ? onSiteButtonPriorityHint(pageUrl, safeIntent)
+    : '';
+  const linkedInExportBlock = linkedInExportArchivalRuleBlock(pageUrl, safeIntent);
   const excerptBlock =
     safeBody.length > 0
-      ? `\n\nPAGE TEXT EXCERPT (for Next Step / education selectors):\n${safeBody}`
+      ? `\n\nPAGE TEXT EXCERPT (context only — do not force navigation unless intentKind is "page"):\n${safeBody}`
       : '';
-  const selectorContract =
-    safeBody.length > 0
-      ? '\n\nSELECTOR_CONTRACT: With the excerpt above, "How do I …?" and "Where is …?" require intentKind "page" and a non-empty top-level "cssSelector" identical to roadmapSteps[0].cssSelector for the immediate next click. Do not return an empty string for cssSelector when any matching control exists in the excerpt.\nREMINDER: Your entire reply must be ONE raw JSON object only (see system template). No markdown fences or conversational wrapper.'
-      : '';
+  const routingContract =
+    '\n\nROUTING_CONTRACT:\n' +
+    '- "How do I …?" / "Where …?" are NOT automatically "page". If the user wants conceptual, legal, procedural, or industry guidance (even on-topic for the current hostname), use intentKind "general" and write a complete standalone answer in "response".\n' +
+    '- Use intentKind "page" only when they need or asked for concrete UI guidance on THIS loaded page (menus, buttons, this form, phrases like "on this page", "this screen", "where is the … button here").\n' +
+    '- For "page" with excerpt: top-level cssSelector must match roadmapSteps[0].cssSelector when step 1 is that click; do not leave cssSelector empty if a clear matching control exists.\n' +
+    '- Your entire reply must be ONE raw JSON object only. No markdown fences or conversational wrapper.';
+  const routingBias = generalKnowledgeLikelyIntent(safeIntent)
+    ? '\n\nROUTING_BIAS: This user message reads as a broad how-to / Q&A. You MUST use intentKind "general" and prioritize a rich explanatory answer (official resources, fees, timelines, pitfalls). Do not replace that with a thin click path unless they clearly asked for on-page UI steps only.'
+    : '';
   const shot =
     typeof options.screenshotDataUrl === 'string' && /^data:image\/(png|jpeg);base64,/i.test(options.screenshotDataUrl)
       ? options.screenshotDataUrl.slice(0, 6_500_000)
@@ -412,7 +587,7 @@ async function fetchUniversalNeuralConsult(intent, pageUrl, bodyText, options = 
     ? '\n\nVISION_ATTACHMENT: A PNG screenshot of the user\'s visible tab is attached. Use it for images, charts, math, and UI not fully in the text. Still output ONLY the JSON object — same fields as always.'
     : '';
 
-  const userText = `Page URL: ${safeUrl}\nUser message: ${safeIntent}${siteHint}${excerptBlock}${selectorContract}${visionNote}`;
+  const userText = `Page URL: ${safeUrl}\nUser message: ${safeIntent}${routingBias}${siteHint}${linkedInExportBlock}${excerptBlock}${routingContract}${visionNote}`;
   const userMessage = shot
     ? {
         role: 'user',
@@ -433,10 +608,22 @@ async function fetchUniversalNeuralConsult(intent, pageUrl, bodyText, options = 
     });
     raw = out.content;
     usedModel = out.model;
-  } catch {
+  } catch (err) {
+    const st = err?.httpStatus;
+    let planText =
+      'I could not reach the models just now. Please try again in a moment.';
+    if (st === 401 || st === 403) {
+      planText =
+        'OpenRouter rejected your API key (401/403). Open Glass Layer → Settings and verify your Neural Link key.';
+    } else if (st === 402) {
+      planText =
+        'OpenRouter reported insufficient credits (402). Add credits at openrouter.ai or update the key in Settings.';
+    } else if (st === 429) {
+      planText =
+        'OpenRouter rate-limited this request (429). Wait a minute and try again.';
+    }
     return {
-      planText:
-        'I could not reach the models just now. Please try again in a moment.',
+      planText,
       ghostRail: [],
       intentKind: 'general',
       model: FALLBACK_MODEL,
@@ -456,6 +643,7 @@ async function fetchUniversalNeuralConsult(intent, pageUrl, bodyText, options = 
   if (parsed.intentKind !== 'general' && parsed.intentKind !== 'page') {
     parsed.intentKind = pickBrainCssSelectorFromParsed(parsed) ? 'page' : 'general';
   }
+  postRouteFixUniversalIntentKind(parsed, safeIntent, safeUrl);
 
   const pickReasoning = (p) => String(p?.reasoning || p?.thought || '').trim();
   const pickSel = (p) => pickBrainCssSelectorFromParsed(p);
@@ -690,7 +878,10 @@ async function fetchLandingScan(intent, pageUrl, bodyText, rough404) {
   const safeIntent = (intent || '').slice(0, 500);
   const safeUrl = (pageUrl || '(unknown)').slice(0, 2000);
   const safeBody = (bodyText || '').slice(0, 14000);
-  const siteHint = /^https?:\/\//i.test(pageUrl || '') ? onSiteButtonPriorityHint(pageUrl) : '';
+  const siteHint = /^https?:\/\//i.test(pageUrl || '')
+    ? onSiteButtonPriorityHint(pageUrl, safeIntent)
+    : '';
+  const linkedInExportBlock = linkedInExportArchivalRuleBlock(pageUrl, safeIntent);
 
   const systemPrompt =
     'You are a Directive Sherpa — Glass Layer Waze, landing recalibration after navigation.\n\n' +
@@ -718,12 +909,15 @@ async function fetchLandingScan(intent, pageUrl, bodyText, rough404) {
     '- IMMEDIATE_NEXT_STEP: cssSelector for the next click; duplicate in roadmapSteps[0].cssSelector when step 1 is that click.\n' +
     '- When excerpt shows a matching control, do not leave cssSelector null. On 404 signals, prefer site search / home / main nav with concrete selectors.\n' +
     '- Up to 5 roadmapSteps; include cssSelector whenever the excerpt supports it. educationHighlightSelector for read/learn blocks when clear.\n' +
-    '- intentKind "general" only for pure Q&A with no on-page target.';
+    '- intentKind "general" when the user\'s goal is mainly conceptual / educational / legal-process explanation for this topic — put the full answer in planText/response even on landing; leave cssSelector null unless you also need a recovery click.\n' +
+    '- intentKind "page" when they need the immediate next click on THIS URL to continue a UI task.';
 
-  const landingContract =
-    safeBody.length > 0
-      ? '\nSELECTOR_CONTRACT: With the excerpt, procedural or "where" goals require a non-null cssSelector for the immediate next step; use the same selector in roadmapSteps[0] when that is step 1.\nREMINDER: Entire reply = one raw JSON object only (see template).'
-      : '';
+  const landingRouting =
+    '\nLANDING_ROUTING: If the goal is broad Q&A (e.g. how a trademark filing works) rather than "where do I click next on this page", use intentKind "general" and a substantive planText; use "page" only for concrete next-step UI on this load.';
+
+  const landingBias = generalKnowledgeLikelyIntent(safeIntent)
+    ? '\nLANDING_BIAS: Prefer intentKind "general" with a rich answer; do not output only a thin nav checklist unless the user clearly needs on-page clicks.'
+    : '';
 
   const userPrompt =
     `I just landed here. My goal is: ${safeIntent}\n\n` +
@@ -731,7 +925,8 @@ async function fetchLandingScan(intent, pageUrl, bodyText, rough404) {
     (rough404
       ? 'SIGNAL: Title or body suggests 404, Not Found, or Sorry/error — pivot to recovery (search, home, main nav).\n'
       : '') +
-    `Page text excerpt:\n${safeBody}${siteHint}${landingContract}`;
+    `${landingBias}${landingRouting}\n` +
+    `Page text excerpt:\n${safeBody}${siteHint}${linkedInExportBlock}`;
 
   let raw;
   let usedModel = PRIMARY_MODEL;
@@ -778,6 +973,8 @@ async function fetchLandingScan(intent, pageUrl, bodyText, rough404) {
       roadmapSteps: buildFallbackRoadmapSteps(safeIntent),
     };
   }
+
+  postRouteFixUniversalIntentKind(parsed, safeIntent, safeUrl);
 
   const planText = String(parsed?.planText || parsed?.response || raw || '').trim();
   const cssSel =

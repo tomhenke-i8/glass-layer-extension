@@ -39,6 +39,7 @@ const GL_BUILD_CODENAME = 'Hero Path';
 const GL_GHOST_UNTIL_KEY = 'glGhostPauseUntil';
 const GL_GHOST_FOREVER = -1;
 const CONTEXT_MENU_ID = 'gl-ask-glass-layer';
+const GLASS_MIND_MENU_ID = 'gl-save-glass-mind';
 const GL_VAULT_VERIFIED_KEY = 'gl_vault_verified_paths';
 
 /** chrome.storage.session — off-site hero: popup → blank tab → StudentAid deferment handshake. */
@@ -290,6 +291,207 @@ function urlIsInjectable(url) {
   return typeof url === 'string' && /^https?:/i.test(url);
 }
 
+function glassMindSanitizeSubpath(raw) {
+  const s = String(raw || 'glass-mind/raw')
+    .replace(/\\/g, '/')
+    .replace(/^\/+/, '')
+    .replace(/\/+$/, '');
+  if (!s || s.includes('..')) return 'glass-mind/raw';
+  return s;
+}
+
+function glassMindSlugify(title) {
+  const base = String(title || 'page')
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/gi, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 50);
+  return base || 'page';
+}
+
+function glassMindFileStamp(d) {
+  const dt = d || new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${dt.getFullYear()}-${p(dt.getMonth() + 1)}-${p(dt.getDate())}-${p(dt.getHours())}${p(dt.getMinutes())}`;
+}
+
+function glassMindYamlEscape(s) {
+  return String(s ?? '')
+    .replace(/\\/g, '\\\\')
+    .replace(/"/g, '\\"')
+    .replace(/\n/g, ' ')
+    .trim();
+}
+
+function glassMindBuildMarkdown(payload) {
+  const savedIso = payload.savedIso || new Date().toISOString();
+  const title = glassMindYamlEscape(payload.title);
+  const url = glassMindYamlEscape(payload.url);
+  let md = '---\n';
+  md += `title: "${title}"\n`;
+  md += `url: "${url}"\n`;
+  md += `saved: "${savedIso}"\n`;
+  md += 'tags: []\n';
+  md += '---\n\n';
+  md += '[Intent Summary]: Web save — topic to come back to\n\n';
+  if (payload.selectionText) {
+    md += '## Selected text\n\n';
+    md += String(payload.selectionText).trim();
+    md += '\n\n';
+  }
+  if (payload.linkUrl) {
+    md += '## Context link\n\n';
+    md += String(payload.linkUrl).trim();
+    md += '\n\n';
+  }
+  md += '## Page content\n\n';
+  md += (payload.mainMarkdown || '_No extractable content._').trim();
+  md += '\n';
+  return md;
+}
+
+function glassMindNotifySaved(ok, detail) {
+  const manifest = chrome.runtime.getManifest();
+  const icon48 =
+    manifest.icons && manifest.icons['48'] ? chrome.runtime.getURL(manifest.icons['48']) : undefined;
+  const note = {
+    type: 'basic',
+    title: 'Glass Mind',
+    message: ok
+      ? 'Saved to Glass Mind raw/ — processed automatically by dashboard'
+      : `Save failed: ${detail || 'unknown error'}`,
+  };
+  if (icon48) note.iconUrl = icon48;
+  try {
+    chrome.notifications.create(`glass-mind-${Date.now()}`, note, () => {
+      if (chrome.runtime.lastError) {
+        /* ignore */
+      }
+    });
+  } catch (_) {
+    /* ignore */
+  }
+}
+
+async function glassMindCaptureFromTab(tabId, info, tabHint) {
+  const msg = {
+    type: 'GL_GLASS_MIND_CAPTURE',
+    selectionText: String(info.selectionText || '').trim(),
+    linkUrl: String(info.linkUrl || '').trim(),
+  };
+  try {
+    const res = await chrome.tabs.sendMessage(tabId, msg);
+    if (res && res.ok) return res;
+  } catch (_) {
+    /* fall through inject */
+  }
+  const tabMeta =
+    tabHint && tabHint.url
+      ? tabHint
+      : await new Promise((resolve) => {
+          chrome.tabs.get(tabId, (t) => resolve(t || null));
+        });
+  if (!tabMeta || !urlIsInjectable(tabMeta.url)) {
+    return { ok: false, error: 'Page cannot be scripted (restricted URL).' };
+  }
+  try {
+    await chrome.scripting.executeScript({
+      target: { tabId },
+      files: ['glass-mind-capture.js'],
+    });
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e) };
+  }
+  try {
+    const res = await chrome.tabs.sendMessage(tabId, msg);
+    if (res && res.ok) return res;
+    return { ok: false, error: (res && res.error) || 'No capture response.' };
+  } catch (e) {
+    return { ok: false, error: String(e?.message || e) };
+  }
+}
+
+async function glassMindPingDashboard(dashboardUrl, meta) {
+  const u = String(dashboardUrl || '').trim();
+  if (!u) return;
+  try {
+    await fetch(u, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        event: 'glass_mind_raw_saved',
+        source: 'glass-layer-extension',
+        ...meta,
+      }),
+      mode: 'cors',
+    });
+  } catch (_) {
+    /* optional — watcher may still see the file */
+  }
+}
+
+async function handleGlassMindSave(info, tab) {
+  const tabId = tab.id;
+  if (tabId == null || tabId < 0) return;
+
+  const settings = await new Promise((resolve) => {
+    chrome.storage.sync.get(
+      { glassMindRawSubpath: 'glass-mind/raw', glassMindDashboardUrl: '' },
+      resolve
+    );
+  });
+  const sub = glassMindSanitizeSubpath(settings.glassMindRawSubpath);
+  const dashboardUrl = settings.glassMindDashboardUrl;
+
+  const cap = await glassMindCaptureFromTab(tabId, info, tab);
+  if (!cap.ok) {
+    glassMindNotifySaved(false, cap.error);
+    return;
+  }
+
+  const pageTitle = cap.title || tab.title || 'Untitled';
+  const pageUrl = cap.url || tab.url || '';
+  const savedIso = new Date().toISOString();
+  const fname = `${glassMindFileStamp()}-${glassMindSlugify(pageTitle)}.md`;
+  const relPath = `${sub}/${fname}`.replace(/\/+/g, '/');
+
+  const md = glassMindBuildMarkdown({
+    title: pageTitle,
+    url: pageUrl,
+    savedIso,
+    selectionText: cap.selectionText,
+    linkUrl: cap.linkUrl,
+    mainMarkdown: cap.mainMarkdown,
+  });
+
+  const blob = new Blob([md], { type: 'text/markdown;charset=utf-8' });
+  const blobUrl = URL.createObjectURL(blob);
+
+  chrome.downloads.download(
+    {
+      url: blobUrl,
+      filename: relPath,
+      saveAs: false,
+    },
+    () => {
+      URL.revokeObjectURL(blobUrl);
+      if (chrome.runtime.lastError) {
+        glassMindNotifySaved(false, chrome.runtime.lastError.message);
+        return;
+      }
+      glassMindNotifySaved(true);
+      void glassMindPingDashboard(dashboardUrl, {
+        filename: fname,
+        relativePath: relPath,
+        title: pageTitle,
+        url: pageUrl,
+        saved: savedIso,
+      });
+    }
+  );
+}
+
 /** PNG data URL of the tab's window visible area (Brain multimodal — default on unless DOM-only). */
 function captureVisibleTabAsDataUrl(tabId) {
   return new Promise((resolve) => {
@@ -330,6 +532,18 @@ function ensureContextMenus() {
         }
       }
     );
+    chrome.contextMenus.create(
+      {
+        id: GLASS_MIND_MENU_ID,
+        title: 'Save to Glass Mind (raw/)',
+        contexts: ['page', 'selection', 'link'],
+      },
+      () => {
+        if (chrome.runtime.lastError) {
+          console.warn('[Glass Layer] glass mind contextMenus.create:', chrome.runtime.lastError.message);
+        }
+      }
+    );
   });
 }
 
@@ -344,7 +558,12 @@ chrome.runtime.onStartup.addListener(() => {
 ensureContextMenus();
 
 chrome.contextMenus.onClicked.addListener((info, tab) => {
-  if (info.menuItemId !== CONTEXT_MENU_ID || tab?.id == null) return;
+  if (tab?.id == null) return;
+  if (info.menuItemId === GLASS_MIND_MENU_ID) {
+    void handleGlassMindSave(info, tab);
+    return;
+  }
+  if (info.menuItemId !== CONTEXT_MENU_ID) return;
   const tabId = tab.id;
   chrome.tabs.sendMessage(tabId, { type: 'GL_SHOW_UI' }, () => {
     if (!chrome.runtime.lastError) return;
@@ -531,20 +750,30 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   }
 
   if (message?.type === 'GL_GLOBAL_BRAIN') {
+    const tabId = sender.tab?.id;
+    let brainResponded = false;
+    const safeBrainResponse = (payload) => {
+      if (brainResponded) return;
+      brainResponded = true;
+      try {
+        sendResponse(payload);
+      } catch (_) {
+        /* MV3: port may already be closed (Solve timeout on tab, or worker slept). */
+      }
+    };
     isGhostPausedFromStorage((paused) => {
       if (paused) {
-        sendResponse({ ok: false, ghostBlocked: true });
+        safeBrainResponse({ ok: false, ghostBlocked: true });
         return;
       }
-      const tabId = sender.tab?.id;
-      (async () => {
-        let screenshotDataUrl = null;
-        const attachShot =
-          message.neuralVision !== false && message.skipPageScreenshot !== true;
-        if (attachShot && tabId != null) {
-          screenshotDataUrl = await captureVisibleTabAsDataUrl(tabId);
-        }
+      void (async () => {
         try {
+          let screenshotDataUrl = null;
+          const attachShot =
+            message.neuralVision !== false && message.skipPageScreenshot !== true;
+          if (attachShot && tabId != null) {
+            screenshotDataUrl = await captureVisibleTabAsDataUrl(tabId);
+          }
           const result = await fetchUniversalNeuralConsult(
             message.intent,
             message.url || '',
@@ -552,12 +781,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
             { screenshotDataUrl }
           );
           if (result?.noApiKey) {
-            sendResponse({ ok: false, error: 'no_api_key' });
+            safeBrainResponse({ ok: false, error: 'no_api_key' });
             return;
           }
-          sendResponse({ ok: true, result });
+          safeBrainResponse({ ok: true, result });
         } catch {
-          sendResponse({
+          safeBrainResponse({
             ok: true,
             result: {
               planText:

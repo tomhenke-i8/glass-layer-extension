@@ -19,6 +19,8 @@ document.addEventListener("DOMContentLoaded", () => {
   // ===== Scribe Elements =====
   const scribeToggle = document.getElementById("scribeToggle");
   const scribeStatus = document.getElementById("scribeStatus");
+  const swarmTriggersToggle = document.getElementById("swarmTriggersToggle");
+  const swarmTriggersStatus = document.getElementById("swarmTriggersStatus");
 
   // ===== Chat Elements =====
   const chatInput = document.getElementById("chatInput");
@@ -117,6 +119,7 @@ document.addEventListener("DOMContentLoaded", () => {
     mainApp.style.display = "flex";
     userEmailEl.textContent = email;
     loadScribeStatus();
+    loadSwarmTriggersStatus();
   }
 
   authLoginBtn.addEventListener("click", async () => {
@@ -230,6 +233,24 @@ document.addEventListener("DOMContentLoaded", () => {
     chrome.runtime.sendMessage({ type: "TOGGLE_SCRIBE", enabled }, () => {
       scribeStatus.textContent = enabled ? "On" : "Off";
       scribeStatus.className = "scribe-status " + (enabled ? "on" : "off");
+    });
+  });
+
+  function loadSwarmTriggersStatus() {
+    if (!swarmTriggersToggle || !swarmTriggersStatus) return;
+    chrome.storage.local.get("swarm_triggers_enabled", (r) => {
+      const on = !!r.swarm_triggers_enabled;
+      swarmTriggersToggle.checked = on;
+      swarmTriggersStatus.textContent = on ? "On" : "Off";
+      swarmTriggersStatus.className = "scribe-status " + (on ? "on" : "off");
+    });
+  }
+
+  swarmTriggersToggle?.addEventListener("change", () => {
+    const enabled = swarmTriggersToggle.checked;
+    chrome.storage.local.set({ swarm_triggers_enabled: enabled }, () => {
+      swarmTriggersStatus.textContent = enabled ? "On" : "Off";
+      swarmTriggersStatus.className = "scribe-status " + (enabled ? "on" : "off");
     });
   });
 
