@@ -164,6 +164,15 @@ export default function AuthPage() {
 
     let cancelled = false;
 
+    // Clear any auto-OAuth-trigger flags so we never re-loop into Google
+    // while we're consuming a fresh callback from the URL hash.
+    try {
+      sessionStorage.removeItem(EXTENSION_OAUTH_TRIGGER_KEY);
+      sessionStorage.removeItem(WEB_OAUTH_TRIGGER_KEY);
+    } catch {
+      // sessionStorage may be unavailable in restricted contexts
+    }
+
     const finishOAuthCallback = async () => {
       setLoading(true);
       try {
@@ -176,6 +185,10 @@ export default function AuthPage() {
           throw new Error("Google sign-in response was incomplete. Please try again.");
         }
 
+        // Strip the hash IMMEDIATELY so a re-render can't re-enter this effect
+        // and so the browser stops treating the page as "still loading OAuth".
+        window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
+
         const supabase = await getAuthClient();
         const { error } = await supabase.auth.setSession({
           access_token: accessToken,
@@ -183,8 +196,6 @@ export default function AuthPage() {
         });
 
         if (error) throw error;
-
-        window.history.replaceState({}, document.title, `${window.location.pathname}${window.location.search}`);
       } catch (err: unknown) {
         if (!cancelled) {
           toast.error(getAuthErrorMessage(err));
