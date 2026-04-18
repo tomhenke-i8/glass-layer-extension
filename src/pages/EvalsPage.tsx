@@ -169,9 +169,12 @@ export default function EvalsPage() {
     setGrantingAdmin(false);
   };
 
-  const runAll = async () => {
+  const startBatch = async (scenarioIds?: string[], notes?: string) => {
     setRunning(true);
-    const { data, error } = await supabase.functions.invoke("run-eval-batch", { body: {} });
+    const body: Record<string, unknown> = {};
+    if (scenarioIds && scenarioIds.length) body.scenario_ids = scenarioIds;
+    if (notes) body.notes = notes;
+    const { data, error } = await supabase.functions.invoke("run-eval-batch", { body });
     if (error) {
       toast.error(`Failed to start: ${error.message}`);
       setRunning(false);
@@ -181,6 +184,24 @@ export default function EvalsPage() {
     await reload();
     setRunning(false);
   };
+
+  const runAll = () => startBatch();
+
+  const rerunFailed = async () => {
+    if (!selectedBatch) return;
+    // Map current runs' scenario_key_snapshot back to scenario IDs via the scenarios list
+    const failedKeys = new Set(
+      runs.filter((r) => r.verdict === "fail" || r.verdict === "partial").map((r) => r.scenario_key_snapshot),
+    );
+    const ids = scenarios.filter((s) => failedKeys.has(s.scenario_key) && s.is_active).map((s) => s.id);
+    if (ids.length === 0) {
+      toast.info("No failed or partial scenarios to re-run.");
+      return;
+    }
+    await startBatch(ids, `Re-run of ${ids.length} failed/partial from ${new Date(selectedBatch.started_at).toLocaleString()}`);
+  };
+
+  const failedPartialCount = runs.filter((r) => r.verdict === "fail" || r.verdict === "partial").length;
 
   if (isAdmin === null) {
     return (
