@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "Glass Layer",
-  "version": "3.0.6",
-  "description": "Glass Layer v3.0.6 — HealthSherpa + Healthcare.gov atlas, Ask Glass CTA, intent chips, Sentinel.",
+  "version": "3.0.7",
+  "description": "Glass Layer v3.0.7 — HealthSherpa + Healthcare.gov atlas, Ask Glass CTA, intent chips, Sentinel.",
   "permissions": [
     "activeTab",
     "contextMenus",
@@ -34,19 +34,28 @@
   },
   "content_scripts": [
     {
-      "matches": ["<all_urls>"],
-      "js": ["pruneDOM.js", "content.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "pruneDOM.js",
+        "content.js"
+      ],
       "css": [],
       "run_at": "document_start"
     },
     {
-      "matches": ["<all_urls>"],
-      "js": ["glass-mind-capture.js"],
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "glass-mind-capture.js"
+      ],
       "run_at": "document_idle"
     }
   ],
   "action": {
-    "default_title": "Glass Layer v3.0.6 Hero Path",
+    "default_title": "Glass Layer v3.0.7 Hero Path",
     "default_popup": "popup.html"
   },
   "web_accessible_resources": [
@@ -58,7 +67,9 @@
         "ghost-paths.js",
         "brain-handlers.js"
       ],
-      "matches": ["<all_urls>"]
+      "matches": [
+        "<all_urls>"
+      ]
     }
   ]
 }
