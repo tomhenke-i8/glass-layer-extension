@@ -1,1 +1,0 @@
-CREATE UNIQUE INDEX IF NOT EXISTS agent_credentials_user_service_unique ON public.agent_credentials (user_id, service_name) WHERE is_active = true;

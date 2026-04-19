@@ -1,1 +1,0 @@
-CREATE POLICY "Users can delete own reports" ON public.creator_reports FOR DELETE TO authenticated USING (user_id = auth.uid());

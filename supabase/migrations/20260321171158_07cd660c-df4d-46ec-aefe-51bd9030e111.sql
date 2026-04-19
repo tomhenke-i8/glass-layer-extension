@@ -1,1 +1,0 @@
-UPDATE public.profiles SET identity_verified = true, verified_at = now() WHERE user_id = '8304813b-72b2-449c-8038-e90338e50e0c';
